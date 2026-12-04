@@ -1,7 +1,7 @@
 # سجلُّ ملكيّةِ مكوّناتِ WASLA MARKET
 
 **المصدرُ الآليُّ:** [`packages/ownership/component-ownership.json`](../../packages/ownership/component-ownership.json) — هذا الملفُّ مولَّدٌ منه للقراءة؛ وعندَ الخلافِ فالآليُّ هو الحاكم.  
-**القرار:** [ADR-076](../15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) · **الحرّاس:** `packages/ownership` (17 اختبارًا) · **البوّابة:** `packages/ownership/gate.mjs`  
+**القرار:** [ADR-076](../15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) · **الحرّاس:** `packages/ownership` (18 اختبارًا) · **البوّابة:** `packages/ownership/gate.mjs`  
 **آخرُ تحديث:** 2026-12-04
 
 التصنيف: **A** ملكُ Market · **B** ملكُ Core · **C** ملكُ Move · **D** مختلط · **E** غيرُ محسوم.
@@ -13,7 +13,7 @@
 | marketplace | `services/marketplace` | A | Market | نشط | `store_categories`, `stores`, `store_reviews`, `store_staff`, `products`, `product_reviews`, `inventory_adjustments`, `product_inventory`, `marketplace_idempotency`, `marketplace_outbox` | merchants, stores, store staff, products, categories, inventory and review content are Market's | — |
 | search | `services/search` | A | Market | نشط | `search_product_index`, `search_marketplace_store_state`, `search_store_index`, `search_marketplace_product_state`, `search_outbox`, `search_relay_consumed_events`, `search_relay_checkpoint` | commercial search | — |
 | partners | `services/partners` | A | Market | نشط | `partner_api_credentials`, `partner_webhooks`, `partner_usage_counters`, `partner_audit_log`, `partner_lifecycle` | B2B / partner commerce surface (Core data-ownership: Market) | — |
-| delivery | `services/delivery` | D | Market + Move | مجمَّد جزئيًا | `store_orders`, `store_order_items`, `store_order_transitions`, `delivery_tasks`, `delivery_task_transitions`, `delivery_outbox`, `delivery_relay_consumed_events`, `delivery_relay_checkpoint`, `delivery_inventory_observations`, `delivery_inventory_relay_consumed_events`, `delivery_inventory_relay_checkpoint`, `delivery_idempotency_keys`, `delivery_inventory_reservations`, `delivery_inventory_conflicts` | store orders and inventory reservations are commercial (Market); delivery tasks, delegation to dispatch and the dispatch mirror are field execution (Move) | the commercial order stays here; field execution is requested from Core as `market.order.created.v1` and its status comes back as `core.fulfillment.*` (docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) |
+| delivery | `services/delivery` | D | Market + Move | مجمَّد جزئيًا | `store_orders`, `store_order_items`, `store_order_transitions`, `delivery_tasks`, `delivery_task_transitions`, `delivery_outbox`, `delivery_relay_consumed_events`, `delivery_relay_checkpoint`, `delivery_inventory_observations`, `delivery_inventory_relay_consumed_events`, `delivery_inventory_relay_checkpoint`, `delivery_idempotency_keys`, `delivery_inventory_reservations`, `delivery_inventory_conflicts`, `delivery_core_fulfillment_requests`, `delivery_core_inbox` | store orders and inventory reservations are commercial (Market); delivery tasks, delegation to dispatch and the dispatch mirror are field execution (Move) | the commercial order stays here; field execution is requested from Core as `market.order.created.v1` and its status comes back as `core.fulfillment.*` (docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md · docs/15-decisions/ADR-077-store-order-fulfillment-through-wasla-core.md) |
 | customers | `services/customers` | D | Market + Move + Core | مجمَّد جزئيًا | `customer_profiles`, `customer_saved_places`, `customer_order_requests`, `customer_order_request_stops`, `customer_outbox` | customer profile/saved places serve commerce (Market); ride and delivery order requests are Move; identity existence is Core | ride/delivery requests go to Move through Core; identity existence comes from Core `/v1/identities` |
 | reputation | `services/reputation` | D | Core + Market | مجمَّد | `reputation_rulesets`, `reputation_rule_weights`, `reputation_fraud_thresholds`, `reputation_facts`, `reputation_scores`, `reputation_ratings`, `fraud_signals`, `reputation_idempotency`, `reputation_outbox` | scores, facts, fraud signals and rule weights are Core's Reputation/Trust signal; free-text review content is Market's and already lives in marketplace (store_reviews, product_reviews) | Core `/v1/reputation` and `/v1/trust`; Market publishes `market.review.rated` facts to Core, keeps review text in marketplace |
 | identity | `services/identity` | B | Core | مجمَّد | `identity_users`, `identity_links`, `identity_history`, `identity_recovery_requests`, `identity_outbox`, `identity_sessions` | identity, channel links, WS- public ids and sessions are Core's (Core data-ownership) | Core `/v1/identities`, `/v1/sessions`, `/v1/sessions/current`, `/v1/sessions/revoke` via @wasla/core-client |
@@ -50,11 +50,11 @@
 
 ### delivery
 
-يبقى نشطًا: `store_orders`, `store_order_items`, `store_order_transitions`, `delivery_inventory_*`, `payment mirror (until Core payments replace it)`
+يبقى نشطًا: `store_orders`, `store_order_items`, `store_order_transitions`, `delivery_inventory_*`, `payment mirror (until Core payments replace it)`, `Core fulfillment bridge (src/core-bridge/ — ADR-077)`
 
 - **delegate-to-dispatch use case (src/use-cases/delegate-to-dispatch.ts)** → Move: preserved; measured 2026-12-04: called by no production entry (tests only) — must not be wired; field execution is requested through Core
 - **dispatch mirror relay (src/relay.ts runRelayBatch, src/infrastructure/task-mirror-store.ts) reading dispatch_outbox** → Move: preserved; measured 2026-12-04: started by no production entry (tests only). It reads Move-owned dispatch_outbox, which ADR 0339 forbids — must not be wired
-- **delivery_tasks / delivery_task_transitions** → Move: rows kept; still written inside the store-order placement transaction — decomposition is the next batch (M8-03), not done
+- **delivery_tasks / delivery_task_transitions and the `delivery.task_created` event** → Move: frozen 2026-12-04 (CLM-0704 · ADR-077): store-order placement no longer inserts a task nor emits `delivery.task_created`; tables, rows, migrations and history are kept read-only for audit. Field execution is requested from WASLA CORE
 
 ### customers
 
@@ -96,5 +96,5 @@
 ## مخاطرُ معروفة
 
 - `services/customers` و`bots/customer-bot` بلا `IDENTITY_SERVICE_URL`: منذ CLM-0703 **يرفضانِ الإقلاعَ في الإنتاج** بدلَ قبولِ أيِّ معرّف؛ البديلُ المتساهلُ للتطويرِ وحدَه. البديلُ الصحيح (ربطُ الملفِّ بـ`principal_id` من جلسةِ Core أو بحثٌ في Core بـ`legacy_id`) قرارٌ مفتوح — [`CORE_INTEGRATION.md`](CORE_INTEGRATION.md) §6.
-- `delivery_tasks` ما زالَ يُكتَبُ داخلَ معاملةِ وضعِ الطلبِ التجاريّ (M8-03).
+- ~~`delivery_tasks` ما زالَ يُكتَبُ داخلَ معاملةِ وضعِ الطلبِ التجاريّ~~ — أُغلِقَ في CLM-0704 (ADR-077): لا كتابةَ جديدة، والصفوفُ القديمةُ محفوظة.
 - شاشاتُ `RideOrder`/`DeliveryOrder` في تطبيقِ العميلِ وشاشاتُ Core/Move في لوحةِ الإدارةِ محفوظةٌ وخلفيّاتُها مرفوضة؛ إخفاءُ مساراتِها في الواجهةِ تغييرٌ لاحق.

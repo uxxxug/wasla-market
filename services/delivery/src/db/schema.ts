@@ -806,6 +806,80 @@ export const deliveryInventoryConflicts = pgTable(
   ],
 );
 
+// ---------------------------------------------------------------------------
+// 15) delivery_core_fulfillment_requests — طلبُ التنفيذِ إلى WASLA CORE (CLM-0704 · ADR-077)
+// ---------------------------------------------------------------------------
+
+export const deliveryCoreFulfillmentRequests = pgTable(
+  "delivery_core_fulfillment_requests",
+  {
+    orderId: uuid("order_id").primaryKey(),
+    eventId: uuid("event_id").notNull().unique("delivery_core_fulfillment_requests_event_id_key"),
+    organizationId: uuid("organization_id").notNull(),
+    requestedService: text("requested_service").notNull(),
+    correlationId: text("correlation_id").notNull(),
+    status: text("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    nextAttemptAt: instant("next_attempt_at").notNull().defaultNow(),
+    submittedAt: instant("submitted_at"),
+    coreFulfillmentId: uuid("core_fulfillment_id"),
+    coreReason: text("core_reason"),
+    lastCoreEventId: uuid("last_core_event_id"),
+    createdAt: instant("created_at").notNull().defaultNow(),
+    updatedAt: instant("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "delivery_core_fulfillment_requests_order_id_fkey",
+      columns: [table.orderId],
+      foreignColumns: [storeOrders.orderId],
+    }),
+    check(
+      "delivery_core_fulfillment_requests_requested_service_check",
+      sql`char_length(${table.requestedService}) BETWEEN 1 AND 64`,
+    ),
+    check(
+      "delivery_core_fulfillment_requests_correlation_id_check",
+      sql`char_length(${table.correlationId}) BETWEEN 1 AND 128`,
+    ),
+    check(
+      "delivery_core_fulfillment_requests_status_check",
+      sql`${table.status} IN ('pending','submitted','dead_lettered','coordinating','dispatched','completed','cancelled','executed_after_cancellation')`,
+    ),
+    check("delivery_core_fulfillment_requests_attempts_check", sql`${table.attempts} >= 0`),
+    check(
+      "delivery_core_fulfillment_requests_last_error_check",
+      sql`${table.lastError} IS NULL OR char_length(${table.lastError}) <= 512`,
+    ),
+    check(
+      "delivery_core_fulfillment_requests_core_reason_check",
+      sql`${table.coreReason} IS NULL OR char_length(${table.coreReason}) <= 256`,
+    ),
+    index("ix_delivery_core_fulfillment_requests_due")
+      .on(table.nextAttemptAt)
+      .where(sql`${table.status} = 'pending'`),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// 16) delivery_core_inbox — صندوقُ واردِ أحداثِ Core (CLM-0704 · ADR-077)
+// ---------------------------------------------------------------------------
+
+export const deliveryCoreInbox = pgTable(
+  "delivery_core_inbox",
+  {
+    eventId: uuid("event_id").primaryKey(),
+    eventType: text("event_type").notNull(),
+    correlationId: text("correlation_id").notNull(),
+    receivedAt: instant("received_at").notNull().defaultNow(),
+  },
+  (table) => [
+    check("delivery_core_inbox_event_type_check", sql`char_length(${table.eventType}) BETWEEN 3 AND 128`),
+    check("delivery_core_inbox_correlation_id_check", sql`char_length(${table.correlationId}) BETWEEN 1 AND 128`),
+  ],
+);
+
 /**
  * جداولُ العقدِ بلا مرآةٍ — **فارغةٌ** لا محذوفةٌ: حارسُ الانحرافِ يُقابلُها بفرقِ
  * (جداولِ العقدِ − جداولِ المرآةِ) بالضبطِ، فبقاؤها فارغةً هو ما يُسقِطُ أوّلَ جدولٍ يُضافُ

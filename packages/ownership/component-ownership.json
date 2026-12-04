@@ -86,10 +86,12 @@
         "delivery_inventory_relay_checkpoint",
         "delivery_idempotency_keys",
         "delivery_inventory_reservations",
-        "delivery_inventory_conflicts"
+        "delivery_inventory_conflicts",
+        "delivery_core_fulfillment_requests",
+        "delivery_core_inbox"
       ],
       "reason": "store orders and inventory reservations are commercial (Market); delivery tasks, delegation to dispatch and the dispatch mirror are field execution (Move)",
-      "replacement": "the commercial order stays here; field execution is requested from Core as `market.order.created.v1` and its status comes back as `core.fulfillment.*` (docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md)",
+      "replacement": "the commercial order stays here; field execution is requested from Core as `market.order.created.v1` and its status comes back as `core.fulfillment.*` (docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md · docs/15-decisions/ADR-077-store-order-fulfillment-through-wasla-core.md)",
       "freeze": {
         "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (none recorded for this package); frozen parts are not wired to any production entry",
         "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
@@ -107,9 +109,9 @@
           "state": "preserved; measured 2026-12-04: started by no production entry (tests only). It reads Move-owned dispatch_outbox, which ADR 0339 forbids — must not be wired"
         },
         {
-          "part": "delivery_tasks / delivery_task_transitions",
+          "part": "delivery_tasks / delivery_task_transitions and the `delivery.task_created` event",
           "owner": "move",
-          "state": "rows kept; still written inside the store-order placement transaction — decomposition is the next batch (M8-03), not done"
+          "state": "frozen 2026-12-04 (CLM-0704 · ADR-077): store-order placement no longer inserts a task nor emits `delivery.task_created`; tables, rows, migrations and history are kept read-only for audit. Field execution is requested from WASLA CORE"
         }
       ],
       "active_parts": [
@@ -117,7 +119,8 @@
         "store_order_items",
         "store_order_transitions",
         "delivery_inventory_*",
-        "payment mirror (until Core payments replace it)"
+        "payment mirror (until Core payments replace it)",
+        "Core fulfillment bridge (src/core-bridge/: outbox relay of `market.order.created.v1` to Core, signed `core.fulfillment.*` inbox; tables delivery_core_fulfillment_requests, delivery_core_inbox — ADR-077)"
       ]
     },
     {

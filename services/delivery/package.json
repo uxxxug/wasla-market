@@ -21,7 +21,8 @@
     "sweep:idempotency": "tsx src/ops/idempotency-sweep-cli.ts",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "core-bridge": "node --import tsx src/core-bridge/cli.ts"
   },
   "dependencies": {
     "@wasla/config": "workspace:*",
@@ -33,7 +34,8 @@
     "drizzle-orm": "^0.45.2",
     "fastify": "^5.12.7",
     "pg": "^8.13.0",
-    "@wasla/resilience": "workspace:*"
+    "@wasla/resilience": "workspace:*",
+    "@wasla/core-client": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

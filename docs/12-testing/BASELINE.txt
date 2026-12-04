@@ -1,26 +1,26 @@
 أساسُ البيئةِ والاختبارات — WASLA
 الصيغةُ: wasla.baseline/v1
-التاريخ (UTC): 2026-12-04T14:34:28Z
-الالتزام: ec0fdc2be38eaf27f21c617f0616c77ef8d71bae  الفرع: core-integration/clm-0703-core-client  شجرةٌ نظيفةٌ
+التاريخ (UTC): 2026-12-04T16:00:11Z
+الالتزام: a2e19060e577b8154a22bc4913141d16f35a666f  الفرع: core-integration/clm-0704-core-fulfillment  شجرةٌ نظيفةٌ
 البيئة: node v20.20.2 · pnpm 9.15.9 · Linux/x86_64 · python 3.14.8
-القفل: pnpm-lock.yaml · 5126 سطراً · sha256 d9b844b0efe1c9c9…
+القفل: pnpm-lock.yaml · 5129 سطراً · sha256 239188fc88ab56ee…
 
 العدَّاداتُ الساكنةُ (مُبصَّمةٌ):
   packages                   76
   packages_with_typecheck    72
   packages_with_test         76
-  test_files_tracked         593
+  test_files_tracked         594
   ci_jobs                    13
   ci_allow_failure           0
   governance_checks          29
-  risks_not_closed           28
+  risks_not_closed           29
 
-العدَّاداتُ الحركيّةُ (مقيسةٌ من docs/12-testing/ci-evidence/2026-12-04T140600Z-clm-0703-core-client/raw/verify.log):
-  tests_passed               6354
+العدَّاداتُ الحركيّةُ (مقيسةٌ من docs/12-testing/ci-evidence/2026-12-04T153000Z-clm-0704-core-fulfillment/raw/verify.log):
+  tests_passed               6358
   test_files_executed        449
-  governance_suite_cases     818
-  governance_suite_failed    9
+  governance_suite_cases     825
+  governance_suite_failed    2
   verify_overall             failed
 
-البصمة: sha256:330c3fc4b25b22784b1a12172a299929bf5cc87c1623308991f9c6b0e4a00147
+البصمة: sha256:6b819b21be834caee751d7441bd05352e4394a74c270e53710e924f8b683c114
 المرجع: docs/12-testing/BASELINE_FORMAT.md

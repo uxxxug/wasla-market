@@ -32,7 +32,7 @@ export interface EnvVarSpec {
   readonly ownerItem: string;
 }
 
-/** كلُّ متغيّرٍ مقروءٍ في الشجرةِ: 107 متغيّراً. */
+/** كلُّ متغيّرٍ مقروءٍ في الشجرةِ: 111 متغيّراً. */
 export const ENV_REGISTRY: readonly EnvVarSpec[] = [
   {
     name: "BILLING_DATABASE_URL",
@@ -73,6 +73,16 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     scopes: ["runtime"],
     readerCount: 1,
     ownerItem: "M2-04",
+  },
+  {
+    name: "CORE_BRIDGE_PORT",
+    type: "port",
+    required: "optional",
+    secret: false,
+    default: "8095",
+    scopes: ["runtime"],
+    readerCount: 1,
+    ownerItem: "M8-03",
   },
   {
     name: "CUSTOMERS_SERVICE_URL",
@@ -161,7 +171,7 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: true,
     default: null,
     scopes: ["runtime", "test", "tooling"],
-    readerCount: 101,
+    readerCount: 102,
     ownerItem: "M2-04",
   },
   {
@@ -551,7 +561,7 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: false,
     default: null,
     scopes: ["runtime"],
-    readerCount: 4,
+    readerCount: 5,
     ownerItem: "M1-03",
   },
   {
@@ -811,7 +821,7 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: true,
     default: null,
     scopes: ["test"],
-    readerCount: 1,
+    readerCount: 2,
     ownerItem: "M8-02",
   },
   {
@@ -831,7 +841,7 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: false,
     default: null,
     scopes: ["test"],
-    readerCount: 1,
+    readerCount: 2,
     ownerItem: "M8-02",
   },
   {
@@ -841,8 +851,38 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: false,
     default: null,
     scopes: ["test"],
-    readerCount: 1,
+    readerCount: 2,
     ownerItem: "M8-02",
+  },
+  {
+    name: "WASLA_CORE_ORGANIZATION_ID",
+    type: "string",
+    required: "optional",
+    secret: false,
+    default: null,
+    scopes: ["runtime"],
+    readerCount: 1,
+    ownerItem: "M8-03",
+  },
+  {
+    name: "WASLA_CORE_RELAY_INTERVAL_MS",
+    type: "positive_int",
+    required: "optional",
+    secret: false,
+    default: "2000",
+    scopes: ["runtime"],
+    readerCount: 1,
+    ownerItem: "M8-03",
+  },
+  {
+    name: "WASLA_CORE_REQUESTED_SERVICE",
+    type: "string",
+    required: "optional",
+    secret: false,
+    default: "delivery",
+    scopes: ["runtime"],
+    readerCount: 1,
+    ownerItem: "M8-03",
   },
   {
     name: "WASLA_CORE_SERVICE_TOKEN",
@@ -1112,6 +1152,7 @@ export const ENV_VAR_NAMES = [
   "BILLING_DELIVERY_EVENTS_DATABASE_URL",
   "CI",
   "COMMUNITY_GROUP_CHAT_IDS",
+  "CORE_BRIDGE_PORT",
   "CUSTOMERS_SERVICE_URL",
   "CUSTOMER_BOT_DEEP_LINK_TEMPLATE",
   "CUSTOMER_BOT_MINI_APP_LABEL",
@@ -1189,6 +1230,9 @@ export const ENV_VAR_NAMES = [
   "WASLA_CORE_IT_OPERATOR_TOKEN",
   "WASLA_CORE_IT_ORG",
   "WASLA_CORE_IT_URL",
+  "WASLA_CORE_ORGANIZATION_ID",
+  "WASLA_CORE_RELAY_INTERVAL_MS",
+  "WASLA_CORE_REQUESTED_SERVICE",
   "WASLA_CORE_SERVICE_TOKEN",
   "WASLA_CORE_TIMEOUT_MS",
   "WASLA_CORE_URL",

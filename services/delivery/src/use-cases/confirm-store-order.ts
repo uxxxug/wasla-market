@@ -42,6 +42,13 @@ export interface ConfirmStoreOrderDeps {
   readonly writePort: StoreOrderWritePort;
   readonly newUuid: () => string;
   readonly now: () => string;
+  /**
+   * CLM-0704 (ADR-077): the WASLA CORE tenant and service requested for field
+   * execution. Present → the confirmation enqueues `market.order.created` v1
+   * in its own transaction. Absent → nothing is requested (local/test only;
+   * the composition root refuses production without it).
+   */
+  readonly coreFulfillment?: { readonly organizationId: string; readonly requestedService: string };
 }
 
 export async function confirmStoreOrder(
@@ -89,6 +96,14 @@ export async function confirmStoreOrder(
     events,
     traceId,
     idempotency,
+    coreFulfillment: deps.coreFulfillment
+      ? {
+          eventId: deps.newUuid(),
+          organizationId: deps.coreFulfillment.organizationId,
+          requestedService: deps.coreFulfillment.requestedService,
+          correlationId: traceId ?? order.publicId,
+        }
+      : null,
   };
 
   return deps.writePort.confirmOrder(write);

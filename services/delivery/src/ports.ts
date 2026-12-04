@@ -463,7 +463,14 @@ export interface StoreOrderReadPort {
 /** What one placement writes, built entirely in the domain before the write. */
 export interface PlacementWrite {
   readonly order: StoreOrder;
-  readonly task: DeliveryTask;
+  /**
+   * Frozen (CLM-0704 · ADR-077): field execution is owned by WASLA MOVE and
+   * requested through WASLA CORE, so placement no longer creates a courier
+   * task — `null` on every new order. The column, table and history stay
+   * (preserved-frozen); the type stays so a reactivation is a decision, not a
+   * rewrite.
+   */
+  readonly task: DeliveryTask | null;
   /** Built by `domain/events.ts` — the store only appends them (§2.4). */
   readonly events: readonly DeliveryDomainEvent[];
   readonly traceId: string | null;
@@ -513,6 +520,22 @@ export interface ConfirmationWrite {
   readonly events: readonly DeliveryDomainEvent[];
   readonly traceId: string | null;
   readonly idempotency?: IdempotencyIntent;
+  /**
+   * CLM-0704 (ADR-077): the field-execution request for WASLA CORE, written
+   * in the SAME transaction as the confirmation (transactional outbox). Null
+   * only where the composition root declared no Core tenant (local/test).
+   */
+  readonly coreFulfillment: CoreFulfillmentRequest | null;
+}
+
+/** One pending `market.order.created` v1 request — drained by the Core bridge. */
+export interface CoreFulfillmentRequest {
+  /** Stable envelope id: a retry of this request is the same Core event. */
+  readonly eventId: string;
+  /** The WASLA CORE organization (tenant) the order belongs to. */
+  readonly organizationId: string;
+  readonly requestedService: string;
+  readonly correlationId: string;
 }
 
 /** ما يكتبُهُ انتقالُ تنفيذٍ واحدٌ: `fulfillment_state` وصفُّ دفترٍ وحدثٌ (§4.13). */
