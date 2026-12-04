@@ -1,3 +1,14 @@
+# 2026-12-04 — CLM-0702 — M8-01: سجلُّ الملكيّةِ وتجميدُ ما خرجَ من نطاقِ MARKET بلا حذف (ADR-076)
+
+- **Work Item(s):** M8-01 (عنصرٌ جديدٌ في اللوحة — مسارُ التكاملِ عبرَ CORE).
+- **Status:** Released (الدمجُ هو التحرير).
+- **Kind:** architecture + runtime guard — لا حذفَ لملفٍّ أو جدولٍ أو ترحيلٍ أو بيانات.
+- **Risk(s):** يُسجَّلُ خطرٌ معروفٌ في السجلِّ نفسِه: `customers` بلا عنوانِ هويّةٍ يقبلُ أيَّ معرّفٍ (`PermissiveIdentityLookup`) — يُعالَجُ في M8-02 بالتحقّقِ عبرَ CORE.
+- **(1) ما قِيسَ:** 35 مجلّدًا تحتَ services/bots/apps؛ 8 خدماتٍ ملكُ CORE، 4 خدماتٍ + بوتٌ + تطبيقٌ ملكُ MOVE، 5 مكوّناتٍ مختلطة، 11 مجلّدًا فارغًا. `delegateToDispatch` ومرحّلُ مرآةِ التوزيعِ في `delivery` لا يُشغِّلُهما أيُّ مدخلٍ إنتاجيٍّ (اختباراتٌ فقط)، والمرحّلُ يقرأُ `dispatch_outbox` المملوكَ لـMOVE.
+- **(2) ما نُفِّذ:** `infra/ownership/component-ownership.json` · `scripts/ownership/gate.mjs` على `start`/`dev`/`preview`/`db:migrate`/`db:push` لـ16 حزمةً (المجمَّدُ يخرجُ برمزِ 78 قبلَ أيِّ مستمعٍ؛ المختلطُ يُرفَضُ إن ضُبطَ `ORDER_SERVICE_URL`/`DISPATCH_SERVICE_URL`/`IDENTITY_SERVICE_URL`) · `entry-dryrun.mjs` يتخطّى البوّابةَ ليجدَ ملفَّ المدخلِ الحقيقيّ · `packages/ownership` (17 حارسًا).
+- **Evidence:** `pnpm --filter @wasla/ownership test` 17/17 محليًّا.
+- **Deployment:** none.
+
 # 2026-10-26 — CLM-0701 — M0-53: تسجيلُ نتيجةِ CLM-0700 (السالِبُ الحقيقيُّ يُفشِّلُ السيرَ كاملًا على فرعِ #730) في الأدلةِ
 
 - **Work Item(s):** M0-53 (متابعةُ إغلاقِ فجوةِ إثباتِ سلسلةِ التوريدِ).

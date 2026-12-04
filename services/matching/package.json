@@ -15,12 +15,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "dev": "tsx watch src/http/server.ts",
-    "start": "node --import tsx src/http/server.ts",
+    "dev": "node ../../scripts/ownership/gate.mjs && tsx watch src/http/server.ts",
+    "start": "node --import ../../scripts/ownership/gate.mjs --import tsx src/http/server.ts",
     "db:generate": "drizzle-kit generate",
-    "db:push": "drizzle-kit push",
+    "db:push": "node ../../scripts/ownership/gate.mjs && drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:migrate": "tsx src/db/migrate-cli.ts"
+    "db:migrate": "node ../../scripts/ownership/gate.mjs && tsx src/db/migrate-cli.ts"
   },
   "dependencies": {
     "@wasla/auth-sdk": "workspace:*",

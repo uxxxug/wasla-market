@@ -14,8 +14,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "dev": "tsx watch src/main.ts",
-    "start": "node --import tsx src/main.ts"
+    "dev": "node ../../scripts/ownership/gate.mjs && tsx watch src/main.ts",
+    "start": "node --import ../../scripts/ownership/gate.mjs --import tsx src/main.ts"
   },
   "dependencies": {
     "@wasla/service-auth": "workspace:*",

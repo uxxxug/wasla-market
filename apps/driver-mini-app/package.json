@@ -5,12 +5,12 @@
   "type": "module",
   "description": "WASLA Driver Mini App — Telegram WebView for driver-facing heavy services. Per ADR-045.",
   "scripts": {
-    "dev": "vite",
+    "dev": "node ../../scripts/ownership/gate.mjs && vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "preview": "vite preview"
+    "preview": "node ../../scripts/ownership/gate.mjs && vite preview"
   },
   "dependencies": {
     "react": "^18.3.1",

@@ -184,6 +184,10 @@
 | M7-04 | canary and rollback | SRE/Platform / Ops | M7-03 | Not Started | canary metrics | execute release plan. |
 | M7-05 | progressive rollout | SRE/Ops / Product | M7-04 | Not Started | stable SLOs | expand cohorts. |
 | M7-06 | 24h/7d/30d verification | Program/SRE / Product | M7-05 | Not Started | post-launch reports | decide program closure. |
+| M8-01 | سجلُّ الملكيّةِ وتجميدُ ما خرجَ من نطاقِ Market بلا حذف (ADR-076 · Move ADR 0339) | Architecture / Program | — | Ready for Gate | سجلٌّ آليٌّ يُصنِّفُ كلَّ مكوّنٍ + بوّابةُ تشغيلٍ تُخرِجُ المجمَّدَ برمزِ 78 + حرّاسٌ تمنعُ الحذفَ وإعادةَ الإدخال | **CLM-0702 (2026-12-04):** `infra/ownership/component-ownership.json` (35 مكوّنًا) · `scripts/ownership/gate.mjs` على سكربتاتِ 16 حزمةً · `packages/ownership` 17/17 · [`COMPONENT_OWNERSHIP_REGISTER.md`](../02-architecture/COMPONENT_OWNERSHIP_REGISTER.md) · [ADR-076](../15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md). |
+| M8-02 | عميلُ CORE الرسميُّ والتحقّقُ من الجلسةِ والصلاحيّاتِ عبرَ CORE | Security / Architecture | M8-01 | Not Started | `@wasla/core-client` مُختبَرٌ أمامَ CORE حقيقيٍّ بقاعدةٍ منفصلة | يبدأ بعدَ دمجِ M8-01. |
+| M8-03 | فصلُ الطلبِ التجاريِّ عن التنفيذِ الميدانيّ: `market.order.created.v1` إلى CORE واستهلاكُ `core.fulfillment.*` | Delivery / Architecture | M8-02 | Not Started | لا كتابةَ في `delivery_tasks` · حالةُ التنفيذِ تعودُ بأحداثٍ موثوقة | — |
+| M8-04 | اختباراتُ تكاملٍ عابرةٌ للأنظمةِ (CORE + MARKET + محاكي MOVE) على قواعدَ منفصلة | QA / All | M8-02,M8-03 | Not Started | السيناريوهاتُ الـ22 في التكليف | — |
 
 ## دليل التحديث السريع
 

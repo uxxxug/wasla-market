@@ -14,7 +14,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "db:migrate": "node --loader tsx src/db/migrate-cli.ts"
+    "db:migrate": "node ../../scripts/ownership/gate.mjs && node --loader tsx src/db/migrate-cli.ts"
   },
   "dependencies": {
     "@wasla/contracts-support": "workspace:*",

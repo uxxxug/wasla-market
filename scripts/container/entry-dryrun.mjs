@@ -23,7 +23,10 @@ if (!start) {
   process.exit(70);
 }
 
-const match = start.match(/([\w./-]+\.(?:ts|mts|js|mjs|cjs))/);
+// ADR-076: a frozen package's start runs the ownership gate first; the gate is not
+// its entry file, so it is stripped before the entry is located.
+const gated = /ownership\/gate\.mjs/.test(start);
+const match = start.replace(/(?:--import\s+)?[\w./-]*ownership\/gate\.mjs(?:\s*&&)?/g, "").match(/([\w./-]+\.(?:ts|mts|js|mjs|cjs))/);
 if (!match) {
   console.error(`dryrun: ${manifest.name}: تعذّرَ استخراجُ ملفِّ المدخلِ من «${start}»`);
   process.exit(71);
@@ -35,4 +38,4 @@ if (!existsSync(entry)) {
   process.exit(72);
 }
 
-console.log(`dryrun ok: ${manifest.name} → ${match[1]}`);
+console.log(`dryrun ok: ${manifest.name} → ${match[1]}${gated ? " (ownership gate: frozen packages exit 78 at start)" : ""}`);
