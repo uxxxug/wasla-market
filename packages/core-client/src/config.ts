@@ -9,6 +9,8 @@
  *
  * Status: Active
  */
+import { readIntEnv } from "@wasla/config";
+
 import { CoreClient } from "./client.js";
 import { CoreClientConfigError } from "./errors.js";
 
@@ -17,11 +19,11 @@ export function coreClientFromEnv(env: NodeJS.ProcessEnv = process.env): CoreCli
   const serviceToken = env.WASLA_CORE_SERVICE_TOKEN;
   if (!baseUrl) throw new CoreClientConfigError("WASLA_CORE_URL is not set");
   if (!serviceToken) throw new CoreClientConfigError("WASLA_CORE_SERVICE_TOKEN is not set");
-  const timeout = env.WASLA_CORE_TIMEOUT_MS ? Number(env.WASLA_CORE_TIMEOUT_MS) : undefined;
+  const timeout = env.WASLA_CORE_TIMEOUT_MS ? readIntEnv(env, "WASLA_CORE_TIMEOUT_MS", { min: 1 }) : undefined;
   return new CoreClient({
     baseUrl,
     serviceToken,
-    timeoutMs: timeout && Number.isFinite(timeout) ? timeout : undefined,
+    timeoutMs: timeout,
     allowInsecureHttp: env.WASLA_CORE_ALLOW_INSECURE_HTTP === "1" && env.NODE_ENV !== "production",
   });
 }

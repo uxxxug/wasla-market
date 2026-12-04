@@ -1,11 +1,11 @@
 # 2026-12-04 — CLM-0703 — M8-02: عميلُ CORE الرسميُّ والتحقّقُ من الجلسةِ والصلاحيّاتِ عبرَ CORE (ADR-076)
 
-- **Work Item(s):** M8-02.
+- **Work Item(s):** M8-02 (عميلُ CORE الرسميّ).
 - **Status:** Released (الدمجُ هو التحرير).
 - **Kind:** integration — حزمةٌ جديدةٌ وحارسٌ إنتاجيٌّ؛ لا حذفَ لملفٍّ أو جدولٍ أو بيانات.
 - **Risk(s):** ملفُّ العميلِ ما زالَ مفتاحُه معرّفَ `WS-` القديم، وCORE بلا بحثٍ عنه — فـ`customers`/`customer-bot` يرفضانِ الإقلاعَ في الإنتاجِ حتّى يُتَّخذَ القرار (`CORE_INTEGRATION.md` §6). الاختبارُ أمامَ CORE حقيقيٍّ محلّيٌّ لا في CI.
 - **(1) ما قِيسَ:** عقدُ CORE `contracts/openapi/core-v1.yaml` وأحداثُ `contracts/events` على `73f14672`؛ `PermissiveIdentityLookup` في `services/customers/src/http/server.ts` و`bots/customer-bot/src/customer-core.ts` يقبلُ أيَّ معرّفٍ بلا شرطِ بيئة.
-- **(2) ما نُفِّذ:** `packages/core-client` (`@wasla/core-client`) · `services/customers/src/infrastructure/identity-fallback.ts` (يرفضُ في الإنتاج) وربطُه في `services/customers/src/http/server.ts` و`bots/customer-bot/src/customer-core.ts` · `docs/02-architecture/CORE_INTEGRATION.md` · `packages/ownership/component-ownership.json` و`docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md` (حالةُ الهويّة) · `pnpm-lock.yaml` (مُدخلُ الحزمةِ الجديدةِ وحدَه) · `docs/12-testing/BASELINE.json` أُعيدَ توليدُه (حزمةٌ + أربعةُ ملفّاتِ اختبار).
+- **(2) ما نُفِّذ:** `packages/core-client` (`@wasla/core-client`) · `services/customers/src/infrastructure/identity-fallback.ts` (يرفضُ في الإنتاج) وربطُه في `services/customers/src/http/server.ts` و`bots/customer-bot/src/customer-core.ts` · `docs/02-architecture/CORE_INTEGRATION.md` · `packages/ownership/component-ownership.json` و`docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md` (حالةُ الهويّة) · `pnpm-lock.yaml` (مُدخلُ الحزمةِ الجديدةِ وحدَه) · `docs/12-testing/BASELINE.json` أُعيدَ توليدُه (حزمةٌ + أربعةُ ملفّاتِ اختبار). · تسجيلُ متغيّراتِ `WASLA_CORE_*` في `packages/config/env-registry.json` (ومولَّداها `.env.example` و`packages/config/src/registry.generated.ts`) وقراءةُ المهلةِ بـ`readIntEnv` · `docs/07-security/SERVICE_AUTH_ENFORCEMENT.md`: `packages/core-client/src/http.ts` حدٌّ خارجيٌّ إلى CORE باعتمادِ CORE لا بموقِّعِ الخدماتِ الداخليّ.
 - **Evidence:** `pnpm --filter @wasla/core-client test` 23 + 13 (الثلاثةَ عشرَ أمامَ CORE حقيقيٍّ محلّيٍّ على قاعدةِ `core_it` المنفصلة، تُتخطّى بلا `WASLA_CORE_IT_*`) · `services/customers` 154/154 · `bots/customer-bot` 62/62.
 - **Deployment:** none.
 
