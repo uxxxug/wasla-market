@@ -89,10 +89,10 @@
         "delivery_inventory_conflicts"
       ],
       "reason": "store orders and inventory reservations are commercial (Market); delivery tasks, delegation to dispatch and the dispatch mirror are field execution (Move)",
-      "replacement": "the commercial order stays here; field execution is requested from Core as `market.order.created.v1` and its status comes back as `core.fulfillment.*` (docs/integration/CORE_INTEGRATION.md §4)",
+      "replacement": "the commercial order stays here; field execution is requested from Core as `market.order.created.v1` and its status comes back as `core.fulfillment.*` (docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md)",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
-        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (none recorded for this package); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       },
       "frozen_parts": [
@@ -138,15 +138,15 @@
       "reason": "customer profile/saved places serve commerce (Market); ride and delivery order requests are Move; identity existence is Core",
       "replacement": "ride/delivery requests go to Move through Core; identity existence comes from Core `/v1/identities`",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
-        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (ORDER_SERVICE_URL, DISPATCH_SERVICE_URL, IDENTITY_SERVICE_URL); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       },
       "frozen_parts": [
         {
           "part": "order intake to services/orders and dispatch (ORDER_SERVICE_URL, DISPATCH_SERVICE_URL)",
           "owner": "move",
-          "state": "process start refused while either URL is set (scripts/ownership/gate.mjs, env_refusals)"
+          "state": "process start refused while either URL is set (packages/ownership/gate.mjs, env_refusals)"
         },
         {
           "part": "identity lookup to services/identity (IDENTITY_SERVICE_URL)",
@@ -186,7 +186,7 @@
       "reason": "scores, facts, fraud signals and rule weights are Core's Reputation/Trust signal; free-text review content is Market's and already lives in marketplace (store_reviews, product_reviews)",
       "replacement": "Core `/v1/reputation` and `/v1/trust`; Market publishes `market.review.rated` facts to Core, keeps review text in marketplace",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -210,7 +210,7 @@
       "reason": "identity, channel links, WS- public ids and sessions are Core's (Core data-ownership)",
       "replacement": "Core `/v1/identities`, `/v1/sessions`, `/v1/sessions/current`, `/v1/sessions/revoke` via @wasla/core-client",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -229,7 +229,7 @@
       "reason": "Audit entry is Core's",
       "replacement": "Core audit (written by Core on every audited command)",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -253,7 +253,7 @@
       "reason": "Payment, Ledger, Settlement and Billing are Core's",
       "replacement": "Core `/v1/payment-authorizations`, wallets; Market commercial activation stays closed until payments/accounting/compliance are complete",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -281,7 +281,7 @@
       "reason": "Plan, Subscription, Period, Entitlement and Referral are Core's",
       "replacement": "Core `/v1/plans`, `/v1/subscriptions`",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -302,7 +302,7 @@
       "reason": "Support case is Core's",
       "replacement": "Core support (not yet exposed by Core — no replacement active; documented gap)",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -333,7 +333,7 @@
       "reason": "Geography reference is Core's",
       "replacement": "Core `/v1/geography`",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -359,7 +359,7 @@
       "reason": "the Negotiation model is Core's (Core data-ownership); price handoffs feed Move rides",
       "replacement": "Core negotiation model (not yet exposed by Core — documented gap)",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -386,7 +386,7 @@
       "reason": "drivers, vehicles, documents and availability are Move's",
       "replacement": "Move, reached only through Core",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -409,7 +409,7 @@
       "reason": "assignment and offers are Move's",
       "replacement": "Move, reached only through Core fulfillments",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -433,7 +433,7 @@
       "reason": "matching is Move's",
       "replacement": "Move",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -456,7 +456,7 @@
       "reason": "this is the logistics order engine (searching → offered → driver states), i.e. Move's ride/trip, not the commercial order",
       "replacement": "Move; the commercial order is services/delivery store_orders",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -473,7 +473,7 @@
       "reason": "driver channel is Move's",
       "replacement": "Move driver bot",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -490,7 +490,7 @@
       "reason": "driver UI is Move's",
       "replacement": "Move driver app",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
         "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       }
@@ -507,8 +507,8 @@
       "reason": "commerce chat is Market's; ride ordering and negotiation flows are Move/Core; it runs services/customers in process",
       "replacement": "ride flows through Move; identity through Core",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
-        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (ORDER_SERVICE_URL, DISPATCH_SERVICE_URL, IDENTITY_SERVICE_URL); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       },
       "frozen_parts": [
@@ -534,8 +534,8 @@
       "reason": "Marketplace, Search, MyOrders (store orders), Profile are Market; RideOrder and DeliveryOrder screens order field execution (Move); Reputation screen shows Core data",
       "replacement": "RideOrder/DeliveryOrder: Move apps; Reputation: Core",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
-        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (none recorded for this package); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       },
       "frozen_parts": [
@@ -571,8 +571,8 @@
       "reason": "Moderation, Partners, Orders (store orders) are Market; Drivers is Move; Users, AuditLog, Billing, Support are Core",
       "replacement": "Move and Core admin surfaces",
       "freeze": {
-        "runtime": "start refused by scripts/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
-        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (none recorded for this package); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
         "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
       },
       "frozen_parts": [

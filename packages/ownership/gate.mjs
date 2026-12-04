@@ -1,11 +1,11 @@
 // Ownership gate — refuses to start a Market component whose ownership left Market.
 //
 // Governing: ADR-076 (docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md)
-// and Move ADR 0339. Register: infra/ownership/component-ownership.json.
+// and Move ADR 0339. Register: packages/ownership/component-ownership.json (shipped in this package).
 //
 // Two ways in, one decision:
-//   node --import ../../scripts/ownership/gate.mjs --import tsx src/http/server.ts   (preload)
-//   node ../../scripts/ownership/gate.mjs && tsx watch src/http/server.ts            (CLI)
+//   node --import @wasla/ownership/gate --import tsx src/http/server.ts   (preload)
+//   node --import @wasla/ownership/gate -e 0 && tsx watch src/http/server.ts   (before another tool)
 //
 // The package is the one whose package.json is in the working directory (pnpm and
 // the container entrypoint both cd into the package first). A frozen component
@@ -16,12 +16,12 @@
 // There is deliberately no environment override: reactivation is a reviewed change
 // of the register backed by an ADR, never a flag set on one host.
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const EXIT_FROZEN = 78;
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const REGISTER_PATH = join(ROOT, "infra", "ownership", "component-ownership.json");
+const PACKAGE_DIR = dirname(fileURLToPath(import.meta.url));
+export const REGISTER_PATH = join(PACKAGE_DIR, "component-ownership.json");
 
 export function loadRegister(path = REGISTER_PATH) {
   return JSON.parse(readFileSync(path, "utf8"));

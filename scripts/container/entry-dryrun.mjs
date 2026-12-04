@@ -25,8 +25,8 @@ if (!start) {
 
 // ADR-076: a frozen package's start runs the ownership gate first; the gate is not
 // its entry file, so it is stripped before the entry is located.
-const gated = /ownership\/gate\.mjs/.test(start);
-const match = start.replace(/(?:--import\s+)?[\w./-]*ownership\/gate\.mjs(?:\s*&&)?/g, "").match(/([\w./-]+\.(?:ts|mts|js|mjs|cjs))/);
+const gated = /@wasla\/ownership\/gate\b/.test(start);
+const match = start.replace(/--import\s+@wasla\/ownership\/gate(?:\s+-e\s+0\s*&&)?/g, "").match(/([\w./-]+\.(?:ts|mts|js|mjs|cjs))/);
 if (!match) {
   console.error(`dryrun: ${manifest.name}: تعذّرَ استخراجُ ملفِّ المدخلِ من «${start}»`);
   process.exit(71);

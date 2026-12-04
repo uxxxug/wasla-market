@@ -1,8 +1,8 @@
 /**
- * @wasla/ownership — typed view of infra/ownership/component-ownership.json.
+ * @wasla/ownership — typed view of packages/ownership/component-ownership.json.
  *
  * The register is the single answer to "who owns this Market component, and may it
- * run?" (ADR-076). The runtime decision lives in scripts/ownership/gate.mjs so that
+ * run?" (ADR-076). The runtime decision lives in packages/ownership/gate.mjs (`@wasla/ownership/gate`) so that
  * a package's start command can apply it before any TypeScript loads; this module
  * only types and reads the same file for tests and tooling.
  */
@@ -42,8 +42,9 @@ export interface Register {
   readonly env_refusals: Readonly<Record<string, readonly string[]>>;
 }
 
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-export const REGISTER_PATH = join(REPO_ROOT, "infra", "ownership", "component-ownership.json");
+/** The register ships inside this package so every consumer's closure contains it. */
+export const PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const REGISTER_PATH = join(PACKAGE_DIR, "component-ownership.json");
 
 export function loadRegister(path: string = REGISTER_PATH): Register {
   return JSON.parse(readFileSync(path, "utf8")) as Register;

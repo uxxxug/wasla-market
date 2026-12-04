@@ -3,7 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-12-04
 **Decider:** مالكُ البرنامج — «التكليفُ التنفيذيُّ الشاملُ: إتمامُ الربطِ الحقيقيِّ والنهائيِّ بين WASLA CORE وWASLA MARKET» (2026-12-04)
-**Related:** Move [`docs/adr/0339-integration-through-core-separate-repositories.md`](https://github.com/uxxxug/waslah-move/blob/main/docs/adr/0339-integration-through-core-separate-repositories.md) · Move `docs/wasla/integration/source-of-truth-map.md` · Core [`docs/data-ownership.md`](https://github.com/uxxxug/wasla-core/blob/main/docs/data-ownership.md) · Core ADR 0022 · [`infra/ownership/component-ownership.json`](../../infra/ownership/component-ownership.json) · [`docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md`](../02-architecture/COMPONENT_OWNERSHIP_REGISTER.md)
+**Related:** Move [`docs/adr/0339-integration-through-core-separate-repositories.md`](https://github.com/uxxxug/waslah-move/blob/main/docs/adr/0339-integration-through-core-separate-repositories.md) · Move `docs/wasla/integration/source-of-truth-map.md` · Core [`docs/data-ownership.md`](https://github.com/uxxxug/wasla-core/blob/main/docs/data-ownership.md) · Core ADR 0022 · [`packages/ownership/component-ownership.json`](../../packages/ownership/component-ownership.json) · [`docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md`](../02-architecture/COMPONENT_OWNERSHIP_REGISTER.md)
 **Supersedes:** لا شيء. يُقيِّدُ تشغيلَ خدماتٍ قائمةٍ ولا يمحو قرارًا سابقًا.
 
 ## Context
@@ -14,8 +14,8 @@
 
 ## Decision
 
-- **D1 — سجلٌّ واحدٌ مقروءٌ آليًّا:** `infra/ownership/component-ownership.json` يُصنِّفُ كلَّ مجلّدٍ تحتَ `services/` و`bots/` و`apps/` (A سوق · B نواة · C حركة · D مختلط · E غيرُ محسوم) بحالةٍ من أربعٍ: `active` · `partially-frozen` · `frozen` · `empty-placeholder`، مع الجداولِ والبديلِ وشرطِ الإحياء.
-- **D2 — التجميدُ في نقطةِ التشغيلِ لا في الشفرة:** كلُّ سكربتٍ يُشغِّلُ حزمةً مجمَّدةً (`start` · `dev` · `preview` · `db:migrate` · `db:push` · `sweep:idempotency`) يمرُّ أوّلًا بـ`scripts/ownership/gate.mjs`، فتخرجُ العمليّةُ بالرمزِ 78 قبلَ أن يوجدَ مستمعٌ أو اتّصالٌ بقاعدةٍ أو عاملٌ. ومدخلُ الحاويةِ يُنفِّذُ `start` نفسَه فيرثُ الحكمَ.
+- **D1 — سجلٌّ واحدٌ مقروءٌ آليًّا:** `packages/ownership/component-ownership.json` يُصنِّفُ كلَّ مجلّدٍ تحتَ `services/` و`bots/` و`apps/` (A سوق · B نواة · C حركة · D مختلط · E غيرُ محسوم) بحالةٍ من أربعٍ: `active` · `partially-frozen` · `frozen` · `empty-placeholder`، مع الجداولِ والبديلِ وشرطِ الإحياء.
+- **D2 — التجميدُ في نقطةِ التشغيلِ لا في الشفرة:** كلُّ سكربتٍ يُشغِّلُ حزمةً مجمَّدةً (`start` · `dev` · `preview` · `db:migrate` · `db:push` · `sweep:idempotency`) يمرُّ أوّلًا بـ`packages/ownership/gate.mjs`، فتخرجُ العمليّةُ بالرمزِ 78 قبلَ أن يوجدَ مستمعٌ أو اتّصالٌ بقاعدةٍ أو عاملٌ. ومدخلُ الحاويةِ يُنفِّذُ `start` نفسَه فيرثُ الحكمَ.
 - **D3 — المختلطُ لا يُجمَّدُ كلُّه:** الجزءُ التجاريُّ يبقى عاملًا؛ والجزءُ الخارجُ يُغلَقُ بأضيقِ وسيلةٍ صادقةٍ: متغيّراتُ بيئةٍ تُعيدُ فتحَه تُرفَضُ عندَ الإقلاعِ (`env_refusals`)، فتعودُ المنافذُ القائمةُ إلى سلوكِها «غيرُ مُهيَّأٍ ⇒ رفضٌ» المكتوبِ أصلًا.
 - **D4 — لا تجاوزَ بالبيئة:** إعادةُ التفعيلِ قرارٌ معماريٌّ مقبولٌ يُعيدُ الملكيّةَ إلى MARKET ثمّ تغييرُ الحالةِ في السجلِّ بمراجعةٍ — لا علَمٌ يُضبَطُ على مضيفٍ واحد. والاختبارُ يُثبِتُ أنّ البوّابةَ لا تقرأُ متغيّرًا سوى المرفوضة.
 - **D5 — الحفظُ محروسٌ:** اختباراتُ `packages/ownership` تُسقِطُ أيَّ تغييرٍ يحذفُ جدولًا مُسجَّلًا من عقدِ مخطَّطِه، أو ترحيلًا من سجلِّه، أو شفرةَ مكوّنٍ مجمَّد، أو يُضيفُ مكوّنًا غيرَ مصنَّف، أو يجعلُ حزمةً نشطةً تعتمدُ على مجمَّدة، أو خدمةً نشطةً تقرأُ عنوانَ خدمةٍ لـMOVE.

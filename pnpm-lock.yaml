@@ -133,6 +133,9 @@ importers:
 
   apps/driver-mini-app:
     dependencies:
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       i18next:
         specifier: ^23.15.2
         version: 23.16.8
@@ -194,6 +197,9 @@ importers:
       '@wasla/customers-service':
         specifier: workspace:*
         version: link:../../services/customers
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/service-auth':
         specifier: workspace:*
         version: link:../../packages/service-auth
@@ -231,6 +237,9 @@ importers:
       '@wasla/drivers-service':
         specifier: workspace:*
         version: link:../../services/drivers
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/service-auth':
         specifier: workspace:*
         version: link:../../packages/service-auth
@@ -1227,6 +1236,9 @@ importers:
       '@wasla/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1316,6 +1328,9 @@ importers:
       '@wasla/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1414,6 +1429,9 @@ importers:
       '@wasla/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1466,6 +1484,9 @@ importers:
       '@wasla/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1515,6 +1536,9 @@ importers:
       '@wasla/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1567,6 +1591,9 @@ importers:
       '@wasla/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1659,6 +1686,9 @@ importers:
       '@wasla/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1708,6 +1738,9 @@ importers:
       '@wasla/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1776,6 +1809,9 @@ importers:
       '@wasla/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1862,6 +1898,9 @@ importers:
       '@wasla/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1957,6 +1996,9 @@ importers:
       '@wasla/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience
@@ -1997,6 +2039,9 @@ importers:
       '@wasla/contracts-support':
         specifier: workspace:*
         version: link:../../packages/contracts/support
+      '@wasla/ownership':
+        specifier: workspace:*
+        version: link:../../packages/ownership
       '@wasla/resilience':
         specifier: workspace:*
         version: link:../../packages/resilience

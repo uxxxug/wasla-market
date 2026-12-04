@@ -11,5 +11,15 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "vitest": "^4.1.12"
-  }
+  },
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./gate": "./gate.mjs"
+  },
+  "files": [
+    "gate.mjs",
+    "component-ownership.json",
+    "src"
+  ]
 }

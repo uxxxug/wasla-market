@@ -10,12 +10,16 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { loadRegister, REPO_ROOT, type Component } from "../index.js";
+import { loadRegister, PACKAGE_DIR, type Component } from "../index.js";
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 
 const register = loadRegister();
-const GATE = join(REPO_ROOT, "scripts", "ownership", "gate.mjs");
+const GATE = join(PACKAGE_DIR, "gate.mjs");
+const GATE_SPECIFIER = "@wasla/ownership/gate";
 const GATED_SCRIPTS = ["start", "dev", "preview", "db:migrate", "db:push", "sweep:idempotency"] as const;
 
 function manifest(dir: string): { name?: string; scripts?: Record<string, string>; dependencies?: Record<string, string> } | null {
@@ -77,12 +81,19 @@ describe("ownership register — classification", () => {
 });
 
 describe("ownership register — the freeze is wired", () => {
+  it("never describes a partially-frozen component as refused at start (its Market part runs)", () => {
+    for (const c of register.components.filter((x: { status: string }) => x.status === "partially-frozen")) {
+      expect(c.freeze?.runtime, c.id).toMatch(/^starts/);
+    }
+  });
+
   it("routes every runnable script of a frozen package through the gate", () => {
     for (const c of frozen.filter((x) => x.package)) {
       const scripts = manifest(c.path)?.scripts ?? {};
       for (const name of GATED_SCRIPTS) {
         if (scripts[name] === undefined) continue;
-        expect(scripts[name], `${c.package} ${name}`).toMatch(/scripts\/ownership\/gate\.mjs/);
+        expect(scripts[name], `${c.package} ${name}`).toMatch(/--import @wasla\/ownership\/gate\b/);
+        expect(manifest(c.path)?.dependencies?.["@wasla/ownership"], `${c.package} depends on @wasla/ownership`).toBe("workspace:*");
       }
     }
   });
@@ -92,7 +103,7 @@ describe("ownership register — the freeze is wired", () => {
       const c = register.components.find((x) => x.package === pkg) as Component;
       const scripts = manifest(c.path)?.scripts ?? {};
       for (const name of ["start", "dev"]) {
-        if (scripts[name] !== undefined) expect(scripts[name], `${pkg} ${name}`).toMatch(/ownership\/gate\.mjs/);
+        if (scripts[name] !== undefined) expect(scripts[name], `${pkg} ${name}`).toMatch(/--import @wasla\/ownership\/gate\b/);
       }
     }
   });
@@ -106,7 +117,7 @@ describe("ownership register — the freeze is wired", () => {
   });
 
   it("refuses the frozen preload exactly as production runs it (node --import gate --import tsx …)", () => {
-    const out = spawnSync(process.execPath, ["--import", GATE, "-e", "console.log('listener would start')"], {
+    const out = spawnSync(process.execPath, ["--import", GATE_SPECIFIER, "-e", "console.log('listener would start')"], {
       cwd: join(REPO_ROOT, "services/drivers"),
       encoding: "utf8",
     });
