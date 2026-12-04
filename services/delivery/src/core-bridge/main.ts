@@ -18,6 +18,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
 import pg from "pg";
+import { readIntEnv } from "@wasla/config";
 import { CoreWebhookReceiver, coreClientFromEnv, coreWebhookSecretFromEnv } from "@wasla/core-client";
 
 import { CoreFulfillmentRelay } from "./relay.js";
@@ -77,11 +78,12 @@ export async function startCoreBridge(env: NodeJS.ProcessEnv = process.env): Pro
     return send(res, 404, { error: "not_found" });
   }
 
-  const port = Number(env.CORE_BRIDGE_PORT ?? 8095);
+  // 0 = ephemeral port (tests); otherwise a valid TCP port.
+  const port = readIntEnv(env, "CORE_BRIDGE_PORT", { min: 0, max: 65535, fallback: 8095 });
   await new Promise<void>((resolve) => server.listen(port, "0.0.0.0", resolve));
   const boundPort = (server.address() as { port: number }).port;
 
-  const interval = Number(env.WASLA_CORE_RELAY_INTERVAL_MS ?? 2000);
+  const interval = readIntEnv(env, "WASLA_CORE_RELAY_INTERVAL_MS", { min: 100, max: 600_000, fallback: 2000 });
   let stopped = false;
   let running: Promise<void> | null = null;
   const timer = setInterval(() => {
