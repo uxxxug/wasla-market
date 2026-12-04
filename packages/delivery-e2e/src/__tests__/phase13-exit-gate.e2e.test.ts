@@ -291,12 +291,12 @@ describe.skipIf(!PG_ENABLED)("بوّابةُ خروج Phase 13 · السوقُ �
 
     const rows = await deliveryOutbox(gate.pool);
 
-    // أربعةُ أحداثٍ: الطلبُ + المهمّةُ + حجزُ المخزونِ (المراجعةُ 10/N) ثمّ محورُ الدفعِ،
-    // ثمّ محورُ التنفيذِ. والترتيبُ مقروءٌ لا مُفترَضٌ: الإيداعُ يكتبُ حدثَ الطلبِ وحدثَ
-    // المهمّةِ في معاملةٍ واحدةٍ، ثمَّ يُعقِبُهُ حجزُ المخزونِ، فالمرآةُ، فالتأكيدُ.
+    // أربعةُ أحداثٍ: الطلبُ + حجزُ المخزونِ (المراجعةُ 10/N) ثمّ محورُ الدفعِ، ثمّ محورُ
+    // التنفيذِ. والترتيبُ مقروءٌ لا مُفترَضٌ: الإيداعُ يكتبُ حدثَ الطلبِ، ثمَّ يُعقِبُهُ حجزُ
+    // المخزونِ، فالمرآةُ، فالتأكيدُ. ولا `delivery.task_created` بعدَ ADR-077 (CLM-0704):
+    // التنفيذُ الميدانيُّ يُطلَبُ من WASLA CORE لا تُنشَأُ مهمّتُهُ هنا.
     expect(rows.map((row) => row.event.event_type)).toEqual([
       "store_order.created",
-      "delivery.task_created",
       "store_order.inventory_reserved",
       "store_order.payment_state_changed",
       "store_order.fulfillment_state_changed",

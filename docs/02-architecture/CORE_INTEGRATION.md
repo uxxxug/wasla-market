@@ -48,7 +48,13 @@ Market: CoreWebhookReceiver ─► inbox (dedupe بـevent_id في معاملة�
 
 - الحمولةُ الصادرة: `{order_id, organization_id, requested_service, payment_authorization_id?}` — لا بياناتِ سائقٍ ولا مركبةٍ ولا رحلة.
 - الواردُ يحملُ `order_reference` (= `order_id` الخاصّ بـMarket) و`fulfillment_id` و`job_reference` — مراجعُ مُعتِمة. Market يحفظُ المرجعَ فقط.
-- **الحالةُ الآن:** المنفذُ (`CoreEventSink`، `CoreWebhookReceiver`، بانيا الأحداث) مُنفَّذٌ ومُختبَرٌ ضدّ Core حقيقيّ. **ربطُ `services/delivery` به هو `M8-03`** — وضعُ الطلبِ ما زالَ يكتبُ `delivery_tasks` في المعاملةِ نفسِها (موثَّقٌ في سجلِّ الملكيّة).
+- **الحالةُ الآن (CLM-0704 · ADR-077):** `services/delivery` مربوطٌ بـCORE عبرَ `src/core-bridge/`:
+  - تأكيدُ الطلبِ التجاريِّ يكتبُ صفًّا في `delivery_core_fulfillment_requests` داخلَ معاملةِ التأكيدِ نفسِها (outbox)، ومعرّفُ الحدثِ ثابتٌ فيه.
+  - المُرحِّلُ (`pnpm --filter @wasla/delivery-service core-bridge`) يُرسلُ `market.order.created.v1` إلى `POST /v1/events` بمفتاحِ تكرارٍ هو معرّفُ الحدث: `FOR UPDATE SKIP LOCKED` · تراجعٌ أُسّيّ · 4xx (عدا 408/429) ⇒ رسالةٌ ميّتة · حدٌّ أقصى 12 محاولة · `replayDeadLetters` لإعادة التشغيل.
+  - المستقبِلُ `POST /core/events` يتحقّقُ من توقيعِ `x-wasla-signature` (HMAC-SHA256) ويُسجِّلُ `x-wasla-event-id` في `delivery_core_inbox` قبلَ المعالجة (مرّةً واحدةً فعليًّا)، ويُطبِّقُ `core.fulfillment.*` بترتيبٍ رُتبيٍّ لا يرجعُ للخلف، ولا يخزّنُ مرجعَ المهمّةِ أو بياناتِ السائق.
+  - `/health` · `/ready` (يفحصُ القاعدة) · `/metrics-lite`.
+- **المتغيّرات:** `WASLA_CORE_URL` · `WASLA_CORE_SERVICE_TOKEN` · `WASLA_CORE_WEBHOOK_SECRET` · `WASLA_CORE_ORGANIZATION_ID` (إلزاميٌّ في الإنتاج) · `WASLA_CORE_REQUESTED_SERVICE` (افتراضيًّا `delivery`) · `CORE_BRIDGE_PORT` · `WASLA_CORE_RELAY_INTERVAL_MS`. لا قيمةَ سرّيّةَ في المستودع.
+- **لم يُنجَز بعد:** حالةُ الطلبِ التجاريِّ (`fulfillment_state`) لا تتحرّكُ بعدُ بأحداثِ CORE — تُسجَّلُ حالةُ التنفيذِ في جدولِ الجسرِ فقط (M8-04).
 
 ## 5. استقبالُ أحداثِ Core (`CoreWebhookReceiver`)
 
