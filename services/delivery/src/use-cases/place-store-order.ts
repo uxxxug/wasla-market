@@ -55,7 +55,7 @@ import type { StoreSlug, WaslaPublicId } from "@wasla/contracts-delivery";
 
 import { DeliveryError } from "../domain/errors.js";
 import { buildReservationCommand } from "../domain/inventory-reservation.js";
-import { storeOrderCreatedEvent, deliveryTaskCreatedEvent, storeOrderInventoryReservedEvent, type EventContext } from "../domain/events.js";
+import { storeOrderCreatedEvent, storeOrderInventoryReservedEvent, type EventContext } from "../domain/events.js";
 import { buildStoreOrderPlacement } from "../domain/store-order-placement.js";
 import type { PlaceOrderInput } from "../domain/validation.js";
 import type { StoreOrder } from "../domain/model.js";
@@ -118,7 +118,10 @@ export async function placeStoreOrder(
   const snapshots = await deps.catalogPort.getProductSnapshots(store.storeId, productIds);
 
   const publicId = await deps.writePort.nextOrderPublicId();
-  const { order, task } = buildStoreOrderPlacement(input, snapshots, {
+  // The domain still builds the legacy courier task; it is NOT persisted (frozen,
+  // CLM-0704 · ADR-077): field execution is requested from WASLA CORE at
+  // confirmation and executed by WASLA MOVE. Market keeps only the reference.
+  const { order } = buildStoreOrderPlacement(input, snapshots, {
     orderId: deps.newUuid(),
     taskId: deps.newUuid(),
     publicId,
@@ -127,17 +130,15 @@ export async function placeStoreOrder(
 
   const occurredAt = deps.now();
   const orderContext: EventContext = { eventId: deps.newUuid(), occurredAt, traceId };
-  const taskContext: EventContext = { eventId: deps.newUuid(), occurredAt, traceId };
 
   const write: PlacementWrite = {
     order,
-    task,
+    task: null,
     events: [
       storeOrderCreatedEvent(order, orderContext, {
         actor_type: "customer",
         actor_ref: order.customerRef,
       }),
-      deliveryTaskCreatedEvent(task, order.publicId, taskContext),
     ],
     traceId,
     idempotency,

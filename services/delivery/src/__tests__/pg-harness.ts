@@ -79,6 +79,10 @@ export const DELIVERY_TABLES = [
   // مقصودٌ: الرايةُ سجلٌّ يبقى بعدَ الطلبِ). ولولا ذكرُها لَتَسرَّبَ صفٌّ من
   // اختبارٍ إلى اختبارٍ، وأوّلُ عدٍّ يفشلُ يُقرأُ عيباً في الكشفِ لا في التنظيفِ.
   "delivery_inventory_conflicts",
+  // CLM-0704 (ADR-077): the Core bridge. The request ledger cascades from
+  // store_orders; the inbox has no FK (it outlives orders) — both named.
+  "delivery_core_fulfillment_requests",
+  "delivery_core_inbox",
 ] as const;
 
 export interface PgFixture {

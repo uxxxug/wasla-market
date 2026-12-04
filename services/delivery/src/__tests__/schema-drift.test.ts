@@ -46,6 +46,8 @@ import { getTableConfig } from "drizzle-orm/pg-core";
 import { SCHEMA_CONTRACT_PATH } from "../db/migrate.js";
 import {
   NOT_MIRRORED_TABLES,
+  deliveryCoreFulfillmentRequests,
+  deliveryCoreInbox,
   deliveryIdempotencyKeys,
   deliveryInventoryConflicts,
   deliveryInventoryObservations,
@@ -79,6 +81,8 @@ const MIRRORED = [
   deliveryIdempotencyKeys,
   deliveryInventoryReservations,
   deliveryInventoryConflicts,
+  deliveryCoreFulfillmentRequests,
+  deliveryCoreInbox,
 ];
 
 const NAMEDATALEN = 64;
@@ -298,14 +302,16 @@ function mirrorConstraintNames(table: (typeof MIRRORED)[number]): ReadonlyArray<
 }
 
 describe("حارسُ الانحرافِ يقرأُ العقدَ فعلاً", () => {
-  it("العقدُ مقروءٌ وفيهِ أربعةَ عشرَ جدولاً ومتتالٌ واحدٌ", () => {
+  it("العقدُ مقروءٌ وفيهِ ستّةَ عشرَ جدولاً ومتتالٌ واحدٌ", () => {
     expect(DDL).toContain("CREATE TABLE IF NOT EXISTS store_orders");
-    expect([...DDL.matchAll(/CREATE TABLE IF NOT EXISTS/gu)]).toHaveLength(14);
+    expect([...DDL.matchAll(/CREATE TABLE IF NOT EXISTS/gu)]).toHaveLength(16);
     expect(DDL).toContain("CREATE SEQUENCE IF NOT EXISTS store_order_public_id_seq");
   });
 
-  it("والمرآةُ أربعةَ عشرَ جدولاً بأسمائِها", () => {
+  it("والمرآةُ ستّةَ عشرَ جدولاً بأسمائِها", () => {
     expect(MIRRORED.map((table) => getTableConfig(table).name).sort()).toEqual([
+      "delivery_core_fulfillment_requests",
+      "delivery_core_inbox",
       "delivery_idempotency_keys",
       "delivery_inventory_conflicts",
       "delivery_inventory_observations",

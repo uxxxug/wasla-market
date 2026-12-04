@@ -218,6 +218,7 @@ describe.skipIf(!PG_ENABLED)("مرآةُ الدفعِ والتأكيدُ — Pos
       fromFulfillmentState: "placed",
       events: [],
       traceId: null,
+      coreFulfillment: null,
     });
     await expect(writeResult).rejects.toMatchObject({ code: "DELIVERY_PAYMENT_NOT_AUTHORIZED" });
 

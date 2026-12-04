@@ -75,6 +75,7 @@ import type { DependencyObservationPort } from "../domain/dependency-probe.js";
 import type { InventoryReservationPort, StoreOrderCatalogPort } from "../ports.js";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
 import { attachDatabaseHealth, guardPgPool, withPgPoolDefaults } from "@wasla/resilience";
+import { coreFulfillmentFromEnv } from "../core-bridge/config.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const PORT = readPortEnv(process.env, "PORT", 8097);
@@ -238,7 +239,13 @@ async function main(): Promise<void> {
   // Production default is `off` — no assertion verification, behavior unchanged.
   const userAssertion = userAssertionConfigFromEnv(process.env);
 
+  // CLM-0704 (ADR-077): field execution is requested from WASLA CORE. Production
+  // refuses to start without the Core tenant — a confirmation that silently
+  // requests nothing would strand paid orders.
+  const coreFulfillment = coreFulfillmentFromEnv(process.env);
+
   const { fastify, close } = buildDeliveryHttpApp({
+    ...(coreFulfillment === undefined ? {} : { coreFulfillment }),
     serviceIdentity: {
       keys: keyRegistryFromEnv(process.env),
       replayGuard: createServiceTokenReplayGuardFromEnv(process.env),
@@ -274,7 +281,7 @@ async function main(): Promise<void> {
     await fastify.listen({ port: PORT, host: "0.0.0.0" });
     // يُطبَعُ عندَ الإقلاعِ لأنَّ «أيُّ تركيبٍ يعملُ الآنَ؟» أوّلُ سؤالٍ في أيِّ
     // حادثةٍ، وقراءتُهُ من السجلِّ أسرعُ من استنتاجِهِ من سلوكِ المسارات.
-    console.log(`delivery service listening on :${PORT} · inbound service identity: enforced (audience=delivery) · marketplace catalog: ${catalog.label} · reservation: ${reservation.label} · readiness probe: ${observation.label} · idempotency key ttl: ${idempotencyTtlSeconds}s · inventory conflict reads: wired · relay dead-letter metric: wired · relay dead-letter requeue: wired · relay dead-letter acknowledgement: wired`);
+    console.log(`delivery service listening on :${PORT} · inbound service identity: enforced (audience=delivery) · marketplace catalog: ${catalog.label} · reservation: ${reservation.label} · readiness probe: ${observation.label} · idempotency key ttl: ${idempotencyTtlSeconds}s · inventory conflict reads: wired · relay dead-letter metric: wired · relay dead-letter requeue: wired · relay dead-letter acknowledgement: wired · core fulfillment: ${coreFulfillment ? `requested via WASLA CORE (org ${coreFulfillment.organizationId})` : "not configured (non-production)"}`);
   } catch (err) {
     console.error("delivery service failed to start", err);
     await close();

@@ -93,12 +93,13 @@ describe.skipIf(!PG_ENABLED)("delivery idempotency + readiness — PostgreSQL", 
 
     const orders = await pool.query(`SELECT count(*)::int AS n FROM store_orders`);
     expect(orders.rows[0].n).toBe(1);
-    // Three outbox rows: store_order.created, delivery.task_created, and
-    // store_order.inventory_reserved (the reservation mirror appends one).
+    // Two outbox rows: store_order.created and store_order.inventory_reserved
+    // (the reservation mirror appends one). No delivery.task_created: the
+    // courier task is frozen (CLM-0704 · ADR-077).
     // Nothing was emitted twice — a duplicated outbox row is a duplicated
     // downstream side effect.
     const outbox = await pool.query(`SELECT count(*)::int AS n FROM delivery_outbox`);
-    expect(outbox.rows[0].n).toBe(3);
+    expect(outbox.rows[0].n).toBe(2);
 
     await app.close();
   });

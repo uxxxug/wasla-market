@@ -269,11 +269,15 @@ export class StoreOrderStore
         [order.orderId, order.fulfillmentState, order.customerRef, write.traceId],
       );
 
-      await client.query(
-        `INSERT INTO delivery_tasks (task_id, order_id, state, version)
-         VALUES ($1,$2,$3,1)`,
-        [task.taskId, task.orderId, task.state],
-      );
+      // Frozen (CLM-0704 · ADR-077): new orders carry no courier task — the
+      // write stays only for a reactivation decision that sets `task`.
+      if (task !== null) {
+        await client.query(
+          `INSERT INTO delivery_tasks (task_id, order_id, state, version)
+           VALUES ($1,$2,$3,1)`,
+          [task.taskId, task.orderId, task.state],
+        );
+      }
 
       await appendOutbox(client, write.events, write.traceId);
       await storeIdempotencyKey(
@@ -392,6 +396,24 @@ export class StoreOrderStore
          ) VALUES ($1,'fulfillment',$2,'confirmed','PAYMENT_AUTHORIZED','system',NULL,$3)`,
         [write.orderId, write.fromFulfillmentState, write.traceId],
       );
+
+      // CLM-0704 (ADR-077): the field-execution request rides the same
+      // transaction — confirmed ⇔ requested, never one without the other.
+      if (write.coreFulfillment !== null) {
+        await client.query(
+          `INSERT INTO delivery_core_fulfillment_requests (
+             order_id, event_id, organization_id, requested_service, correlation_id
+           ) VALUES ($1,$2,$3,$4,$5)
+           ON CONFLICT (order_id) DO NOTHING`,
+          [
+            write.orderId,
+            write.coreFulfillment.eventId,
+            write.coreFulfillment.organizationId,
+            write.coreFulfillment.requestedService,
+            write.coreFulfillment.correlationId,
+          ],
+        );
+      }
 
       await appendOutbox(client, write.events, write.traceId);
       const order = await readOrderAfterWrite(client, write.orderId);

@@ -428,7 +428,20 @@ describe.skipIf(!PG_ENABLED)("برهانُ الترقيةِ على قاعدةٍ 
   });
 
   it("الترجعُ طريقُ خروجٍ لا مِحرقةُ بياناتٍ: الصفوفُ تنجو بعدَ التراجعِ خطوةً", async () => {
-    const last = upgrades[upgrades.length - 1];
+    // CLM-0704 (ADR-077): the newest step is the additive Core bridge. Rolling it back
+    // drops only its own two tables; every seeded row survives. Then 0006 as before.
+    const bridge = upgrades.find((m) => m.tag === "0007_core_fulfillment_bridge");
+    expect(bridge).toBeDefined();
+    await applySqlFile(db, bridge!.down);
+    const bridgeTables = await db.query(
+      `SELECT table_name FROM information_schema.tables
+        WHERE table_name IN ('delivery_core_fulfillment_requests','delivery_core_inbox')`,
+    );
+    expect(bridgeTables.rowCount).toBe(0);
+    const ordersAfterBridge = await db.query(`SELECT count(*)::int AS n FROM delivery_outbox`);
+    expect(ordersAfterBridge.rows[0].n).toBe(2);
+
+    const last = upgrades.find((m) => m.tag === "0006_relay_commit_sequence")!;
     await applySqlFile(db, last.down);
 
     const keys = await db.query(
@@ -460,6 +473,12 @@ describe.skipIf(!PG_ENABLED)("برهانُ الترقيةِ على قاعدةٍ 
 
     // وإعادةُ التطبيقِ بعدَ التراجعِ تمرُّ أيضاً على القاعدةِ المأهولةِ.
     await applySqlFile(db, last.up);
+    await applySqlFile(db, bridge!.up);
+    const restored = await db.query(
+      `SELECT count(*)::int AS n FROM information_schema.tables
+        WHERE table_name IN ('delivery_core_fulfillment_requests','delivery_core_inbox')`,
+    );
+    expect(restored.rows[0].n).toBe(2);
     const after = await db.query("SELECT count(*)::int AS n FROM delivery_idempotency_keys");
     expect(after.rows[0].n).toBe(1);
   });

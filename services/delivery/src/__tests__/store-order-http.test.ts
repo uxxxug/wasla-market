@@ -309,12 +309,14 @@ describe("delivery HTTP — placement", () => {
     expect(body.public_id).toMatch(/^WS-[0-9]{10}$/);
     // The response NEVER carries the internal marketplace store uuid (§2.6).
     expect(body).not.toHaveProperty("store_id");
-    // Both events were built in the domain and handed to the store together.
+    // The events were built in the domain and handed to the store. No
+    // `delivery.task_created`: the courier task is frozen (CLM-0704 · ADR-077) —
+    // field execution is requested from WASLA CORE at confirmation.
     expect(store.outbox.map((e) => e.event_type)).toEqual([
       "store_order.created",
-      "delivery.task_created",
       "store_order.inventory_reserved",
     ]);
+    expect(store.tasks.size).toBe(0);
     await app.close();
   });
 

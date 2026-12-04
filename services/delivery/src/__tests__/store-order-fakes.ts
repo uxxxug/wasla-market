@@ -21,6 +21,7 @@ import type { DeliveryDomainEvent } from "../domain/events.js";
 import type { DeliveryTask, StoreOrder } from "../domain/model.js";
 import { toStoreOrderResponse } from "../http/mappers.js";
 import type {
+  CoreFulfillmentRequest,
   CancelOrderOutcome,
   CancellationWrite,
   ConfirmOrderOutcome,
@@ -58,6 +59,8 @@ export class FakeStoreOrderStore implements StoreOrderReadPort, StoreOrderWriteP
   readonly outbox: DeliveryDomainEvent[] = [];
   readonly idempotencyKeys = new Map<string, StoredIdempotentResponse>();
   private sequence = 5_000_000_001;
+  /** CLM-0704: pending Core fulfillment requests by order id (mirrors the table). */
+  readonly coreRequests = new Map<string, CoreFulfillmentRequest>();
 
   seed(order: StoreOrder, task?: DeliveryTask): void {
     this.orders.set(order.publicId, order);
@@ -84,7 +87,7 @@ export class FakeStoreOrderStore implements StoreOrderReadPort, StoreOrderWriteP
     const replay = this.resolveKey(write.idempotency);
     if (replay !== null) return replay;
     this.orders.set(write.order.publicId, write.order);
-    this.tasks.set(write.order.publicId, write.task);
+    if (write.task !== null) this.tasks.set(write.order.publicId, write.task);
     this.outbox.push(...write.events);
     this.rememberKey(write.idempotency, write.order);
     return { kind: "applied" };
@@ -181,6 +184,9 @@ export class FakeStoreOrderStore implements StoreOrderReadPort, StoreOrderWriteP
       version: entry.version + 1,
     };
     this.orders.set(confirmed.publicId, confirmed);
+    if (write.coreFulfillment !== null && !this.coreRequests.has(write.orderId)) {
+      this.coreRequests.set(write.orderId, write.coreFulfillment);
+    }
     this.outbox.push(...write.events);
     this.rememberKey(write.idempotency, confirmed);
     return { kind: "applied", order: confirmed };

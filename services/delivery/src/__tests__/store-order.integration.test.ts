@@ -75,6 +75,14 @@ describe.skipIf(!PG_ENABLED)("store-order store — PostgreSQL", () => {
     now: () => NOW,
   });
 
+  /** Seed a pre-freeze courier task (history that the freeze preserves). */
+  async function seedLegacyTask(orderId: string, state: string): Promise<void> {
+    await pool.query(
+      `INSERT INTO delivery_tasks (task_id, order_id, state, version) VALUES (gen_random_uuid(), $1, $2, 1)`,
+      [orderId, state],
+    );
+  }
+
   const placement = {
     customer_ref: CUSTOMER_REF,
     store_slug: STORE_SLUG,
@@ -123,25 +131,29 @@ describe.skipIf(!PG_ENABLED)("store-order store — PostgreSQL", () => {
       { from_state: "draft", to_state: "placed", reason_code: "CART_CONFIRMED", actor_type: "customer" },
     ]);
 
+    // Frozen (CLM-0704 · ADR-077): no courier task for a new order — field
+    // execution is requested from WASLA CORE at confirmation.
     const task = await pool.query(`SELECT state FROM delivery_tasks WHERE order_id = $1`, [order.orderId]);
-    expect(task.rows[0].state).toBe("pending_eligibility");
+    expect(task.rowCount).toBe(0);
 
     const outbox = await pool.query(
       `SELECT event_type, aggregate_type, trace_id FROM delivery_outbox ORDER BY outbox_id`,
     );
     expect(outbox.rows.map((r) => r.event_type)).toEqual([
       "store_order.created",
-      "delivery.task_created",
       "store_order.inventory_reserved",
     ]);
     expect(outbox.rows.every((r) => r.trace_id === "trace-1")).toBe(true);
   });
 
-  it("reads back an order and its task by public id", async () => {
+  it("reads back an order by public id — and no task for a new order (frozen)", async () => {
     const placed = await applyPlacement(deps(), placement, null);
     const read = await store.getOrderByPublicId(placed.publicId);
     expect(read?.totalMinorUnits).toBe(3250);
     expect(read?.items).toHaveLength(2);
+    expect(await store.getTaskByOrderPublicId(placed.publicId)).toBeNull();
+    // A legacy order that already has a task still reads it (preserved for audit).
+    await seedLegacyTask(placed.orderId, "pending_eligibility");
     const task = await store.getTaskByOrderPublicId(placed.publicId);
     expect(task?.state).toBe("pending_eligibility");
     expect(await store.getOrderByPublicId("WS-0009999999")).toBeNull();
@@ -170,23 +182,22 @@ describe.skipIf(!PG_ENABLED)("store-order store — PostgreSQL", () => {
     expect(ledger.rows.map((r) => r.to_state)).toEqual(["placed", "cancelled"]);
     expect(ledger.rows[1].reason_code).toBe("CUSTOMER_CHANGED_MIND");
 
-    // The task keeps `pending_eligibility`: §3.3 publishes no edge from it and
-    // the adapter invents none (declared in ADR-026 §4.9-1).
+    // No task exists for a new order (frozen, CLM-0704), so none is touched.
     const task = await pool.query(`SELECT state FROM delivery_tasks WHERE order_id = $1`, [placed.orderId]);
-    expect(task.rows[0].state).toBe("pending_eligibility");
+    expect(task.rowCount).toBe(0);
 
     const outbox = await pool.query(`SELECT event_type FROM delivery_outbox ORDER BY outbox_id`);
     expect(outbox.rows.map((r) => r.event_type)).toEqual([
       "store_order.created",
-      "delivery.task_created",
       "store_order.inventory_reserved",
       "store_order.fulfillment_state_changed",
     ]);
   });
 
-  it("cancels the task too, with its own ledger row, when §3.3 has the edge", async () => {
+  it("a LEGACY order's task is still cancelled, with its own ledger row, when §3.3 has the edge", async () => {
     const placed = await applyPlacement(deps(), placement, null);
-    await pool.query(`UPDATE delivery_tasks SET state = 'eligible' WHERE order_id = $1`, [placed.orderId]);
+    // Pre-freeze history: an order placed before CLM-0704 carries a task.
+    await seedLegacyTask(placed.orderId, "eligible");
 
     await applyCancellation(deps(), placed.publicId, "DELIVERY_NOT_FEASIBLE", null);
 
@@ -304,12 +315,13 @@ describe.skipIf(!PG_ENABLED)("store-order store — PostgreSQL", () => {
     expect(read.statusCode).toBe(200);
     expect(read.json().total_minor_units).toBe(3250);
 
+    // Frozen (CLM-0704 · ADR-077): a new order has no courier task — the
+    // preserved read route answers 404, it does not invent one.
     const task = await app.fastify.inject({
       method: "GET",
       url: `/store-orders/${publicId}/delivery-task`,
     });
-    expect(task.statusCode).toBe(200);
-    expect(task.json().state).toBe("pending_eligibility");
+    expect(task.statusCode).toBe(404);
 
     const cancelled = await app.fastify.inject({
       method: "POST",

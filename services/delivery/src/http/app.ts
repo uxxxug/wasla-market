@@ -239,6 +239,11 @@ export interface DeliveryHttpDeps {
     readonly publicKeys: UserAssertionPublicKeys;
     readonly skewSeconds?: number;
   };
+  /**
+   * CLM-0704 (ADR-077): the WASLA CORE tenant + service for field-execution
+   * requests. Set → every confirmation enqueues `market.order.created` v1.
+   */
+  readonly coreFulfillment?: { readonly organizationId: string; readonly requestedService: string };
   /** Injected for determinism in tests; defaults to the real clock/uuid. */
   readonly newUuid?: () => string;
   readonly now?: () => string;
@@ -835,7 +840,13 @@ export function buildDeliveryHttpApp(deps: DeliveryHttpDeps): DeliveryHttpApp {
       buildResponseBody: (written) => toStoreOrderResponse(written),
     };
     const result = await confirmStoreOrder(
-      { readPort: deps.readPort, writePort: deps.writePort, newUuid, now },
+      {
+        readPort: deps.readPort,
+        writePort: deps.writePort,
+        newUuid,
+        now,
+        ...(deps.coreFulfillment === undefined ? {} : { coreFulfillment: deps.coreFulfillment }),
+      },
       publicId,
       traceId,
       idempotency,
