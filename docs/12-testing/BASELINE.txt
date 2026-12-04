@@ -1,26 +1,26 @@
 أساسُ البيئةِ والاختبارات — WASLA
 الصيغةُ: wasla.baseline/v1
-التاريخ (UTC): 2026-12-04T13:56:57Z
-الالتزام: c50f5a77e26ba0ed390df847c7232b29d2783354  الفرع: core-integration/clm-0702-ownership-freeze  شجرةٌ نظيفةٌ
+التاريخ (UTC): 2026-12-04T14:34:28Z
+الالتزام: ec0fdc2be38eaf27f21c617f0616c77ef8d71bae  الفرع: core-integration/clm-0703-core-client  شجرةٌ نظيفةٌ
 البيئة: node v20.20.2 · pnpm 9.15.9 · Linux/x86_64 · python 3.14.8
-القفل: pnpm-lock.yaml · 5113 سطراً · sha256 33e5efc847c73986…
+القفل: pnpm-lock.yaml · 5126 سطراً · sha256 d9b844b0efe1c9c9…
 
 العدَّاداتُ الساكنةُ (مُبصَّمةٌ):
-  packages                   75
-  packages_with_typecheck    71
-  packages_with_test         75
-  test_files_tracked         589
+  packages                   76
+  packages_with_typecheck    72
+  packages_with_test         76
+  test_files_tracked         593
   ci_jobs                    13
   ci_allow_failure           0
   governance_checks          29
-  risks_not_closed           27
+  risks_not_closed           28
 
-العدَّاداتُ الحركيّةُ (مقيسةٌ من docs/12-testing/ci-evidence/2026-12-04T135539Z-clm-0702-ownership-freeze/raw/verify.log):
-  tests_passed               6328
-  test_files_executed        446
-  governance_suite_cases     825
-  governance_suite_failed    2
+العدَّاداتُ الحركيّةُ (مقيسةٌ من docs/12-testing/ci-evidence/2026-12-04T140600Z-clm-0703-core-client/raw/verify.log):
+  tests_passed               6354
+  test_files_executed        449
+  governance_suite_cases     818
+  governance_suite_failed    9
   verify_overall             failed
 
-البصمة: sha256:88aad1fb5a6fe5c732fa881cd5b240b69a00c3a0a55d894ff47b8defa08474f4
+البصمة: sha256:330c3fc4b25b22784b1a12172a299929bf5cc87c1623308991f9c6b0e4a00147
 المرجع: docs/12-testing/BASELINE_FORMAT.md
