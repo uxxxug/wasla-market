@@ -1,3 +1,14 @@
+# 2026-12-04 — CLM-0705 — M8-04: اختبارٌ عابرٌ للأنظمة MARKET ⇄ CORE ⇄ MOVE على قواعدَ منفصلة
+
+- **Work Item(s):** M8-04 (اختباراتُ التكاملِ العابرةُ للأنظمة)
+- **Status:** In Progress (المصفوفةُ فيها ◐ و✗ مسمّاة؛ هذا الدمجُ يحرّرُ الاختبارَ والمصفوفة).
+- **Kind:** test + docs — لا شفرةَ إنتاجيّة؛ لا حذف.
+- **Risk(s):** RISK-0073 → open · RISK-0074 → open — السيناريو 8 والسيناريو 19 ينتظرانِ قرارَ ربطِ الهويّة، والسيناريو 12 لا يُحرِّكُ حالةَ الطلبِ التجاريّ.
+- **(1) ما قِيسَ:** السيناريوهاتُ الـ22 في التكليفِ مقابلَ ما يعملُ فعلًا: `packages/core-client` (13 أمامَ CORE حقيقيّ) و`core-bridge` (8) والمسارُ الكاملُ بلا اختبارٍ قبلَ هذه الدفعة.
+- **(2) ما نُفِّذ:** `services/delivery/src/__tests__/core-cross-system.integration.test.ts` (CORE حقيقيٌّ بواجهتِه ومعالجِ أحداثِه على قاعدتِه، الجسرُ الحقيقيُّ على قاعدةِ MARKET، محاكي MOVE لا يعرفُ إلّا CORE؛ يُتخطّى بلا `WASLA_CORE_E2E_*`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` (الوصفةُ والمصفوفة) · رابطُها في `docs/02-architecture/CORE_INTEGRATION.md` · `packages/config/env-registry.json` (`WASLA_CORE_E2E_*` نطاقُ test) و`.env.example` و`packages/config/src/registry.generated.ts` · `infra/secrets/secret-inventory.json` (رموزُ الاختبارِ وأسرارُه BLOCKED بلا قيمة).
+- **Evidence:** 6/6 ثلاثَ مرّاتٍ محلّيًّا أمامَ `uxxxug/wasla-core@73f14672` · [الدليل](docs/12-testing/ci-evidence/2026-12-04T170000Z-clm-0705-cross-system/README.md).
+- **Deployment:** none.
+
 # 2026-12-04 — CLM-0704 — M8-03: طلبُ المتجرِ يُنفَّذُ ميدانيًّا عبرَ WASLA CORE وتجميدُ مهمّةِ المندوب (ADR-077)
 
 - **Work Item(s):** M8-03 (فصلُ الطلبِ التجاريِّ عن التنفيذِ الميدانيّ)

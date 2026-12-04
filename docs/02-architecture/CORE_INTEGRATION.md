@@ -68,4 +68,6 @@ Market: CoreWebhookReceiver ─► inbox (dedupe بـevent_id في معاملة�
 
 - `packages/core-client/src/__tests__/client.test.ts` — 23 اختبارًا (نقل، مهلة، إعادة، قاطع، مصادقة، تفويض، webhook، outbox).
 - `packages/core-client/src/__tests__/core.integration.test.ts` — 13 سيناريو ضدّ **Core حقيقيّ** على قاعدةِ بياناتٍ منفصلة (`core_it`)، تُشغَّلُ بـ`WASLA_CORE_IT_*` وتُتخطّى بدونِها. شُغِّلت محلّيًّا 2026-12-04 على Core `73f14672`: 13/13.
+- `services/delivery/src/__tests__/core-bridge.integration.test.ts` — 8 (صادرٌ وواردٌ وسباقُ مُرحِّلَين وفشلُ المستهلِك؛ واحدٌ أمامَ Core حقيقيّ).
+- `services/delivery/src/__tests__/core-cross-system.integration.test.ts` — 6 سيناريو عابرةٌ للأنظمة (MARKET ⇄ Core حقيقيّ ⇄ محاكي MOVE، ثلاثُ قواعدَ منفصلة) ومصفوفةُ الـ22: [`docs/12-testing/CROSS_SYSTEM_E2E.md`](../12-testing/CROSS_SYSTEM_E2E.md).
 - **حدٌّ مُعلَن:** مستودعُ Core خاصّ ولا سرَّ في Market يسمحُ لـCI بسحبِه، فالاختبارُ الحقيقيُّ لا يجري في CI بعد. إغلاقُه: مفتاحُ نشرٍ للقراءةِ فقط على Core يُضافُ سرًّا في Market بقرارِ المالك.
