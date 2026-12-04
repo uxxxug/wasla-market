@@ -1,14 +1,14 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-10-25T12:44:12Z",
+  "generated_at": "2026-12-04T13:56:57Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "226ba123b6059c2294128bb6b24dd0684979111b",
-    "branch": "fix/clm-0693-guard29-hardening",
+    "commit": "c50f5a77e26ba0ed390df847c7232b29d2783354",
+    "branch": "core-integration/clm-0702-ownership-freeze",
     "dirty": false,
     "dirty_files": 0,
     "dirty_reason": "",
-    "tracked_files": 3814
+    "tracked_files": 3830
   },
   "env": {
     "node": "v20.20.2",
@@ -19,14 +19,14 @@
   },
   "lock": {
     "path": "pnpm-lock.yaml",
-    "sha256": "2f016f46938f20e49de6c99105fbd6c9f9a89a90633f2ab3297c4792a659abd2",
-    "lines": 5059
+    "sha256": "33e5efc847c739863418f5f848d26bf10a917d94e3e7df01acb3e723cad89d61",
+    "lines": 5113
   },
   "static": {
-    "packages": 74,
-    "packages_with_typecheck": 70,
-    "packages_with_test": 74,
-    "test_files_tracked": 588,
+    "packages": 75,
+    "packages_with_typecheck": 71,
+    "packages_with_test": 75,
+    "test_files_tracked": 589,
     "ci_jobs": 13,
     "ci_allow_failure": 0,
     "governance_checks": 29,
@@ -34,13 +34,13 @@
   },
   "dynamic": {
     "measured": true,
-    "source": "docs/12-testing/ci-evidence/2026-10-25T114500Z-clm-0693-guard29-hardening/raw/verify-local.log",
-    "tests_passed": 6310,
-    "test_files_executed": 445,
-    "governance_suite_cases": 826,
-    "governance_suite_failed": 1,
+    "source": "docs/12-testing/ci-evidence/2026-12-04T135539Z-clm-0702-ownership-freeze/raw/verify.log",
+    "tests_passed": 6328,
+    "test_files_executed": 446,
+    "governance_suite_cases": 825,
+    "governance_suite_failed": 2,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:e9a4392a7f81afa51d6fc94e02e88b41acd2aba918eacd7019d4a8c835e3de68",
+  "fingerprint": "sha256:88aad1fb5a6fe5c732fa881cd5b240b69a00c3a0a55d894ff47b8defa08474f4",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
