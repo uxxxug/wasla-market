@@ -95,6 +95,6 @@
 
 ## مخاطرُ معروفة
 
-- `services/customers` بلا `IDENTITY_SERVICE_URL` يستعملُ `PermissiveIdentityLookup` (يقبلُ أيَّ معرّف). البوّابةُ تمنعُ ضبطَ العنوانِ لأنّ خدمةَ الهويّةِ مجمَّدة؛ والبديلُ الصحيحُ تحقُّقٌ من وجودِ الهويّةِ عبرَ Core — دفعةُ M8-02.
+- `services/customers` و`bots/customer-bot` بلا `IDENTITY_SERVICE_URL`: منذ CLM-0703 **يرفضانِ الإقلاعَ في الإنتاج** بدلَ قبولِ أيِّ معرّف؛ البديلُ المتساهلُ للتطويرِ وحدَه. البديلُ الصحيح (ربطُ الملفِّ بـ`principal_id` من جلسةِ Core أو بحثٌ في Core بـ`legacy_id`) قرارٌ مفتوح — [`CORE_INTEGRATION.md`](CORE_INTEGRATION.md) §6.
 - `delivery_tasks` ما زالَ يُكتَبُ داخلَ معاملةِ وضعِ الطلبِ التجاريّ (M8-03).
 - شاشاتُ `RideOrder`/`DeliveryOrder` في تطبيقِ العميلِ وشاشاتُ Core/Move في لوحةِ الإدارةِ محفوظةٌ وخلفيّاتُها مرفوضة؛ إخفاءُ مساراتِها في الواجهةِ تغييرٌ لاحق.

@@ -151,7 +151,7 @@
         {
           "part": "identity lookup to services/identity (IDENTITY_SERVICE_URL)",
           "owner": "core",
-          "state": "process start refused while the URL is set"
+          "state": "process start refused while the URL is set; without it, production start is refused (CLM-0703: no unverified identity is accepted), the permissive lookup exists outside production only"
         },
         {
           "part": "customer_order_requests / customer_order_request_stops",

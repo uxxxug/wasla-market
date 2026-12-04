@@ -7,7 +7,8 @@
  *  - persistence: Postgres (Drizzle, MR 3/6) when DATABASE_URL is set, otherwise
  *    the in-memory repository, for local smoke runs without a database;
  *  - identity: HttpIdentityLookupPort when IDENTITY_SERVICE_URL is set, otherwise
- *    a permissive fake (dev only — it answers «exists» for any format-valid id);
+ *    a permissive fake outside production only; in production the process refuses
+ *    to start (ADR-076 · CLM-0703 — identity is Core's and not yet wired here);
  *  - geography: HttpGeographyPort when GEOGRAPHY_SERVICE_URL is set, otherwise a
  *    fake with no zones, which rejects every stop rather than inventing one;
  *  - order intake (Phase 06 · MR 5/6): `HttpOrderIntakePort` when
@@ -80,19 +81,10 @@ import type {
 import type { UseCaseDeps } from "../use-cases/deps.js";
 
 import { createCustomerApp, type CustomerHealthDescriptor } from "./app.js";
+import { permissiveOutsideProduction } from "../infrastructure/identity-fallback.js";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
 import { attachDatabaseHealth } from "@wasla/resilience";
 
-/**
- * A permissive identity fake for dev runs: every format-valid public id is
- * treated as existing. Never wire this in production — that is what
- * IDENTITY_SERVICE_URL is for.
- */
-class PermissiveIdentityLookup implements IdentityLookupPort {
-  async identityExists(): Promise<boolean> {
-    return true;
-  }
-}
 
 function buildIdentityLookup(): IdentityLookupPort {
   const baseUrl = process.env.IDENTITY_SERVICE_URL;
@@ -108,7 +100,7 @@ function buildIdentityLookup(): IdentityLookupPort {
           scopes: CUSTOMERS_IDENTITY_SCOPES,
         }),
       })
-    : new PermissiveIdentityLookup();
+    : permissiveOutsideProduction(process.env.NODE_ENV);
 }
 
 /**

@@ -1,0 +1,65 @@
+# تكاملُ MARKET مع WASLA CORE
+
+> **الحالة:** ساريةٌ · **العنصر:** `M8-02` · **الحجز:** `CLM-0703` · **آخر تحديث:** 2026-12-04 · **المالك:** @uxxxug
+> **المرجع الحاكم:** [ADR-076](../15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) · Move `docs/adr/0339-integration-through-core-separate-repositories.md` · Core `docs/data-ownership.md` · عقدُ Core المنشور `contracts/openapi/core-v1.yaml` و`contracts/events/*.v1.schema.json` (مستودع `uxxxug/wasla-core`، مقيسٌ على `73f14672`).
+
+## 1. القاعدة
+
+- Market يملكُ: التجّار، المتاجر، المنتجات، التصنيفات، الكتالوج، المخزون، الحجوزات التجاريّة، الطلبات التجاريّة، البحث التجاريّ، ونصَّ المراجعات.
+- Core يملكُ: الهويّة، روابطَ القنوات، المعرّفَ العامّ، الجلسات، الأدوار، الصلاحيّات، الثقة، تجميعَ السمعة، والتنسيقَ بين المنتجات.
+- Move يملكُ: السائقين، المركبات، الرحلات، المطابقة، الإسناد، التتبّع، والتنفيذَ الميدانيّ.
+- **Market لا يتّصلُ بـMove إطلاقًا.** كلُّ ما يحتاجُ تنفيذًا ميدانيًّا يمرُّ عبرَ Core حدثًا، وحالتُه تعودُ من Core حدثًا. لا قراءةَ عبرَ قواعدِ بيانات، ولا جداولَ مشتركة، ولا مفاتيحَ أجنبيّةَ عابرة.
+
+## 2. العميلُ الرسميّ: `@wasla/core-client`
+
+الحزمةُ [`packages/core-client`](../../packages/core-client) هي **المنفذُ الوحيدُ** من Market إلى Core.
+
+| الوظيفة | مسارُ Core | الاعتماد | ملاحظات |
+|---|---|---|---|
+| `resolveIdentity` | `POST /v1/identities` | اعتمادُ خدمةِ Market | متساوي القوّة بـ(channel_type, external_id)؛ Core لا يدمجُ هويّتين هنا أبدًا |
+| `issueSession` | `POST /v1/sessions` | اعتمادُ الخدمة (`session.issue`) | بعدَ أن يتحقّقَ Market من المستخدمِ على قناتِه (مثل Telegram) |
+| `currentSession` | `GET /v1/sessions/current` | رمزُ المستخدمِ نفسُه | التحقّقُ من الجلسةِ في كلِّ طلب |
+| `revokeSession` | `POST /v1/sessions/revoke` | رمزُ المستخدم | تسجيلُ الخروج |
+| `checkAccess` | `POST /v1/access/check` | رمزُ المستخدم | قرارُ الصلاحيّةِ لـCore وحدَه |
+| `submitEvent` | `POST /v1/events` | اعتمادُ الخدمة (`events.submit`) | إعادةُ الإرسالِ بنفسِ `event_id` آمنةٌ (`first_delivery=false`) |
+| `getReputation` / `trustOverview` | `GET /v1/reputation/…` · `GET /v1/trust/overview` | رمزُ المستخدم | قراءةٌ فقط؛ Market لا يحسبُ سمعةً |
+
+**سلوكُ النقل:** `x-correlation-id` في كلِّ طلب (يُولَّدُ إن غاب) · مهلةٌ لكلِّ طلب (5 ث افتراضيًّا) · إعادةُ المحاولةِ للطلباتِ المتساويةِ القوّةِ فقط وعلى (لا استجابة، 408، 429، 5xx) فقط · قاطعُ دائرةٍ (5 إخفاقاتٍ متتاليةٍ ⇒ مفتوحٌ 10 ث ثمّ مسبارٌ واحد) · `https` إلزاميٌّ (و`http` محلّيٌّ للاختبارِ فقط، ومرفوضٌ مع `NODE_ENV=production`).
+
+**الإعداد (من البيئةِ فقط، بلا قيمٍ افتراضيّةٍ للأسرار):** `WASLA_CORE_URL` · `WASLA_CORE_SERVICE_TOKEN` · `WASLA_CORE_WEBHOOK_SECRET` (≥ 32 حرفًا) · `WASLA_CORE_TIMEOUT_MS` (اختياريّ). اعتمادُ خدمةِ Market يُصدَرُ على مضيفِ Core بـ`node dist/platform/bootstrap/main.js --service-name wasla-market --organization <id> --roles service` ويُحفَظُ في مخزنِ الأسرار، لا في المستودع.
+
+## 3. المصادقةُ والتفويض (`CoreSessionVerifier`)
+
+1. الرمزُ يُقرَأُ من `Authorization: Bearer` وحدَه؛ ترويسةٌ مكرّرةٌ أو مشوّهةٌ ⇒ 401. **لا يُقبَلُ معرّفُ مستخدمٍ أو دورٌ أو منظّمةٌ من جسمِ الطلبِ أو الاستعلام.**
+2. يُسأَلُ Core في كلِّ طلبٍ افتراضيًّا، فالإبطالُ نافذٌ في الطلبِ التالي مباشرةً. ذاكرةٌ موجبةٌ اختياريّةٌ سقفُها 30 ث.
+3. Core غيرُ متاح ⇒ **رفضٌ (503)**، لا سماح.
+4. اعتمادُ خدمةٍ (`service_name` غيرُ فارغ) لا يتصرّفُ مستخدمًا نهائيًّا ⇒ 403.
+5. `requirePermission` يسألُ `/v1/access/check` برمزِ المستخدمِ نفسِه. لا جدولَ أدوارٍ موازٍ في Market.
+6. التاجرُ = `org_admin` في منظّمتِه على Core · موظّفُ المتجر = `org_member` · المستخدمُ العاديّ بلا عضويّة. منحُ العضويّةِ عمليّةُ Core (`POST /v1/memberships`) يجريها مشغّلٌ أو `org_admin`.
+
+## 4. الطلبُ التجاريّ ← التنفيذُ الميدانيّ
+
+```
+Market: store_order (معاملةٌ واحدة) ─► outbox ─► CoreEventSink ─► POST /v1/events  market.order.created v1
+Core:   fulfillment ─► (Move عبرَ Core فقط)
+Core:   core.fulfillment.{created,dispatched,completed,cancelled,executed_after_cancellation} v1 ─► webhook موقَّعٌ إلى Market
+Market: CoreWebhookReceiver ─► inbox (dedupe بـevent_id في معاملةِ الأثرِ نفسِها) ─► حالةُ الطلبِ التجاريّ + مرجعُ fulfillment فقط
+```
+
+- الحمولةُ الصادرة: `{order_id, organization_id, requested_service, payment_authorization_id?}` — لا بياناتِ سائقٍ ولا مركبةٍ ولا رحلة.
+- الواردُ يحملُ `order_reference` (= `order_id` الخاصّ بـMarket) و`fulfillment_id` و`job_reference` — مراجعُ مُعتِمة. Market يحفظُ المرجعَ فقط.
+- **الحالةُ الآن:** المنفذُ (`CoreEventSink`، `CoreWebhookReceiver`، بانيا الأحداث) مُنفَّذٌ ومُختبَرٌ ضدّ Core حقيقيّ. **ربطُ `services/delivery` به هو `M8-03`** — وضعُ الطلبِ ما زالَ يكتبُ `delivery_tasks` في المعاملةِ نفسِها (موثَّقٌ في سجلِّ الملكيّة).
+
+## 5. استقبالُ أحداثِ Core (`CoreWebhookReceiver`)
+
+بالترتيب، ولا يُوثَقُ بخطوةٍ قبلَ نجاحِ سابقتِها: (1) HMAC-SHA256 على البايتاتِ الخامِ (`x-wasla-signature: sha256=<hex>`) بمقارنةٍ ثابتةِ الزمن ⇒ 401 دونَ أيِّ أثر؛ (2) الغلاف: `producer = wasla-core`، النوعُ `core.*`، و`x-wasla-event-id` يطابقُ `event_id`؛ (3) الأنواعُ المشترَكُ فيها فقط (غيرُها 422 — Core يعدُّه نهائيًّا فلا عاصفةَ إعادة)؛ (4) `InboxStore.runOnce` يُدرِجُ المعرّفَ وينفّذُ الأثرَ في **معاملةٍ واحدة**: التكرارُ ⇒ 200 بلا أثر؛ فشلُ المعالج ⇒ 500 بلا تسجيل ⇒ Core يعيدُ المحاولةَ ثمّ يرسلُ إلى رسائلَ ميّتةٍ قابلةٍ لإعادةِ التشغيل (`events.replay`). اشتراكاتُ Core لا تقبلُ إلّا `https`.
+
+## 6. الهويّةُ في `services/customers` و`bots/customer-bot`
+
+خدمةُ الهويّةِ في Market مجمَّدة (ملكُ Core)، وCore لا يعرضُ بعدُ بحثًا عن المعرّفاتِ العامّةِ القديمةِ `WS-`. لذلك: **في الإنتاجِ يرفضُ الإقلاعُ** بدلَ قبولِ أيِّ معرّف (`IdentityVerificationUnavailableError`)، وخارجَ الإنتاجِ يبقى البديلُ المتساهلُ للتطويرِ وحدَه. البديلُ الصحيح: ملفُّ العميلِ يُربَطُ بـ`principal_id` من جلسةِ Core المُتحقَّقِ منها، أو يُضافُ في Core بحثٌ مُقيَّدٌ بـ`(source_system, legacy_id)` — قرارٌ في Core لم يُتَّخذ بعد. **لا يُعادُ إصدارُ معرّفاتِ `WS-`/`WSL-` القائمة.**
+
+## 7. الأدلّة
+
+- `packages/core-client/src/__tests__/client.test.ts` — 23 اختبارًا (نقل، مهلة، إعادة، قاطع، مصادقة، تفويض، webhook، outbox).
+- `packages/core-client/src/__tests__/core.integration.test.ts` — 13 سيناريو ضدّ **Core حقيقيّ** على قاعدةِ بياناتٍ منفصلة (`core_it`)، تُشغَّلُ بـ`WASLA_CORE_IT_*` وتُتخطّى بدونِها. شُغِّلت محلّيًّا 2026-12-04 على Core `73f14672`: 13/13.
+- **حدٌّ مُعلَن:** مستودعُ Core خاصّ ولا سرَّ في Market يسمحُ لـCI بسحبِه، فالاختبارُ الحقيقيُّ لا يجري في CI بعد. إغلاقُه: مفتاحُ نشرٍ للقراءةِ فقط على Core يُضافُ سرًّا في Market بقرارِ المالك.

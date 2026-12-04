@@ -120,3 +120,8 @@ export {
   toSavedPlaceDto,
   toStopDto,
 } from "./use-cases/mappers.js";
+export {
+  IdentityVerificationUnavailableError,
+  PermissiveIdentityLookup,
+  permissiveOutsideProduction,
+} from "./infrastructure/identity-fallback.js";

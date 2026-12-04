@@ -1,0 +1,22 @@
+{
+  "name": "@wasla/core-client",
+  "version": "0.1.0",
+  "description": "The single official, tested client Market uses to reach WASLA CORE (ADR-076): identity, sessions, access checks, memberships, event submission, reputation, signed webhook verification. Market never talks to Move directly.",
+  "type": "module",
+  "private": true,
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@wasla/config": "workspace:*"
+  }
+}

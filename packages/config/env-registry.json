@@ -1484,6 +1484,18 @@
         {
           "file": "packages/service-auth/src/replay-store.ts",
           "mode": "reader"
+        },
+        {
+          "file": "packages/core-client/src/config.ts",
+          "mode": "bag"
+        },
+        {
+          "file": "services/customers/src/http/server.ts",
+          "mode": "bag"
+        },
+        {
+          "file": "bots/customer-bot/src/customer-core.ts",
+          "mode": "bag"
         }
       ],
       "note_ar": "لا يُشتَقُّ منها سلوكٌ آخرُ في هذا المستودعِ: قيمتُها لا تُبدِّلُ مخازنَ ولا تُخفِّفُ فرضاً، وإنّما تمنعُ اختياراً خطراً طُلِبَ صراحةً (ADR-035 · RISK-0015)."
@@ -2040,6 +2052,171 @@
       "note_ar": "تُمرَّرُ عبرَ سطرِ الأوامرِ في webServer في Playwright، ويُقرأُها main.tsx عبرَ import.meta.env. تُزالُ بالكاملِ من حزمةِ الإنتاجِ عندَ غيابِها."
     },
     {
+      "name": "WASLA_CORE_ALLOW_INSECURE_HTTP",
+      "type": "flag",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "`1` يسمحُ بعنوانِ CORE عبرَ http للاختبارِ المحلّيِّ فقط؛ يُتجاهَلُ حينَ `NODE_ENV=production`.",
+      "owner_item": "M8-02",
+      "readers": [
+        {
+          "file": "packages/core-client/src/config.ts",
+          "mode": "bag"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_IT_MARKET_TOKEN",
+      "type": "secret_material",
+      "required": "optional",
+      "default": null,
+      "secret": true,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "اعتمادُ `wasla-market` على CORE الاختبار.",
+      "owner_item": "M8-02",
+      "readers": [
+        {
+          "file": "packages/core-client/src/__tests__/core.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_IT_OPERATOR_TOKEN",
+      "type": "secret_material",
+      "required": "optional",
+      "default": null,
+      "secret": true,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "اعتمادُ مشغِّلٍ على CORE الاختبار.",
+      "owner_item": "M8-02",
+      "readers": [
+        {
+          "file": "packages/core-client/src/__tests__/core.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_IT_ORG",
+      "type": "string",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "معرّفُ منظّمةِ CORE لاختبارِ التكامل.",
+      "owner_item": "M8-02",
+      "readers": [
+        {
+          "file": "packages/core-client/src/__tests__/core.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_IT_URL",
+      "type": "http_url",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "عنوانُ CORE حقيقيٍّ لاختبارِ التكاملِ المحلّيّ؛ بغيابِه يُتخطّى.",
+      "owner_item": "M8-02",
+      "readers": [
+        {
+          "file": "packages/core-client/src/__tests__/core.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_SERVICE_TOKEN",
+      "type": "secret_material",
+      "required": "optional",
+      "default": null,
+      "secret": true,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "اعتمادُ خدمةِ `wasla-market` الذي يُصدرُه CORE (`bootstrap:credential`).",
+      "owner_item": "M8-02",
+      "readers": [
+        {
+          "file": "packages/core-client/src/config.ts",
+          "mode": "bag"
+        }
+      ],
+      "note_ar": "سرٌّ يُحفظُ في مخزنِ أسرارِ البيئةِ فقط؛ لا يُسجَّلُ ولا يُطبَع."
+    },
+    {
+      "name": "WASLA_CORE_TIMEOUT_MS",
+      "type": "positive_int",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "مهلةُ نداءِ CORE بالمللي ثانية (افتراضُ العميلِ عندَ الغياب).",
+      "owner_item": "M8-02",
+      "readers": [
+        {
+          "file": "packages/core-client/src/config.ts",
+          "mode": "bag"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_URL",
+      "type": "http_url",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "عنوانُ WASLA CORE (نظامٌ مستقلٌّ) — https إلزاميٌّ في الإنتاج.",
+      "owner_item": "M8-02",
+      "readers": [
+        {
+          "file": "packages/core-client/src/config.ts",
+          "mode": "bag"
+        }
+      ],
+      "note_ar": "يُقرأُ فقط حيثُ يُبنى عميلُ CORE (`coreClientFromEnv`). لا قيمةَ في المستودع (ADR-076)."
+    },
+    {
+      "name": "WASLA_CORE_WEBHOOK_SECRET",
+      "type": "secret_material",
+      "required": "optional",
+      "default": null,
+      "secret": true,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "سرُّ HMAC الذي يوقِّعُ به CORE أحداثَه المُسلَّمةَ إلى MARKET (≥ 32 حرفًا).",
+      "owner_item": "M8-02",
+      "readers": [
+        {
+          "file": "packages/core-client/src/config.ts",
+          "mode": "bag"
+        }
+      ],
+      "note_ar": "يُسجَّلُ في CORE عبرَ `/v1/event-subscriptions` ولا يُعادُ في أيِّ قراءة."
+    },
+    {
       "name": "WASLA_EDGE_ENABLED",
       "type": "string",
       "required": "optional",
@@ -2522,5 +2699,5 @@
     }
   ],
   "numeric_parse_exceptions": [],
-  "total": 94
+  "total": 107
 }

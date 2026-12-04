@@ -41,6 +41,7 @@ import {
   type UseCaseDeps,
   CUSTOMERS_GEOGRAPHY_SCOPES,
   CUSTOMERS_IDENTITY_SCOPES,
+  permissiveOutsideProduction,
 } from "@wasla/customers-service";
 import { createServiceRequestSigner, keyRegistryFromEnv } from "@wasla/service-auth";
 import type { Pool } from "pg";
@@ -195,6 +196,8 @@ export interface CustomerFlowsWiring {
 export interface CustomerFlowsEnv {
   readonly CUSTOMER_DATABASE_URL?: string | undefined;
   readonly IDENTITY_SERVICE_URL?: string | undefined;
+  /** ADR-076: in production a permissive identity fallback is refused. */
+  readonly NODE_ENV?: string | undefined;
   /**
    * مادّةُ مفاتيحِ هويّةِ الخدمةِ (`M1-04`). تُقرأُ من هذه الحُقيبةِ لا من
    * `process.env`، على نفسِ نهجِ باقي المتغيّراتِ هنا: متغيّرٌ ناقصٌ يُخفِقُ
@@ -246,7 +249,7 @@ export function buildCustomerFlows(env: CustomerFlowsEnv): CustomerFlowsWiring |
           scopes: CUSTOMERS_IDENTITY_SCOPES,
         }),
       })
-    : new PermissiveIdentityLookup();
+    : permissiveOutsideProduction(env.NODE_ENV);
   const geography: GeographyPort = env.GEOGRAPHY_SERVICE_URL
     ? new HttpGeographyPort({
       baseUrl: env.GEOGRAPHY_SERVICE_URL,

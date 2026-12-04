@@ -1,0 +1,120 @@
+/**
+ * Real Market ⇄ Core integration — runs only when a real Core is reachable.
+ *
+ *   WASLA_CORE_IT_URL             e.g. http://127.0.0.1:18080 (local) — never a production URL
+ *   WASLA_CORE_IT_MARKET_TOKEN    Core credential for service `wasla-market`
+ *   WASLA_CORE_IT_OPERATOR_TOKEN  Core platform_admin credential (grants memberships)
+ *   WASLA_CORE_IT_ORG             organization id created in that Core
+ *
+ * Core and Market keep separate databases; this test touches Core only via HTTP.
+ * Scenarios refer to the directive's Phase-7 list (S1…S22).
+ */
+import { randomUUID } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { CoreClient, CoreSessionVerifier, CoreUnavailableError, marketOrderCreated, marketReviewRated } from "../index.js";
+
+const URL_ = process.env.WASLA_CORE_IT_URL;
+const MARKET = process.env.WASLA_CORE_IT_MARKET_TOKEN;
+const OPERATOR = process.env.WASLA_CORE_IT_OPERATOR_TOKEN;
+const ORG = process.env.WASLA_CORE_IT_ORG;
+const enabled = Boolean(URL_ && MARKET && OPERATOR && ORG);
+
+const mk = (token: string) => new CoreClient({ baseUrl: URL_!, serviceToken: token, allowInsecureHttp: true, retryBaseDelayMs: 10 });
+
+describe.skipIf(!enabled)("Market ⇄ real WASLA CORE", () => {
+  const market = enabled ? mk(MARKET!) : (null as unknown as CoreClient);
+  const operator = enabled ? mk(OPERATOR!) : (null as unknown as CoreClient);
+  const verifier = enabled ? new CoreSessionVerifier(market) : (null as unknown as CoreSessionVerifier);
+  const tg = () => String(100000 + Math.floor(Math.random() * 1e9));
+
+  async function login(externalId: string) {
+    const id = await market.resolveIdentity({ channel_type: "telegram", external_id: externalId });
+    const s = await market.issueSession({ principal_id: id.principal_id, channel_type: "telegram" });
+    return { id, s };
+  }
+
+  it("boot: the Market credential is the wasla-market service", async () => {
+    const me = await market.whoAmI();
+    expect(me.service_name).toBe("wasla-market");
+    expect(me.roles).toContain("service");
+  });
+
+  it("S1: creates then recognizes the same user (idempotent, no duplicate)", async () => {
+    const ext = tg();
+    const a = await market.resolveIdentity({ channel_type: "telegram", external_id: ext });
+    const b = await market.resolveIdentity({ channel_type: "telegram", external_id: ext });
+    expect(a.created).toBe(true);
+    expect(b.created).toBe(false);
+    expect(b.principal_id).toBe(a.principal_id);
+  });
+
+  it("S2: login issues a Core session that Market verifies with Core", async () => {
+    const { id, s } = await login(tg());
+    const v = await verifier.verify(`Bearer ${s.access_token}`);
+    expect(v.ok).toBe(true);
+    if (v.ok) expect(v.principal.principal_id).toBe(id.principal_id);
+  });
+
+  it("S3: a revoked session is refused on the very next request", async () => {
+    const { s } = await login(tg());
+    expect((await verifier.verify(`Bearer ${s.access_token}`)).ok).toBe(true);
+    await market.revokeSession(s.access_token, s.session_id);
+    expect(await verifier.verify(`Bearer ${s.access_token}`)).toEqual({ ok: false, reason: "unauthenticated" });
+  });
+
+  it("S3b: an invented token is refused", async () => {
+    expect(await verifier.verify(`Bearer ${"x".repeat(40)}`)).toEqual({ ok: false, reason: "unauthenticated" });
+  });
+
+  it("S4/S7: a normal user may not act on an organization; Core decides", async () => {
+    const { s } = await login(tg());
+    expect(await verifier.requirePermission(`Bearer ${s.access_token}`, "organization.write", ORG!)).toEqual({ ok: false, reason: "forbidden" });
+  });
+
+  it("S5/S6: a merchant granted org_admin by Core may manage its org; staff (org_member) may read only", async () => {
+    const admin = await login(tg());
+    const staff = await login(tg());
+    await operator.http.request({ method: "POST", path: "/v1/memberships", token: OPERATOR!, idempotent: false, body: { principal_id: admin.id.principal_id, organization_id: ORG, roles: ["org_admin"] } });
+    await operator.http.request({ method: "POST", path: "/v1/memberships", token: OPERATOR!, idempotent: false, body: { principal_id: staff.id.principal_id, organization_id: ORG, roles: ["org_member"] } });
+    expect((await verifier.requirePermission(`Bearer ${admin.s.access_token}`, "organization.write", ORG!)).ok).toBe(true);
+    expect((await verifier.requirePermission(`Bearer ${staff.s.access_token}`, "organization.read", ORG!)).ok).toBe(true);
+    expect(await verifier.requirePermission(`Bearer ${staff.s.access_token}`, "organization.write", ORG!)).toEqual({ ok: false, reason: "forbidden" });
+  });
+
+  it("S7b: the Market service credential cannot impersonate an end user", async () => {
+    expect(await verifier.verify(`Bearer ${MARKET}`)).toEqual({ ok: false, reason: "forbidden" });
+  });
+
+  it("S10/S16: market.order.created is accepted durably and a redelivery is a no-op", async () => {
+    const env = marketOrderCreated({ order_id: `WSL-IT-${randomUUID()}`, organization_id: ORG!, requested_service: "delivery" });
+    const first = await market.submitEvent(env);
+    const again = await market.submitEvent(env);
+    expect(first).toMatchObject({ accepted: true, first_delivery: true });
+    expect(again).toMatchObject({ accepted: true, first_delivery: false });
+  });
+
+  it("S14: review rating is a signal to Core; review text never leaves Market", async () => {
+    const env = marketReviewRated({ review_reference: `rev-${randomUUID()}`, organization_id: ORG!, subject_type: "organization", subject_id: ORG!, rating: 5, rated_at: new Date().toISOString() });
+    expect(Object.keys(env.payload)).not.toContain("text");
+    expect((await market.submitEvent(env)).accepted).toBe(true);
+  });
+
+  it("S21: Market cannot submit move.* or core.* events (Core refuses by credential)", async () => {
+    const env = { ...marketOrderCreated({ order_id: "o", organization_id: ORG!, requested_service: "delivery" }), event_type: "move.job.accepted" };
+    await expect(market.submitEvent(env)).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("S15: Core unreachable ⇒ Market fails closed (503), never allows", async () => {
+    const dead = new CoreClient({ baseUrl: "http://127.0.0.1:1", serviceToken: "t", allowInsecureHttp: true, retries: 1, retryBaseDelayMs: 1 });
+    const v = new CoreSessionVerifier(dead);
+    expect(await v.verify(`Bearer ${"y".repeat(40)}`)).toEqual({ ok: false, reason: "unavailable" });
+    await expect(dead.whoAmI()).rejects.toBeInstanceOf(CoreUnavailableError);
+  });
+
+  it("S18: concurrent first contact for the same identity yields one principal", async () => {
+    const ext = tg();
+    const results = await Promise.all(Array.from({ length: 8 }, () => market.resolveIdentity({ channel_type: "telegram", external_id: ext })));
+    expect(new Set(results.map((r) => r.principal_id)).size).toBe(1);
+    expect(results.filter((r) => r.created).length).toBe(1);
+  });
+});
