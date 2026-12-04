@@ -37,6 +37,10 @@ PINS = ROOT / "scripts/container/tool-pins.env"
 ROOT_MANIFEST = ROOT / "package.json"
 
 ENTRY_RE = re.compile(r"([\w./-]+\.(?:ts|mts|js|mjs|cjs))")
+# ADR-076: a frozen package's start runs the ownership gate first. The gate is not
+# the package's entry file, so it is removed before the entry is located — the same
+# rule scripts/container/entry-dryrun.mjs applies inside the image.
+OWNERSHIP_GATE_RE = re.compile(r"--import\s+@wasla/ownership/gate(?:\s+-e\s+0\s*&&)?")
 
 
 @dataclass(frozen=True)
@@ -61,7 +65,7 @@ def runnable_packages(root: Path = ROOT) -> list[Runnable]:
             start = (data.get("scripts") or {}).get("start")
             if not start:
                 continue
-            match = ENTRY_RE.search(start)
+            match = ENTRY_RE.search(OWNERSHIP_GATE_RE.sub("", start))
             if not match:
                 raise SystemExit(
                     f"✗ {manifest_path}: أمرُ start «{start}» لا يُستخرَجُ منهُ ملفُّ مدخلٍ"

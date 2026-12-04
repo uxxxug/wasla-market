@@ -14,7 +14,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "db:migrate": "node --loader tsx src/db/migrate-cli.ts"
+    "db:migrate": "node --import @wasla/ownership/gate -e 0 && node --loader tsx src/db/migrate-cli.ts"
   },
   "dependencies": {
     "@wasla/contracts-support": "workspace:*",
@@ -23,7 +23,8 @@
     "drizzle-orm": "^0.45.2",
     "fastify": "^5.12.7",
     "pg": "^8.13.0",
-    "@wasla/resilience": "workspace:*"
+    "@wasla/resilience": "workspace:*",
+    "@wasla/ownership": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

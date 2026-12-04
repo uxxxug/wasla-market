@@ -1,0 +1,766 @@
+{
+  "$comment": "Market component ownership register. Governing: uxxxug/waslah-move docs/adr/0339-integration-through-core-separate-repositories.md; docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md. Statuses: active | partially-frozen | frozen | empty-placeholder. Nothing listed here is deleted; frozen means the process refuses to start and its data is kept read-only for audit.",
+  "version": 1,
+  "updated": "2026-12-04",
+  "components": [
+    {
+      "id": "marketplace",
+      "path": "services/marketplace",
+      "package": "@wasla/marketplace-service",
+      "kind": "service",
+      "classification": "A",
+      "owner": "market",
+      "status": "active",
+      "tables": [
+        "store_categories",
+        "stores",
+        "store_reviews",
+        "store_staff",
+        "products",
+        "product_reviews",
+        "inventory_adjustments",
+        "product_inventory",
+        "marketplace_idempotency",
+        "marketplace_outbox"
+      ],
+      "reason": "merchants, stores, store staff, products, categories, inventory and review content are Market's",
+      "replacement": "—"
+    },
+    {
+      "id": "search",
+      "path": "services/search",
+      "package": "@wasla/search-service",
+      "kind": "service",
+      "classification": "A",
+      "owner": "market",
+      "status": "active",
+      "tables": [
+        "search_product_index",
+        "search_marketplace_store_state",
+        "search_store_index",
+        "search_marketplace_product_state",
+        "search_outbox",
+        "search_relay_consumed_events",
+        "search_relay_checkpoint"
+      ],
+      "reason": "commercial search",
+      "replacement": "—"
+    },
+    {
+      "id": "partners",
+      "path": "services/partners",
+      "package": "@wasla/partners-service",
+      "kind": "service",
+      "classification": "A",
+      "owner": "market",
+      "status": "active",
+      "tables": [
+        "partner_api_credentials",
+        "partner_webhooks",
+        "partner_usage_counters",
+        "partner_audit_log",
+        "partner_lifecycle"
+      ],
+      "reason": "B2B / partner commerce surface (Core data-ownership: Market)",
+      "replacement": "—"
+    },
+    {
+      "id": "delivery",
+      "path": "services/delivery",
+      "package": "@wasla/delivery-service",
+      "kind": "service",
+      "classification": "D",
+      "owner": "market+move",
+      "status": "partially-frozen",
+      "tables": [
+        "store_orders",
+        "store_order_items",
+        "store_order_transitions",
+        "delivery_tasks",
+        "delivery_task_transitions",
+        "delivery_outbox",
+        "delivery_relay_consumed_events",
+        "delivery_relay_checkpoint",
+        "delivery_inventory_observations",
+        "delivery_inventory_relay_consumed_events",
+        "delivery_inventory_relay_checkpoint",
+        "delivery_idempotency_keys",
+        "delivery_inventory_reservations",
+        "delivery_inventory_conflicts"
+      ],
+      "reason": "store orders and inventory reservations are commercial (Market); delivery tasks, delegation to dispatch and the dispatch mirror are field execution (Move)",
+      "replacement": "the commercial order stays here; field execution is requested from Core as `market.order.created.v1` and its status comes back as `core.fulfillment.*` (docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md)",
+      "freeze": {
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (none recorded for this package); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      },
+      "frozen_parts": [
+        {
+          "part": "delegate-to-dispatch use case (src/use-cases/delegate-to-dispatch.ts)",
+          "owner": "move",
+          "state": "preserved; measured 2026-12-04: called by no production entry (tests only) — must not be wired; field execution is requested through Core"
+        },
+        {
+          "part": "dispatch mirror relay (src/relay.ts runRelayBatch, src/infrastructure/task-mirror-store.ts) reading dispatch_outbox",
+          "owner": "move",
+          "state": "preserved; measured 2026-12-04: started by no production entry (tests only). It reads Move-owned dispatch_outbox, which ADR 0339 forbids — must not be wired"
+        },
+        {
+          "part": "delivery_tasks / delivery_task_transitions",
+          "owner": "move",
+          "state": "rows kept; still written inside the store-order placement transaction — decomposition is the next batch (M8-03), not done"
+        }
+      ],
+      "active_parts": [
+        "store_orders",
+        "store_order_items",
+        "store_order_transitions",
+        "delivery_inventory_*",
+        "payment mirror (until Core payments replace it)"
+      ]
+    },
+    {
+      "id": "customers",
+      "path": "services/customers",
+      "package": "@wasla/customers-service",
+      "kind": "service",
+      "classification": "D",
+      "owner": "market+move+core",
+      "status": "partially-frozen",
+      "tables": [
+        "customer_profiles",
+        "customer_saved_places",
+        "customer_order_requests",
+        "customer_order_request_stops",
+        "customer_outbox"
+      ],
+      "reason": "customer profile/saved places serve commerce (Market); ride and delivery order requests are Move; identity existence is Core",
+      "replacement": "ride/delivery requests go to Move through Core; identity existence comes from Core `/v1/identities`",
+      "freeze": {
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (ORDER_SERVICE_URL, DISPATCH_SERVICE_URL, IDENTITY_SERVICE_URL); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      },
+      "frozen_parts": [
+        {
+          "part": "order intake to services/orders and dispatch (ORDER_SERVICE_URL, DISPATCH_SERVICE_URL)",
+          "owner": "move",
+          "state": "process start refused while either URL is set (packages/ownership/gate.mjs, env_refusals)"
+        },
+        {
+          "part": "identity lookup to services/identity (IDENTITY_SERVICE_URL)",
+          "owner": "core",
+          "state": "process start refused while the URL is set"
+        },
+        {
+          "part": "customer_order_requests / customer_order_request_stops",
+          "owner": "move",
+          "state": "rows kept; with both URLs unset the existing fail-closed adapters refuse new requests"
+        }
+      ],
+      "active_parts": [
+        "customer_profiles",
+        "customer_saved_places"
+      ]
+    },
+    {
+      "id": "reputation",
+      "path": "services/reputation",
+      "package": "@wasla/reputation-service",
+      "kind": "service",
+      "classification": "D",
+      "owner": "core+market",
+      "status": "frozen",
+      "tables": [
+        "reputation_rulesets",
+        "reputation_rule_weights",
+        "reputation_fraud_thresholds",
+        "reputation_facts",
+        "reputation_scores",
+        "reputation_ratings",
+        "fraud_signals",
+        "reputation_idempotency",
+        "reputation_outbox"
+      ],
+      "reason": "scores, facts, fraud signals and rule weights are Core's Reputation/Trust signal; free-text review content is Market's and already lives in marketplace (store_reviews, product_reviews)",
+      "replacement": "Core `/v1/reputation` and `/v1/trust`; Market publishes `market.review.rated` facts to Core, keeps review text in marketplace",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "identity",
+      "path": "services/identity",
+      "package": "@wasla/identity-service",
+      "kind": "service",
+      "classification": "B",
+      "owner": "core",
+      "status": "frozen",
+      "tables": [
+        "identity_users",
+        "identity_links",
+        "identity_history",
+        "identity_recovery_requests",
+        "identity_outbox",
+        "identity_sessions"
+      ],
+      "reason": "identity, channel links, WS- public ids and sessions are Core's (Core data-ownership)",
+      "replacement": "Core `/v1/identities`, `/v1/sessions`, `/v1/sessions/current`, `/v1/sessions/revoke` via @wasla/core-client",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "audit",
+      "path": "services/audit",
+      "package": "@wasla/audit-service",
+      "kind": "service",
+      "classification": "B",
+      "owner": "core",
+      "status": "frozen",
+      "tables": [
+        "audit_events"
+      ],
+      "reason": "Audit entry is Core's",
+      "replacement": "Core audit (written by Core on every audited command)",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "billing",
+      "path": "services/billing",
+      "package": "@wasla/billing-service",
+      "kind": "service",
+      "classification": "B",
+      "owner": "core",
+      "status": "frozen",
+      "tables": [
+        "billing_invoices",
+        "billing_settlements",
+        "billing_outbox",
+        "billing_relay_checkpoint",
+        "billing_relay_consumed_events",
+        "billing_store_order_snapshots"
+      ],
+      "reason": "Payment, Ledger, Settlement and Billing are Core's",
+      "replacement": "Core `/v1/payment-authorizations`, wallets; Market commercial activation stays closed until payments/accounting/compliance are complete",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "subscriptions",
+      "path": "services/subscriptions",
+      "package": "@wasla/subscriptions-service",
+      "kind": "service",
+      "classification": "B",
+      "owner": "core",
+      "status": "frozen",
+      "tables": [
+        "subscription_plans",
+        "subscription_plan_entitlements",
+        "subscriptions",
+        "subscription_periods",
+        "subscription_transitions",
+        "referral_codes",
+        "referrals",
+        "referral_rewards",
+        "subscription_idempotency",
+        "subscription_outbox"
+      ],
+      "reason": "Plan, Subscription, Period, Entitlement and Referral are Core's",
+      "replacement": "Core `/v1/plans`, `/v1/subscriptions`",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "support",
+      "path": "services/support",
+      "package": "@wasla/support-service",
+      "kind": "service",
+      "classification": "B",
+      "owner": "core",
+      "status": "frozen",
+      "tables": [
+        "support_tickets",
+        "support_evidence",
+        "support_outbox"
+      ],
+      "reason": "Support case is Core's",
+      "replacement": "Core support (not yet exposed by Core — no replacement active; documented gap)",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "geography",
+      "path": "services/geography",
+      "package": "@wasla/geography-service",
+      "kind": "service",
+      "classification": "B",
+      "owner": "core",
+      "status": "frozen",
+      "tables": [
+        "geo_countries",
+        "geo_regions",
+        "geo_cities",
+        "geo_districts",
+        "geo_zones",
+        "geo_country_names",
+        "geo_region_names",
+        "geo_city_names",
+        "geo_district_names",
+        "geo_zone_names",
+        "geo_user_locations",
+        "geo_user_location_history",
+        "geo_outbox"
+      ],
+      "reason": "Geography reference is Core's",
+      "replacement": "Core `/v1/geography`",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "negotiations",
+      "path": "services/negotiations",
+      "package": "@wasla/negotiations-service",
+      "kind": "service",
+      "classification": "B",
+      "owner": "core",
+      "status": "frozen",
+      "tables": [
+        "negotiation_policies",
+        "negotiation_threads",
+        "negotiation_rounds",
+        "negotiation_messages",
+        "negotiation_agreements",
+        "negotiation_price_handoffs",
+        "negotiation_idempotency",
+        "negotiation_outbox"
+      ],
+      "reason": "the Negotiation model is Core's (Core data-ownership); price handoffs feed Move rides",
+      "replacement": "Core negotiation model (not yet exposed by Core — documented gap)",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "drivers",
+      "path": "services/drivers",
+      "package": "@wasla/drivers-service",
+      "kind": "service",
+      "classification": "C",
+      "owner": "move",
+      "status": "frozen",
+      "tables": [
+        "driver_profiles",
+        "driver_service_zones",
+        "driver_vehicles",
+        "driver_documents",
+        "driver_eligibility_policies",
+        "driver_eligibility_log",
+        "driver_candidacy_publications",
+        "driver_outbox",
+        "driver_idempotency"
+      ],
+      "reason": "drivers, vehicles, documents and availability are Move's",
+      "replacement": "Move, reached only through Core",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "dispatch",
+      "path": "services/dispatch",
+      "package": "@wasla/dispatch-service",
+      "kind": "service",
+      "classification": "C",
+      "owner": "move",
+      "status": "frozen",
+      "tables": [
+        "dispatch_jobs",
+        "dispatch_waves",
+        "dispatch_offers",
+        "dispatch_outbox",
+        "dispatch_idempotency"
+      ],
+      "reason": "assignment and offers are Move's",
+      "replacement": "Move, reached only through Core fulfillments",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "matching",
+      "path": "services/matching",
+      "package": "@wasla/matching-service",
+      "kind": "service",
+      "classification": "C",
+      "owner": "move",
+      "status": "frozen",
+      "tables": [
+        "driver_candidacy",
+        "matching_rulesets",
+        "matching_decisions",
+        "matching_decision_candidates",
+        "matching_outbox",
+        "matching_idempotency"
+      ],
+      "reason": "matching is Move's",
+      "replacement": "Move",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "orders",
+      "path": "services/orders",
+      "package": "@wasla/orders-service",
+      "kind": "service",
+      "classification": "C",
+      "owner": "move",
+      "status": "frozen",
+      "tables": [
+        "orders",
+        "order_stops",
+        "order_status_history",
+        "order_assignments",
+        "order_outbox"
+      ],
+      "reason": "this is the logistics order engine (searching → offered → driver states), i.e. Move's ride/trip, not the commercial order",
+      "replacement": "Move; the commercial order is services/delivery store_orders",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "driver-bot",
+      "path": "bots/driver-bot",
+      "package": "@wasla/driver-bot",
+      "kind": "bot",
+      "classification": "C",
+      "owner": "move",
+      "status": "frozen",
+      "tables": [],
+      "reason": "driver channel is Move's",
+      "replacement": "Move driver bot",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "driver-mini-app",
+      "path": "apps/driver-mini-app",
+      "package": "@wasla/driver-mini-app",
+      "kind": "app",
+      "classification": "C",
+      "owner": "move",
+      "status": "frozen",
+      "tables": [],
+      "reason": "driver UI is Move's",
+      "replacement": "Move driver app",
+      "freeze": {
+        "runtime": "start refused by packages/ownership/gate.mjs (exit 78) — package start/dev scripts and the container entrypoint",
+        "writes": "no process writes; tables, rows, migrations and history kept as-is; read for audit through a direct, read-only database session",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      }
+    },
+    {
+      "id": "customer-bot",
+      "path": "bots/customer-bot",
+      "package": "@wasla/customer-bot",
+      "kind": "bot",
+      "classification": "D",
+      "owner": "market+move+core",
+      "status": "partially-frozen",
+      "tables": [],
+      "reason": "commerce chat is Market's; ride ordering and negotiation flows are Move/Core; it runs services/customers in process",
+      "replacement": "ride flows through Move; identity through Core",
+      "freeze": {
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (ORDER_SERVICE_URL, DISPATCH_SERVICE_URL, IDENTITY_SERVICE_URL); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      },
+      "frozen_parts": [
+        {
+          "part": "ride/delivery order flows and negotiation flows (src/flows.ts, src/negotiation-flows.ts)",
+          "owner": "move",
+          "state": "inherits the customers env refusals: without ORDER/DISPATCH URLs the in-process customers core refuses order intake"
+        }
+      ],
+      "active_parts": [
+        "store browsing / commerce messages"
+      ]
+    },
+    {
+      "id": "customer-mini-app",
+      "path": "apps/customer-mini-app",
+      "package": "@wasla/customer-mini-app",
+      "kind": "app",
+      "classification": "D",
+      "owner": "market+move",
+      "status": "partially-frozen",
+      "tables": [],
+      "reason": "Marketplace, Search, MyOrders (store orders), Profile are Market; RideOrder and DeliveryOrder screens order field execution (Move); Reputation screen shows Core data",
+      "replacement": "RideOrder/DeliveryOrder: Move apps; Reputation: Core",
+      "freeze": {
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (none recorded for this package); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      },
+      "frozen_parts": [
+        {
+          "part": "screens/RideOrder.tsx, screens/DeliveryOrder.tsx",
+          "owner": "move",
+          "state": "files kept; their backend (customers order intake) is refused — hiding the routes is a follow-up UI change"
+        },
+        {
+          "part": "screens/Reputation.tsx",
+          "owner": "core",
+          "state": "backend (services/reputation) frozen"
+        }
+      ],
+      "active_parts": [
+        "Marketplace",
+        "Search",
+        "MyOrders",
+        "Profile",
+        "SavedPlaces",
+        "Home"
+      ]
+    },
+    {
+      "id": "admin-portal",
+      "path": "apps/admin-portal",
+      "package": "@wasla/admin-portal",
+      "kind": "app",
+      "classification": "D",
+      "owner": "market+move+core",
+      "status": "partially-frozen",
+      "tables": [],
+      "reason": "Moderation, Partners, Orders (store orders) are Market; Drivers is Move; Users, AuditLog, Billing, Support are Core",
+      "replacement": "Move and Core admin surfaces",
+      "freeze": {
+        "runtime": "starts — its Market part stays active; packages/ownership/gate.mjs refuses start (exit 78) only while an env var that would re-open a frozen part is set (none recorded for this package); frozen parts are not wired to any production entry",
+        "writes": "the active Market part writes its own tables; frozen parts' tables, rows, migrations and history are kept as-is (see frozen_parts for any write still pending decomposition)",
+        "reactivation": "an accepted ADR that moves ownership back to Market (superseding docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) and a reviewed change of this entry's status — never an environment variable"
+      },
+      "frozen_parts": [
+        {
+          "part": "screens/Drivers.tsx",
+          "owner": "move",
+          "state": "backend frozen"
+        },
+        {
+          "part": "screens/Users.tsx, AuditLog.tsx, Billing.tsx, Support.tsx",
+          "owner": "core",
+          "state": "backends frozen"
+        }
+      ],
+      "active_parts": [
+        "Moderation",
+        "Partners",
+        "Orders",
+        "Dashboard"
+      ]
+    },
+    {
+      "id": "partner-bot",
+      "path": "bots/partner-bot",
+      "package": "@wasla/partner-bot",
+      "kind": "bot",
+      "classification": "E",
+      "owner": "under-review",
+      "status": "active",
+      "tables": [],
+      "reason": "5 files, a chat shell with no domain wiring; owner not decidable from code",
+      "replacement": "—"
+    },
+    {
+      "id": "observability",
+      "path": "services/observability",
+      "package": "@wasla/observability-collector",
+      "kind": "service",
+      "classification": "E",
+      "owner": "under-review",
+      "status": "active",
+      "tables": [],
+      "reason": "per-product telemetry collector; Core provides only its own metrics; kept Market-local",
+      "replacement": "—"
+    },
+    {
+      "id": "auth",
+      "path": "services/auth",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "B",
+      "owner": "core",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "authentication is Core's — directory holds no source",
+      "replacement": "—"
+    },
+    {
+      "id": "notifications",
+      "path": "services/notifications",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "B",
+      "owner": "core",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "Notification is Core's — directory holds no source",
+      "replacement": "—"
+    },
+    {
+      "id": "chat",
+      "path": "services/chat",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "B",
+      "owner": "core",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "Message is Core's — directory holds no source",
+      "replacement": "—"
+    },
+    {
+      "id": "referrals",
+      "path": "services/referrals",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "B",
+      "owner": "core",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "Referral is Core's — directory holds no source",
+      "replacement": "—"
+    },
+    {
+      "id": "rides",
+      "path": "services/rides",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "C",
+      "owner": "move",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "rides are Move's — directory holds no source",
+      "replacement": "—"
+    },
+    {
+      "id": "analytics",
+      "path": "services/analytics",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "E",
+      "owner": "under-review",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "no code — directory holds no source",
+      "replacement": "—"
+    },
+    {
+      "id": "compliance",
+      "path": "services/compliance",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "E",
+      "owner": "under-review",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "no code; KYC/Document are Core's, commercial compliance is Market's — directory holds no source",
+      "replacement": "—"
+    },
+    {
+      "id": "fraud",
+      "path": "services/fraud",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "B",
+      "owner": "core",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "fraud signals are Core trust — directory holds no source",
+      "replacement": "—"
+    },
+    {
+      "id": "translation",
+      "path": "services/translation",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "E",
+      "owner": "under-review",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "no code — directory holds no source",
+      "replacement": "—"
+    },
+    {
+      "id": "admin-web",
+      "path": "apps/admin-web",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "E",
+      "owner": "under-review",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "no source",
+      "replacement": "—"
+    },
+    {
+      "id": "partner-mini-app",
+      "path": "apps/partner-mini-app",
+      "package": null,
+      "kind": "placeholder",
+      "classification": "E",
+      "owner": "under-review",
+      "status": "empty-placeholder",
+      "tables": [],
+      "reason": "no source",
+      "replacement": "—"
+    }
+  ],
+  "env_refusals": {
+    "@wasla/customers-service": [
+      "ORDER_SERVICE_URL",
+      "DISPATCH_SERVICE_URL",
+      "IDENTITY_SERVICE_URL"
+    ],
+    "@wasla/customer-bot": [
+      "ORDER_SERVICE_URL",
+      "DISPATCH_SERVICE_URL",
+      "IDENTITY_SERVICE_URL"
+    ]
+  }
+}

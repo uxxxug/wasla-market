@@ -311,6 +311,9 @@ describe("لا شبكةَ ولا قاعدةَ بيانات ولا نظامَ م�
       "@wasla/config",
       "@wasla/contracts-reputation",
       "@wasla/observability",
+      // `@wasla/ownership` دخلت بقرارٍ موثَّقٍ (CLM-0702 · ADR-076): بوّابةُ تجميدِ الملكيّةِ
+      // تُحمَّلُ بـ`node --import` قبلَ الخدمةِ ولا يستوردُها أيُّ ملفٍّ في `src/`.
+      "@wasla/ownership",
       // `@wasla/resilience` دخلت بقرارٍ موثَّقٍ (RISK-0058 · ADR-059 · CLM-0438): حارسُ الحوضِ
       // وقاطعُ الدائرةِ وصحّةُ القاعدةِ الصادقةُ. حزمةُ ورقةٍ بلا تبعيّاتٍ، لا شبكةَ ولا ملفّات.
       "@wasla/resilience",

@@ -14,8 +14,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "dev": "tsx watch src/main.ts",
-    "start": "node --import tsx src/main.ts"
+    "dev": "node --import @wasla/ownership/gate -e 0 && tsx watch src/main.ts",
+    "start": "node --import @wasla/ownership/gate --import tsx src/main.ts"
   },
   "dependencies": {
     "@wasla/service-auth": "workspace:*",
@@ -23,7 +23,8 @@
     "@wasla/contracts-channel": "workspace:*",
     "@wasla/customers-service": "workspace:*",
     "pg": "^8.23.0",
-    "@wasla/channel-edge": "workspace:*"
+    "@wasla/channel-edge": "workspace:*",
+    "@wasla/ownership": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

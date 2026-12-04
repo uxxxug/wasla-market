@@ -23,12 +23,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "dev": "tsx watch src/http/server.ts",
-    "start": "node --import tsx src/http/server.ts",
+    "dev": "node --import @wasla/ownership/gate -e 0 && tsx watch src/http/server.ts",
+    "start": "node --import @wasla/ownership/gate --import tsx src/http/server.ts",
     "db:generate": "drizzle-kit generate",
-    "db:push": "drizzle-kit push",
+    "db:push": "node --import @wasla/ownership/gate -e 0 && drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:migrate": "tsx src/db/migrate-cli.ts"
+    "db:migrate": "node --import @wasla/ownership/gate -e 0 && tsx src/db/migrate-cli.ts"
   },
   "dependencies": {
     "@wasla/auth-sdk": "workspace:*",
@@ -39,7 +39,8 @@
     "drizzle-orm": "^0.45.2",
     "fastify": "^5.12.7",
     "pg": "^8.23.0",
-    "@wasla/resilience": "workspace:*"
+    "@wasla/resilience": "workspace:*",
+    "@wasla/ownership": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

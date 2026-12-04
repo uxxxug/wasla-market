@@ -96,6 +96,22 @@
       ],
       "why": "test-harness package (not a dependency of any deployed service): reads service contracts cwd-relative (../../services/…) for e2e setup"
     },
+    "packages/ownership/gate.mjs": {
+      "calls": [
+        "readFileSync(path, \"utf8\") → repo:packages/ownership/component-ownership.json",
+        "existsSync(manifest) → repo:packages/ownership/package.json",
+        "readFileSync(manifest, \"utf8\") → repo:packages/ownership/package.json"
+      ],
+      "reads": [],
+      "why": "CLM-0702 · ADR-076 ownership gate, preloaded by start scripts as `--import @wasla/ownership/gate`. Reads its register shipped inside this package (component-ownership.json), and the starting package's own package.json from process.cwd() (the analyser resolves cwd to this package; at runtime it is the consumer's directory, inside the consumer). Every consumer declares @wasla/ownership as a dependency, so a register change is in every gated service's closure."
+    },
+    "packages/ownership/src/index.ts": {
+      "calls": [
+        "readFileSync(path, \"utf8\") → repo:packages/ownership/component-ownership.json"
+      ],
+      "reads": [],
+      "why": "CLM-0702 · ADR-076 typed reader of the same in-package register, for tests and tooling."
+    },
     "packages/search-e2e/src/harness.ts": {
       "calls": [
         "readFileSync(resolve(__dirname, \"../../../services/search/contracts/schema.sql\"), \"utf8\") → repo:services/search/contracts/schema.sql",
