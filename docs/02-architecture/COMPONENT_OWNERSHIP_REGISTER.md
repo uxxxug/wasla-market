@@ -1,7 +1,7 @@
 # سجلُّ ملكيّةِ مكوّناتِ WASLA MARKET
 
 **المصدرُ الآليُّ:** [`packages/ownership/component-ownership.json`](../../packages/ownership/component-ownership.json) — هذا الملفُّ مولَّدٌ منه للقراءة؛ وعندَ الخلافِ فالآليُّ هو الحاكم.  
-**القرار:** [ADR-076](../15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) · **الحرّاس:** `packages/ownership` (17 اختبارًا) · **البوّابة:** `packages/ownership/gate.mjs`  
+**القرار:** [ADR-076](../15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) · **الحرّاس:** `packages/ownership` (18 اختبارًا) · **البوّابة:** `packages/ownership/gate.mjs`  
 **آخرُ تحديث:** 2026-12-04
 
 التصنيف: **A** ملكُ Market · **B** ملكُ Core · **C** ملكُ Move · **D** مختلط · **E** غيرُ محسوم.

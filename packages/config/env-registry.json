@@ -101,6 +101,24 @@
       ]
     },
     {
+      "name": "CORE_BRIDGE_PORT",
+      "type": "port",
+      "required": "optional",
+      "default": "8095",
+      "secret": false,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "منفذُ عمليّةِ جسرِ CORE (استقبالُ أحداثِ CORE الموقَّعة + الصحّة).",
+      "owner_item": "M8-03",
+      "readers": [
+        {
+          "file": "services/delivery/src/core-bridge/main.ts",
+          "mode": "bag"
+        }
+      ]
+    },
+    {
       "name": "CUSTOMERS_SERVICE_URL",
       "type": "http_url",
       "required": "optional",
@@ -683,6 +701,10 @@
         {
           "file": "packages/billing-e2e/src/__tests__/m5-17q-delivery-billing.e2e.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/delivery/src/core-bridge/main.ts",
+          "mode": "bag"
         }
       ],
       "note_ar": "غيابُها ليسَ إخفاقاً بقصدٍ: الخدمةُ تُقلِعُ بمخازنِ الذاكرةِ وتُعلِنُ `persistence: memory` في صحّتِها. الصيغةُ: postgresql://USER:PASSWORD@HOST:5432/DB"
@@ -1496,6 +1518,10 @@
         {
           "file": "bots/customer-bot/src/customer-core.ts",
           "mode": "bag"
+        },
+        {
+          "file": "services/delivery/src/core-bridge/config.ts",
+          "mode": "bag"
         }
       ],
       "note_ar": "لا يُشتَقُّ منها سلوكٌ آخرُ في هذا المستودعِ: قيمتُها لا تُبدِّلُ مخازنَ ولا تُخفِّفُ فرضاً، وإنّما تمنعُ اختياراً خطراً طُلِبَ صراحةً (ADR-035 · RISK-0015)."
@@ -2084,6 +2110,10 @@
         {
           "file": "packages/core-client/src/__tests__/core.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/delivery/src/__tests__/core-bridge.integration.test.ts",
+          "mode": "direct"
         }
       ]
     },
@@ -2120,6 +2150,10 @@
         {
           "file": "packages/core-client/src/__tests__/core.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/delivery/src/__tests__/core-bridge.integration.test.ts",
+          "mode": "direct"
         }
       ]
     },
@@ -2138,6 +2172,65 @@
         {
           "file": "packages/core-client/src/__tests__/core.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/delivery/src/__tests__/core-bridge.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_ORGANIZATION_ID",
+      "type": "string",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "معرّفُ منظّمةِ CORE التي تُنسَبُ إليها طلباتُ التنفيذِ الميدانيّ (منظّمةٌ واحدةٌ لكلِّ نشرٍ لـMARKET).",
+      "owner_item": "M8-03",
+      "readers": [
+        {
+          "file": "services/delivery/src/core-bridge/config.ts",
+          "mode": "bag"
+        }
+      ],
+      "note_ar": "إلزاميٌّ في الإنتاج؛ بغيابِه يرفضُ الجسرُ الإقلاع."
+    },
+    {
+      "name": "WASLA_CORE_RELAY_INTERVAL_MS",
+      "type": "positive_int",
+      "required": "optional",
+      "default": "2000",
+      "secret": false,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "فاصلُ تفريغِ صندوقِ طلباتِ التنفيذِ إلى CORE بالمللي ثانية.",
+      "owner_item": "M8-03",
+      "readers": [
+        {
+          "file": "services/delivery/src/core-bridge/main.ts",
+          "mode": "bag"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_REQUESTED_SERVICE",
+      "type": "string",
+      "required": "optional",
+      "default": "delivery",
+      "secret": false,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "نوعُ الخدمةِ المطلوبةِ في `market.order.created` (يقرّرُ CORE توجيهَه إلى MOVE).",
+      "owner_item": "M8-03",
+      "readers": [
+        {
+          "file": "services/delivery/src/core-bridge/config.ts",
+          "mode": "bag"
         }
       ]
     },
@@ -2699,5 +2792,5 @@
     }
   ],
   "numeric_parse_exceptions": [],
-  "total": 107
+  "total": 111
 }
