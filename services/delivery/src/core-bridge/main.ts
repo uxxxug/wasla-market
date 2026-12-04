@@ -19,6 +19,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 
 import pg from "pg";
 import { readIntEnv, readPortEnv } from "@wasla/config";
+import { guardPgPool, withPgPoolDefaults } from "@wasla/resilience";
 import { CoreWebhookReceiver, coreClientFromEnv, coreWebhookSecretFromEnv } from "@wasla/core-client";
 
 import { CoreFulfillmentRelay } from "./relay.js";
@@ -38,7 +39,8 @@ export async function startCoreBridge(env: NodeJS.ProcessEnv = process.env): Pro
   if (!connectionString) throw new Error("DATABASE_URL is required");
   const core = coreClientFromEnv(env);
   const secret = coreWebhookSecretFromEnv(env);
-  const pool = new pg.Pool({ connectionString, max: 4 });
+  // TLS, connect/query timeouts and a circuit breaker like every production pool (RISK-0060).
+  const pool = guardPgPool(new pg.Pool(withPgPoolDefaults({ connectionString, max: 4 }, env)), { name: "delivery-core-bridge" });
   const relay = new CoreFulfillmentRelay(pool, core);
   const receiver = new CoreWebhookReceiver({ secret, inbox: new PgCoreInbox(pool), handlers: coreFulfillmentHandlers });
   const log = (line: Record<string, unknown>) => process.stdout.write(`${JSON.stringify({ svc: "delivery-core-bridge", ...line })}\n`);

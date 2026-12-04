@@ -760,6 +760,7 @@ const ownerScoped = (...scopes: string[]) => ({
 | `packages/customer-e2e/src/stub-order-engine.ts` | خادمٌ واردٌ بديلٌ لمحرّكِ الطلباتِ داخلَ بوّابةِ خروجِ العميلِ (`createServer` من `node:http` · لا نداءَ صادرٍ: لا `request(` ولا `get(` — مقيسٌ 2026-10-23) — يُحصى منذُ CLM-0667 لأنّ النمطَ يرى استيرادَ `node:http` لا اتجاهَه. |
 | `services/observability/src/index.ts` | خادمُ جامعِ المراقبةِ الواردُ (`http.createServer` · لا نداءَ صادرٍ — مقيسٌ 2026-10-23)؛ الكشطُ الصادرُ نفسُهُ في `services/observability/src/scraper.ts` مُعلَنٌ أعلاهُ بسببِهِ — يُحصى منذُ CLM-0667. |
 | `packages/core-client/src/http.ts` | حدٌّ خارجيٌّ إلى WASLA CORE (مستودعٌ ونظامٌ مستقلّان — Move ADR 0339 · ADR-076): يحملُ اعتمادَ خدمةِ CORE (`Authorization: Bearer` لخدمةِ `wasla-market` يُصدرُه CORE) لا موقِّعَ خدماتِ MARKET الداخليّ؛ يرفضُ `http://` في الإنتاج — **CLM-0703 · M8-02** |
+| `services/delivery/src/core-bridge/main.ts` | حدٌّ خارجيٌّ مع WASLA CORE (ADR-077): مستقبِلُ webhook يقبلُ `core.fulfillment.*` بتوقيعِ CORE (HMAC-SHA256 على الجسمِ الخامِ بـ`WASLA_CORE_WEBHOOK_SECRET`) لا بموقِّعِ MARKET الداخليّ — التوقيعُ الخاطئُ 401 قبلَ أيِّ كتابة؛ ونداؤه الصادرُ يمرُّ عبرَ `@wasla/core-client` وحدَه — **CLM-0704 · M8-03** |
 <!-- fetch-exceptions:end -->
 
 ### 4.2 · أغلفةُ النداءِ المُعلَنةُ — قُفلٌ بالرفضِ افتراضاً (البابُ 8)
