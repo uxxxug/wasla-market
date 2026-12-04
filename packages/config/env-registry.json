@@ -705,6 +705,10 @@
         {
           "file": "services/delivery/src/core-bridge/main.ts",
           "mode": "bag"
+        },
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
         }
       ],
       "note_ar": "غيابُها ليسَ إخفاقاً بقصدٍ: الخدمةُ تُقلِعُ بمخازنِ الذاكرةِ وتُعلِنُ `persistence: memory` في صحّتِها. الصيغةُ: postgresql://USER:PASSWORD@HOST:5432/DB"
@@ -2096,6 +2100,204 @@
       ]
     },
     {
+      "name": "WASLA_CORE_E2E_MARKET_PORT",
+      "type": "port",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "منفذُ مستقبِلِ MARKET عبرَ TLS (الافتراضُ 19443).",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_MARKET_SECRET",
+      "type": "secret_material",
+      "required": "optional",
+      "default": null,
+      "secret": true,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "سرُّ HMAC لاشتراكِ MARKET في CORE الاختبار.",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_MARKET_TOKEN",
+      "type": "secret_material",
+      "required": "optional",
+      "default": null,
+      "secret": true,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "اعتمادُ `wasla-market` على CORE الاختبار.",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_MOVE_PORT",
+      "type": "port",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "منفذُ محاكي MOVE عبرَ TLS (الافتراضُ 19444).",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_MOVE_SECRET",
+      "type": "secret_material",
+      "required": "optional",
+      "default": null,
+      "secret": true,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "سرُّ HMAC لاشتراكِ محاكي MOVE في CORE الاختبار.",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_MOVE_TOKEN",
+      "type": "secret_material",
+      "required": "optional",
+      "default": null,
+      "secret": true,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "اعتمادُ `wasla-move` لمحاكي MOVE على CORE الاختبار.",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_OPERATOR_TOKEN",
+      "type": "secret_material",
+      "required": "optional",
+      "default": null,
+      "secret": true,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "اعتمادُ مشغِّلٍ على CORE الاختبار (تسجيلُ الاشتراكات).",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_ORG",
+      "type": "string",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "منظّمةُ CORE للاختبارِ العابرِ للأنظمة.",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_TLS_CERT",
+      "type": "string",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "مسارُ شهادةِ TLS المحلّيّةِ للمستقبِلَين (CORE يسلّمُ إلى https فقط).",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_TLS_KEY",
+      "type": "string",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "مسارُ مفتاحِ TLS المحلّيّ (ملفٌّ خارجَ المستودع).",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_E2E_URL",
+      "type": "http_url",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "عنوانُ CORE حقيقيٍّ للاختبارِ العابرِ للأنظمة؛ بغيابِ أيِّ متغيّرٍ من `WASLA_CORE_E2E_*` يُتخطّى.",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
       "name": "WASLA_CORE_IT_MARKET_TOKEN",
       "type": "secret_material",
       "required": "optional",
@@ -2792,5 +2994,5 @@
     }
   ],
   "numeric_parse_exceptions": [],
-  "total": 111
+  "total": 122
 }
