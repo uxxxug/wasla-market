@@ -37,7 +37,7 @@ cd "$(dirname "$0")/../.." || { echo "تعذّر الوصول إلى جذر ال
 
 BOARD="${1:-docs/16-progress/LAUNCH_EXECUTION_BOARD.md}"
 AUDIT="${2:-docs/12-testing/CI_VERDICT_AUDIT.md}"
-REPO="${WASLA_REPO:-${GITHUB_REPOSITORY:-uxxxug/wasla-market}}"
+REPO="${WASLA_REPO:-skyosv10-art/wasla}"
 LIB="$(cd "$(dirname "$0")" && pwd)/lib"
 
 RED=$'\033[31m'; GRN=$'\033[32m'; YLW=$'\033[33m'; RST=$'\033[0m'
