@@ -3,17 +3,15 @@
 # Canonical policy: uxxxug/wasla-core · docs/governance/DOCUMENTATION_RULE.md
 # How it works / how to extend: tools/doc-gate/README.md
 #
-# MARKET VARIANT (pull_request, not pull_request_target).
-# Market's workflow supply-chain guard (scripts/checks/validate-workflow-supply-chain.sh, door 3)
-# forbids pull_request_target outright, so this repository does not use the commit-status design
-# of wasla-core and wasla-move-pro. Instead:
-#   * the job runs on pull_request with read-only permissions and no secrets;
+# Design (identical in wasla-core, wasla-market, wasla-move-pro):
+#   * runs on pull_request with read-only permissions and no secrets. pull_request_target is not
+#     used: GitHub blocks it by default in public repositories since 2026-12-02, and Market's
+#     workflow supply-chain guard forbids it outright;
 #   * the ENGINE and POLICY are read from the BASE branch (git show origin/<base>:…), never from
 #     the PR, so a PR that edits tools/doc-gate/ cannot weaken the gate that judges it;
-#   * the required check is this job's own name: `doc-gate`.
-# Residual risk (documented in tools/doc-gate/README.md §٧ and docs/00-rules/PUSH_DOCUMENTATION_RULE.md):
-# a PR that edits THIS workflow file runs its own edited copy. Such a PR is classified `gates`,
-# and is visible in review; the same trust model already applies to every Market CI job.
+#   * the required check in the default-branch ruleset is this job's name: `doc-gate`.
+# Residual risk (stated in tools/doc-gate/README.md §٤): a PR that edits THIS workflow file runs its
+# own edited copy. Such a PR is classified `gates` and the edit is visible in review.
 name: doc-gate
 
 on:

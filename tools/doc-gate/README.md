@@ -123,10 +123,10 @@ node tools/doc-gate/doc-gate.mjs --base origin/main --head HEAD --body-file pr-b
 (الحجز)، `governance-guard`. تلك تُثبت أن سجل التقدم تحرّك وأن النطاق محجوز؛ هذه تُثبت أن **الوثيقة الصحيحة
 للتصنيف** تغيّرت تغييراً حقيقياً. والقاعدة الأم: [`docs/00-rules/PUSH_DOCUMENTATION_RULE.md`](../../docs/00-rules/PUSH_DOCUMENTATION_RULE.md).
 
-### صيغةُ سيرِ العملِ في Market (تختلفُ عن Core وMove Pro)
+### صيغةُ سيرِ العملِ (واحدةٌ في Core وMarket وMove Pro منذُ 2026-12-06)
 
-البابُ 3 في `scripts/checks/validate-workflow-supply-chain.sh` يمنعُ `pull_request_target` منعاً مطلقاً، ولم يُخفَّف.
-لذلك يجري `doc-gate.yml` هنا على `pull_request` وحدَه، بلا سرٍّ وبلا أيِّ صلاحيّةِ كتابة، والفحصُ المطلوبُ للدمجِ هو
+البابُ 3 في `scripts/checks/validate-workflow-supply-chain.sh` يمنعُ `pull_request_target` منعاً مطلقاً، ولم يُخفَّف؛
+وGitHub نفسُه يحجبُه افتراضياً في المستودعاتِ العامّةِ منذُ 2026-12-02 (قيسَ على wasla-core#64). لذلك يجري `doc-gate.yml` هنا على `pull_request` وحدَه، بلا سرٍّ وبلا أيِّ صلاحيّةِ كتابة، والفحصُ المطلوبُ للدمجِ هو
 اسمُ الوظيفةِ `doc-gate` (لا حالةُ التزامٍ منشورة). والمحرّكُ والسياسةُ يُقرآنِ من **الفرعِ الأساسيّ** بـ`git show` لا من الطلب،
 فطلبٌ يعدّلُ `tools/doc-gate/` لا يُضعِفُ البوابةَ التي تحكمُ عليه. وعندَ غيابِ البوابةِ من الأساسِ (طلبُ التأسيسِ وحدَه)
 يُستعمَلُ محرّكُ الطلبِ بإشعارٍ صريح؛ وغيرُ ذلك فشلٌ مغلق.
