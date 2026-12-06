@@ -234,3 +234,5 @@ wasla/
 - Telegram Web Events: https://core.telegram.org/api/web-events
 
 تُستخدم هذه المراجع للتحقق من قدرات Telegram الحالية، ولا تجعل Telegram جزءًا من Core Domain.
+
+TODO: document later
