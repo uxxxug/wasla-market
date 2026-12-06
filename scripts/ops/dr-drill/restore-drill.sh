@@ -14,6 +14,8 @@
 #   4 restore    into a fresh postgres:17, schema public, --exit-on-error --single-transaction
 #   5 compare    restored public base tables == TOC table set == manifest.public_tables,
 #                and total rows == manifest.public_rows_total
+#   6 content    (CLM-0720) per-table rows + content checksums == the encrypted integrity file
+#   7 rto        (CLM-0720) optional: total data-restore time <= DRILL_RTO_LIMIT_SECONDS
 # Nothing here connects to production. Output: stage names, totals, timings only.
 set -euo pipefail
 ART="${1:?artifact dir}"; OUT="${2:?out dir}"
@@ -28,7 +30,9 @@ rm_container() {
   local names; names="$(docker ps -a --format '{{.Names}}')"
   if grep -qx -- "$CONTAINER" <<< "$names"; then docker rm -f "$CONTAINER" >/dev/null; fi
 }
-cleanup() { rm_container; rm -rf "$WORK"; }
+# CLM-0720: DRILL_KEEP_CONTAINER=1 leaves the restored scratch database running so the ISOLATED
+# proof (dr-isolated-restore-proof.yml) can compare its schema; the caller removes it.
+cleanup() { [ "${DRILL_KEEP_CONTAINER:-0}" = 1 ] || rm_container; rm -rf "$WORK"; }
 trap cleanup EXIT
 
 # 1 — manifest
@@ -97,11 +101,55 @@ while read -r t; do
 done < "$WORK/restored-tables.txt"
 [ "$ROWS" -eq "$M_ROWS" ] || fail compare "restored ${ROWS} rows, manifest says ${M_ROWS}"
 pass compare "${N}/${M_TABLES} tables · ${ROWS}/${M_ROWS} rows"
+
+# 6 — content (CLM-0720, by addition): per-table rows AND content checksums against the
+#     encrypted integrity file written by backup.sh from the same snapshot as the dump.
+#     Artifacts made before CLM-0720 have no integrity file: the drill says so and, unless
+#     DRILL_REQUIRE_CHECKSUMS=1, continues with the totals check above.
+M_INTEG=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("integrity_file",""))' "$MAN")
+CONTENT=not-available
+if [ -n "$M_INTEG" ]; then
+  INTEG="$(dirname "$ENC")/$M_INTEG"
+  [ -f "$INTEG" ] || fail content "manifest names ${M_INTEG} but the artifact does not contain it"
+  M_ISHA=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["integrity_sha256"])' "$MAN")
+  [ "$(sha256sum "$INTEG" | cut -d' ' -f1)" = "$M_ISHA" ] || fail content "integrity file sha256 differs from manifest"
+  printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 0 \
+    --decrypt --output "$WORK/integrity.json" "$INTEG" 2>/dev/null || fail content "integrity file decrypt failed"
+  bash "$(dirname "${BASH_SOURCE[0]}")/table-checksums.sh" "$LOCAL" "$WORK/restored-checksums.json" \
+    || fail content "checksum query failed on the restored copy"
+  read -r C_ROWS_BAD C_SUM_BAD C_HAS < <(python3 - "$WORK/integrity.json" "$WORK/restored-checksums.json" <<'PY'
+import json, sys
+w = json.load(open(sys.argv[1])); g = json.load(open(sys.argv[2]))
+ts = set(w["tables"]) | set(g["tables"])
+rows_bad = sum(1 for t in ts if str(w["tables"].get(t)) != str(g["tables"].get(t)))
+has = bool(w.get("checksums"))
+sum_bad = sum(1 for t in ts if (w.get("checksums") or {}).get(t) != g["checksums"].get(t)) if has else 0
+print(rows_bad, sum_bad, "yes" if has else "no")
+PY
+) || fail content "integrity comparison failed"
+  [ "$C_ROWS_BAD" -eq 0 ] || fail content "${C_ROWS_BAD} table(s) with per-table row-count mismatch"
+  [ "$C_HAS" = yes ] || fail content "integrity file carries no checksums"
+  [ "$C_SUM_BAD" -eq 0 ] || fail content "${C_SUM_BAD} table(s) with content-checksum mismatch"
+  CONTENT=verified
+  pass content "${N}/${N} tables · per-table rows and content checksums equal"
+elif [ "${DRILL_REQUIRE_CHECKSUMS:-0}" = 1 ]; then
+  fail content "artifact has no integrity file and DRILL_REQUIRE_CHECKSUMS=1"
+else
+  echo "DRILL NOTE stage=content · artifact predates CLM-0720 (no integrity file) — totals only"
+fi
 T_END=$(ms)
 
-python3 - "$OUT/drill.json" "$M_TS" "$N" "$ROWS" "$T0" "$T_DL" "$T_DEC" "$T_RES" "$T_END" <<'PY'
+# 7 — RTO gate (CLM-0720, by addition): when DRILL_RTO_LIMIT_SECONDS is set, a data restore that
+#     took longer than the limit is a failed drill, not a slow pass.
+RTO_S=$(( (T_END - T0) / 1000 ))
+if [ -n "${DRILL_RTO_LIMIT_SECONDS:-}" ]; then
+  [ "$RTO_S" -le "$DRILL_RTO_LIMIT_SECONDS" ] || fail rto "data restore took ${RTO_S}s > limit ${DRILL_RTO_LIMIT_SECONDS}s"
+  pass rto "data restore ${RTO_S}s <= limit ${DRILL_RTO_LIMIT_SECONDS}s"
+fi
+
+python3 - "$OUT/drill.json" "$M_TS" "$N" "$ROWS" "$T0" "$T_DL" "$T_DEC" "$T_RES" "$T_END" "$CONTENT" <<'PY'
 import json,sys,datetime as d
-out,ts,n,rows,t0,tdl,tdec,tres,tend=sys.argv[1:]; t0,tdl,tdec,tres,tend=map(int,(t0,tdl,tdec,tres,tend))
+out,ts,n,rows,t0,tdl,tdec,tres,tend,content=sys.argv[1:]; t0,tdl,tdec,tres,tend=map(int,(t0,tdl,tdec,tres,tend))
 bt=d.datetime.strptime(ts,"%Y%m%dT%H%M%SZ").replace(tzinfo=d.timezone.utc)
 start=d.datetime.fromtimestamp(t0/1000,d.timezone.utc)
 r={"backup_timestamp":bt.isoformat(),"drill_started_at":start.isoformat(),
@@ -110,6 +158,8 @@ r={"backup_timestamp":bt.isoformat(),"drill_started_at":start.isoformat(),
    "seconds":{"download_and_integrity":round((tdl-t0)/1000,1),"decrypt":round((tdec-tdl)/1000,1),
               "restore":round((tres-tdec)/1000,1),"compare":round((tend-tres)/1000,1),
               "total_data_restore_rto":round((tend-t0)/1000,1)},
+   "content_checksums":content,
+   "rto_limit_seconds":(int(__import__("os").environ["DRILL_RTO_LIMIT_SECONDS"]) if __import__("os").environ.get("DRILL_RTO_LIMIT_SECONDS") else None),
    "result":"PASS",
    "scope_note":"Restore of schema public into an isolated postgres:17 from the stored artifact. Nothing connected to production. Service-level recovery (repointing Render) is not part of this timing."}
 json.dump(r,open(out,"w"),indent=2); print(json.dumps(r))

@@ -14,6 +14,8 @@ name: Database backup (RISK-0055 mitigation)
 # Secrets required (fail-closed if missing):
 #   SUPABASE_DB_URL    — PostgreSQL connection string (pooler)
 #   BACKUP_PASSPHRASE  — GPG symmetric encryption passphrase
+#   Exact format, minimal privilege, rotation and the owner procedure to add them:
+#   docs/14-runbooks/DB_BACKUP_SECRETS.md (CLM-0720).
 #
 # Security:
 #   - No secrets in git or logs (connection string masked, passphrase never printed)
@@ -104,14 +106,15 @@ jobs:
         with:
           fetch-depth: 1
 
+      # CLM-0720: report EVERY missing secret at once and point the owner at the procedure.
       - name: Require secrets (fail-closed)
         run: |
-          if [ -z "${SUPABASE_DB_URL}" ]; then
-            echo "::error::SUPABASE_DB_URL secret is missing — backup cannot proceed."
-            exit 1
-          fi
-          if [ -z "${BACKUP_PASSPHRASE}" ]; then
-            echo "::error::BACKUP_PASSPHRASE secret is missing — backup cannot proceed."
+          missing=""
+          [ -n "${SUPABASE_DB_URL}" ] || missing="${missing} SUPABASE_DB_URL"
+          [ -n "${BACKUP_PASSPHRASE}" ] || missing="${missing} BACKUP_PASSPHRASE"
+          if [ -n "${missing}" ]; then
+            for n in ${missing}; do echo "::error::${n} secret is missing — backup cannot proceed."; done
+            echo "::error::NO BACKUP WAS TAKEN. Owner action: add the missing secret(s) to ${GITHUB_REPOSITORY} following docs/14-runbooks/DB_BACKUP_SECRETS.md (gh secret set NAME -R ${GITHUB_REPOSITORY}, value from your password manager — never in chat, an issue or a commit)."
             exit 1
           fi
           echo "Secrets present (values not printed)."
@@ -181,6 +184,7 @@ jobs:
           name: ${{ steps.name.outputs.artifact }}
           path: |
             ${{ steps.backup.outputs.encrypted_file }}
+            ${{ steps.backup.outputs.integrity_file }}
             out/backup-manifest.json
           if-no-files-found: error
           retention-days: ${{ steps.name.outputs.days }}

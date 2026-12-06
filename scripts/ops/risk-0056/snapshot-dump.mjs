@@ -21,9 +21,15 @@
 // Extensions installed in `public` are listed so the restore stage can
 // pre-create them in the scratch Postgres. Nothing is written to the source.
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
+
+const CHECKSUM_ALGORITHM = "sum(first 60 bits of md5(row::text)) per table, pinned output settings";
+const CHECKSUM_SETTINGS = readFileSync(resolve("scripts/ops/dr-drill/checksum-settings.txt"), "utf8")
+  .split("\n")
+  .map((l) => l.trim())
+  .filter((l) => l && !l.startsWith("#"));
 
 const require = createRequire(resolve("services/delivery/package.json"));
 const pg = require("pg");
@@ -74,9 +80,24 @@ try {
       "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY table_name",
     )
   ).rows.map((r) => r.table_name);
+  // CLM-0720 (by addition): the same scan that counts a table also yields an order-independent
+  // content checksum (sum of the first 60 bits of md5(row::text)), so the restore can prove the
+  // CONTENT came back, not only the row count. Output settings are pinned (SET LOCAL, read-only
+  // transaction) because row::text depends on them; restore-side checks pin the same values
+  // (scripts/ops/dr-drill/checksum-settings.txt). The checksums are written to counts.json only,
+  // which backup.sh ships ENCRYPTED — nothing per-table reaches the public manifest or the log.
+  for (const line of CHECKSUM_SETTINGS) await client.query(`SET LOCAL ${line}`);
   const counts = {};
+  const checksums = {};
   for (const t of tables) {
-    counts[t] = (await client.query(`SELECT count(*)::bigint AS n FROM public."${t.replaceAll('"', '""')}"`)).rows[0].n;
+    const r = (
+      await client.query(
+        `SELECT count(*)::bigint AS n, coalesce(sum(('x' || left(md5(wasla_ck_row::text), 15))::bit(60)::bigint), 0)::text AS s ` +
+          `FROM public."${t.replaceAll('"', '""')}" AS wasla_ck_row`,
+      )
+    ).rows[0];
+    counts[t] = r.n;
+    checksums[t] = r.s;
   }
   const extensions = (
     await client.query(
@@ -99,7 +120,7 @@ try {
     });
   });
   if (code !== 0) failed = true;
-  writeFileSync(countsFile, `${JSON.stringify({ schema: "public", tables: counts, public_extensions: extensions }, null, 2)}\n`);
+  writeFileSync(countsFile, `${JSON.stringify({ schema: "public", tables: counts, checksums, checksum_algorithm: CHECKSUM_ALGORITHM, public_extensions: extensions }, null, 2)}\n`);
   console.log(`stage 1 snapshot-dump: ${code === 0 ? "ok" : "FAILED"} · public tables=${tables.length} · public extensions=${extensions.length} · ssl=${pgSslModeVal || "off"}`);
 } finally {
   await client.query("COMMIT").catch(() => undefined);

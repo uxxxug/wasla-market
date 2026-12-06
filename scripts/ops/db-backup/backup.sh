@@ -66,14 +66,22 @@ printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --quiet --pinentry-mode loo
 cmp -s "$DUMP" "$BACK" || { echo "BACKUP FAIL stage=artifact-decrypt · bytes differ"; exit 1; }
 echo "BACKUP PASS stage=artifact-decrypt · uploaded ciphertext decrypts to the dump byte-for-byte"
 
+# CLM-0720 (by addition): the per-table row counts and content checksums of the snapshot are
+# shipped ENCRYPTED next to the dump (the repository is public, so per-table figures never go
+# into the manifest or the log). The restore drill decrypts this file and compares every table.
+INTEG="$OUT/wasla-db-${TS}.integrity.json.gpg"
+printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 0 \
+  --symmetric --cipher-algo AES256 --output "$INTEG" "$COUNTS" 2>/dev/null \
+  || { echo "BACKUP FAIL stage=encrypt · integrity file"; exit 1; }
+
 # 2–6 — restore the bytes recovered from the artifact and compare exactly
 t3=$(ms)
 bash scripts/ops/risk-0056/verify-backup.sh "$BACK" "$COUNTS" "$WORK/verify"
 t4=$(ms)
 
-python3 - "$COUNTS" "$ENC" "$DUMP" "$TS" "$t0" "$t1" "$t2" "$t3" "$t4" "$OUT/backup-manifest.json" <<'PY'
+python3 - "$COUNTS" "$ENC" "$DUMP" "$TS" "$t0" "$t1" "$t2" "$t3" "$t4" "$OUT/backup-manifest.json" "$INTEG" <<'PY'
 import hashlib, json, os, sys
-counts_f, enc, dump, ts, t0, t1, t2, t3, t4, out = sys.argv[1:]
+counts_f, enc, dump, ts, t0, t1, t2, t3, t4, out, integ = sys.argv[1:]
 t0, t1, t2, t3, t4 = map(int, (t0, t1, t2, t3, t4))
 c = json.load(open(counts_f))
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
@@ -91,7 +99,11 @@ m = {
     "public_rows_total": sum(int(v) for v in c["tables"].values()),
     "public_extensions": c["public_extensions"],
     "restore_all_match": True,
+    "integrity_file": os.path.basename(integ),
+    "integrity_sha256": sha(integ),
+    "content_checksums_verified": bool(c.get("checksums")),
     "guard": "PASS — every stage (nonempty, list, gpg, restore, compare) and artifact-decrypt",
+    "rows_and_checksums_note": "per-table rows and content checksums are in integrity_file (encrypted), not here",
     "dump_seconds": round((t1 - t0) / 1000, 1),
     "encrypt_seconds": round((t2 - t1) / 1000, 1),
     "verify_restore_seconds": round((t4 - t3) / 1000, 1),
@@ -104,6 +116,6 @@ print(json.dumps({k: m[k] for k in ("public_tables", "public_rows_total", "resto
 PY
 
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
-  { echo "encrypted_file=$ENC"; echo "timestamp=$TS"; } >> "$GITHUB_OUTPUT"
+  { echo "encrypted_file=$ENC"; echo "integrity_file=$INTEG"; echo "timestamp=$TS"; } >> "$GITHUB_OUTPUT"
 fi
 echo "BACKUP RESULT PASS · ${ENC##*/}"
