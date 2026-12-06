@@ -27,7 +27,7 @@
     "packages_with_typecheck": 72,
     "packages_with_test": 76,
     "test_files_tracked": 596,
-    "ci_jobs": 13,
+    "ci_jobs": 14,
     "ci_allow_failure": 0,
     "governance_checks": 29,
     "risks_not_closed": 29
@@ -41,6 +41,6 @@
     "governance_suite_failed": 2,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:cfc31ee3297d396be96e5321c652aec5ffdc8e5c693709b9c99a95ac7a96f509",
+  "fingerprint": "sha256:c691eb8c9e56ff97e168e0aaa355ff2e7936c1d4e5ae079f9dcf11b04f99ec4d",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }

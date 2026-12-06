@@ -13,7 +13,8 @@
  * CORE delivers only to https endpoints, so both receivers sit behind TLS with a
  * local CA (CORE's relay must start with NODE_EXTRA_CA_CERTS pointing at it).
  *
- * Skipped unless every WASLA_CORE_E2E_* variable is set — see
+ * Skipped unless every WASLA_CORE_E2E_* variable is set, EXCEPT in the `core-e2e`
+ * CI job, which sets WASLA_CORE_E2E_REQUIRED=1 so a missing variable fails — see
  * docs/12-testing/CROSS_SYSTEM_E2E.md for the exact local recipe. No secret is
  * stored in the repository: tokens and signing secrets come from the environment.
  */
@@ -63,6 +64,26 @@ function freePort(): Promise<number> {
 const ENABLED =
   PG_ENABLED &&
   [CORE_URL, ORG, MARKET_TOKEN, MOVE_TOKEN, OPERATOR_TOKEN, MARKET_SECRET, MOVE_SECRET, TLS_CERT, TLS_KEY].every(Boolean);
+
+// The `core-e2e` CI job (CLM-0709) sets WASLA_CORE_E2E_REQUIRED=1: there a skip
+// would be a silent pass, so an incomplete environment fails the file instead.
+if (E.WASLA_CORE_E2E_REQUIRED === "1" && !ENABLED) {
+  const missing = Object.entries({
+    DATABASE_URL: E.DATABASE_URL,
+    WASLA_CORE_E2E_URL: CORE_URL,
+    WASLA_CORE_E2E_ORG: ORG,
+    WASLA_CORE_E2E_MARKET_TOKEN: MARKET_TOKEN,
+    WASLA_CORE_E2E_MOVE_TOKEN: MOVE_TOKEN,
+    WASLA_CORE_E2E_OPERATOR_TOKEN: OPERATOR_TOKEN,
+    WASLA_CORE_E2E_MARKET_SECRET: MARKET_SECRET,
+    WASLA_CORE_E2E_MOVE_SECRET: MOVE_SECRET,
+    WASLA_CORE_E2E_TLS_CERT: TLS_CERT,
+    WASLA_CORE_E2E_TLS_KEY: TLS_KEY,
+  })
+    .filter(([, v]) => !v)
+    .map(([k]) => k);
+  throw new Error(`WASLA_CORE_E2E_REQUIRED=1 but the cross-system environment is incomplete (missing: ${missing.join(", ")}) — refusing to skip`);
+}
 
 const MARKET_TYPES = [
   "core.fulfillment.created",

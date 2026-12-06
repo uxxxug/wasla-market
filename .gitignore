@@ -121,3 +121,7 @@ artifacts/
 # Agent workspace artifacts
 package-lock.json
 risk0056-apply-out/
+
+# CLM-0709: core-e2e working directories (scripts/ci/core-e2e/up.sh)
+.core-e2e/
+.wasla-core/

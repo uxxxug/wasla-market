@@ -1,7 +1,7 @@
 # اختباراتُ التكاملِ العابرةِ للأنظمة — MARKET ⇄ CORE ⇄ MOVE
 
 **البند:** M8-04 · **القرار:** [ADR-076](../15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md) · [ADR-077](../15-decisions/ADR-077-store-order-fulfillment-through-wasla-core.md) · Move ADR 0339.
-**آخرُ قياس:** 2026-12-04 — محلّيٌّ لا في CI (CORE مستودعٌ خاصٌّ بلا مفتاحِ سحبٍ في CI هذا المستودع).
+**آخرُ قياس:** 2026-12-06 — في CI بوظيفةِ `core-e2e` (CLM-0709) ومحلّيًّا بالسكربتِ نفسِه. تصحيح: كان هذا السطرُ يقولُ إنّ CORE مستودعٌ خاصٌّ لا يُسحَبُ في CI؛ والقياسُ أنّ `github.com/uxxxug/wasla-core` **عامّ**، فتسحبُه الوظيفةُ بلا أيِّ سرٍّ عندَ بصمةٍ مثبَّتة.
 
 ## ما يعملُ فعلًا في الاختبار
 
@@ -13,15 +13,30 @@
 
 لا جدولَ مشترك، ولا قراءةَ عابرةً للقواعد، ولا عنوانَ لـMOVE لدى MARKET ولا العكس. CORE لا يُسلِّمُ إلّا إلى `https` فالمستقبِلانِ خلفَ TLS بشهادةٍ محلّيّة.
 
+## في CI: وظيفةُ `core-e2e` (CLM-0709)
+
+- تسحبُ `uxxxug/wasla-core` عندَ البصمةِ المثبَّتةِ `WASLA_CORE_SHA` في `.github/workflows/ci.yml` (حاليًّا `be5c8e0ebf3872e51779cea7b45ac6e8194d7377`) وتتحقّقُ منها قبلَ البناء. لا فرعَ متحرّكًا: تغييرُ CORE يصلُ هنا بتعديلِ هذا السطرِ في PR مراجَعٍ فقط.
+- خدمةُ `postgres:17` واحدةٌ على `127.0.0.1:5432`، وعليها ثلاثُ قواعدَ منفصلة: `core_e2e` (CORE) و`market_delivery_it` و`market_delivery_e2e` (MARKET). لا جدولَ مشترك.
+- [`scripts/ci/core-e2e/up.sh`](../../scripts/ci/core-e2e/up.sh): يرحِّلُ قاعدةَ CORE بمرحِّلِ CORE (`scripts/db-migrate.mjs up`)، ويُنشئُ منظّمةً واعتماداتِ `wasla-market` و`wasla-move` (`service`) ومشغِّلًا (`platform_admin`) **بأوامرِ إقلاعِ CORE نفسِها** فلا رمزَ قبلَ تشغيلِه، ويُصدِرُ CA وشهادةَ `127.0.0.1`، ويشغّلُ `dist/server.js` و`dist/relay.js` بـ`NODE_ENV=production` (CORE يرفضُ الذاكرةَ المؤقّتةَ في الإنتاج)، ثمّ يرحِّلُ قاعدتَي MARKET بـ`db:migrate`. يرفضُ أيَّ مضيفِ قاعدةٍ غيرِ loopback.
+- يكتبُ المتغيّراتِ إلى `$GITHUB_ENV` بعدَ إخفاءِ كلِّ رمزٍ وسرٍّ (`::add-mask::`)، ومنها `WASLA_CORE_IT_REQUIRED=1` و`WASLA_CORE_E2E_REQUIRED=1`.
+- **لا تخطٍّ صامت:** خارجَ هذه الوظيفةِ تُتخطّى الملفّاتُ حينَ تغيبُ متغيّراتُها (لا CORE في وظائفِ `db-integration`). وفي هذه الوظيفةِ تجعلُ الرايتانِ أيَّ متغيّرٍ ناقصٍ **فشلًا** يُسمّي المتغيّرَ الناقص؛ فـ`core-e2e` أخضرُ لا يكونُ تخطّيًا.
+- سجلّاتُ CORE ومعالجِه تُطبَعُ وتُرفَعُ أثرًا (`core-e2e-logs`) دائمًا، نجحت الوظيفةُ أو فشلت.
+
 ## الوصفةُ المحلّيّة (بلا أيِّ سرٍّ في المستودع)
 
-1. شغِّل CORE بقاعدتِه: `DATABASE_URL=… NODE_ENV=production node dist/server.js` ثمّ `NODE_EXTRA_CA_CERTS=<ca.pem> DATABASE_URL=… NODE_ENV=production node dist/relay.js`.
-2. أنشئ منظّمةً واعتماداتِ `wasla-market` و`wasla-move` ومشغِّلًا بـ`npm run bootstrap:credential` في CORE (تبقى الرموزُ خارجَ المستودع).
-3. أصدِر CA وشهادةَ `localhost/127.0.0.1` محلّيًّا (`openssl`).
-4. صدِّر `WASLA_CORE_E2E_URL` · `WASLA_CORE_E2E_ORG` · `WASLA_CORE_E2E_MARKET_TOKEN` · `WASLA_CORE_E2E_MOVE_TOKEN` · `WASLA_CORE_E2E_OPERATOR_TOKEN` · `WASLA_CORE_E2E_MARKET_SECRET` · `WASLA_CORE_E2E_MOVE_SECRET` (≥ 32 حرفًا) · `WASLA_CORE_E2E_TLS_CERT` · `WASLA_CORE_E2E_TLS_KEY` · `DATABASE_URL` (قاعدةُ delivery).
-5. `pnpm --filter @wasla/delivery-service exec vitest run --config vitest.integration.config.ts src/__tests__/core-cross-system.integration.test.ts`
+```bash
+git clone https://github.com/uxxxug/wasla-core && git -C wasla-core checkout be5c8e0ebf3872e51779cea7b45ac6e8194d7377
+(cd wasla-core && npm ci && npm run build)
+CORE_DIR=$PWD/wasla-core PG_ADMIN_URL=postgres://postgres@127.0.0.1:5432 bash scripts/ci/core-e2e/up.sh
+set -a; . .core-e2e/env; set +a
+(cd packages/core-client && npx vitest run src/__tests__/core.integration.test.ts)
+DATABASE_URL=$WASLA_CORE_E2E_DELIVERY_IT_DATABASE_URL pnpm --filter @wasla/delivery-service exec \
+  vitest run --config vitest.integration.config.ts src/__tests__/core-cross-system.integration.test.ts
+```
 
-يُسجِّلُ الاختبارُ اشتراكاتِ CORE (`/v1/event-subscriptions`) بنفسِه عبرَ المشغِّل. بلا هذه المتغيّراتِ يُتخطّى ولا يُفشِل.
+`PG_ADMIN_URL` خادمُ PostgreSQL محلّيٌّ قابلٌ للمسح (يُسقِطُ السكربتُ القواعدَ الثلاثَ ويُعيدُ إنشاءَها). يسجِّلُ الاختبارُ اشتراكاتِ CORE (`/v1/event-subscriptions`) بنفسِه عبرَ المشغِّل.
+
+**المقيسُ محلّيًّا 2026-12-06 على CORE `be5c8e0`:** `core.integration.test.ts` 13/13 · `core-cross-system.integration.test.ts` 6/6. وحذفُ أيِّ متغيّرٍ مع `WASLA_CORE_*_REQUIRED=1` يُفشِلُ الملفَّ برسالةٍ تُسمّي الناقصَ (قيسَ للملفَّين).
 
 ## مصفوفةُ السيناريوهاتِ الـ22
 
