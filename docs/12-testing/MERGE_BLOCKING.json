@@ -35,6 +35,7 @@
         "db-integration (service-auth, @wasla/service-auth, wasla_replay_test)",
         "db-integration (subscriptions, @wasla/subscriptions-service, wasla_subscriptions_test)",
         "db-integration-shared",
+        "core-e2e",
         "exit-gate-e2e (channel, @wasla/channel-e2e, wasla_channel_e2e, DATABASE_URL)",
         "exit-gate-e2e (customer, @wasla/customer-e2e, wasla_customer_e2e, CUSTOMER_DATABASE_URL)",
         "exit-gate-e2e (delivery, @wasla/delivery-e2e, wasla_delivery_e2e, DATABASE_URL)",
@@ -85,7 +86,8 @@
     "السياقانِ الجديدانِ (search) أُضيفا إلى الحمايةِ الحيّةِ بأمرِ المالكِ الصريحِ 2026-09-08 عبرَ واجهةِ GitHub، وأُعيدَ قياسُ هذه اللقطةِ من الواجهةِ نفسِها لا بتحريرِ يدٍ: الدليلُ الخامُّ في evidence_dir.",
     "السياقُ الجديدُ «exit-gate-e2e (delivery, …)» أُضيفَ إلى الحمايةِ الحيّةِ بموافقةِ المالكِ الصريحةِ في الجلسةِ (2026-09-10) عبرَ POST …/protection/required_status_checks/contexts، ثمّ أُعيدَ قياسُ هذه اللقطةِ من الواجهةِ نفسِها لا بتحريرِ رقمٍ بيدٍ. وخضرةُ الساقِ نفسِها لم تُقَسْ في CI قبلَ أوّلِ تشغيلٍ على الفرعِ.",
     "ولا يُدّعَى أنَّ الدمجَ ممنوعٌ اليومَ (2026-09-13): أحدَثُ قياسٍ حيٍّ في live_checks يقولُ protected=false — الأبوابُ الأربعةُ تقيسُ اتّساقَ اللقطةِ المؤرَّخةِ بخطِّ ci.yml لا سريانَ الحمايةِ (M0-29 · RISK-0036)",
-    "السياقُ الجديدُ «image-supply-chain» (M2-01 · CLM-0195) أُضيفَ إلى الحمايةِ الحيّةِ بـPOST …/protection/required_status_checks/contexts بمقتضى التفويضِ التنفيذيِّ الصريحِ (2026-09-16)، ثمَّ أُعيدَ قياسُ هذهِ اللقطةِ من الواجهةِ نفسِها لا بتحريرِ رقمٍ بيدٍ: 32 سياقاً · strict:true · enforce_admins:true. وخضرةُ الوظيفةِ نفسِها لم تُقَسْ قبلَ أوّلِ تشغيلٍ على الفرعِ — والحكمُ يُوثَّقُ في M2-01_GATE.md لا يُفترَضُ."
+    "السياقُ الجديدُ «image-supply-chain» (M2-01 · CLM-0195) أُضيفَ إلى الحمايةِ الحيّةِ بـPOST …/protection/required_status_checks/contexts بمقتضى التفويضِ التنفيذيِّ الصريحِ (2026-09-16)، ثمَّ أُعيدَ قياسُ هذهِ اللقطةِ من الواجهةِ نفسِها لا بتحريرِ رقمٍ بيدٍ: 32 سياقاً · strict:true · enforce_admins:true. وخضرةُ الوظيفةِ نفسِها لم تُقَسْ قبلَ أوّلِ تشغيلٍ على الفرعِ — والحكمُ يُوثَّقُ في M2-01_GATE.md لا يُفترَضُ.",
+    "السياقُ «core-e2e» أُضيفَ إلى هذه اللقطةِ لأنّ الخطَّ صارَ يُنتِجُه (CLM-0709)، ولكي لا يبقى حكمُ البابِ الثاني (سياقاتُ اللقطةِ = وظائفُ الخطِّ) مُخالفاً. ولم يُقَسْ حيّاً: الحمايةُ الحيّةُ في هذا المستودعِ تحملُ سياقاتِ بوابةِ التوثيقِ وحدَها، فإضافةُ السياقِ إليها عملٌ لاحقٌ بعدَ خضرةٍ مُقيسةٍ على main — ولا يُدَّعى هنا أنّه مطلوبٌ حيّاً قبلَ ذلك."
   ],
   "live_checks": [
     {

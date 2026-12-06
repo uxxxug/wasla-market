@@ -27,6 +27,13 @@
 > إعلانٍ في وصفِ الطلب. والحالةُ `doc-gate` مطلوبةٌ للدمج. النصُّ المشتركُ لكلِّ مستودعاتِ Wasla:
 > [`wasla-core/docs/governance/DOCUMENTATION_RULE.md`](https://github.com/uxxxug/wasla-core/blob/main/docs/governance/DOCUMENTATION_RULE.md)؛
 > وسجلُّ الاستثناءِ الطارئِ: [`DOC_GATE_OVERRIDES.md`](DOC_GATE_OVERRIDES.md).
+>
+> **ولا يُقبَلُ حكمُ `doc-gate` وحدَه (2026-12-06 · CLM-0708 · Core ADR 0023 تعديل 2):** على `pull_request` يجري سيرُ العملِ
+> من الطلبِ نفسِه، فطلبٌ يعدّلُ `.github/workflows/doc-gate.yml` كان يحكمُ على نفسِه. لذلك يُصدِّقُ الحكمَ المتحقّقُ المستقلُّ
+> `doc-gate-integrity` (`.github/workflows/doc-gate-integrity.yml` على `workflow_run` من الفرعِ الافتراضيّ): يفشلُ ما لم تكن نسخةُ
+> سيرِ عملِ البوابةِ مثبَّتةَ البصمةِ في `tools/doc-gate/WORKFLOW_PINS.json` على الأساس، وما لم تكن نتيجتا `doc-gate`
+> و`doc-gate-selftest` صادرتَين منه؛ ويرفضُ أيَّ سيرِ عملٍ آخرَ ينتحلُ اسماً محميّاً أو يطلبُ `checks`/`statuses: write`.
+> تعديلُ `doc-gate.yml` يتمُّ بطلبَين: اعتمادُ البصمةِ الجديدةِ ثمَّ التعديل. التفصيلُ والحدودُ المتبقّيةُ: [`tools/doc-gate/README.md`](../../tools/doc-gate/README.md) §٤.
 
 بصيغة إجرائية:
 

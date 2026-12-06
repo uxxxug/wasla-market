@@ -32,7 +32,7 @@ export interface EnvVarSpec {
   readonly ownerItem: string;
 }
 
-/** كلُّ متغيّرٍ مقروءٍ في الشجرةِ: 122 متغيّراً. */
+/** كلُّ متغيّرٍ مقروءٍ في الشجرةِ: 124 متغيّراً. */
 export const ENV_REGISTRY: readonly EnvVarSpec[] = [
   {
     name: "BILLING_DATABASE_URL",
@@ -895,6 +895,16 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     ownerItem: "M8-04",
   },
   {
+    name: "WASLA_CORE_E2E_REQUIRED",
+    type: "flag",
+    required: "optional",
+    secret: false,
+    default: null,
+    scopes: ["test"],
+    readerCount: 1,
+    ownerItem: "M8-04",
+  },
+  {
     name: "WASLA_CORE_E2E_TLS_CERT",
     type: "string",
     required: "optional",
@@ -953,6 +963,16 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     scopes: ["test"],
     readerCount: 2,
     ownerItem: "M8-02",
+  },
+  {
+    name: "WASLA_CORE_IT_REQUIRED",
+    type: "flag",
+    required: "optional",
+    secret: false,
+    default: null,
+    scopes: ["test"],
+    readerCount: 1,
+    ownerItem: "M8-04",
   },
   {
     name: "WASLA_CORE_IT_URL",
@@ -1344,12 +1364,14 @@ export const ENV_VAR_NAMES = [
   "WASLA_CORE_E2E_MOVE_TOKEN",
   "WASLA_CORE_E2E_OPERATOR_TOKEN",
   "WASLA_CORE_E2E_ORG",
+  "WASLA_CORE_E2E_REQUIRED",
   "WASLA_CORE_E2E_TLS_CERT",
   "WASLA_CORE_E2E_TLS_KEY",
   "WASLA_CORE_E2E_URL",
   "WASLA_CORE_IT_MARKET_TOKEN",
   "WASLA_CORE_IT_OPERATOR_TOKEN",
   "WASLA_CORE_IT_ORG",
+  "WASLA_CORE_IT_REQUIRED",
   "WASLA_CORE_IT_URL",
   "WASLA_CORE_ORGANIZATION_ID",
   "WASLA_CORE_RELAY_INTERVAL_MS",

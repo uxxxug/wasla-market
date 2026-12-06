@@ -6,6 +6,8 @@
  *   WASLA_CORE_IT_OPERATOR_TOKEN  Core platform_admin credential (grants memberships)
  *   WASLA_CORE_IT_ORG             organization id created in that Core
  *
+ *   WASLA_CORE_IT_REQUIRED=1      set by the `core-e2e` CI job: missing variables FAIL, never skip
+ *
  * Core and Market keep separate databases; this test touches Core only via HTTP.
  * Scenarios refer to the directive's Phase-7 list (S1…S22).
  */
@@ -18,6 +20,14 @@ const MARKET = process.env.WASLA_CORE_IT_MARKET_TOKEN;
 const OPERATOR = process.env.WASLA_CORE_IT_OPERATOR_TOKEN;
 const ORG = process.env.WASLA_CORE_IT_ORG;
 const enabled = Boolean(URL_ && MARKET && OPERATOR && ORG);
+// In the `core-e2e` CI job (CLM-0709) a skip would be a silent pass: that job sets
+// WASLA_CORE_IT_REQUIRED=1, and a missing variable then fails the file instead.
+if (process.env.WASLA_CORE_IT_REQUIRED === "1" && !enabled) {
+  const missing = Object.entries({ WASLA_CORE_IT_URL: URL_, WASLA_CORE_IT_MARKET_TOKEN: MARKET, WASLA_CORE_IT_OPERATOR_TOKEN: OPERATOR, WASLA_CORE_IT_ORG: ORG })
+    .filter(([, v]) => !v)
+    .map(([k]) => k);
+  throw new Error(`WASLA_CORE_IT_REQUIRED=1 but the real-CORE environment is incomplete (missing: ${missing.join(", ")}) — refusing to skip`);
+}
 
 const mk = (token: string) => new CoreClient({ baseUrl: URL_!, serviceToken: token, allowInsecureHttp: true, retryBaseDelayMs: 10 });
 
