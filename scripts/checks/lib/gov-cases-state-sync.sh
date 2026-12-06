@@ -186,6 +186,9 @@ _ss_state "$d" Released Completed "- removed scripts/checks/old-guard.sh"; _ss_c
 _ss_expect "$d" block "deleted file still referenced by scripts → BLOCK" "was deleted/renamed but is still referenced"
 d="$(_ss_base)"; ( cd "$d" && printf 'echo\n' > scripts/checks/new-guard.sh ); _ss_state "$d" Released Completed "- added new-guard.sh"; _ss_commit "$d"
 _ss_expect "$d" block "new guard not referenced by any rule/ADR → BLOCK" "is not referenced by any rule or ADR"
+# CLM-0706 · M8-05: tools/ (doc-gate) is governance — an unnamed change there is blocked, never unmapped.
+d="$(_ss_base)"; ( cd "$d" && mkdir -p tools/doc-gate && printf 'export {};\n' > tools/doc-gate/engine.mjs ); _ss_state "$d" Released Completed; _ss_commit "$d"
+_ss_expect "$d" block "tools/ change not named in TASK_LOG → BLOCK (governance, not unmapped)" "does not mention the changed unit"
 d="$(_ss_base)"; ( cd "$d" && mkdir -p infra/demo && printf 'a: 1\n' > infra/demo/x.yaml ); _ss_state "$d" Released Completed "- infra/demo x.yaml"; _ss_commit "$d"
 _ss_expect "$d" block "deployment change without Evidence/Deployment → BLOCK" "**Evidence:**"
 
