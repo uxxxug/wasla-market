@@ -127,7 +127,7 @@ t "انتقاءُ السيرِ يقتصرُ على WASLA CI ولا يقبلُ س
 #      يجوزُ في الحالَينِ أن يُقالَ «مُدقَّقٌ» عن بصمةٍ لم يُعرَفْ ما هيَ.
 _av_board 1
 _av_ledger '| `34065473979` | M9-04 | `real` | 1 | بدأَ فعلاً · `success` |'
-if gh api "repos/${WASLA_REPO:-skyosv10-art/wasla}" --jq '.full_name' > /dev/null 2>&1; then
+if gh api "repos/${WASLA_REPO:-${GITHUB_REPOSITORY:-uxxxug/wasla-market}}" --jq '.full_name' > /dev/null 2>&1; then
   printf '    \033[2m(الواجهةُ حاضرةٌ: تُقاسُ صيغةُ الرفضِ)\033[0m\n'
   t "صفٌّ ببصمةٍ ليستْ التزاماً (معرِّفُ سيرٍ) يُرفَضُ" fail \
     bash "$AV_GUARD" "$AV_S/board.md" "$AV_S/audit.md"

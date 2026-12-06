@@ -82,7 +82,7 @@ cd "$(dirname "$0")/.." || { echo "تعذّر الوصول إلى جذر الم�
 
 PROVIDER="${CI_EVIDENCE_PROVIDER:-github}"
 REF="${1:-main}"
-GH_REPO="${CI_EVIDENCE_REPO:-skyosv10-art/wasla}"
+GH_REPO="${CI_EVIDENCE_REPO:-${GITHUB_REPOSITORY:-uxxxug/wasla-market}}"
 GH_API="https://api.github.com"
 GL_PROJECT_ID="${CI_EVIDENCE_PROJECT_ID:-85566384}"
 GL_API="https://gitlab.com/api/v4"

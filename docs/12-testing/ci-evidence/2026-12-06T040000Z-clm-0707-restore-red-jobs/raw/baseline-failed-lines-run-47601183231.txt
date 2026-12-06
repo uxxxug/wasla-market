@@ -1,0 +1,36 @@
+verify |         caught by: T2 local self-test failed: ✗ S12 register while T2 is not approved: preflight failed (1): bot.env: CUSTOMER_BOT_TOKEN missing or not a bot token | ✗ S12 register not refu
+verify |         caught by: T2 local self-test failed: ✗ S3 DATABASE_URL on a remote host: ['identity.env: DATABASE_URL points at a Supabase/production project', 'identity.env: DATABASE_URL points a
+verify |         caught by: T2 local self-test failed: ✗ S13 register to http://trycloudflare…: preflight failed (1): bot.env: CUSTOMER_BOT_TOKEN missing or not a bot token | ✗ S14 register to https
+verify |         caught by: T2 local self-test failed: ✗ S8 a reused (non-T2) service-auth key: [] | ✗ S8 a reused (non-T2) service-auth key: [] | ✗ T2 self-test: 15/16
+verify | ^[[31m✗ تدقيقُ الاعتماديات — 3 مشكلةً:^[[0m
+verify |   ✗ البابُ 1: شجرةُ الإنتاجِ فيها 1 ثغرةً — ولا استثناءَ في هذا البابِ. الحزمُ: i18next
+verify |   ✗ البابُ 2: ثغرةٌ (moderate) في «i18next» غيرُ مُعلَنةٍ في docs/00-rules/SECURITY_RULES.md §11: GHSA-6jcc-5g8w-32mx (المُصلَح: >=26.3.4).
+verify |   ✗ البابُ 2: ثغرةٌ (high) في «ws» غيرُ مُعلَنةٍ في docs/00-rules/SECURITY_RULES.md §11: GHSA-37g9-w4hg-h9qr (المُصلَح: >=8.23.0).
+verify | ^[[31m✗ سجلُّ المخاطر: 26 مشكلةً.^[[0m
+verify |   ^[[31m✗^[[0m تعذّرَ قراءةُ طلباتِ الدمجِ المفتوحةِ من المنصّةِ — في CI تعذُّرُ القراءةِ إخفاقٌ لا تخطٍّ (fail-closed)
+verify | ^[[31m✗ حارسُ نضارةِ الفروعِ: إخفاقٌ.^[[0m
+verify |   ^[[31m✗ فشل^[[0m   9) تدقيقُ الاعتماديات والثغرات
+verify |   ^[[31m✗ فشل^[[0m   10) سجلُّ المخاطرِ والاستثناءات
+verify |   ^[[31m✗ فشل^[[0m   23) نضارةُ الفروعِ على المنصّةِ (M0-44)
+verify | ^[[31m✗ الحوكمة: 3 فحص فاشل. الدفع مرفوض.^[[0m
+verify | ^[[31m  ✗ أخفق: بوّابةُ الحوكمة (15 فحصاً) (رمزُ 1)^[[0m
+verify |   ^[[31m✗^[[0m السجلُّ الحقيقيُّ في المستودعِ يمرُّ متوقع pass وجاء fail
+verify |   ^[[31m✗^[[0m verify-governance يعمل في سياق git               متوقع pass وجاء fail
+verify |         ^[[31m✗ فشل^[[0m   9) تدقيقُ الاعتماديات والثغرات
+verify |         ^[[31m✗ فشل^[[0m   10) سجلُّ المخاطرِ والاستثناءات
+verify |       ^[[31m✗ الحوكمة: 2 فحص فاشل. الدفع مرفوض.^[[0m
+verify | ^[[31m  ✗ أخفق: حزمةُ اختبارِ الحوكمة (ترفض فعلاً لا شكلاً) (رمزُ 1)^[[0m
+verify |   ^[[31m✗ أخفق^[[0m  بوّابةُ الحوكمة (15 فحصاً) (رمزُ 1)
+verify |   ^[[31m✗ أخفق^[[0m  حزمةُ اختبارِ الحوكمة (ترفض فعلاً لا شكلاً) (رمزُ 1)
+verify | ^[[31m✗ التحقّقُ الموحَّد: 2 فحصاً أخفق.^[[0m
+governance-guard | ^[[31m✗ تدقيقُ الاعتماديات — 3 مشكلةً:^[[0m
+governance-guard |   ✗ البابُ 1: شجرةُ الإنتاجِ فيها 1 ثغرةً — ولا استثناءَ في هذا البابِ. الحزمُ: i18next
+governance-guard |   ✗ البابُ 2: ثغرةٌ (moderate) في «i18next» غيرُ مُعلَنةٍ في docs/00-rules/SECURITY_RULES.md §11: GHSA-6jcc-5g8w-32mx (المُصلَح: >=26.3.4).
+governance-guard |   ✗ البابُ 2: ثغرةٌ (high) في «ws» غيرُ مُعلَنةٍ في docs/00-rules/SECURITY_RULES.md §11: GHSA-37g9-w4hg-h9qr (المُصلَح: >=8.23.0).
+governance-guard | ^[[31m✗ سجلُّ المخاطر: 26 مشكلةً.^[[0m
+governance-guard |   ^[[31m✗^[[0m تعذّرَ قراءةُ طلباتِ الدمجِ المفتوحةِ من المنصّةِ — في CI تعذُّرُ القراءةِ إخفاقٌ لا تخطٍّ (fail-closed)
+governance-guard | ^[[31m✗ حارسُ نضارةِ الفروعِ: إخفاقٌ.^[[0m
+governance-guard |   ^[[31m✗ فشل^[[0m   9) تدقيقُ الاعتماديات والثغرات
+governance-guard |   ^[[31m✗ فشل^[[0m   10) سجلُّ المخاطرِ والاستثناءات
+governance-guard |   ^[[31m✗ فشل^[[0m   23) نضارةُ الفروعِ على المنصّةِ (M0-44)
+governance-guard | ^[[31m✗ الحوكمة: 3 فحص فاشل. الدفع مرفوض.^[[0m

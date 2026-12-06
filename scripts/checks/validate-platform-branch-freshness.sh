@@ -97,7 +97,7 @@ CLAIMS_BRANCHES=$(claims_active_rows "$CLAIMS_FILE" | cut -f4 | sed '/^$/d' | so
 # (رؤوسُ PRs المفتوحةِ؛ غيابُهُ مع الحقنِ = لا PRs مفتوحةٌ). ولا يُنادى ``gh``
 # في وضعِ الحقنِ أصلاً — فلا تتوقّفُ نتيجةُ الاختبارِ على الشبكةِ.
 GH_BIN="${WASLA_GH_BIN:-gh}"
-REPO_SLUG="${WASLA_REPO_SLUG:-skyosv10-art/wasla}"
+REPO_SLUG="${WASLA_REPO_SLUG:-${GITHUB_REPOSITORY:-uxxxug/wasla-market}}"
 IN_CI=0
 [[ "${CI:-}" == "true" || "${GITHUB_ACTIONS:-}" == "true" ]] && IN_CI=1
 
@@ -145,9 +145,9 @@ fi
 
 # ── 6) التصنيفُ ────────────────────────────────────────────────────────────────
 printf '\n  الفروعُ المُعلَنةُ كأدلّةٍ: %d\n' $(echo "$EVIDENCE_BRANCHES" | wc -l)
-printf '  الفروعُ ذاتُ الحجوزاتِ النشطةِ: %d\n' $(echo "$CLAIMS_BRANCHES" | grep -c . 2>/dev/null || echo 0)
-printf '  طلباتُ الدمجِ المفتوحةُ: %d\n' $(echo "$OPEN_PR_HEADS" | grep -c . 2>/dev/null || echo 0)
-printf '  الفروعُ على المنصّةِ: %d\n\n' $(echo "$BRANCHES_JSON" | grep -c . 2>/dev/null || echo 0)
+printf '  الفروعُ ذاتُ الحجوزاتِ النشطةِ: %d\n' $(echo "$CLAIMS_BRANCHES" | grep -c . 2>/dev/null || true)
+printf '  طلباتُ الدمجِ المفتوحةُ: %d\n' $(echo "$OPEN_PR_HEADS" | grep -c . 2>/dev/null || true)
+printf '  الفروعُ على المنصّةِ: %d\n\n' $(echo "$BRANCHES_JSON" | grep -c . 2>/dev/null || true)
 
 STALE_COUNT=0
 TOTAL=0

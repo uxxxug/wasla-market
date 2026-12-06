@@ -1,0 +1,7 @@
+image-supply-chain | │      Library      │  Vulnerability  │ Severity │ Status │ Installed Version │        Fixed Version         │                        Title                         │
+image-supply-chain | ├───────────────────┼─────────────────┼──────────┼────────┼───────────────────┼──────────────────────────────┼──────────────────────────────────────────────────────┤
+image-supply-chain | │ ws (package.json) │ CVE-2026-140009 │ HIGH     │ fixed  │ 8.21.3            │ 5.2.8, 6.2.7, 7.5.14, 8.23.0 │ ws is an open source WebSocket client and server for │
+image-supply-chain | │                   │                 │          │        │                   │                              │ Node.js. Prior...                                    │
+image-supply-chain | │                   │                 │          │        │                   │                              │ https://avd.aquasec.com/nvd/cve-2026-140009          │
+image-supply-chain | └───────────────────┴─────────────────┴──────────┴────────┴───────────────────┴──────────────────────────────┴──────────────────────────────────────────────────────┘
+image-supply-chain | ##[error]Process completed with exit code 1.
