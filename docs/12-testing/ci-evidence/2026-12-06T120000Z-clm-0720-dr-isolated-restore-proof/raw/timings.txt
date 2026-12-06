@@ -1,0 +1,3 @@
+seed_seconds=48
+backup_total_seconds=45
+schema_sha256=7b7cd0b6813a5781ce79fd5c5887b83d84ccb8f057c16b2304ca02c575302a8f

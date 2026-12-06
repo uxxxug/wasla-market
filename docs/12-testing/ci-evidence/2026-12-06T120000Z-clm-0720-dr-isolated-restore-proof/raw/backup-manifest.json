@@ -1,0 +1,28 @@
+{
+  "timestamp": "20261206T034322Z",
+  "dump_file": "wasla-db-20261206T034322Z.dump",
+  "dump_size_bytes": 132008715,
+  "dump_sha256": "d29fbcc53e231dba5def9bcf59633e1d569cf1d40a2d1725fa66880da9e59287",
+  "encrypted_file": "wasla-db-20261206T034322Z.dump.gpg",
+  "encrypted_size_bytes": 132008818,
+  "encrypted_sha256": "be63c65a0b6fccd071922150501901f230a8d5a05be577bc75d330cbb0eff2e0",
+  "snapshot_consistent": true,
+  "verified_schema": "public",
+  "public_tables": 124,
+  "public_rows_total": 2758058,
+  "public_extensions": [
+    "pg_trgm"
+  ],
+  "restore_all_match": true,
+  "integrity_file": "wasla-db-20261206T034322Z.integrity.json.gpg",
+  "integrity_sha256": "d94daf2944dda63bf9bf4d49abcea94ea5057539cb8539c857cd067898784d41",
+  "content_checksums_verified": true,
+  "guard": "PASS \u2014 every stage (nonempty, list, gpg, restore, compare) and artifact-decrypt",
+  "rows_and_checksums_note": "per-table rows and content checksums are in integrity_file (encrypted), not here",
+  "dump_seconds": 12.8,
+  "encrypt_seconds": 1.5,
+  "verify_restore_seconds": 30.7,
+  "not_verified": "non-public schemas (Supabase auth/storage/vault) are in the dump but not restore-tested",
+  "rpo_note": "Scheduled every 6 h \u2014 holds only if every scheduled run succeeds. Not PITR.",
+  "rto_note": "verify_restore_seconds is a runner-local restore of schema public; production RTO is not measured here."
+}

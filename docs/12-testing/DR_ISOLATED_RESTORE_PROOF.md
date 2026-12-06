@@ -50,7 +50,12 @@ restored and compared (0 = 0 rows, schema identical).
 
 ## CI evidence
 
-Recorded in [ci-evidence/2026-12-06T120000Z-clm-0720-dr-isolated-restore-proof](ci-evidence/2026-12-06T120000Z-clm-0720-dr-isolated-restore-proof/README.md).
+Run [47604529991](https://github.com/uxxxug/wasla-market/actions/runs/47604529991) (PR #10, `pull_request`, success): 124 tables, **2,758,058 synthetic rows** (850.6 MiB);
+`backup.sh` 45 s (dump 12.8 s, 132 MB); drill PASS at every stage incl. content (124/124 rows +
+checksums) with **data restore RTO 21.4 s** against a 1800 s limit; three-way checksums equal; schema
+diff empty; 4/4 negative controls failed closed. Details and raw JSON:
+[ci-evidence/2026-12-06T120000Z-clm-0720-dr-isolated-restore-proof](ci-evidence/2026-12-06T120000Z-clm-0720-dr-isolated-restore-proof/README.md).
+Again: **test environment, synthetic data — not production.**
 
 ## Not proven by this workflow
 
