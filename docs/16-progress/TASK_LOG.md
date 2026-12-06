@@ -11913,6 +11913,15 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
   - `infra/render/host-sources.json` classification; `infra/render/deploy-target.json` gains `legacy_owner`.
   - `scripts/checks/validate-render-host-sources.sh` (baseline + 7 mutations) in `scripts/verify.sh`, plus a `VERIFY_COMMAND.md` row.
 - **Not changed:** both Render workspaces, Telegram, DNS, Supabase, `deploy-target.json` mode, `RENDER_API_KEY`.
+## [2026-12-06] CLM-0721 — Dependabot مفعَّل، وبيانات vite الثلاثة مواءَمة للحلّ الفعلي
+- Work Item(s): M0-06
+- Kind: security — ملف حوكمة جديد (`.github/dependabot.yml`) + ثلاثة بيانات تطبيقات؛ **لا تغيير في الشيفرة ولا في القفل**: `pnpm install --lockfile-only` لم يغيّر `pnpm-lock.yaml` لأن الحلّ كان `vite@6.4.5` أصلاً.
+- Changed units: `.github/dependabot.yml` (جديد) · `apps/admin-portal/package.json` · `apps/customer-mini-app/package.json` · `apps/driver-mini-app/package.json` (`vite` `^5.4.11` → `^6.4.4`) · `docs/12-testing/DEPENDABOT.md` (جديد) · `docs/07-security/SUPPLY_CHAIN_HARDENING.md` (§5.4) · `docs/16-progress/WORK_CLAIMS.md` · `ROADMAP.md`.
+- Measured: 24 تنبيهاً مفتوحاً على `vite` (8 لكل تطبيق، `development`)، والقفل يحلّ `6.4.5`؛ `bash scripts/checks/validate-dependency-audit.sh` → «شجرة الإنتاج نظيفة · الشجرة كاملةً بلا ثغرة معروفة»؛ تحديثات الأمان كانت `enabled: false` في المستودعات الأربعة رغم ادّعاء السياسة، فُعّلت بـ`PUT` وتحقّقت بقراءة عكسية `true`.
+- Verified: `pnpm -r --filter './apps/*' run build` → الثلاثة تُبنى (admin 82 وحدةً · driver/customer بلا أخطاء) · `pnpm -r --filter './apps/*' run typecheck` → exit 0 · `bash scripts/run-tests.sh` → exit 0 («الشِّقّانِ نجحا: 59 متوازيةً · 16 مُسلسَلةً») · `validate-dependency-audit.sh` → نظيف. الاختبارات المتخطّاة هي e2e مشروطة بالبيئة (تحتاج خدمات)، لا فشل صامت.
+- Risk(s): لا توسيع لسطح الهجوم؛ التغيير يقلّل تنبيهات كاذبة ويوحّد الإصدار المعلن مع المُنصَّب. **لم يُقَس** بعد: هل يفتح Dependabot طلباً سليماً على هذا المستودع (يُسجَّل نتيجته في `DEPENDABOT.md` عند أول طلب).
+- ما لم يُثبت: لا نشر ولا تغيير إنتاج ولا مساس ببيانات؛ لم تُقَس إغلاقات التنبيهات في GitHub إلا بعد دفع البيان (يعيد GitHub قراءة الرسم البياني).
+
 ## [2026-10-22] CLM-0660 — تابع: توليدُ الأساسِ الآليِّ
 - Changed units: docs/12-testing/BASELINE.json, docs/12-testing/ci-evidence/2026-10-22T053000Z-clm-0660-vitest-4-1-12-mocker-cves/README.md, docs/12-testing/ci-evidence/2026-10-22T053000Z-clm-0660-vitest-4-1-12-mocker-cves/raw/verify-7ffd738.log
 - Regenerated BASELINE.json from the in-tree transition verify log (stripped of ANSI): static risks_not_closed 26 (RISK-0031/RISK-0062 closed on this branch), lockfile fingerprint updated (vitest ^4.1.12), dynamic measured from the recorded log: tests 6273, files 441, governance suite 694/1, verify verdict recorded (RISK-0028 door 4: the verdict is recorded, not required to be green — CI verify on the PR will produce the clean log for a follow-up regen, the CLM-0652 pattern).
