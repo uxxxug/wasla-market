@@ -20,6 +20,14 @@
 >
 > البوابة الموحّدة: `pnpm run governance:verify`. وتُنفّذها وظيفتا `doc-coverage` و`governance-guard`.
 
+> **توسيعٌ مُلزِمٌ ثانٍ (2026-12-06 · Core ADR 0023 · `M8-05`):** لم يعُد سجلُّ التقدّمِ وحدَه كافياً. كلُّ طلبِ دمجٍ
+> يخضعُ أيضاً لبوابةِ التصنيفِ [`tools/doc-gate/`](../../tools/doc-gate/README.md): كلُّ ملفٍّ متغيّرٍ يُصنَّفُ
+> (عقد · تكامل · بيانات · أمان · بنية · تشغيل · اعتماديات · بوابات · اختبارات · سلوك منتج · داخلي)، ولكلِّ تصنيفٍ
+> وثائقُه المحدّدةُ في `tools/doc-gate/policy.json` التي يجبُ أن تتغيّرَ تغييراً حقيقياً في الطلبِ نفسِه، مع كتلةِ
+> إعلانٍ في وصفِ الطلب. والحالةُ `doc-gate` مطلوبةٌ للدمج. النصُّ المشتركُ لكلِّ مستودعاتِ Wasla:
+> [`wasla-core/docs/governance/DOCUMENTATION_RULE.md`](https://github.com/uxxxug/wasla-core/blob/main/docs/governance/DOCUMENTATION_RULE.md)؛
+> وسجلُّ الاستثناءِ الطارئِ: [`DOC_GATE_OVERRIDES.md`](DOC_GATE_OVERRIDES.md).
+
 بصيغة إجرائية:
 
 ```text

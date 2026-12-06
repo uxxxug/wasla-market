@@ -1,0 +1,381 @@
+{
+  "engineVersion": "1.0.0",
+  "repository": "uxxxug/wasla-market",
+  "documentation": [
+    "**/*.md",
+    "docs/**"
+  ],
+  "notDocumentation": [],
+  "ignore": [],
+  "minimumWords": 8,
+  "rationaleMinimumWords": 6,
+  "defaultCategory": "code",
+  "ledger": {
+    "label": "سجل العمل (TASK_LOG)",
+    "paths": [
+      "docs/16-progress/TASK_LOG.md"
+    ],
+    "skipWhenExempt": true
+  },
+  "exemption": {
+    "minimumWords": 12,
+    "maxFiles": 10,
+    "maxLines": 300
+  },
+  "override": {
+    "label": "doc-gate-override",
+    "approvers": [
+      "uxxxug"
+    ],
+    "ledger": "docs/00-rules/DOC_GATE_OVERRIDES.md"
+  },
+  "categories": [
+    {
+      "id": "contract-api",
+      "title": "تغيير واجهة أو عقد",
+      "paths": [
+        "packages/contracts/**",
+        "services/*/src/http/**",
+        "services/*/src/**/routes/**"
+      ],
+      "resolvesTo": [
+        "contract-api",
+        "internal"
+      ],
+      "requires": [
+        {
+          "label": "وثائق الواجهة أو المجال",
+          "paths": [
+            "docs/04-api/**",
+            "docs/03-domain/**",
+            "docs/02-architecture/CORE_INTEGRATION.md",
+            "docs/02-architecture/*_EVENTS.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "title": "تغيير تكامل أو حدث (Core)",
+      "paths": [
+        "packages/core-client/**",
+        "packages/outbox/**",
+        "packages/events/**",
+        "services/*/src/core-bridge/**"
+      ],
+      "requires": [
+        {
+          "label": "وثائق التكامل مع Core والأحداث",
+          "paths": [
+            "docs/02-architecture/CORE_INTEGRATION.md",
+            "docs/02-architecture/*_EVENTS.md",
+            "docs/14-runbooks/**",
+            "docs/12-testing/CROSS_SYSTEM*.md",
+            "docs/12-testing/*INTEGRATION*.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-migration",
+      "title": "تغيير بيانات أو migrations",
+      "paths": [
+        "services/*/drizzle/**",
+        "infra/migrations/**",
+        "packages/channel-postgres/**"
+      ],
+      "requires": [
+        {
+          "label": "نموذج البيانات وملكيتها",
+          "paths": [
+            "docs/08-infrastructure/MIGRATION_OWNERS.md",
+            "docs/02-architecture/*PERSISTENCE*.md",
+            "docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md",
+            "docs/06-database/**",
+            "docs/03-domain/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "تغيير أمان أو صلاحيات",
+      "paths": [
+        "packages/auth-sdk/**",
+        "packages/authz-policy/**",
+        "packages/service-auth/**",
+        "services/auth/**",
+        "services/identity/**",
+        "infra/secrets/**"
+      ],
+      "resolvesTo": [
+        "security",
+        "internal"
+      ],
+      "requires": [
+        {
+          "label": "وثائق الأمان والصلاحيات",
+          "paths": [
+            "docs/07-security/**",
+            "docs/00-rules/SECURITY_RULES.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "تغيير بنية أو ملكية",
+      "paths": [
+        "pnpm-workspace.yaml",
+        "CODEOWNERS",
+        "services/*/package.json"
+      ],
+      "resolvesTo": [
+        "architecture",
+        "dependencies"
+      ],
+      "requires": [
+        {
+          "label": "سجل ملكية المكوّنات أو قرار",
+          "paths": [
+            "docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md",
+            "docs/02-architecture/CONTAINERS.md",
+            "docs/15-decisions/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ops-deploy",
+      "title": "تغيير تشغيل ونشر",
+      "paths": [
+        "infra/**",
+        "Dockerfile",
+        ".github/workflows/render-*.yml",
+        ".github/workflows/db-backup*.yml",
+        ".github/workflows/dr-*.yml",
+        ".github/workflows/service-health.yml"
+      ],
+      "requires": [
+        {
+          "label": "دليل التشغيل والبنية",
+          "paths": [
+            "docs/08-infrastructure/**",
+            "docs/14-runbooks/**",
+            "docs/17-launch/**",
+            "docs/13-observability/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependencies",
+      "title": "تغيير اعتماديات",
+      "paths": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "**/package.json"
+      ],
+      "resolvesTo": [
+        "dependencies",
+        "architecture",
+        "gates"
+      ],
+      "requires": [
+        {
+          "label": "سلسلة التوريد أو سجل المخاطر",
+          "paths": [
+            "docs/07-security/SUPPLY_CHAIN_HARDENING.md",
+            "docs/07-security/RISK_REGISTER.md",
+            "docs/08-infrastructure/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gates",
+      "title": "تغيير اختبارات أو بوابات CI",
+      "paths": [
+        ".github/**",
+        "scripts/**",
+        "tools/**",
+        ".gitlab-ci.yml",
+        "tsconfig.json"
+      ],
+      "requires": [
+        {
+          "label": "قواعد الحوكمة أو سياسة الاختبار",
+          "paths": [
+            "docs/00-rules/**",
+            "docs/12-testing/*.md",
+            "docs/15-decisions/**",
+            "tools/doc-gate/README.md",
+            "docs/governance/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "title": "إضافة أو تعديل اختبارات",
+      "paths": [
+        "**/*.test.ts",
+        "**/test/**",
+        "**/tests/**",
+        "packages/*-e2e/**",
+        "packages/test-utils/**"
+      ],
+      "resolvesTo": [
+        "tests",
+        "product-behavior",
+        "contract-api",
+        "integration",
+        "security",
+        "data-migration",
+        "internal"
+      ],
+      "exemptable": true,
+      "requires": [
+        {
+          "label": "سياسة الاختبار أو أدلته",
+          "paths": [
+            "docs/12-testing/*.md",
+            "docs/00-rules/TESTING_RULES.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "title": "شيفرة تنفيذية (يجب إعلان طبيعتها)",
+      "paths": [
+        "services/**",
+        "packages/**",
+        "apps/**",
+        "bots/**"
+      ],
+      "declarable": false,
+      "resolvesTo": [
+        "product-behavior",
+        "contract-api",
+        "integration",
+        "data-migration",
+        "security",
+        "architecture",
+        "ops-deploy",
+        "gates",
+        "internal"
+      ]
+    },
+    {
+      "id": "product-behavior",
+      "title": "تغيير سلوك منتج أو قدرة",
+      "requires": [
+        {
+          "label": "وثيقة المنتج أو المجال أو التطبيق",
+          "paths": [
+            "docs/01-product/**",
+            "docs/03-domain/**",
+            "docs/04-api/**",
+            "docs/09-apps/**",
+            "docs/10-admin/**",
+            "docs/11-partners/**",
+            "docs/02-architecture/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "إصلاح داخلي لا يغيّر السلوك أو العقود",
+      "exemptable": true,
+      "requiresExemption": true,
+      "requires": []
+    }
+  ],
+  "examples": [
+    {
+      "name": "core-client change + CORE_INTEGRATION + TASK_LOG → pass",
+      "expect": "pass",
+      "base": {
+        "docs/02-architecture/CORE_INTEGRATION.md": "# C\n",
+        "docs/16-progress/TASK_LOG.md": "# Log\n"
+      },
+      "change": {
+        "packages/core-client/src/x.ts": "export {}",
+        "docs/02-architecture/CORE_INTEGRATION.md": {
+          "append": "يشرح هذا الإدخال أثر التغيير على سلوك النظام وعقوده وطريقة التحقق منه بالتفصيل."
+        },
+        "docs/16-progress/TASK_LOG.md": {
+          "append": "- يشرح هذا الإدخال أثر التغيير على سلوك النظام وعقوده وطريقة التحقق منه بالتفصيل."
+        }
+      },
+      "declaration": {
+        "types": [
+          "integration"
+        ],
+        "docs": [
+          "docs/02-architecture/CORE_INTEGRATION.md",
+          "docs/16-progress/TASK_LOG.md"
+        ]
+      }
+    },
+    {
+      "name": "drizzle migration with only TASK_LOG → fail",
+      "expect": "fail",
+      "match": "نموذج البيانات",
+      "base": {
+        "docs/16-progress/TASK_LOG.md": "# Log\n"
+      },
+      "change": {
+        "services/delivery/drizzle/0099_x.sql": "select 1;",
+        "docs/16-progress/TASK_LOG.md": {
+          "append": "- يشرح هذا الإدخال أثر التغيير على سلوك النظام وعقوده وطريقة التحقق منه بالتفصيل."
+        }
+      },
+      "declaration": {
+        "types": [
+          "data-migration"
+        ],
+        "docs": [
+          "docs/16-progress/TASK_LOG.md"
+        ]
+      }
+    },
+    {
+      "name": "lockfile bump without supply-chain record → fail",
+      "expect": "fail",
+      "match": "سلسلة التوريد",
+      "base": {
+        "docs/16-progress/TASK_LOG.md": "# Log\n"
+      },
+      "change": {
+        "pnpm-lock.yaml": "lockfileVersion: 9",
+        "docs/16-progress/TASK_LOG.md": {
+          "append": "- يشرح هذا الإدخال أثر التغيير على سلوك النظام وعقوده وطريقة التحقق منه بالتفصيل."
+        }
+      },
+      "declaration": {
+        "types": [
+          "dependencies"
+        ],
+        "docs": [
+          "docs/16-progress/TASK_LOG.md"
+        ]
+      }
+    },
+    {
+      "name": "service code declared internal with exemption → pass",
+      "expect": "pass",
+      "change": {
+        "services/orders/src/util.ts": "export const x = 1"
+      },
+      "declaration": {
+        "types": [
+          "internal"
+        ],
+        "exempt": "Extracts a private constant inside services/orders/src/util.ts; no route, contract, event, schema or runtime behaviour changes."
+      }
+    }
+  ]
+}
