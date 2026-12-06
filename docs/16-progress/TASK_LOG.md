@@ -1,3 +1,14 @@
+# 2026-12-06 — CLM-0708 — M8-05: المتحقّقُ المستقلُّ لبوابةِ التوثيقِ doc-gate-integrity (Core ADR 0023 تعديل 2)
+
+- **Work Item(s):** M8-05 (قاعدةُ التوثيقِ الحاكمة)
+- **Status:** In Progress (الدمجُ يُدخِلُ المتحقّقَ؛ لا يُعدُّ نافذاً قبلَ إضافةِ `doc-gate-integrity` إلى Ruleset `28847702` وإثباتِ رفضِ طلبٍ تجريبيٍّ يعدّلُ `doc-gate.yml`).
+- **Kind:** governance gate — لا شفرةَ إنتاجيّة؛ لا حذف.
+- **Risk(s):** none جديد — المتحقّقُ يفشلُ مغلقاً (غيابُ حكمِه = الفحصُ المطلوبُ غائب = الدمجُ ممنوع).
+- **(1) ما قِيسَ:** على `pull_request` يُشغِّلُ GitHub نسخةَ الطلبِ من `.github/workflows/doc-gate.yml`؛ فطلبٌ يجعلُها `exit 0` أو يحذفُها أو يضيفُ وظيفةً اسمُها `doc-gate` كان يحكمُ على نفسِه. و«Required workflows» لقواعدِ المؤسّساتِ وحدَها، و`uxxxug` حسابُ مستخدم (`type: User`).
+- **(2) ما نُفِّذ:** `.github/workflows/doc-gate-integrity.yml` (على `workflow_run`، يجري من الفرعِ الافتراضيّ، `checks: write` وحدَها، مُعلَنٌ في جردِ `DECLARED`) · `tools/doc-gate/integrity.mjs` (مطابقٌ حرفياً لـCore، بصمتُه في `INTEGRITY.sha256` ويتحقّقُ منها `doc-gate-selftest`) · `tools/doc-gate/WORKFLOW_PINS.json` · `tools/doc-gate/integrity.test.mjs` (21 اختباراً) · `BASELINE.json`/`BASELINE.txt`: `test_files_tracked` 596 → 597 بقرارٍ مكتوبٍ هنا (ملفُّ الاختبارِ الجديد).
+- **Evidence:** `node --test tools/doc-gate/` → 53/53 محلّيّاً؛ `validate-workflow-supply-chain.sh` ✓ (19 سيرَ عمل).
+- **Residual risk:** هويّةٌ واحدةٌ للمالكِ والوكلاء (المديرُ يستطيعُ تعديلَ الـRuleset أو اعتمادَ بصمةٍ عمداً — مرئيٌّ ومسجَّل)، وطلبٌ بشيفرةٍ هجوميّةٍ صريحةٍ بـ`checks: write` قد يسابقُ المتحقّقَ بعدَ أن يُعلَّمَ فشلاً. إغلاقُهما قرارُ مالك (Core `DOCUMENTATION_RULE.md` §٧).
+- **Deployment:** none.
 # 2026-12-06 — CLM-0707 — M8-06: استعادةُ governance-guard وverify وimage-supply-chain على main
 
 - **Work Item(s):** M8-06 (استعادةُ وظائفِ CI الحمراء)
