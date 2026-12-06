@@ -87,7 +87,7 @@
     "السياقُ الجديدُ «exit-gate-e2e (delivery, …)» أُضيفَ إلى الحمايةِ الحيّةِ بموافقةِ المالكِ الصريحةِ في الجلسةِ (2026-09-10) عبرَ POST …/protection/required_status_checks/contexts، ثمّ أُعيدَ قياسُ هذه اللقطةِ من الواجهةِ نفسِها لا بتحريرِ رقمٍ بيدٍ. وخضرةُ الساقِ نفسِها لم تُقَسْ في CI قبلَ أوّلِ تشغيلٍ على الفرعِ.",
     "ولا يُدّعَى أنَّ الدمجَ ممنوعٌ اليومَ (2026-09-13): أحدَثُ قياسٍ حيٍّ في live_checks يقولُ protected=false — الأبوابُ الأربعةُ تقيسُ اتّساقَ اللقطةِ المؤرَّخةِ بخطِّ ci.yml لا سريانَ الحمايةِ (M0-29 · RISK-0036)",
     "السياقُ الجديدُ «image-supply-chain» (M2-01 · CLM-0195) أُضيفَ إلى الحمايةِ الحيّةِ بـPOST …/protection/required_status_checks/contexts بمقتضى التفويضِ التنفيذيِّ الصريحِ (2026-09-16)، ثمَّ أُعيدَ قياسُ هذهِ اللقطةِ من الواجهةِ نفسِها لا بتحريرِ رقمٍ بيدٍ: 32 سياقاً · strict:true · enforce_admins:true. وخضرةُ الوظيفةِ نفسِها لم تُقَسْ قبلَ أوّلِ تشغيلٍ على الفرعِ — والحكمُ يُوثَّقُ في M2-01_GATE.md لا يُفترَضُ.",
-    "السياقُ «core-e2e» أُضيفَ إلى هذه اللقطةِ لأنّ الخطَّ صارَ يُنتِجُه (CLM-0709)، ولكي لا يبقى حكمُ البابِ الثاني (سياقاتُ اللقطةِ = وظائفُ الخطِّ) مُخالفاً. ولم يُقَسْ حيّاً: الحمايةُ الحيّةُ في هذا المستودعِ تحملُ سياقاتِ بوابةِ التوثيقِ وحدَها، فإضافةُ السياقِ إليها عملٌ لاحقٌ بعدَ خضرةٍ مُقيسةٍ على main — ولا يُدَّعى هنا أنّه مطلوبٌ حيّاً قبلَ ذلك."
+    "السياقُ «core-e2e» أُضيفَ إلى هذه اللقطةِ لأنّ الخطَّ صارَ يُنتِجُه (CLM-0709)، ولكي لا يبقى حكمُ البابِ الثاني (سياقاتُ اللقطةِ = وظائفُ الخطِّ) مُخالفاً. ولم يُقَسْ حيّاً: الحمايةُ الحيّةُ في هذا المستودعِ تحملُ سياقاتِ بوابةِ التوثيقِ وحدَها، فإضافةُ السياقِ إليها عملٌ لاحقٌ بعدَ خضرةٍ مُقيسةٍ على main — ولا يُدَّعى هنا أنّه مطلوبٌ حيّاً قبلَ ذلك. **(تصحيحٌ مؤرَّخٌ 2026-12-06 — لا يُمحى ما فوقه:** قِيسَ `core-e2e` خضراءَ على `main` في التشغيل 47627915529 بخطواتٍ مُنفَّذةٍ (لا تخطٍّ)، ثمّ أُضيفَ السياقُ إلى Ruleset `28847702` (`active`) بمجموعةِ سياقاتٍ صارت خمسةً، والقياسُ الخامُّ بعدَ الكتابةِ في `docs/12-testing/ci-evidence/2026-12-06T085200Z-clm-0712-core-e2e-required/raw/ruleset-28847702-after.json`. فالجملةُ السابقةُ كانت صادقةً في لحظتِها لا في اليوم.**)"
   ],
   "live_checks": [
     {
@@ -138,6 +138,14 @@
       "raw": "docs/12-testing/ci-evidence/2026-10-14T050500Z-clm-0552-bot-runtime-db-integration/raw-branch-protection.json",
       "note": "CLM-0552 live re-measurement (addition; the 2026-09-28 entry stays as history). 41 contexts · strict:true · enforce_admins:true. Drift found: the live protection requires 'db-integration (bot-runtime, @wasla/bot-runtime, wasla_bot_runtime_test)', which no ci.yml job produced and this snapshot did not list — so every PR was 'expected' a check that could never report (PR #708 blocked; #705–#707 merged before the context was added). Fixed at the source: ci.yml now produces the leg and the snapshot lists it.",
       "evidence_dir": "docs/12-testing/ci-evidence/2026-10-14T050500Z-clm-0552-bot-runtime-db-integration"
+    },
+    {
+      "measured_at": "2026-12-06T08:52:00Z",
+      "measured_from": "GET /repos/uxxxug/wasla-market/rulesets/28847702 (+ GET /repos/uxxxug/wasla-market/rulesets)",
+      "protected": true,
+      "raw": "docs/12-testing/ci-evidence/2026-12-06T085200Z-clm-0712-core-e2e-required/raw/ruleset-28847702-after.json",
+      "note": "CLM-0712 live re-measurement of the ONLY ruleset in this repository. Ruleset 28847702 ('Documentation gate (ADR 0023)', target branch, enforcement active, include ~DEFAULT_BRANCH) now requires 5 contexts: doc-gate, doc-gate-selftest, doc-gate-integrity, roadmap, core-e2e — all integration_id 15368. core-e2e was measured green on main first (run 47627915529: steps 'core-client ⇄ real CORE' and 'MARKET ⇄ CORE ⇄ MOVE simulator' succeeded, no skip), then added; the write was verified by an API read-back after it, not before. Not claimed: this is one ruleset, not the full branch-protection object; and an admin can still change settings — the guard detects drift on re-measurement, it does not prevent it.",
+      "evidence_dir": "docs/12-testing/ci-evidence/2026-12-06T085200Z-clm-0712-core-e2e-required"
     }
   ],
   "gov_002_codeowner_eligibility": {
