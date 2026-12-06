@@ -1,0 +1,49 @@
+# Dependabot — تحديثات الاعتماديات في wasla-market
+# السياسة: docs/12-testing/DEPENDABOT.md (+ الأصل الحاكم wasla-core/docs/governance/DEPENDENCY_POLICY.md)
+#
+# * لا دمج آلي أبداً: لا auto-merge ولا `@dependabot merge`. المراجع يضيف كتلة doc-gate إلى وصف الطلب
+#   ويدفع سطراً حقيقياً في docs/07-security/SUPPLY_CHAIN_HARDENING.md §11 أو RISK_REGISTER، وسطر
+#   TASK_LOG.md (سجل الحالة)، في الطلب نفسه. لا استثناء لتغييرات الاعتماديات من بوّابة التوثيق.
+# * التجميع: الصغرى والترقيعية في طلب أسبوعي واحد؛ الكبرى منفردة دائماً؛ الأمان في مجموعة منفصلة
+#   لا تنتظر الموعد الأسبوعي.
+# * `pnpm.overrides` تبقى مبرَّرةً في §11 (الباب 4 من validate-dependency-audit.sh)؛ تحديث اعتمادية
+#   لا يجوز أن يضيف override صامتاً.
+# * ملفات البوابة مثبّتة بالبصمة في tools/doc-gate/WORKFLOW_PINS.json: طلب يمسّها يفشل
+#   doc-gate-integrity عمداً (طلب حقيقي: PR #12 كان قبل التثبيت؛ التجربة السلبية في Trust §٥).
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Riyadh
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      npm-minor-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Riyadh
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore(ci-deps)
+    groups:
+      actions-minor-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        patterns: ["*"]

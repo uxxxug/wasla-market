@@ -161,6 +161,19 @@ with:
 - Expiry date
 - Mitigation
 
+### 5.4 GitHub alerts vs. the installed tree (measured 2026-12-06)
+
+The dependency graph read **24 open alerts**, all `vite`, all `development`, 8 per app
+(`admin-portal`, `customer-mini-app`, `driver-mini-app`). The lockfile already resolved
+`vite@6.4.5` (the first fixed version for every one of those advisories is 6.4.4), forced by
+`pnpm.overrides`, so `pnpm audit` reported **zero known vulnerabilities** in the full tree and in
+the production tree. The alerts came from the **declared range** in each app's manifest
+(`^5.4.11`, which spans vulnerable releases), not from the installed version.
+
+The fix is alignment, not silence: the three app manifests now declare `^6.4.4`, matching what is
+actually installed, and the overrides stay justified in §11. Using an override alone to hide a
+manifest/resolution mismatch would leave the declared contract lying about what the app accepts.
+
 ### 5.3 Dependency Audit
 
 `scripts/checks/validate-dependency-audit.sh` (check 9) runs `pnpm audit` on
