@@ -29,3 +29,4 @@ async function main(): Promise<void> {
 }
 
 await main();
+// probe: doc-gate negative test (will not be merged)
