@@ -1,3 +1,16 @@
+# 2026-12-06 — CLM-0707 — M8-06: استعادةُ governance-guard وverify وimage-supply-chain على main
+
+- **Work Item(s):** M8-06 (استعادةُ وظائفِ CI الحمراء)
+- **Status:** In Progress (هذا الدمجُ يحرّرُ الإصلاح؛ البندُ لا يُغلَقُ قبلَ قياسِ الوظائفِ الثلاثِ خضراءَ على `main` وإدراجِها في Ruleset `28847702`).
+- **Kind:** dependencies + governance + docs — لا شفرةَ خدمات؛ لا حذفَ لملفٍّ أو فرعٍ أو بيانات؛ لا نشر.
+- **Risk(s):** RISK-0004 → mitigating · RISK-0010 → mitigating · RISK-0005 → open · RISK-0006 → open · RISK-0008 → open · RISK-0064 → open
+- **(1) ما قِيسَ:** WASLA CI على `main@0b66e021` (التشغيل 47601183231، مثلُ أساسِ التسليم 47377674877): الفحصُ 9 (`i18next` GHSA-6jcc-5g8w-32mx في شجرةِ الإنتاج، `ws` GHSA-37g9-w4hg-h9qr)، الفحصُ 10 (26 خطراً انقضت مراجعتُها وكلُّ تثبيتاتِ §11 انقضت 2026-11-25)، الفحصُ 23 (اسمُ المستودعِ السابق `skyosv10-art/wasla` → 404 فتعذّرت قراءةُ الطلبات)، وTrivy في `image-supply-chain` (`ws` 8.21.3). سطورُ «T2 self-test 15/16 / S12» حالاتُ طفرةٍ ناجحةٌ لا إخفاق.
+- **(2) ما نُفِّذ:** `apps/admin-portal/package.json` و`apps/customer-mini-app/package.json` و`apps/driver-mini-app/package.json` (`i18next` ^26.3.4) · `package.json` (override `ws@8` ^8.23.0؛ إزالةُ override `vitest` الذي زالَ سببُه) · `pnpm-lock.yaml` · `scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ci-evidence.sh` و`scripts/ops/merge-on-approved-head.sh` (المستودعُ الافتراضيُّ `$GITHUB_REPOSITORY` ثم `uxxxug/wasla-market`؛ السلوكُ المغلقُ عندَ التعذّرِ لم يُمَسّ؛ و`audit-ci-verdicts.sh` تُرِكَ على المستودعِ السابقِ عمداً لأنَّ صفوفَ `CI_VERDICT_AUDIT.md` تاريخيّةٌ تُشيرُ إلى تشغيلاتِه — تحويلُه أنتجَ 15 إخفاقاً «no_verdict» زائفاً، قِيسَ محلّيّاً) · `docs/00-rules/SECURITY_RULES.md` §11 (تجديدُ التثبيتاتِ بقياسِ كلٍّ منها منفرداً، وسطرُ `ws@8`) · `docs/07-security/RISK_REGISTER.md` (مراجعةُ الـ26 بالإضافة؛ مخاطرُ الإنتاجِ لم يُعَد قياسُها — عملُ المالك؛ القبولُ المنقضي لم يُجدَّد) · `docs/16-progress/BRANCH_EVIDENCE.md` (الفرعُ المحتجزُ `fix/clm-0576-attestation-verify-gate`) · `docs/00-rules/STATE_SYNC_RULE.md` §11 (تصحيحُ ادّعاءِ `enforce_admins`/CODEOWNERS إلى الواقع: Ruleset `28847702` بـ`doc-gate` و`doc-gate-selftest` و`roadmap`). · `docs/12-testing/BASELINE.json` و`docs/12-testing/BASELINE.txt` (بصمةُ القفلِ وحدَها تغيّرت: 5129→5134 سطراً، `sha256:cfc31ee3…`؛ العدَّاداتُ الساكنةُ كما هي، والحركيّةُ غيرُ مُعادةِ القياس).
+- **No-Test-Reason:** لا ملفَّ اختبارٍ جديد: الترقيةُ مقيسةٌ بمجموعاتِ التطبيقاتِ القائمة (admin-portal 101/101 · customer-mini-app 133/133 · driver-mini-app 159/159، والأنواعُ نظيفة)، وتعديلُ الحرّاسِ تغييرُ قيمةٍ افتراضيّةٍ تقيسُها حالاتُ `test-governance.sh` القائمةُ وتشغيلُ CI نفسُه.
+- **Evidence:** `pnpm audit --prod` → 0 · `pnpm audit` → 0 · `validate-dependency-audit.sh` ✓ · `validate-risk-register.sh` ✓ · `validate-platform-branch-freshness.sh` (CI) ✓ · `docs/12-testing/ci-evidence/2026-12-06T040000Z-clm-0707-restore-red-jobs/README.md`.
+- **Residual risk:** نظافةُ التدقيقِ رهنُ مُسجَّلِ npm يومَ التشغيل (RISK-0010)؛ الفحصُ 23 يُسقِطُ أيَّ فرعٍ على المنصّةِ بلا حجزٍ ولا PR — فعلى كلِّ مهندسٍ فتحُ PR لفرعِه فوراً.
+- **Deployment:** none — CI/اختبارٌ فقط.
+
 # 2026-12-06 — CLM-0706 — M8-05: بوابةُ التوثيقِ المصنِّفة doc-gate (Core ADR 0023)
 
 - **Work Item(s):** M8-05 (قاعدةُ التوثيقِ الحاكمة)

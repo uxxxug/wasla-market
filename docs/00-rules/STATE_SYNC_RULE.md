@@ -3,7 +3,7 @@
 > **الحالة:** مُلزِمة · مفروضة آليًا · **سارية من:** 2026-10-04 · **القرار:** [ADR-061](../15-decisions/ADR-061-state-sync-invariant.md) · **عنصر العمل:** `M0-52` · **الحجز:** `CLM-0467`
 > **الحارسان:** `scripts/checks/validate-state-sync.sh` (الفحص 26) · `scripts/checks/validate-merged-branches.sh` (الفحص 27)
 > **الخريطة:** [`scripts/checks/lib/state-sync-map.json`](../../scripts/checks/lib/state-sync-map.json) · **المنطق:** [`scripts/checks/lib/state_sync.py`](../../scripts/checks/lib/state_sync.py)
-> **أين يعملان:** `scripts/hooks/pre-push` محليًا · `verify-governance.sh` ومنه وظيفتا CI الإلزاميتان `governance-guard` و`verify` · سير العمل `merged-branch-cleanup.yml`
+> **أين يعملان:** `scripts/hooks/pre-push` محليًا · `verify-governance.sh` ومنه وظيفتا CI `governance-guard` و`verify` (**تصحيح 2026-12-06:** ليستا إلزاميتين في Ruleset `28847702` بعد — §11) · سير العمل `merged-branch-cleanup.yml`
 
 هذه الوثيقة هي **المرجع الأول والإلزامي لأي وكيل أو مساهم يدخل المشروع**. من لم يقرأها لا يبدأ عملًا.
 
@@ -171,9 +171,11 @@ PR #B later docs fix   ← ممنوع
 | الطبقة | ماذا | قابل للتجاوز؟ |
 |---|---|---|
 | `scripts/hooks/pre-push` | `validate-state-sync.sh origin/main <local>` لكل دفع إلى غير `main` | نعم (`--no-verify`)، وهذه الطبقة للتنبيه المبكر فقط |
-| `verify-governance.sh` الفحص 26 و27 | يعمل في `governance-guard` و`verify`، **وكلاهما سياق إلزامي في حماية `main`** | لا: `enforce_admins: true` + CODEOWNERS |
+| `verify-governance.sh` الفحص 26 و27 | يعمل في `governance-guard` و`verify`. ~~وكلاهما سياق إلزامي في حماية `main`~~ — **تصحيح 2026-12-06 (CLM-0707):** ليسا سياقين إلزاميين حاليّاً؛ انظر الفقرة التالية للجدول | ~~لا: `enforce_admins: true` + CODEOWNERS~~ — **تصحيح 2026-12-06:** هذا الادّعاء لم يكن صحيحاً عند التسليم في المستودع `uxxxug/wasla-market` (انظر أدناه) |
 | `merged-branch-cleanup.yml` | حذف وتحقق ومسح يومي | — |
 | `test-governance.sh` ← `gov-cases-state-sync.sh` | يثبت أن الحارس **يرفض فعلًا** (حالات A–F وما بعدها) | — |
+
+**الحماية الفعلية لـ`main` (مقيسة 2026-12-06 · CLM-0707 · M8-06، بالإضافة لا بالمحو):** لا توجد حماية فرعٍ كلاسيكية (`GET /repos/uxxxug/wasla-market/branches/main/protection` → 404 «Branch not protected»)، فلا `enforce_admins` ولا مراجعة CODEOWNERS مفروضة (`CODEOWNERS` موجود لكن `require_code_owner_review: false`). الإنفاذ الوحيد هو **Ruleset `28847702`** («Documentation gate (ADR 0023)»، `enforcement: active`، الهدف `~DEFAULT_BRANCH`، قائمة التجاوز **فارغة**) وقواعده: منع الحذف، منع الدفع غير التسريعي (`non_fast_forward`)، الدمج عبر PR فقط (0 موافقات مطلوبة)، والفحوص الإلزامية **`doc-gate` و`doc-gate-selftest` و`roadmap`** فقط. فالفحصان 26 و27 يعملان داخل `governance-guard` و`verify`، وهاتان الوظيفتان **ليستا** في قائمة الإلزام بعد: كانتا حمراوين على `main` منذ ما قبل التسليم (التشغيل 47377674877) فلم يكن ممكناً إلزامهما. تُضاف `governance-guard` و`verify` و`image-supply-chain` إلى الـRuleset بعد أن تخضرّ على `main` — وحين يقع ذلك يُحدَّث هذا الموضع بالإضافة مع دليل القياس. تعديل الـRuleset عمل المالك/المنسّق لا عمل حجز.
 
 ولا يُضعف شيء من هذا حارسًا قائمًا: الفحص 3 (`require-doc-update.sh`) و«Roadmap freshness» باقيان كما هما، والفحص 26 يضيف عليهما قياس **المعنى**.
 

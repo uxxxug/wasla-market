@@ -3,7 +3,7 @@
 التاريخ (UTC): 2026-12-04T16:25:26Z
 الالتزام: 64a016ac9531987ae3fdece39b01df375e7fd6ac  الفرع: core-integration/clm-0705-cross-system  شجرةٌ نظيفةٌ
 البيئة: node v20.20.2 · pnpm 9.15.9 · Linux/x86_64 · python 3.14.8
-القفل: pnpm-lock.yaml · 5129 سطراً · sha256 239188fc88ab56ee…
+القفل: pnpm-lock.yaml · 5134 سطراً · sha256 844f741e2c92c354…
 
 العدَّاداتُ الساكنةُ (مُبصَّمةٌ):
   packages                   76
@@ -22,5 +22,5 @@
   governance_suite_failed    2
   verify_overall             failed
 
-البصمة: sha256:85b5f363d581577971412ec7fc65d1e7b52420043b963493585597814a38d884
+البصمة: sha256:cfc31ee3297d396be96e5321c652aec5ffdc8e5c693709b9c99a95ac7a96f509
 المرجع: docs/12-testing/BASELINE_FORMAT.md

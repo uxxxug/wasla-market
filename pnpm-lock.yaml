@@ -5,13 +5,13 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  vitest: 4.1.12
   vite: ^6.4.4
   esbuild: ^0.25.12
   fast-uri@3: ^3.1.9
   fast-uri@4: ~4.2.3
   js-yaml@4: ^4.3.2
   brace-expansion@2: ^2.1.7
+  ws@8: ^8.23.0
 
 importers:
 
@@ -30,14 +30,14 @@ importers:
         specifier: ^5.6.0
         version: 5.9.3
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   apps/admin-portal:
     dependencies:
       i18next:
-        specifier: ^23.15.2
-        version: 23.16.8
+        specifier: ^26.3.4
+        version: 26.7.2(typescript@5.9.3)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -46,7 +46,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       react-i18next:
         specifier: ^15.0.3
-        version: 15.7.4(i18next@23.16.8)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+        version: 15.7.4(i18next@26.7.2(typescript@5.9.3))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
       zustand:
         specifier: ^4.5.5
         version: 4.5.7(@types/react@18.3.31)(react@18.3.1)
@@ -79,14 +79,14 @@ importers:
         specifier: ^6.4.4
         version: 6.4.5(@types/node@20.19.43)(tsx@4.23.12)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   apps/customer-mini-app:
     dependencies:
       i18next:
-        specifier: ^23.15.2
-        version: 23.16.8
+        specifier: ^26.3.4
+        version: 26.7.2(typescript@5.9.3)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -95,7 +95,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       react-i18next:
         specifier: ^15.0.3
-        version: 15.7.4(i18next@23.16.8)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+        version: 15.7.4(i18next@26.7.2(typescript@5.9.3))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
       zustand:
         specifier: ^4.5.5
         version: 4.5.7(@types/react@18.3.31)(react@18.3.1)
@@ -128,7 +128,7 @@ importers:
         specifier: ^6.4.4
         version: 6.4.5(@types/node@20.19.43)(tsx@4.23.12)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   apps/driver-mini-app:
@@ -137,8 +137,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ownership
       i18next:
-        specifier: ^23.15.2
-        version: 23.16.8
+        specifier: ^26.3.4
+        version: 26.7.2(typescript@5.9.3)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -147,7 +147,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       react-i18next:
         specifier: ^15.0.3
-        version: 15.7.4(i18next@23.16.8)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+        version: 15.7.4(i18next@26.7.2(typescript@5.9.3))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
       zustand:
         specifier: ^4.5.5
         version: 4.5.7(@types/react@18.3.31)(react@18.3.1)
@@ -180,7 +180,7 @@ importers:
         specifier: ^6.4.4
         version: 6.4.5(@types/node@20.19.43)(tsx@4.23.12)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   bots/customer-bot:
@@ -220,7 +220,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   bots/driver-bot:
@@ -263,7 +263,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   bots/partner-bot:
@@ -288,7 +288,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/app-edge-e2e:
@@ -327,7 +327,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/auth-sdk:
@@ -342,7 +342,7 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/billing-e2e:
@@ -366,7 +366,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/bot-runtime:
@@ -400,7 +400,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/channel-core:
@@ -416,7 +416,7 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/channel-e2e:
@@ -458,7 +458,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/channel-edge:
@@ -477,7 +477,7 @@ importers:
         specifier: ^5.12.7
         version: 5.12.7
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/channel-postgres:
@@ -511,13 +511,13 @@ importers:
         specifier: ^0.31.10
         version: 0.31.10
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/compliance-review:
     devDependencies:
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/config:
@@ -526,7 +526,7 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/billing:
@@ -538,7 +538,7 @@ importers:
         specifier: ^5.6.3
         version: 5.9.3
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/channel:
@@ -550,7 +550,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/customer:
@@ -562,7 +562,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/delivery:
@@ -574,7 +574,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/dispatch:
@@ -586,7 +586,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/driver:
@@ -598,7 +598,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/geography:
@@ -610,7 +610,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/identity:
@@ -622,7 +622,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/marketplace:
@@ -634,7 +634,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/matching:
@@ -646,7 +646,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/negotiation:
@@ -658,7 +658,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/order:
@@ -670,7 +670,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/reputation:
@@ -682,7 +682,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/search:
@@ -694,7 +694,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/subscription:
@@ -706,7 +706,7 @@ importers:
         specifier: ^7.13.0
         version: 7.13.0(typescript@5.9.3)
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/contracts/support:
@@ -721,7 +721,7 @@ importers:
         specifier: ^5.6.3
         version: 5.9.3
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/core-client:
@@ -734,7 +734,7 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/customer-e2e:
@@ -776,7 +776,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/delivery-e2e:
@@ -803,7 +803,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/dispatch-e2e:
@@ -842,7 +842,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/driver-e2e:
@@ -881,7 +881,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/errors: {}
@@ -892,13 +892,13 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/incident-ops:
     devDependencies:
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/load-testing:
@@ -911,7 +911,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/marketplace-e2e:
@@ -935,7 +935,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/negotiation-e2e:
@@ -977,7 +977,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/observability:
@@ -993,7 +993,7 @@ importers:
         specifier: ^5.12.7
         version: 5.12.7
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/order-e2e:
@@ -1026,7 +1026,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/outbox:
@@ -1035,7 +1035,7 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/ownership:
@@ -1044,7 +1044,7 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/partners-e2e:
@@ -1066,13 +1066,13 @@ importers:
         specifier: ^5.6.0
         version: 5.9.3
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/pilot-feedback:
     devDependencies:
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/reputation-e2e:
@@ -1102,7 +1102,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/resilience:
@@ -1111,7 +1111,7 @@ importers:
         specifier: ^5.6.0
         version: 5.9.3
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/search-e2e:
@@ -1136,7 +1136,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/service-auth:
@@ -1170,7 +1170,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/subscription-e2e:
@@ -1197,7 +1197,7 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/telegram-adapter:
@@ -1216,7 +1216,7 @@ importers:
         specifier: ^20.0.0
         version: 20.19.43
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   packages/tick-scheduler:
@@ -1235,7 +1235,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/audit:
@@ -1281,7 +1281,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/billing:
@@ -1321,7 +1321,7 @@ importers:
         specifier: ^5.6.3
         version: 5.9.3
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/customers:
@@ -1373,7 +1373,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/delivery:
@@ -1425,7 +1425,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/dispatch:
@@ -1480,7 +1480,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/drivers:
@@ -1532,7 +1532,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/geography:
@@ -1587,7 +1587,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/identity:
@@ -1639,7 +1639,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/marketplace:
@@ -1682,7 +1682,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/matching:
@@ -1734,7 +1734,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/negotiations:
@@ -1786,7 +1786,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/observability:
@@ -1805,7 +1805,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/orders:
@@ -1857,7 +1857,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/partners:
@@ -1897,7 +1897,7 @@ importers:
         specifier: ^5.6.0
         version: 5.9.3
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/reputation:
@@ -1946,7 +1946,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/search:
@@ -1998,7 +1998,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/subscriptions:
@@ -2044,7 +2044,7 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
   services/support:
@@ -2081,7 +2081,7 @@ importers:
         specifier: ^5.6.3
         version: 5.9.3
       vitest:
-        specifier: 4.1.12
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@25.0.1)(vite@6.4.5(@types/node@20.19.43)(tsx@4.23.12))
 
 packages:
@@ -3077,8 +3077,13 @@ packages:
     resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
     engines: {node: '>= 14'}
 
-  i18next@23.16.8:
-    resolution: {integrity: sha512-06r/TitrM88Mg5FdUXAKL96dJMzgqLE5dv3ryBAra4KCwD9mJ4ndOTS95ZuymIGoE+2hzfdaMak2X11/es7ZWg==}
+  i18next@26.7.2:
+    resolution: {integrity: sha512-RsOY3BeaCDdkk52NeJSFAXELQ2rQXBO/tOub6L8ue2ICPfR/FRDWDOfEDg4xMPd1SqO5goVYQ6i72qWEUB/PPw==}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   iconv-lite@0.6.3:
     resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
@@ -3671,8 +3676,8 @@ packages:
     engines: {node: '>=8'}
     hasBin: true
 
-  ws@8.21.3:
-    resolution: {integrity: sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -4592,9 +4597,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  i18next@23.16.8:
-    dependencies:
-      '@babel/runtime': 7.29.7
+  i18next@26.7.2(typescript@5.9.3):
+    optionalDependencies:
+      typescript: 5.9.3
 
   iconv-lite@0.6.3:
     dependencies:
@@ -4643,7 +4648,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.21.3
+      ws: 8.23.1
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -4856,11 +4861,11 @@ snapshots:
       react: 18.3.1
       scheduler: 0.23.2
 
-  react-i18next@15.7.4(i18next@23.16.8)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3):
+  react-i18next@15.7.4(i18next@26.7.2(typescript@5.9.3))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3):
     dependencies:
       '@babel/runtime': 7.29.7
       html-parse-stringify: 3.1.0
-      i18next: 23.16.8
+      i18next: 26.7.2(typescript@5.9.3)
       react: 18.3.1
     optionalDependencies:
       react-dom: 18.3.1(react@18.3.1)
@@ -5107,7 +5112,7 @@ snapshots:
       siginfo: 2.0.0
       stackback: 0.0.2
 
-  ws@8.21.3: {}
+  ws@8.23.1: {}
 
   xml-name-validator@5.0.0: {}
 
