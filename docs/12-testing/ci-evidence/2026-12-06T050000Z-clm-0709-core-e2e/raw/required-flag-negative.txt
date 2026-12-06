@@ -1,0 +1,4 @@
+Error: WASLA_CORE_IT_REQUIRED=1 but the real-CORE environment is incomplete (missing: WASLA_CORE_IT_ORG) — refusing to skip
+ Test Files  1 failed (1)
+Error: WASLA_CORE_E2E_REQUIRED=1 but the cross-system environment is incomplete (missing: WASLA_CORE_E2E_MOVE_SECRET) — refusing to skip
+ Test Files  1 failed (1)

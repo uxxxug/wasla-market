@@ -993,3 +993,95 @@ jobs:
         run: |
           gh attestation verify artifacts/sbom/pass1.cdx.json \
             --repo ${{ github.repository }} || echo "WARN: attestation verify requires gh CLI 2.50+"
+
+  # ───────────────────────────────────────────────────────────────────
+  # M8-04 · CLM-0709 — core-e2e: MARKET ⇄ a REAL WASLA CORE on one runner.
+  #
+  # wasla-core is public (github.com/uxxxug/wasla-core) and is checked out at
+  # the pinned SHA below — never a moving branch, so a CORE change reaches
+  # MARKET's CI only by a reviewed bump of this line. scripts/ci/core-e2e/up.sh
+  # migrates CORE's own database with CORE's own runner, mints throw-away
+  # credentials with CORE's own bootstrap commands (no secret exists in the
+  # repository or in Actions secrets), starts CORE's API and relay, and
+  # creates MARKET's delivery databases from its migrations.
+  #
+  # The suites here are the ones that skip everywhere else. In this job the
+  # *_REQUIRED=1 flags turn an incomplete environment into a failure, so a
+  # green core-e2e can never be a silent skip. MARKET never addresses MOVE: the
+  # MOVE side is a simulator that only talks to CORE.
+  # ───────────────────────────────────────────────────────────────────
+  core-e2e:
+    name: core-e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      WASLA_CORE_SHA: be5c8e0ebf3872e51779cea7b45ac6e8194d7377
+    services:
+      postgres:
+        image: postgres:17  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: wasla-core at the pinned SHA
+        uses: actions/checkout@v4
+        with:
+          repository: uxxxug/wasla-core
+          ref: ${{ env.WASLA_CORE_SHA }}
+          path: .wasla-core
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: pnpm (pinned)
+        run: |
+          corepack enable
+          corepack prepare "pnpm@${PNPM_VERSION}" --activate
+      - name: install (MARKET)
+        run: pnpm install --frozen-lockfile
+      - name: build (CORE)
+        working-directory: .wasla-core
+        run: |
+          test "$(git rev-parse HEAD)" = "$WASLA_CORE_SHA"
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: bring up CORE + MARKET databases
+        env:
+          CORE_DIR: ${{ github.workspace }}/.wasla-core
+          PG_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432
+        run: bash scripts/ci/core-e2e/up.sh
+      - name: "core-client ⇄ real CORE (WASLA_CORE_IT_REQUIRED=1)"
+        working-directory: packages/core-client
+        run: npx vitest run src/__tests__/core.integration.test.ts
+      - name: "MARKET ⇄ CORE ⇄ MOVE simulator (WASLA_CORE_E2E_REQUIRED=1)"
+        run: >-
+          DATABASE_URL="$WASLA_CORE_E2E_DELIVERY_IT_DATABASE_URL"
+          pnpm --filter @wasla/delivery-service exec vitest run --config vitest.integration.config.ts
+          src/__tests__/core-cross-system.integration.test.ts
+      - name: CORE and relay logs
+        if: always()
+        run: |
+          for f in .core-e2e/logs/*.log; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"; tail -n 200 "$f"; echo "::endgroup::"
+          done
+      - name: upload core-e2e logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-e2e-logs
+          path: .core-e2e/logs/
+          retention-days: 14
+          if-no-files-found: warn

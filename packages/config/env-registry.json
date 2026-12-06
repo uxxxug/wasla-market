@@ -2244,6 +2244,24 @@
       ]
     },
     {
+      "name": "WASLA_CORE_E2E_REQUIRED",
+      "type": "flag",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "`1` في وظيفةِ `core-e2e` وحدَها (CLM-0709): غيابُ أيِّ متغيّرٍ من `WASLA_CORE_E2E_*` يُفشِلُ الاختبارَ العابرَ للأنظمةِ بدلَ أن يتخطّاه.",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
       "name": "WASLA_CORE_E2E_TLS_CERT",
       "type": "string",
       "required": "optional",
@@ -2355,6 +2373,24 @@
         },
         {
           "file": "services/delivery/src/__tests__/core-bridge.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
+      "name": "WASLA_CORE_IT_REQUIRED",
+      "type": "flag",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "`1` في وظيفةِ `core-e2e` وحدَها (CLM-0709): غيابُ أيِّ متغيّرٍ من `WASLA_CORE_IT_*` يُفشِلُ ملفَّ التكاملِ أمامَ CORE حقيقيٍّ بدلَ أن يتخطّاه.",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "packages/core-client/src/__tests__/core.integration.test.ts",
           "mode": "direct"
         }
       ]

@@ -1,3 +1,19 @@
+# 2026-12-06 — CLM-0709 — M8-04: وظيفةُ core-e2e — MARKET أمامَ WASLA CORE حقيقيٍّ في CI
+
+- **Work Item(s):** M8-04 (اختباراتُ تكاملٍ عابرةٌ للأنظمة) · M0-25 (حارسُ منعِ الدمجِ — مساواةُ اللقطةِ بوظائفِ `ci.yml`)
+- **Status:** In Progress (هذا الدمجُ يحرّرُ بيئةَ CI؛ الميزاتُ المتبقّيةُ في المصفوفة — 8 · 13 · 14 · 19 · 22 — في CLM-0710).
+- **Kind:** ci + test + docs — لا شفرةَ إنتاج؛ لا سرّ؛ لا نشر.
+- **Risk(s):** لا خطرَ جديد؛ يُغلِقُ فجوةَ «الاختبارُ الحقيقيُّ لا يجري في CI» المُعلَنةَ في CORE_INTEGRATION §7.
+- **(1) ما قِيسَ:** `github.com/uxxxug/wasla-core` عامّ (يُسحَبُ بلا مفتاح)؛ فادّعاءُ «مستودعٌ خاصّ» في `CROSS_SYSTEM_E2E.md` و`CORE_INTEGRATION.md` §7 خاطئ، والمجموعتانِ الحقيقيّتانِ لم تكونا تُقاسانِ في CI إلّا تخطّياً.
+- **(2) ما نُفِّذ:** `.github/workflows/ci.yml` (وظيفةُ `core-e2e`: CORE عندَ `WASLA_CORE_SHA=be5c8e0ebf3872e51779cea7b45ac6e8194d7377` مع تحقُّقٍ من البصمة · `postgres:17` · سجلّاتٌ تُطبَعُ وتُرفَعُ دائماً) · `scripts/ci/core-e2e/up.sh` (loopback فقط · ترحيلاتُ CORE بمرحِّلِه · اعتماداتٌ بأوامرِ إقلاعِ CORE · CA محلّيّ · إخفاءُ الأسرارِ قبلَ `$GITHUB_ENV`) · `packages/core-client/src/__tests__/core.integration.test.ts` و`services/delivery/src/__tests__/core-cross-system.integration.test.ts` (رايتا `*_REQUIRED=1`: نقصُ البيئةِ فشلٌ يسمّي الناقص) · `packages/config/env-registry.json` + `registry.generated.ts` + `.env.example` · `.gitignore` · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/02-architecture/CORE_INTEGRATION.md` §7 · `docs/12-testing/BASELINE.json`/`.txt`.
+- **No-Test-Reason:** لا ملفَّ اختبارٍ جديد: الوظيفةُ تُشغِّلُ الملفَّينِ القائمَين (13 + 6) أمامَ CORE حقيقيّ، والرايتانِ مقيستانِ سلباً (حذفُ متغيّرٍ ⇒ فشلُ الملفّ).
+- **Evidence:** محلّيّاً على CORE `be5c8e0`: 13/13 · 6/6 · السالبُ: «refusing to skip» للملفَّين · `docs/12-testing/ci-evidence/2026-12-06T050000Z-clm-0709-core-e2e/README.md`.
+- **Residual risk:** CORE مثبَّتٌ ببصمة، فتغييرُ CORE لا يُقاسُ هنا قبلَ رفعِ البصمة؛ `core-e2e` ليست مطلوبةً في Ruleset `28847702` بعد (عملُ المنسّقِ بعدَ قياسِها خضراءَ على `main`).
+- **(3) تصحيحٌ بعدَ فشلِ `governance-guard` و`verify` (التشغيل 47605967945):** البابُ الثامنُ يفرضُ مساواةَ سياقاتِ `docs/12-testing/MERGE_BLOCKING.json` بوظائفِ `ci.yml`؛ والوظيفةُ الجديدةُ كشفَت الانحرافَ (41 سياقاً مقابلَ 42 وظيفةً بعدَ الفردِ) فسقطَ الفحصانِ على **عيبٍ واحدٍ** لا اثنين. أُضيفَ `core-e2e` إلى اللقطةِ ونُصَّ في `not_claimed` أنّه **مُعلَنٌ لا مقيسٌ حيّاً**: الحمايةُ الحيّةُ في هذا المستودعِ تحملُ سياقاتِ بوابةِ التوثيقِ وحدَها. ولم يُخفَّفْ حكمٌ: البابُ صارَ أخضرَ بمساواةٍ حقيقيةٍ (42 = 42).
+- **(4) حجزٌ ثانٍ بدلَ توسيعٍ ممنوع:** `validate-work-claims.sh` رفضَ تعديلَ `docs/12-testing/MERGE_BLOCKING.json` لأنّه خارجَ نطاقِ CLM-0709، و`WORK_CLAIM_RULE §6` يمنعُ توسيعَ سطرٍ بعدَ بدءِ الكتابةِ. فأُضيفَ `CLM-0711` لعنصرِ **M0-25** (حارسُ منعِ الدمجِ) بنطاقِ اللقطةِ وحدَها، مُقفَلاً بالدمجِ كسابقتِه — ولم يُخفَّفْ فحصٌ ولم يُتجاوزْ.
+- **(5) الأساسُ أُعيدَ توليدُه بقرارٍ مكتوبٍ:** دمجُ `main` (PR #8) أضافَ `tools/doc-gate/integrity.test.mjs`، فصارَ `test_files_tracked` الحيّ 597 مقابلَ 596 في الأساسِ الملتزمِ — وهو انحرافٌ حقيقيٌّ رفضَه البابُ 2. أُعيدَ التوليدُ بـ`scripts/baseline.sh` من سجلِّ تحقّقٍ مُمرَّرٍ (لا تحريرَ رقمٍ بيدٍ)، والبصمةُ أُعيدَ حسابُها.
+- **Deployment:** none — CI/اختبارٌ فقط.
+
 # 2026-12-06 — CLM-0708 — M8-05: المتحقّقُ المستقلُّ لبوابةِ التوثيقِ doc-gate-integrity (Core ADR 0023 تعديل 2)
 
 - **Work Item(s):** M8-05 (قاعدةُ التوثيقِ الحاكمة)
