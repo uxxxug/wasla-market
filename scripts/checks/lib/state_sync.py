@@ -99,6 +99,8 @@ def unit_of(path: str) -> str | None:
         if parts[0] == "packages" and parts[1] == "contracts" and len(parts) > 3:
             return "/".join(parts[:3])
         return "/".join(parts[:2])
+    if parts[0] == "tools" and len(parts) > 2:  # CLM-0706: tools/<tool>/ is one unit (doc-gate)
+        return "/".join(parts[:2])
     if parts[0] == "scripts" or parts[0] == ".github":
         return path
     if len(parts) == 1 and parts[0] not in ("ROADMAP.md",):

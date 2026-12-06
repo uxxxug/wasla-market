@@ -5,8 +5,9 @@
 - **Kind:** governance gate — لا شفرةَ إنتاجيّة؛ لا حذف.
 - **Risk(s):** none جديد — البوابةُ تفشلُ مغلقةً، فخللٌ فيها يوقفُ الدمجَ لا يُمرِّرُه.
 - **(1) ما قِيسَ:** `require-doc-update.sh` يقبلُ أيَّ تعديلٍ في TASK_LOG واللوحةِ دونَ النظرِ في نوعِ التغيير: عقدٌ أو ترحيلٌ أو تغييرُ أمانٍ يمرُّ بسطرِ سجلٍّ وحدَه.
-- **(2) ما نُفِّذ:** `tools/doc-gate/` (المحرّكُ المشتركُ مع Core وMove Pro، `policy.json` لمساراتِ Market، 32 اختباراً تشملُ التحايلَ الشكليّ) · `.github/workflows/doc-gate.yml` (التنفيذُ على `pull_request_target` بمحرّكِ الفرعِ الأساسيّ) · كتلةُ الإعلانِ في قالبِ الطلب · `docs/00-rules/PUSH_DOCUMENTATION_RULE.md` (توسيعٌ مُلزِمٌ ثانٍ) · `docs/00-rules/DOC_GATE_OVERRIDES.md`.
-- **Evidence:** `node --test tools/doc-gate/` → 32/32 محلّيّاً؛ تشغيلُ البوابةِ على هذا الفرعِ مقابلَ `main` ناجح.
+- **(2) ما نُفِّذ:** `tools/doc-gate/` (المحرّكُ المشتركُ مع Core وMove Pro، `policy.json` لمساراتِ Market، 32 اختباراً تشملُ التحايلَ الشكليّ) · `.github/workflows/doc-gate.yml` — **صيغةُ Market**: على `pull_request` وحدَه بلا سرٍّ ولا كتابة، والمحرّكُ والسياسةُ يُقرآنِ من الفرعِ الأساسيِّ بـ`git show`، لأنّ البابَ 3 في `validate-workflow-supply-chain.sh` يمنعُ `pull_request_target` منعاً مطلقاً فلم يُخفَّف؛ وأُعلِنَ السيرُ في جردِ `DECLARED` · كتلةُ الإعلانِ في `.github/pull_request_template.md` · `docs/00-rules/PUSH_DOCUMENTATION_RULE.md` (توسيعٌ مُلزِمٌ ثانٍ) · `docs/00-rules/DOC_GATE_OVERRIDES.md` · STATE-SYNC: `tools/` صارَ ضمنَ فئةِ `governance` في `state-sync-map.json` و`state_sync.py` يعدُّ `tools/<أداة>/` وحدةً يجبُ تسميتُها، مع حالةِ طفرةٍ في `gov-cases-state-sync.sh` ووصفٍ في `STATE_SYNC_RULE.md` §5 · `BASELINE.json`/`BASELINE.txt`: `test_files_tracked` 595 → 596 بقرارٍ مكتوبٍ هنا (ملفُّ الاختبارِ الجديد `tools/doc-gate/doc-gate.test.mjs`).
+- **Evidence:** `node --test tools/doc-gate/` → 32/32 محلّيّاً؛ حالاتُ STATE-SYNC 38/38؛ `validate-workflow-supply-chain.sh` ✓؛ تشغيلُ البوابةِ على هذا الفرعِ مقابلَ `main` ناجح.
+- **Residual risk:** على `pull_request` يجري ملفُّ سيرِ العملِ من الطلب؛ فطلبٌ يعدّلُ `doc-gate.yml` نفسَه يُشغِّلُ نسختَه — يُصنَّفُ `gates` ويظهرُ في المراجعة، وهو نموذجُ الثقةِ نفسُه لكلِّ وظائفِ CI في Market.
 - **Deployment:** none.
 
 # 2026-12-04 — CLM-0705 — M8-04: اختبارٌ عابرٌ للأنظمة MARKET ⇄ CORE ⇄ MOVE على قواعدَ منفصلة

@@ -9,7 +9,7 @@
   packages                   76
   packages_with_typecheck    72
   packages_with_test         76
-  test_files_tracked         595
+  test_files_tracked         596
   ci_jobs                    13
   ci_allow_failure           0
   governance_checks          29

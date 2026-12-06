@@ -68,6 +68,7 @@
         "^scripts/checks/",
         "^scripts/hooks/",
         "^scripts/(verify|baseline)\\.sh$",
+        "^tools/",
         "^\\.github/",
         "^\\.gitlab-ci\\.yml$",
         "^\\.gitlab/",
