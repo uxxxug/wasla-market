@@ -1,14 +1,14 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-04T16:25:26Z",
+  "generated_at": "2026-12-06T07:50:28Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "64a016ac9531987ae3fdece39b01df375e7fd6ac",
-    "branch": "core-integration/clm-0705-cross-system",
+    "commit": "d75f2d5f5971e4d7e06b2a2bceeaf395199a672b",
+    "branch": "feat/clm-0709-core-e2e",
     "dirty": false,
     "dirty_files": 0,
     "dirty_reason": "",
-    "tracked_files": 3867
+    "tracked_files": 3891
   },
   "env": {
     "node": "v20.20.2",
@@ -26,7 +26,7 @@
     "packages": 76,
     "packages_with_typecheck": 72,
     "packages_with_test": 76,
-    "test_files_tracked": 596,
+    "test_files_tracked": 597,
     "ci_jobs": 14,
     "ci_allow_failure": 0,
     "governance_checks": 29,
@@ -34,13 +34,13 @@
   },
   "dynamic": {
     "measured": true,
-    "source": "docs/12-testing/ci-evidence/2026-12-04T170000Z-clm-0705-cross-system/raw/verify.log",
+    "source": "docs/12-testing/ci-evidence/2026-12-06T073000Z-clm-0709-baseline-regen/raw/verify-local-before-fix.log",
     "tests_passed": 6358,
     "test_files_executed": 449,
-    "governance_suite_cases": 825,
-    "governance_suite_failed": 2,
+    "governance_suite_cases": 827,
+    "governance_suite_failed": 1,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:c691eb8c9e56ff97e168e0aaa355ff2e7936c1d4e5ae079f9dcf11b04f99ec4d",
+  "fingerprint": "sha256:ee6715bac02911c46c6eed24ef2e402bed5cf287a81c72bd070ff52512de6738",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
