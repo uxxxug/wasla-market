@@ -1,0 +1,104 @@
+# Runbook — Database backup secrets (owner procedure)
+
+> **الخلاصة بالعربية:** منذ نقلِ المستودعِ إلى `uxxxug/wasla-market` لا توجدُ فيه أيُّ أسرارٍ
+> (`gh secret list` فارغ)، فسيرُ عملِ النسخِ الاحتياطيِّ `db-backup.yml` يفشلُ مغلقاً في كلِّ
+> تشغيلٍ ولا توجدُ نسخةٌ احتياطيّةٌ آليّةٌ مُثبَتةٌ لقاعدةِ الإنتاج. الآليّةُ نفسُها مُثبَتةٌ في بيئةِ
+> اختبارٍ معزولةٍ (CLM-0720، انظر §6)، لكنّ **النسخَ في الإنتاجِ غيرُ مكتمل** حتّى يضيفَ المالكُ
+> السرَّينِ أدناه ثمَّ تنجحَ نسخةٌ حقيقيّةٌ ثمَّ استعادةٌ حقيقيّةٌ مقيسةٌ أقلَّ من 30 دقيقة.
+> لا يقرأُ أيُّ وكيلٍ هذه القيمَ ولا يضعُها؛ المالكُ وحدَه يضعُها من طرفيّةٍ محلّيّةٍ أو من واجهةِ GitHub.
+
+- **Scope:** every GitHub Actions secret the backup / restore / DR workflows of this repository read, its exact format, the least privilege it needs, how the owner adds and rotates it, and how to verify the result without ever displaying a value.
+- **Work item:** M6-18B · `CLM-0720` · RISK-0055 (no proven automatic backup) · **Last Updated:** 2026-12-06 · **Status:** Active · **Owner:** @uxxxug
+- **Agents never read, set, create or print these values.** The procedure below is for the owner only.
+
+---
+
+## 0. Current state (measured 2026-12-06, not assumed)
+
+| Fact | Evidence |
+|---|---|
+| `gh secret list -R uxxxug/wasla-market` returns **nothing**; the repository has **no environments** (so `production-migration` does not exist either). | read-only `gh` metadata calls, 2026-12-06 |
+| The previous repository (`skyosv10-art/wasla`) had `BACKUP_PASSPHRASE`, `SUPABASE_DB_URL`, `DR_REPLACEMENT_DB_URL`, `RENDER_API_KEY`, … — they were not carried over by the move. | [CLM-0690 secret metadata](../12-testing/ci-evidence/2026-10-25T080000Z-clm-0690-risk-0069-review/raw/gh-secret-metadata.txt) |
+| `db-backup.yml` failed its last 4 scheduled runs, each with `SUPABASE_DB_URL secret is missing — backup cannot proceed.`: 47583537243 · 47533377180 · 47483670659 · 47415473566. Issue #5 (auto-created by the alert job) is open. | Actions history |
+| `dr-restore-drill.yml`, `db-backup-proof.yml`, `dr-replacement-restore.yml`, `risk-0067-dr-calibration.yml` have **no runs** in this repository. | Actions history |
+| Therefore: **there is currently no backup of the production database produced by this repository**, and no restore of one has been proven here. Supabase's own platform backups (if any on the current plan) are outside this repository and are not evidenced here. | — |
+
+## 1. Secret inventory (names are exact; values are never written anywhere)
+
+### 1.1 Needed for the automatic backup — **add these two first**
+
+| Name | Read by | Purpose | Exact format | Least privilege |
+|---|---|---|---|---|
+| `SUPABASE_DB_URL` | `db-backup.yml` (every 6 h, and as `workflow_call` from `risk-0056-apply.yml`, `risk-0056-cutover.yml`, `dr-render-cutover.yml`); also `risk-0056-cutover.yml` guard and `risk-0060-plaintext-probe.yml` (host/ref parsing only) | Source of the logical dump (`pg_dump -Fc` inside one exported `REPEATABLE READ READ ONLY` snapshot, `snapshot-dump.mjs`) | `postgresql://<role>.ppixaauyqoykrogwdxtv:<password>@<region>.pooler.supabase.com:5432/postgres?sslmode=require` — **session pooler, port 5432** (the transaction pooler 6543 is refused by `guard-target.py`, and a snapshot needs one session). The user must keep the Supavisor form `<role>.<project_ref>`: `db-backup.yml` derives the project ref from it and refuses a mismatch when called with `expect_project_ref`. Production ref = `ppixaauyqoykrogwdxtv`; never the retired `snlpxywskyqrjattbpgn` nor the DR `pvyuhjadrygqqdoczmnd`. | A **dedicated read-only backup role** (§2), not `postgres`. Nothing in this repository writes through `SUPABASE_DB_URL`: the URL written to Render by `risk-0056-cutover.yml` is `PRODUCTION_MIGRATION_DB_URL`, not this one. |
+| `BACKUP_PASSPHRASE` | `db-backup.yml` (encrypt), `dr-restore-drill.yml` (decrypt), `dr-replacement-restore.yml`, `dr-render-cutover.yml`, `risk-0056-apply*.yml`, `risk-0056-cutover.yml` | GPG symmetric key (`--symmetric --cipher-algo AES256`) for the dump `wasla-db-<TS>.dump.gpg` and the integrity file `wasla-db-<TS>.integrity.json.gpg` | One line, **≥ 32 random characters** (e.g. password-manager generator, or `openssl rand -base64 48` run locally and pasted straight into the password manager). No trailing newline matters: the scripts feed it with `printf '%s'`. | Only GitHub Actions holds it in the repo; a **second copy offline** (password manager + sealed paper/vault). **Losing it makes every stored backup permanently unrecoverable** — there is no recovery path. |
+
+### 1.2 Needed later for DR exercises (not for the 6-hourly backup)
+
+| Name | Read by | Purpose / format | Note |
+|---|---|---|---|
+| `DR_REPLACEMENT_DB_URL` | `dr-replacement-restore.yml`, `risk-0067-dr-calibration.yml`, `dr-render-cutover.yml` | Restore target: DR project `pvyuhjadrygqqdoczmnd` only (`scripts/ops/m6-18b-dr/guard-replacement.py` refuses any other ref), session pooler **5432**, `sslmode=require`. | Needs write (restore) on the **DR** project only; must never point at production. |
+| `RENDER_API_KEY` | `dr-render-cutover.yml`, `render-deploy.yml`, `risk-0056-cutover.yml`, `risk-0060-render-tls.yml` | Render API key for repointing services. | Out of scope for backup; listed so the inventory is complete. |
+| `SUPABASE_TEST_DB_URL` | `db-backup-proof.yml`, `risk-0056-apply-proof.yml` | TEST database only. Both workflows trigger only on push to old claim branches; the isolated proof (§6) replaces the need for it. | Optional. |
+| `PRODUCTION_MIGRATION_DB_URL` | `risk-0056-apply*.yml`, `risk-0056-cutover.yml` | Lives in **Environment `production-migration`** (required reviewer, self-review prevented, `main` only). The environment does not exist in this repository yet. | Not needed for backup; recreate the environment before any migration workflow is used. |
+
+## 2. Create the read-only backup role (owner, Supabase SQL editor of `ppixaauyqoykrogwdxtv`)
+
+This is the least privilege the backup needs, following [Supabase's backup-role guidance](https://supabase.com/kb/troubleshooting/pg_dump-fails-with-query-would-be-affected-by-row-level-security-policy-1d5783):
+
+```sql
+-- password: generate it in the password manager; paste it here only, never in chat/issues/commits
+create role wasla_backup_reader login password '<from-password-manager>' bypassrls;
+grant pg_read_all_data to wasla_backup_reader;          -- read every table/view/sequence, no write
+alter role wasla_backup_reader set default_transaction_read_only = on;
+alter role wasla_backup_reader connection limit 2;       -- one backup session (+1 headroom)
+```
+
+- `bypassrls` is required: without it `pg_dump` fails (or silently would dump fewer rows) on tables with row-level security.
+- `pg_read_all_data` grants read only; `default_transaction_read_only` blocks accidental writes even if the URL leaks; the snapshot transaction is already `READ ONLY`.
+- The URL then uses user `wasla_backup_reader.ppixaauyqoykrogwdxtv`.
+- **Not yet proven against Supabase:** the dump is of the whole database; some Supabase-managed objects may still deny a non-`postgres` role. If the first run fails with `permission denied for …`, do **not** widen the role blindly: record the object name from the log, and either grant `USAGE`/`SELECT` on that object only, or (temporary, documented decision) use the `postgres` role until the gap is fixed. The restore proof covers schema `public` (what the services write); `auth`/`storage`/`vault` are dumped but not restore-verified (see `backup.sh` header).
+
+## 3. Add the secrets (owner, local terminal — never in chat)
+
+Option A — GitHub CLI from your own machine, reading the value from the password manager (example with 1Password CLI `op`; Bitwarden `bw get password …` works the same). The value never appears on screen, in shell history or in argv:
+
+```bash
+op read "op://Wasla/wasla-market SUPABASE_DB_URL/url"   | gh secret set SUPABASE_DB_URL   -R uxxxug/wasla-market
+op read "op://Wasla/wasla-market BACKUP_PASSPHRASE/password" | gh secret set BACKUP_PASSPHRASE -R uxxxug/wasla-market
+```
+
+Without a password-manager CLI, run `gh secret set SUPABASE_DB_URL -R uxxxug/wasla-market` with no `--body`: it prompts and reads the value from the terminal without echo; paste from the password manager and press Enter. Never use `--body "<value>"` (it lands in shell history).
+
+Option B — GitHub UI: repository **Settings → Secrets and variables → Actions → New repository secret**, name exactly as in §1, paste the value.
+
+Environment or repository secret? `db-backup.yml` runs unattended every 6 h, so a required reviewer would block every scheduled backup; it is therefore a **repository** secret (the read-only role in §2 limits the blast radius). Write-capable production credentials (`PRODUCTION_MIGRATION_DB_URL`) belong in Environment `production-migration` with a required reviewer and deployment branch `main` only.
+
+## 4. Verify without revealing anything
+
+1. `gh secret list -R uxxxug/wasla-market` → shows the names and update time only.
+2. Dispatch one backup: `gh workflow run db-backup.yml -R uxxxug/wasla-market --ref main`, then `gh run watch -R uxxxug/wasla-market`. Pass = job green, artifact `db-backup-<UTC timestamp>` with `backup-manifest.json`, `*.dump.gpg`, `*.integrity.json.gpg`; the manifest has `restore_all_match: true`, `content_checksums_verified: true`.
+3. Dispatch the restore drill against that stored backup: `gh workflow run dr-restore-drill.yml -R uxxxug/wasla-market --ref main`. Pass = stages manifest → cipher → decrypt → restore → compare → **content** → **rto** all PASS and `drill.json` `rto_s` < 1800.
+4. Record both run ids in a new evidence folder and close issue #5 only after steps 2–3 pass. Only then may RISK-0055 be re-evaluated — and P-1.3-style "measured restore under 30 min" is satisfied for **Market production data restore into an isolated postgres** only, not for a full service failover.
+
+## 5. Rotation and incidents
+
+| Event | Action |
+|---|---|
+| Scheduled rotation of `BACKUP_PASSPHRASE` (suggested every 6–12 months, or when anyone with access leaves) | Generate the new value in the password manager; **keep the old value** (label it with the date range) for at least the artifact retention (30 days scheduled, 90 days pre-migration) — older artifacts can only be decrypted with the old value. `gh secret set BACKUP_PASSPHRASE …` (§3). Run §4 steps 2–3. `dr-restore-drill.yml` always restores the newest artifact, so a drill after rotation proves the new key. |
+| Rotation of the backup role password | `alter role wasla_backup_reader password '<new>'`, update `SUPABASE_DB_URL` (§3), run §4 step 2. |
+| Suspected leak of `SUPABASE_DB_URL` | Rotate the role password immediately (above); the role is read-only, so the exposure is read access to data — treat as a data-exposure incident. |
+| Suspected leak of `BACKUP_PASSPHRASE` | Rotate as above; artifacts are downloadable by anyone signed in to GitHub with read access to this **public** repository ([GitHub Docs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)), so a leaked passphrase exposes every artifact still in retention — consider deleting artifacts encrypted with the leaked key only after a new verified backup exists. |
+| Loss of `BACKUP_PASSPHRASE` with no offline copy | All stored backups are unrecoverable. Set a new one and take a backup immediately. |
+
+**Storage note (owner decision):** today the only backup copy is the GitHub Actions artifact of a **public** repository (encrypted, 30-day retention). There is no off-site copy outside GitHub and no PITR (RISK-0055, ADR-058 temporary RPO exception has passed its 2026-11-02 expiry). Options: (a) keep artifacts only (cheapest, single provider); (b) add a second encrypted copy to object storage with a write-only key (one more secret, needs a design PR); (c) Supabase PITR (cost; meets the 5 min RPO of ADR-052).
+
+## 6. What is proven vs not (2026-12-06)
+
+| Claim | Status |
+|---|---|
+| The backup **mechanism** (`backup.sh` → GPG → decrypt-back → `pg_restore --exit-on-error --single-transaction` → per-table row counts **and** content checksums) and the drill (`restore-drill.sh`) work end-to-end on the real Market schema with synthetic data | **Proven in a TEST environment only** — `dr-isolated-restore-proof.yml`; see [DR_ISOLATED_RESTORE_PROOF.md](../12-testing/DR_ISOLATED_RESTORE_PROOF.md) for run ids and timings. |
+| A wrong passphrase, a tampered dump, a tampered integrity file and a silently changed value are each detected | **Proven in the TEST environment** (four negative controls in the same workflow). |
+| A backup of the **production** database exists | **Not proven / false today** — secrets missing. |
+| A restore of a production backup in < 30 min | **Not proven in this repository.** Historical (old repository): data restore 7.3–7.9 s, CLM-0432 RTO 195.4 s, replacement restore 471.1 s — older data sizes, different repository. |
+| `auth` / `storage` / `vault` schemas restorable | Not proven (dumped, not verified). |
+| RPO 5 min (ADR-052) | Not met (6-hourly logical dumps, no PITR). |

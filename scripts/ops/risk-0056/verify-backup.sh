@@ -90,4 +90,18 @@ while read -r t; do
 done < "$WORK/expected-tables.txt"
 [ "$BAD" -eq 0 ] || fail compare "${BAD} table(s) with row-count mismatch"
 pass compare "${EXPECTED_N}/${EXPECTED_N} tables · every row count equal"
+# CLM-0720 (by addition): when the snapshot carries per-table content checksums, every one must
+# match the restored copy. Output is the number of mismatching tables only (no names, no values).
+if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("checksums") else 1)' "$COUNTS"; then
+  bash "$(dirname "${BASH_SOURCE[0]}")/../dr-drill/table-checksums.sh" "$LOCAL" "$WORK/restored-checksums.json" \
+    || fail compare "checksum query failed on the restored copy"
+  CK_BAD=$(python3 - "$COUNTS" "$WORK/restored-checksums.json" <<'PY'
+import json, sys
+want = json.load(open(sys.argv[1]))["checksums"]; got = json.load(open(sys.argv[2]))["checksums"]
+print(sum(1 for t in set(want) | set(got) if want.get(t) != got.get(t)))
+PY
+) || fail compare "checksum comparison failed"
+  [ "$CK_BAD" -eq 0 ] || fail compare "${CK_BAD} table(s) with content-checksum mismatch"
+  pass compare "${EXPECTED_N}/${EXPECTED_N} tables · every content checksum equal"
+fi
 echo "BACKUP-GUARD RESULT PASS"

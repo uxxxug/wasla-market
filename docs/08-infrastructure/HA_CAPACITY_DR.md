@@ -261,3 +261,11 @@ DR environment: the replacement Supabase project `pvyuhjadrygqqdoczmnd` is kept 
 
 تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
 
+
+## Backup secrets missing after the repository move; isolated mechanism proof (CLM-0720, 2026-12-06)
+
+- **State:** `uxxxug/wasla-market` has no Actions secrets and no environments. `db-backup.yml` failed its last 4 scheduled runs fail-closed (`SUPABASE_DB_URL secret is missing`): 47583537243, 47533377180, 47483670659, 47415473566 (issue #5). **There is currently no backup of production produced by this repository.**
+- **Owner procedure:** [DB_BACKUP_SECRETS.md](../14-runbooks/DB_BACKUP_SECRETS.md) — exact secret names/formats, a read-only `pg_read_all_data` + `BYPASSRLS` backup role, `gh secret set NAME -R uxxxug/wasla-market` from a password manager, verification, rotation. The missing-secret error of `db-backup.yml` and `dr-restore-drill.yml` now points to it and lists every missing secret.
+- **Integrity strengthened:** `backup.sh` now also stores an encrypted `*.integrity.json.gpg` with per-table row counts and content checksums from the dump snapshot; `restore-drill.sh` adds stage `content` (rows + checksums, required in both drills) and stage `rto` (fails above `DRILL_RTO_LIMIT_SECONDS`, 1800 s in both drills). `dr-restore-drill.yml` (weekly, Monday 04:30 UTC) opens/updates an issue when it fails.
+- **Test-environment proof:** `dr-isolated-restore-proof.yml` runs the real `backup.sh` and `restore-drill.sh` on a disposable postgres:17 with the real Market schema and synthetic data, plus three-way checksum and schema cross-checks and four negative controls. Details and run ids: [DR_ISOLATED_RESTORE_PROOF.md](../12-testing/DR_ISOLATED_RESTORE_PROOF.md). **Not production evidence.**
+- **Still not proven:** a production backup; a production restore under 30 min; auth/storage/vault restore; RPO 5 min (ADR-058 exception expired 2026-11-02); an off-site copy outside GitHub (artifacts of a public repository are the only copy).

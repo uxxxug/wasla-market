@@ -1,3 +1,14 @@
+# 2026-12-06 — CLM-0720 — M6-18B: أسرارُ النسخِ الاحتياطيِّ وبرهانُ الاستعادةِ في بيئةِ اختبارٍ معزولة
+
+- **Work Item(s):** M6-18B (HA/capacity/DR)
+- **Status:** In Progress — الآليّةُ مُثبَتةٌ في بيئةِ اختبار؛ **النسخُ في الإنتاجِ غيرُ مكتمل** حتّى يضيفَ المالكُ السرَّين وتنجحَ نسخةٌ حقيقيّةٌ ثمَّ استعادةٌ مقيسةٌ أقلَّ من 30 دقيقة.
+- **Kind:** ops/DR tooling + runbook — لا اتّصالَ بقاعدةِ الإنتاج، لا قراءةَ ولا وضعَ لأيِّ سرّ، لا حذف.
+- **Risk(s):** RISK-0055 → open/mitigating (لا نسخةَ آليّةً مُثبَتةً اليوم).
+- **(1) ما قِيسَ:** `gh secret list` فارغٌ ولا بيئات؛ `db-backup.yml` فشلَ مغلقاً 4 مرّات (47583537243 · 47533377180 · 47483670659 · 47415473566، القضيّة #5)؛ لا تشغيلَ لـ`dr-restore-drill`/`db-backup-proof`/`dr-replacement-restore`/`risk-0067` في المستودعِ الجديد؛ التمرينُ كان يقارنُ عددَ الصفوفِ وحدَه، فتغيّرُ قيمةٍ بلا تغيّرِ العددِ لا يُرى.
+- **(2) ما نُفِّذ:** `docs/14-runbooks/DB_BACKUP_SECRETS.md` (جردُ الأسرارِ وصيغُها، دورُ قراءةٍ فقط، إجراءُ `gh secret set` من مديرِ كلماتِ المرور، تحقّق، تدوير) · `snapshot-dump.mjs` يحسبُ مجموعَ تحقّقٍ لكلِّ جدولٍ في اللقطةِ نفسِها وبإعداداتٍ مثبّتة · `backup.sh` يرفعُ `*.integrity.json.gpg` · `restore-drill.sh` مرحلتا `content` و`rto` · `dr-restore-drill.yml` يشترطُ المجاميعَ وحدَّ 1800 ث ويفتحُ قضيّةً عند الإخفاق · رسائلُ فشلٍ تُسمّي كلَّ سرٍّ ناقصٍ وتشيرُ إلى الدليل · `scripts/ops/risk-0056/verify-backup.sh` يقارنُ المجاميعَ في تحقّقِ النسخِ نفسِه · `scripts/ops/dr-drill/checksum-settings.txt` (إعداداتُ الإخراجِ المثبّتة) · `dr-isolated-restore-proof.yml` + `seed-synthetic.mjs` + `table-checksums.sh` · إعلانُه في `scripts/checks/validate-workflow-supply-chain.sh` (بلا سرٍّ ولا كتابة؛ `dr-restore-drill.yml` صارَ write=yes لوظيفةِ التنبيهِ وحدَها).
+- **Evidence:** محلّيّاً 124/124 جدولاً و275,822 صفّاً متطابقةً صفوفاً ومجاميعَ ثلاثيّاً، المخطّطُ متطابق، 4/4 ضوابطَ سلبيّةٍ تفشلُ مغلقة · CI: [DR_ISOLATED_RESTORE_PROOF.md](../12-testing/DR_ISOLATED_RESTORE_PROOF.md) — **دليلُ بيئةِ اختبار، لا إنتاج**.
+- **Residual risk:** لا نسخةَ إنتاجٍ حتّى يضيفَ المالكُ الأسرار؛ النسخةُ الوحيدةُ ستكونُ artifact مشفّراً في مستودعٍ عامّ (لا نسخةَ خارجيّة)؛ auth/storage/vault غيرُ مُستعادةٍ مُتحقَّقاً منها؛ RPO 6 ساعات.
+- **Deployment:** none.
 # 2026-12-06 — CLM-0707 — M8-06: استعادةُ governance-guard وverify وimage-supply-chain على main
 
 - **Work Item(s):** M8-06 (استعادةُ وظائفِ CI الحمراء)
