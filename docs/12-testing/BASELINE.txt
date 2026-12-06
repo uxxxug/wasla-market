@@ -1,7 +1,7 @@
 أساسُ البيئةِ والاختبارات — WASLA
 الصيغةُ: wasla.baseline/v1
-التاريخ (UTC): 2026-12-06T07:50:28Z
-الالتزام: d75f2d5f5971e4d7e06b2a2bceeaf395199a672b  الفرع: feat/clm-0709-core-e2e  شجرةٌ نظيفةٌ
+التاريخ (UTC): 2026-12-06T08:12:49Z
+الالتزام: ed3803a5e8794fc13789611ab26eb984f5d98814  الفرع: feat/clm-0709-core-e2e  شجرةٌ نظيفةٌ
 البيئة: node v20.20.2 · pnpm 9.15.9 · Linux/x86_64 · python 3.14.8
 القفل: pnpm-lock.yaml · 5134 سطراً · sha256 844f741e2c92c354…
 
@@ -15,12 +15,12 @@
   governance_checks          29
   risks_not_closed           29
 
-العدَّاداتُ الحركيّةُ (مقيسةٌ من docs/12-testing/ci-evidence/2026-12-06T073000Z-clm-0709-baseline-regen/raw/verify-local-before-fix.log):
+العدَّاداتُ الحركيّةُ (مقيسةٌ من docs/12-testing/ci-evidence/2026-12-06T073000Z-clm-0709-baseline-regen/raw/verify-local-after-fix.log):
   tests_passed               6358
   test_files_executed        449
-  governance_suite_cases     827
-  governance_suite_failed    1
-  verify_overall             failed
+  governance_suite_cases     828
+  governance_suite_failed    0
+  verify_overall             passed
 
 البصمة: sha256:ee6715bac02911c46c6eed24ef2e402bed5cf287a81c72bd070ff52512de6738
 المرجع: docs/12-testing/BASELINE_FORMAT.md
