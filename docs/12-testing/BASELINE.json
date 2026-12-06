@@ -41,6 +41,6 @@
     "governance_suite_failed": 2,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:b415ecf68ab47066c16080603501fe8dce491c0b98abf1cd2e4f8ab11b8f5713",
+  "fingerprint": "sha256:85b5f363d581577971412ec7fc65d1e7b52420043b963493585597814a38d884",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
