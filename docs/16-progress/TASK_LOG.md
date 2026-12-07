@@ -53,7 +53,6 @@
 - **Evidence:** محلّيّاً 124/124 جدولاً و275,822 صفّاً متطابقةً صفوفاً ومجاميعَ ثلاثيّاً، المخطّطُ متطابق، 4/4 ضوابطَ سلبيّةٍ تفشلُ مغلقة · CI 47604529991: 124 جدولاً و2,758,058 صفّاً اصطناعيّاً، كلُّ المراحلِ PASS، زمنُ استعادةِ البيانات 21.4 ث (الحدّ 1800)، 4/4 ضوابط: [DR_ISOLATED_RESTORE_PROOF.md](../12-testing/DR_ISOLATED_RESTORE_PROOF.md) — **دليلُ بيئةِ اختبار، لا إنتاج**.
 - **Residual risk:** لا نسخةَ إنتاجٍ حتّى يضيفَ المالكُ الأسرار؛ النسخةُ الوحيدةُ ستكونُ artifact مشفّراً في مستودعٍ عامّ (لا نسخةَ خارجيّة)؛ auth/storage/vault غيرُ مُستعادةٍ مُتحقَّقاً منها؛ RPO 6 ساعات.
 - **Deployment:** none — لا نشرَ ولا تغييرَ إعدادِ خدمةٍ ولا تشغيلَ ترحيلٍ على قاعدةِ إنتاج. البرهانُ في بيئةِ اختبارٍ ببياناتٍ اصطناعيّة (workflow `dr-isolated-restore-proof.yml`)، والنسخُ الحقيقيُّ يبقى موقوفاً حتّى يضيفَ المالكُ `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE` عبر لوحة GitHub، وفقَ `docs/14-runbooks/DB_BACKUP_SECRETS.md`.
-
 # 2026-12-06 — CLM-0709 — M8-04: وظيفةُ core-e2e — MARKET أمامَ WASLA CORE حقيقيٍّ في CI
 
 - **Work Item(s):** M8-04 (اختباراتُ تكاملٍ عابرةٌ للأنظمة) · M0-25 (حارسُ منعِ الدمجِ — مساواةُ اللقطةِ بوظائفِ `ci.yml`)
@@ -81,7 +80,6 @@
 - **Evidence:** `node --test tools/doc-gate/` → 53/53 محلّيّاً؛ `validate-workflow-supply-chain.sh` ✓ (19 سيرَ عمل).
 - **Residual risk:** هويّةٌ واحدةٌ للمالكِ والوكلاء (المديرُ يستطيعُ تعديلَ الـRuleset أو اعتمادَ بصمةٍ عمداً — مرئيٌّ ومسجَّل)، وطلبٌ بشيفرةٍ هجوميّةٍ صريحةٍ بـ`checks: write` قد يسابقُ المتحقّقَ بعدَ أن يُعلَّمَ فشلاً. إغلاقُهما قرارُ مالك (Core `DOCUMENTATION_RULE.md` §٧).
 - **Deployment:** none.
-
 # 2026-12-06 — CLM-0707 — M8-06: استعادةُ governance-guard وverify وimage-supply-chain على main
 
 - **Work Item(s):** M8-06 (استعادةُ وظائفِ CI الحمراء)
@@ -203,7 +201,6 @@
 - **(7) اختباراتٌ محليّةٌ على main `8f040710` (تصنيفُ: محلي):** بوتُ العميلِ 61/61 منها السلوكيُّ للمدخلِ 3/3.
 - **Deployment:** none — لا نشرَ ولا فكَّ تجميدَ ولا تعديلَ deploy-target.json.
 - **Next:** قراءةُ حكمِ CI على رأسِ #730 الجديدِ · انتظارُ أدلّةِ المالكِ لـINC-0007 · NO-GO قائم.
-
 # 2026-10-25 — CLM-0694 — استرجاعُ حقلِ `note` لبندِ T1 في `deploy-target.json` إلى نصّهِ الأصليِّ
 
 - **Work Item(s):** M0-53 (G-S9.7 · T1).
@@ -215,7 +212,6 @@
 - **Not changed:** كلُّ حقولِ القرارِ (`mode` · `approved` · `approval` · `isolation_evidence` · `production_database_refs`) · لا نشرَ · Render مجمَّدٌ · NO-GO.
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-25T120000Z-clm-0694-deploy-target-note-revert/README.md
 - **Deployment:** none — استرجاعُ نصٍّ بلا أي أثرٍ حيٍّ (Render مجمَّدٌ · production_open=false).
-
 # 2026-10-25 — CLM-0693 — G-S9.7 · D6: تقويةُ الحارسِ 29 (تجريدُ التعليقاتِ + خاصيةُ allowlistUrl) + اختبارٌ سلوكيٌّ للمدخلِ
 
 - **Work Item(s):** M0-53 (G-S9.7 · ADR-025 §6.11 · T1).
@@ -225,11 +221,10 @@
 - **Defects found and fixed (measured, not assumed):** طفرةُ M5: صيغُ الترطيبِ داخلَ تعليقاتٍ فقط معَ استدعاءِ `buildApp` مباشرةً عبرَ alias كانت تُمرِّرُ الحارسَ (المطابقةُ على النصِّ الخام) — الحارسُ الآن يجردُ التعليقاتِ (سطورَ `//` وكتلَ `/* */` خارجَ السلاسلِ) قبلَ المطابقةِ. طفرةُ M6: `new URL` سليمٌ في متغيّرٍ مجاورٍ قبلَ الخاصيةِ بينما قيمةُ `allowlistUrl` نفسُها تُشيرُ إلى غائبٍ كانت تُمرِّرُ (استخراجُ أولِ `new URL` في الملفِ) — الحارسُ الآن يستخرجُ مسارَ **الخاصيةِ** تحديدًا (`allowlistUrl: fileURLToPath(new URL(…, import.meta.url))`) ويُخفقُ مغلقاً إن غابت الصيغةُ.
 - **Changed units:** `scripts/checks/lib/edge_wiring_guard.py` (تجريدُ التعليقاتِ + استخراجُ الخاصيةِ) · `scripts/checks/lib/gov-cases-edge-wiring.sh` (طفرتا M5/M6) · `bots/customer-bot/src/__tests__/main-entry-wiring.test.ts` (جديدٌ — سلوكيٌّ: محاكاةُ `runBotApp` والتقاطُ المُمرَّرِ هُويّةً لا نصًّا، ومساراتُ النطاقِ حاضرةٌ في الحالتينِ، والحدُّ يُسجَّلُ فقطَ بتمكينٍ من `env` الترتيبِ) · تصحيحٌ مؤرَّخٌ لأدلّةِ CLM-0691 (البصمةُ · سجلُّ `verify-governance` الفاشلُ المُسمّى بوضوحٍ · سجلُّ الحالاتِ الغائبُ) · متابعةٌ مؤرَّخةٌ لـINC-0007 (لا صلاحيّةَ لقراءةِ الأسرارِ ⇒ لا دليلَ حديثاً على المعالجة) · `.env.example` + `packages/config/env-registry.json` + `packages/config/src/registry.generated.ts` (تسجيلُ قارئِ الاختبارِ السلوكيِّ لمتغيّرِ `WASLA_EDGE_ENABLED` وإعادةُ توليدِ الأرتفاكتَينِ المشتقّينِ) · `ROADMAP.md` (إضافةٌ مؤرَّخةٌ) · `BASELINE.json`/`txt` (إعادةُ توليدٍ — `governance_suite_cases` 823→826 بقرارٍ مكتوبٍ) · `scripts/baseline.sh` (إزالةُ تكرارِ بادئةِ `sha256:` في سطرِ بصمةِ المخرَجِ — أثرٌ مباشرٌ لتوليدِ الأساسِ الجديدِ).
 - **Measured (local):** وحداتُ بوتِ العميلِ 61/61 (منها السلوكيُّ 3/3) · الحارسُ 29 على الشجرةِ النظيفةِ ✓ · طفراتُ M1–M6 تُسقِطُ بأبوابِها المُعزولةِ (9/0 من مصدرٍ مستقلٍّ) · `verify-governance.sh` ✓ (بعدَ إعادةِ توليدِ الأساسِ).
-- **Declared limits:** تقويةُ قياسٍ محليّةٌ لا تشغيلَ لـT1 ولا دليلَ D4.3 · مدخلُ بوتِ السائقِ ما زالَ على `buildApp` · `WASLA_EDGE_ENABLED` غيرُ مسجَّلٍ في env-registry (فشلٌ مغلقٌ بقرارٍ). _(تصحيحٌ مؤرَّخٌ 2026-10-26 · CLM-0696: سُجِّلَ المتغيرُ في env-registry ضمنَ CLM-0693 — التسجيلُ ليسَ تفعيلاً؛ الفشلُ المغلقُ قائمٌ وحالتُه الحيّةُ غيرُ متحقَّقةٍ.)_
+- **Declared limits:** تقويةُ قياسٍ محليّةٌ لا تشغيلَ لـT1 ولا دليلَ D4.3 · مدخلُ بوتِ السائقِ ما زالَ على `buildApp` · `WASLA_EDGE_ENABLED` غيرُ مسجَّلٍ في env-registry (فشلٌ مغلقٌ بقرارٍ). *(تصحيحٌ مؤرَّخٌ 2026-10-26 · CLM-0696: سُجِّلَ المتغيرُ في env-registry ضمنَ CLM-0693 — التسجيلُ ليسَ تفعيلاً؛ الفشلُ المغلقُ قائمٌ وحالتُه الحيّةُ غيرُ متحقَّقةٍ.)*
 - **Not changed:** `production_open=false` · `approved=false` + `approval=null` · لا نشرَ · Render مجمَّدٌ · NO-GO · D4.3 «غيرُ منفَّذٍ» حتى قياسٍ حيٍّ بإذنِ المالكِ.
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-25T114500Z-clm-0693-guard29-hardening/README.md
 - **Deployment:** none — تقويةُ قياسٍ محليّةٌ بلا أي أثرٍ حيٍّ (Render مجمَّدٌ · production_open=false · T1 بقرار المالك).
-
 # 2026-10-25 — CLM-0692 — حكمُ ما بعدَ الدمجِ لـ#837 (وحدةُ D6 · CLM-0691)
 
 - **Work Item(s):** M0-53 (G-S9.7 · وحدةُ D6).
@@ -241,7 +236,6 @@
 - **Not changed:** لا حالةَ ولا خطرَ ولا قرارَ إطلاقٍ — `approved=false` + `approval=null` · Render مجمَّدٌ · NO-GO · D4.3 «غيرُ منفَّذٍ» حتى قياسٍ حيٍّ بإذنِ المالكِ.
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-25T113000Z-clm-0692-post-merge-verdict-837/README.md
 - **Deployment:** none — توثيقٌ فقط بلا أي أثرٍ حيٍّ.
-
 # 2026-10-25 — CLM-0691 — G-S9.7 · D6: وصلُ `buildAppWithEdge` في مدخلِ بوتِ العميلِ + الحارسُ 29
 
 - **Work Item(s):** M0-53 (G-S9.7 · ADR-025 §6.11 · T1).
@@ -251,7 +245,7 @@
 - **Changed units:** `bots/customer-bot/src/main.ts` (يبني عبرَ `buildAppWithEdge` لا `buildApp` — وحدةُ D6 من تدقيقِ CLM-0661) · `scripts/checks/validate-edge-wiring.sh` + `scripts/checks/lib/edge_wiring_guard.py` (الحارسُ 29) · `scripts/checks/lib/gov-cases-edge-wiring.sh` (M1–M4 + ضابطٌ موجبٌ · مسجَّلٌ في `test-governance.sh`) · `verify-governance.sh` (29) · تصحيحٌ مؤرَّخٌ للوثائقِ المتقادمةِ (RENDER_TEST_ENVIRONMENT_PLAN §T1 · T2_LOCAL_WEBHOOK_PROCEDURE · ملاحظةُ `deploy-target.json` T1) · ADR-025 §6.11 · `BASELINE.json`/`txt` (28→29 بقرارٍ مكتوبٍ — أثرُ الحارسِ الجديدِ لا نطاقٌ جديدٌ) · الدليل · السجلّات.
 - **Measured (local):** وحداتُ بوتِ العميلِ 58/58 (منها edge-composition 2/2) · `tsc --noEmit` نظيفٌ · الحارسُ 29 ✓ · طفراتُه M1–M4 تُسقِطُ بأبوابِها المُعزولةِ · `validate-render-deploy-target.sh` 42/42 (لا تغييرَ في `approved`/`approval`) · `verify-governance.sh` ✓ (بعدَ إعادةِ توليدِ الأساسِ).
 - **Discovery (measured, not assumed):** وثائقُ T1 كانت تقولُ «allowlistUrl يحلُّ إلى ملفٍّ مفقودٍ» — **متحجِّرةٌ منذ CLM-0662 (#809 · `771beb7f`)** الذي أصلَحَ الحلَّ إلى `import.meta.url`؛ القياسُ الحيُّ (الحارسُ 29) يُثبتُ حلولَهُ إلى ملفٍّ موجودٍ صالحٍ في البوتَينِ. المتبقي لتشغيلِ T1 قرارُ المالكِ وقياسٌ من البيئةِ الحيّةِ.
-- **Declared limits:** وصلٌ محلّيٌّ مقيسٌ لا تشغيلُ T1 ولا دليلَ D4.3 · مدخلُ بوتِ السائقِ ما زالَ على `buildApp` (وحدةٌ لاحقةٌ عندَ اختبارِ مسارِهِ) · `WASLA_EDGE_ENABLED` غيرُ مسجَّلٍ في env-registry (فشلٌ مغلقٌ بقرارٍ). _(تصحيحٌ مؤرَّخٌ 2026-10-26 · CLM-0696: سُجِّلَ المتغيرُ في env-registry ضمنَ CLM-0693 — التسجيلُ ليسَ تفعيلاً؛ الفشلُ المغلقُ قائمٌ وحالتُه الحيّةُ غيرُ متحقَّقةٍ.)_
+- **Declared limits:** وصلٌ محلّيٌّ مقيسٌ لا تشغيلُ T1 ولا دليلَ D4.3 · مدخلُ بوتِ السائقِ ما زالَ على `buildApp` (وحدةٌ لاحقةٌ عندَ اختبارِ مسارِهِ) · `WASLA_EDGE_ENABLED` غيرُ مسجَّلٍ في env-registry (فشلٌ مغلقٌ بقرارٍ). *(تصحيحٌ مؤرَّخٌ 2026-10-26 · CLM-0696: سُجِّلَ المتغيرُ في env-registry ضمنَ CLM-0693 — التسجيلُ ليسَ تفعيلاً؛ الفشلُ المغلقُ قائمٌ وحالتُه الحيّةُ غيرُ متحقَّقةٍ.)*
 - **Not changed:** `production_open=false` · `approved=false` + `approval=null` · لا نشرَ · Render مجمَّدٌ · NO-GO · D4.3 «غيرُ منفَّذٍ» حتى قياسٍ حيٍّ بإذنِ المالكِ.
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-25T110000Z-clm-0691-channel-edge-main-wiring/README.md
 - **Deployment:** none — وصلٌ محليٌّ مقيسٌ بلا أي أثرٍ حيٍّ (Render مجمَّدٌ · production_open=false · T1 بقرار المالك).
@@ -382,7 +376,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T134500Z-clm-0680-risk-0011-baseline-staleness/README.md
 - **Deployment:** none.
 - **Not changed:** سلوكُ `baseline.sh` · BOّاباتُ الانجرافِ القائمةُ · NO-GO.
-
 # 2026-10-24 — CLM-0679 — M0-36: إتمامُ توثيقِ 401/403 في العقودِ وبابُ 9-هـ لكلِّ عمليّةٍ (RISK-0041)
 
 - **Work Item(s):** M0-36 (CLM-0679 · RISK-0041 — تنفيذُ الخيارِ (b) من مراجعةِ CLM-0675).
@@ -396,7 +389,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T131500Z-clm-0679-risk-0041-contract-security-coverage/README.md
 - **Deployment:** none.
 - **Not changed:** `registerServiceIdentity` · بوّاباتُ M1-04 · #730/INC-0007 HOLD · deploy-target.json · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0678 — M0-53: حارسُ محتوى دليلِ العزلِ E1–E4 (RISK-0069)
 
 - **Work Item(s):** M0-53 (CLM-0678 · RISK-0069 — إصلاحُ جذرِ بقيّةِ مراجعةِ #822: القبولُ بوجودِ الملفِّ وحده).
@@ -423,7 +415,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T120000Z-clm-0677-risk-0069-review/README.md
 - **Deployment:** none.
 - **Not changed:** deploy-target.json · أيُّ شيفرةٍ أو فحص · #730/INC-0007 HOLD · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0676 — M6-18B: مراجعةُ RISK-0068 الفعليّة (دقائقُ بناءِ Render)
 
 - **Work Item(s):** M6-18B (CLM-0676 · RISK-0068) — يبقى Blocked.
@@ -437,7 +428,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T110000Z-clm-0676-risk-0068-review/README.md
 - **Deployment:** none.
 - **Not changed:** deploy-target.json · render-deploy.yml · أيُّ شيفرة · #730/INC-0007 HOLD · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0675 — M0-36: مراجعةُ RISK-0041 الفعليّة (العقودُ المنشورةُ تجاهَ المُصادقةِ المفروضة)
 
 - **Work Item(s):** M0-36 (CLM-0675 · RISK-0041)
@@ -451,7 +441,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T100000Z-clm-0675-risk-0041-review/README.md
 - **Deployment:** none.
 - **Not changed:** أيُّ عقدٍ أو شيفرةٍ أو فحص · #730/INC-0007 HOLD · deploy-target.json · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0674 — M0-08: مراجعةُ RISK-0011 الفعليّة (الأساسُ يبيتُ بيدٍ)
 
 - **Work Item(s):** M0-08 (CLM-0674 · RISK-0011)
@@ -465,7 +454,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T090000Z-clm-0674-risk-0011-review/README.md
 - **Deployment:** none.
 - **Not changed:** أيُّ شيفرةٍ أو فحص · `BASELINE.json` · #730/INC-0007 HOLD · deploy-target.json · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0671 — M0-53: الخيارُ B (مرآةُ apt لمهامِّ e2e) — معتمَدٌ بقرارِ المالك: معالجةٌ مدعومةٌ بقياسٍ محدود
 
 - **Work Item(s):** M0-53 (CLM-0671)
@@ -611,7 +599,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-23T000000Z-clm-0663-audit-ci-verdicts-empty-runs/README.md
 - **Deployment:** none — نصُّ حوكمةٍ واختباراتُه فقط؛ لا خدمةَ ولا Render ولا قاعدة.
 - **Not changed:** معيارُ `real`/`blackout`، وصفوفُ `CI_VERDICT_AUDIT.md`، و#809 (لم يُعدَّل). NO-GO · M6-18B `Blocked` · #730/INC-0007 HOLD · `production_open=false` كما هي.
-
 # 2026-10-22 — CLM-0661 — تدقيقُ ما بعدَ CLM-0658: خطُّ الأساسِ، المخاطرُ، #730، ومسارُ Channel Edge إلى search
 
 - **Work Item(s):** M0-53 (G-S9.7) · M6-18B (RISK-0066 · RISK-0067 · INC-0007)
@@ -651,7 +638,6 @@
 - **Change:** لا شيفرةَ بعدُ.
 - **No-Test-Reason:** حجزٌ حوكميٌّ لا شيفرةَ فيه.
 - **Next:** رفعُ تصريحاتِ vitest إلى ^4.1.12 ← قفلٌ مجدَّدٌ ← اختباراتٌ وتحققٌ نوعيٌّ ← تحديثُ §11 والسجلِّ ← تمديدُ مراجعةِ RISK-0052 (سطرٌ داخلَ النطاقِ — حوكمةُ الفرعِ تقيسُ سجلَّ main المنقضيَ، والجوابُ الكاملُ في CLM-0659) ← تجديدُ BASELINE.
-
 # 2026-10-22 — CLM-0659 — RISK-0052: مهلةٌ صريحةٌ لكلِّ وظائفِ CI + البابُ 5 في حارسِ «CI مانعٌ»
 
 - **Work Item(s):** M0-53 (RISK-0052)
@@ -659,7 +645,6 @@
 - **Change:** `.github/workflows/ci.yml`: `timeout-minutes` لتسعِ وظائفَ كانت بلا حدٍّ (repo-structure/doc-coverage 15 · governance-guard/verify 30 · typecheck/test/db-integration/db-integration-shared/exit-gate-e2e 20) — والأربعُ الباقيةُ كانت محدودةً سلفاً؛ `scripts/checks/validate-ci-mandatory.sh`: البابُ 5 يرفضُ أيَّ وظيفةٍ حيّةٍ بلا مهلةٍ صريحةٍ موجبةٍ ويُسمّيها؛ `scripts/checks/test-governance.sh`: حالتا `cim_gh_no_timeout`/`cim_mut_door5`؛ `docs/00-rules/VERIFY_COMMAND.md` §7 صفٌّ جديدٌ؛ صفُّ RISK-0052 بإضافةٍ مؤرَّخةٍ تحملُ قرارَ المالكِ الحرفيَّ («راجعه الآن فعليًّا») وتمديدِ المراجعةِ إلى 2026-11-05.
 - **Tests:** قياسُ المددِ من سيرَي main (39588221242 · 39660605222): الحدُّ الأقصى المقيس 11m55s (governance-guard) وكلُّ الحدودِ ≥2.5× القياسِ؛ البابُ 5 مرَّ على المستودعِ الحقيقيِّ وارفضَ في الجذرِ الصناعيِّ المُفتقرَ (طفرةُ إبطالِ سطرِ الرفضِ مقتولةٌ)؛ حزمةُ الحوكمةِ كاملةً محليًّا. قياسٌ محلّيٌّ لا يحلُّ محلَّ CI. [الدليل](../12-testing/ci-evidence/2026-10-22T030000Z-clm-0659-risk-0052-ci-job-timeouts/README.md)
 - **Risk(s):** RISK-0052 → mitigating (قرارُ الإغلاقِ للمالكِ) — المهلةُ تحصرُ التنفيذَ لا انتظارَ الطابورِ (حدٌّ معلَنٌ: واقعةُ 2026-09-23 كانت وظيفةً في الطابورِ).
-
 # 2026-10-22 — CLM-0659 — RISK-0052: مهلةٌ صريحةٌ لكلِّ وظائفِ CI (حجزٌ قبلَ أيِّ تغييرٍ)
 
 - **Work Item(s):** M0-53 (RISK-0052)
@@ -668,7 +653,6 @@
 - **Change:** لا شيفرةَ بعدُ.
 - **No-Test-Reason:** حجزٌ حوكميٌّ لا شيفرةَ فيه.
 - **Next:** `timeout-minutes` لتسعِ وظائفَ بلا حدٍّ (المقياسُ من سيرَي 39588221242/39660605222) ← البابُ 5 في `validate-ci-mandatory.sh` ← حالاتُ حوكمةٍ وطفراتٌ ← تحديثُ صفِّ RISK-0052 بإضافةٍ مؤرَّخةٍ تُسجِّلُ قرارَ المالكِ (2026-10-22: «راجعه الآن فعليًّا») وحدودَ ما لا يُغطّيه timeout-minutes (انتظارُ الطابور).
-
 # 2026-10-21 — CLM-0657 — التأسيسُ على main `2a1f7348` من استنساخٍ كاملٍ (بالإضافةِ)
 
 - **Work Item(s):** M0-53 (RISK-0071)
@@ -693,7 +677,6 @@
 - **Change:** لا شيفرةَ بعدُ.
 - **No-Test-Reason:** حجزٌ حوكميٌّ لا شيفرةَ فيه.
 - **Next:** اختباراتُ PostgreSQL حمراءُ قبلَ الإصلاحِ → `$2 = escapeLike(q)` بـ ESCAPE صريحٍ → طفراتٌ. لا يُدفَعُ قبلَ دمجِ #800 (حيثُ يُعرَّفُ RISK-0071).
-
 # 2026-10-22 — CLM-0658 — دليلُ إغلاقِ سلسلةِ الدمجِ #802 → #800 → #801 → #803 (توثيقٌ فقط)
 
 - **Work Item(s):** M0-53 (G-S9.7 · G-S9.19 · G-S9.20) · M2-01 (RISK-0050)
@@ -703,7 +686,6 @@
 - **PR #804 (CLM-0657):** مفتوحٌ وجاهزٌ (موافقةُ 5607947083 على الرأسِ 5acfaa22 نفسِهِ بعدَ CI أخضرَ) ولم يُدمجْ — قرارُ دمجِهِ للمالكِ.
 - **Evidence:** [دليلُ CLM-0658](../12-testing/ci-evidence/2026-10-22T005500Z-clm-0658-chain-post-merge-verdicts/README.md)
 - **Primary / Secondary:** @skyosv10-art (agent:perplexity-computer) / —
-
 # 2026-10-21 — CLM-0655 — إعادةُ التأسيسِ على main `16e7f44e` (بعدَ دمجِ #801) من استنساخٍ كاملٍ
 
 - **Work Item(s):** M0-53 (G-S9.20)
@@ -871,7 +853,6 @@
 - **Evidence:** [دليلُ CLM-0645](../12-testing/ci-evidence/2026-10-20T050000Z-clm-0645-gs9-3-zone-search-contract/README.md) · geography 85/85 · تكاملُ Postgres 26/26 · طفرتانِ مكشوفتانِ · authz-policy 52/52.
 - **Deployment:** لا شيء (`frozen` — ADR-073).
 - **Next:** G-S9.3 (ب) — مدخلُ حدٍّ P بقرارٍ موثَّقٍ + لقطةٌ + ربطُ نموذجِ الطلبِ (`source=text_search`).
-
 # 2026-10-20 — CLM-0644 — دليلُ ما بعدَ دمجِ CLM-0643: حكمُ CI الفعليُّ على main
 
 - **Work Item(s):** M0-53 (G-S9.18 — توثيقُ الحكمِ فقط).
@@ -1434,6 +1415,7 @@
 - **Deployment:** none — توثيقٌ فقط.
 - **Next:** للمالك: G1-G4 (بوصفِها المصحَّح) · بيئةُ Postgres محليةٌ لـG6 · قرارُ staging لـG7 · استكمالُ تتبّعِ USER_FLOWS داخلَ المصدرِ + المواصفاتُ الستُّ المتبقيةُ وROADMAP والخارطة.
 
+
 # 2026-10-17 — CLM-0592 — M0-53: متابعة دقة ما بعد الدمج لدليل CLM-0591
 
 - **Work Item(s):** M0-53
@@ -1444,6 +1426,7 @@
 - **(3) المراجعُ الأربعُ قُيّدت:** تسعةُ صفوفٍ مصرَّحةٌ بلا اختبارٍ أو دليلِ تشغيلٍ مستقلٍ مع السببِ (لا حشوَ بحجةٍ لا تثبت) · الإحالاتُ صارت بأسماءِ الاختباراتِ وملفاتِها · [R1] صُححت نسبتُه (السجلاتُ لا تحملُ SHA — الرأسُ المدفوعُ `9947039b…` بفرقٍ توثيقيٍّ فقط) ونُسبتُها الخاطئةُ في CLM-0589 §C6 صُحِّحت بملاحظةٍ مؤرَّخة (§P2 · §P4).
 - **Deployment:** none — توثيقٌ فقط.
 - **Next:** للمالك: G4 وG-S2 (UNRESOLVED — قرارٌ صريحٌ مطلوب) · G-S1/G-S3/G-S4 (تحديثاتُ مواصفاتٍ) · بيئتا G6/G7.
+
 
 # 2026-10-17 — CLM-0591 — M0-53: التتبّع الشامل للمصادر المتبقية
 
@@ -1456,6 +1439,7 @@
 - **Deployment:** none — توثيقٌ فقط.
 - **Next:** للمالك: G-S2 (مرساةُ التسعير) · G-S1/G-S3/G-S4 (تحديثاتُ مواصفاتٍ مؤرَّخة) · قرارُ G4 القائم (10ث/30ث) · وبيئتا G6/G7.
 
+
 # 2026-10-17 — CLM-0590 — M0-53: تثبيت مصدر الحقيقة لـG1-G4
 
 - **Work Item(s):** M0-53
@@ -1466,6 +1450,7 @@
 - **(3) G4 — خريطة المفاهيم مثبتة:** مهلةُ المرشح = مهلةُ عرضِ التوزيع (30ث افتراضيًا · متغيرُ بيئةٍ) · مهلةُ الجولة = نافذةُ عرضِ السعرِ (120ث) داخلَ خيطِ **سائقٍ واحد** (الجولةُ «one amount proposed by one party» والخيطُ «one order × one driver») · `max_rounds` مستقلٌّ عن عددِ المرشحين (عدّادا خدمتينِ مختلفتين). **التعارضُ المتبقي معروضٌ للمالك:** المواصفةُ 10ث/مرشح مقابلَ 30ث افتراضيًا — لا مستندًّا قائمًا يحسمُه (خيارانِ: تصحيحُ المواصفةِ أو قرارُ تهيئةٍ تشغيلي).
 - **Deployment:** none — توثيقٌ فقط (صفرُ شفرة).
 - **Next:** للمالك: قرارُ G4 القيميّ (10ث مقابلَ 30ث) · وبقيةُ المصادرِ (المواصفاتُ الستُّ ثم ROADMAP والخارطة) شريحةُ التتبّعِ القادمة.
+
 
 # 2026-10-17 — CLM-0587 — M0-53 شريحة 2: الاتجاه العكسي (الرحلات الحرجة) + الفجوات + التحقق السلوكي المقيس
 
@@ -1479,6 +1464,7 @@
 - **Deployment:** none — شريحةُ توثيقٍ وقِياسٍ فقط (لا شفرةَ ولا إعداداتٍ تغيّرت).
 - **Next:** للمالك: G1-G4 (أيُّ المصدرينِ نافذٌ: المواصفةُ أم العقد/السياسة) · بيئةُ Postgres تدميريّةٌ لبواباتِ G6 · قرارُ staging لـG7 · وبقيةُ المصادرِ (7 مواصفاتٍ + ROADMAP + الخارطة) شريحةُ الاتجاهِ العكسيِّ القادمة.
 
+
 # 2026-10-17 — CLM-0586 — M0-52: إزالةُ التباسِ سطرَي الحالةِ في ملفِ البوابةِ + دليلُ حمايةِ main (ADR-071)
 
 - **Work Item(s):** M0-52
@@ -1490,6 +1476,7 @@
 - **Evidence:** [README](../12-testing/ci-evidence/2026-10-17T064500Z-clm-0586-gate-status-and-protection-evidence/README.md)
 - **Next:** للمالك: RISK-0064 · انحرافُ #734 · نطاقُ سحبِ الصلاحياتِ · قراءةُ اعتمادِ M0-53 · وملاحقةُ إخفاقِ نشرِ wasla-search (Render run 39010213462 — مسجَّلٌ إخفاقًا).
 
+
 # 2026-10-17 — CLM-0585 — M0-52: إشعارٌ مؤرَّخٌ على سكربتِ إعادةِ إنتاجِ #734 (حجزٌ ثانٍ بمسارٍ واحد)
 
 - **Work Item(s):** M0-52 (أثرُ أدلةِ البوابةِ)
@@ -1497,6 +1484,7 @@
 - **Risk(s):** none — تعديلُ تعليقٍ في رأسِ سكربتِ دليلٍ تاريخيّ (لا شفرةَ تنفيذيةَ تُمسّ).
 - **Deployment:** none — تعديلُ تعليقٍ في رأسِ سكربتِ دليلٍ تاريخيّ.
 - **Evidence:** [السكربت المُحدَّث](../12-testing/ci-evidence/2026-10-17T030000Z-clm-0582-m0-52-gate-and-734-incident/reproduce-734-stale-approval.sh)
+
 
 # 2026-10-17 — CLM-0584 — M6-19B: قرارُ المالكِ الثاني (ADR-071) — الموافقةُ ليست شرطَ دمج
 
@@ -1511,6 +1499,7 @@
 - **Evidence:** [README](../12-testing/ci-evidence/2026-10-17T050000Z-clm-0584-approval-policy-adr-071/README.md)
 - **Next:** بعدَ الدمج: تعديلُ إعداداتِ الحمايةِ + القياسُ الحيُّ + إثباتُ الضوابطِ الباقية (تعليقُ حكمٍ على الـPR). ثم يبقى للمالك: إغلاقُ RISK-0064 · نطاقُ سحبِ صلاحياتِ المتعاونين · حسمُ قراءةِ اعتمادِ M0-53.
 
+
 # 2026-10-17 — CLM-0583 — M0-52: ربطُ دليلِ البوابةِ بأدلةِ #735 الفعليةِ + إزالةُ الالتباسِ الزمنيّ + **الإغلاقُ بقرارِ المالك**
 
 - **Work Item(s):** M0-52
@@ -1522,6 +1511,7 @@
 - **(4) الحدودُ بعدَ الإغلاقِ:** انحرافُ #734 وRISK-0064 مفتوحانِ للمالك · لا إعادةَ تفسيرِ اعتمادِ M0-53 بصمتٍ (قرارُ قراءةِ الاعتمادِ لم يصدرْ بعدُ — يبقى التوقيفُ المعلنُ) · INC-0007 و#730 HOLD بلا تغيير · لا يُدَّعى اكتمالُ المرحلةِ صفر.
 - **Evidence:** [README](../12-testing/ci-evidence/2026-10-17T043000Z-clm-0583-m0-52-gate-evidence-binding/README.md)
 - **Next:** انحرافُ #734 والبديلُ E (قرارُ مالكٍ) · سياسةُ الموافقاتِ (قرارُ المالكِ الثاني وصلَ مع الإغلاقِ — شريحةٌ منفصلةٌ لها) · شرائحُ M0-53 المعتمدةُ على حسمِ قراءةِ الاعتمادِ ما تزالُ موقوفةً حتى تصريحٍ نصيٍّ منَ المالك.
+
 
 # 2026-10-17 — CLM-0582 — M0-52: واقعةُ #734 (دمجٌ بموافقةٍ قديمةٍ) + إثباتُ الحارس + دليلُ البوابة
 
@@ -1537,6 +1527,7 @@
 - **Evidence:** [README](../12-testing/ci-evidence/2026-10-17T030000Z-clm-0582-m0-52-gate-and-734-incident/README.md)
 - **Next:** قرارُ المالكِ على M0-52 (نقلٌ إلى Completed أو تصريحُ قراءةِ الاعتماد) وعلى انحرافِ #734 (البديلُ E أو الضابطُ السلوكي).
 
+
 # 2026-10-17 — CLM-0581 — M0-53: شريحة 1ب — تصحيحاتُ تدقيقِ أمانةِ السجلِّ + قراءةُ قاعدةِ الاعتمادِ + حدودُ التتبّع
 
 - **Work Item(s):** M0-53 (شريحة 1ب)
@@ -1546,6 +1537,7 @@
 - **(3) حدودُ التتبّع:** تصحيحُ خلاصةِ 1أ — «لا أيتام» **داخلَ نطاقِ المواصفةِ** لكنَّ تغطيةَ المواصفةِ الكاملةَ غيرَ مُثبتةٍ (السلوكُ الوظيفيُّ · R4 استدلالٌ بنيويٌّ لا يُثبتُ أنَّ معالجًا مسموحًا لا ينشئُ طلبًا · SHA-specific غيرُ مقيسٍ).
 - **Evidence:** [README](../12-testing/ci-evidence/2026-10-17T020000Z-clm-0581-m0-53-slice1b-baseline-audit-corrections/README.md)
 - **Next:** حكمُ المالكِ على قراءةِ عمودِ الاعتمادِ (M0-52) · ثمَّ مواصفةٌ ثانيةٌ للتتبّع. لا نسبةَ اكتمال.
+
 
 # 2026-10-17 — CLM-0580 — M0-53: شريحة 1أ — تصحيحاتُ اتساقِ خطِّ الأساسِ + تتبّعُ متطلباتٍ محدَّدِ النطاق (BOT_ROLE_SPEC)
 
@@ -1559,6 +1551,7 @@
 - **Evidence:** [README](../12-testing/ci-evidence/2026-10-17T013000Z-clm-0580-m0-53-slice1a-baseline-consistency/README.md)
 - **Next:** مواصفةٌ ثانيةٌ للتتبّعِ (المرشَّحُ الأقربُ: `DRIVER_MINI_APP_SPEC.md` أو `USER_FLOWS.md`) ثمَّ بناءُ قائمةِ الفجواتِ الفعليةِ من مجموعِ التتبّعات. لا يُعلنُ أيُّ نسبةِ اكتمال.
 
+
 # 2026-10-17 — CLM-0579 — M0-53: المرحلةُ صفرُ لبرنامجِ الإكمال · الشريحةُ الأولى (جردٌ هيكليٌّ + دمجُ الحزمةِ في الخارطةِ الحاكمة)
 
 - **Work Item(s):** M0-53
@@ -1566,13 +1559,14 @@
 - **Risk(s):** none — لا تغييرَ في المخاطرِ من هذه الشريحةِ (شريحةُ توثيقٍ وجردٍ فقط).
 - **(1) الحدُّ المشروعُ:** المالكُ قدّمَ حزمةَ خارطةِ إكمالٍ (4 ملفاتٍ عربيةٍ) بتعليماتٍ صريحةٍ: **لا خارطةً حاكمةً ثانية** — الدمجُ في `LAUNCH_TO_100_ROADMAP.md` (الخارطةُ الحاكمةُ) · خطةُ التوسعِ وثيقةٌ فرعيةٌ مربوطةٌ رسميًا من §25 (المرحلةُ T) · المعرّفُ من محورِ اللوحةِ `Mx-yy` لا محورَ جديد.
 - **(2) الجردُ الهيكليُّ (ميكانيكيٌّ لا سلوكيٌّ):** مسحُ شجرةِ `main` (رأسُ `6c4a8fa6`): **84 مكوّنًا** (27 خدمةً · 5 تطبيقاتٍ · 3 بوتاتٍ · 40 حزمةً · 9 بنيةٍ تحتيةٍ) · **1454 ملفَّ TS** · **525 ملفَّ اختبارٍ** · **19 مجلدَ `.gitkeep` حقيقيًّا** (تصحيحٌ موثَّقٌ: الكاشفُ الأوليُّ عدَّ 26 زورًا لأنهُ لم يفحصِ الملفاتِ المُتتبَّعةَ في الأدلةِ الفرعيةِ) · **17 سيرَ عملٍ** · **47 سكربتَ حوكمةٍ** · **17 api.openapi.yml · 18 schema.sql · 16 events.json** · صحةُ الخدماتِ الحيّةِ 14/14 healthy (تشغيلُ 38968137240 · 2026-10-16T21:16Z).
-- **(3) التصنيفُ بملصقاتِ المرحلةِ صفرِ الستةِ (لا سابعَ):** `VERIFIED_COMPLETE` (صفرٌ — لا يُدَّعى في هذه الشريحةِ) · `IMPLEMENTED_UNVERIFIED` (18 خدمةً + 3 تطبيقاتٍ + 3 بوتاتٍ + 34 حزمةً · **تصحيح:** كانت 27 خدمةً زورًا — 9 منها placeholder) · `PARTIAL` (صفرٌ — لا يُستنتجُ من عددِ ملفاتِ الاختبارِ وحده؛ الفحصُ السلوكيُّ للشرائحِ التالية) · `PLACEHOLDER` (26 مجلدَ `.gitkeep` بقرارٍ) · `BLOCKED` (صفرٌ في هذه الشريحةِ) · `NOT_APPLICABLE_WITH_APPROVAL` (صفرٌ). `NOT_PROVEN` ليسَ ملصقَ مكوّنٍ بل قيدُ دليلٍ.
+- **(3) التصنيفُ بملصقاتِ المرحلةِ صفرِ الستةِ (لا سابعَ):** `VERIFIED_COMPLETE` (صفرٌ — لا يُدَّعى في هذه الشريحةِ) · `IMPLEMENTED_UNVERIFIED` (18 خدمةً + 3 تطبيقاتٍ + 3 بوتاتٍ + 34 حزمةً · **تصحيح:** كانت 27 خدمةً زورًا — 9 منها placeholder)  · `PARTIAL` (صفرٌ — لا يُستنتجُ من عددِ ملفاتِ الاختبارِ وحده؛ الفحصُ السلوكيُّ للشرائحِ التالية) · `PLACEHOLDER` (26 مجلدَ `.gitkeep` بقرارٍ) · `BLOCKED` (صفرٌ في هذه الشريحةِ) · `NOT_APPLICABLE_WITH_APPROVAL` (صفرٌ). `NOT_PROVEN` ليسَ ملصقَ مكوّنٍ بل قيدُ دليلٍ.
 - **(4) حدودُ الشريحةِ مُعلَنةٌ:** الجردُ هيكليٌّ (وجودُ ملفاتٍ) لا سلوكيٌّ (اختباراتٌ تمرُّ)؛ مصفوفةُ الأثرِ في **اتجاهٍ واحدٍ** فقط (المكوّنُ ← ما هو موجودٌ)؛ **الاتجاهُ الثاني** (المتطلباتُ من `docs/01-product/` · `ROADMAP.md` · الخارطةِ ← المكوّنُ) لم يُبنَ وهو عملُ الشريحةِ التالية؛ **لا نسبةَ اكتمالٍ معلنةً**.
 - **(5) الدمجُ في الخارطةِ الحاكمة:** قسمٌ جديدٌ `# 24b` في `LAUNCH_TO_100_ROADMAP.md` (تعريفُ 100% بثلاثةَ عشرَ شرطًا · جدولُ المراحلِ التسعِ · القواعدُ الصارمةُ: لا نسبةَ قبلَ اكتمالِ الجردِ · لا ادعاءَ مليارِ مستخدمٍ من محاكاةٍ · لا إغلاقَ `INC-0007` إلا بقياسٍ · لا تخفيفَ حارس) + ربطُ `SCALE_AND_STRESS_TESTING_PLAN.md` رسميًا من §25.
 - **(5b) تصحيحُ دلالةِ الاعتمادِ على `M0-52` (موثَّقٌ بالإضافة · مُعادٌ التصحيح):** قلتُ سابقًا «استخدامُ الآليةِ لا انتظارُ إغلاقِ بوّابتِه» ثمَّ صحَّحتُ إلى «استخدامُ الآليةِ + الخضوعُ لبوّابتِها» — **الاثنانِ غيرُ دقيقَين.** الصحيحُ: عمودُ الاعتمادِ يعني أنَّ نجاحَ `M0-53` يقيسُ **بشروطِ نجاحِ `M0-52`** — أي أنَّ حارسَ تزامنِ الحالةِ يعملُ ويرفضُ فعلاً (مُثبَتٌ بحالاتِ الطفرةِ) وCI عليهِ أخضر. **خضوعُ هذا الـPRِ للفحصِ 26 لا يعني أنَّ بوّابةَ `M0-52` أُغلقت** — البوابةُ تُغلقُ بقرارِ مالكٍ ثانويٍّ على العنصرِ نفسِهِ، وهذا العنصرُ لا يدَّعي ذلك. الموقفُ الصادقُ: `M0-52` يبقى `Ready for Gate`؛ هذا الـPRُ **يستفيدُ من آليتِهِ** **ولا يَدَّعي إغلاقَ بوّابتِه**؛ وقرارُ نقلِهِ إلى `Completed` يبقى للمالكِ (بروتوكول §9) ولا يمنعُ التنفيذَ.
 - **(6) الحوكمةُ قبلَ الدفع:** `validate-state-sync.sh` · `verify-governance.sh` · `validate-work-claims.sh` · `require-doc-update.sh` — النتائجُ في الدليلِ.
 - **Evidence:** [README](../12-testing/ci-evidence/2026-10-17T001000Z-clm-0579-stage-zero-structural-census/README.md)
 - **Next:** الشريحةُ الثانيةُ من المرحلةِ صفر — بناءُ الاتجاهِ الثاني لمصفوفةِ الأثرِ من المتطلباتِ (`docs/01-product/` · `ROADMAP.md` · `LAUNCH_TO_100_ROADMAP.md`) وتصنيفُ كلِّ متطلبٍ (مُغطّى · فجوةٌ · يحتاجُ قرارًا) · ثمّ التحققُ السلوكيُّ للرحلاتِ الحرجةِ على بيئةٍ معزولة. لا يبدأُ تنفيذُ مراحلِ المنتجِ قبلَ اكتمالِ خطِّ الأساسِ الحقيقي.
+
 
 # 2026-10-16 — CLM-0577 — M6-18B: قياسُ حالةِ حاجزِ دمجِ #730 (INC-0007) — قراءةٌ فقط، لا دمج
 
@@ -1642,7 +1636,7 @@
 - **Statuses unchanged:** M6-18B `Blocked` · NO-GO · R-02 · R-07 · P-03 · P-04 · P-05.
 - **Evidence:** [README §8–§9](../12-testing/ci-evidence/2026-10-16T001000Z-clm-0571-risk-0067-dr-calibration-hold/README.md) · [الخطة §12.5](../12-testing/M6-18B_RISK-0067_LOAD_MEASUREMENT_PLAN.md)
 
-# 2026-10-16 — CLM-0571 — M6-18B: محاولةُ معايرةِ DR (§12.3) — **HOLD: \(S\_{DR}\) = null** — بلا تشغيل
+# 2026-10-16 — CLM-0571 — M6-18B: محاولةُ معايرةِ DR (§12.3) — **HOLD: \(S_{DR}\) = null** — بلا تشغيل
 
 - **Work Item(s):** M6-18B (CLM-0571) · يُغلِقُ CLM-0570 (#724)
 - **Kind:** state-correction — لا تصحيحَ ادّعاءٍ هنا؛ تسجيلُ تنفيذٍ مقيسٍ للبروتوكولِ وتوقّفِهِ عندَ مدخلٍ غائبٍ (HOLD بنصِّ الخطة، لا تخطّيًا ولا تخفيفًا).
@@ -1897,7 +1891,6 @@
 - **Statuses unchanged:** RISK-0067 `mitigating` · M6-18B `Blocked` (RISK-0058/0066/0067) · NO-GO · R-02 · R-07 · P-03 · P-04 · P-05 كما هي.
 - **Changed (units):** `docs/12-testing/ci-evidence/2026-10-14T030100Z-clm-0551-risk-0067-stage0-pool-map/{README.md,pool-map.md,render-inventory-2026-10-14.json,supabase-connector-readings-2026-10-14.md}` · `docs/16-progress/TASK_LOG.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` · `ROADMAP.md`
 - **Owner-gated next steps (unchanged):** إعادةُ تشغيلِ DR · قياسُ `default_pool_size` من dashboard/API إداري · موافقةُ المالكِ على workflow المعايرةِ · حسمُ RISK-0066 قبلَ 2026-10-15 (قرارُ المالكِ — لا خطةً مدفوعةً نيابةً عنه) · حملُ الإنتاجِ بموافقةٍ كتابيةٍ صريحةٍ فقط.
-
 # 2026-10-13 — CLM-0550 — M6-18B / RISK-0067: إعادةُ تشغيلِ L1 تأكيدًا بعدَ دمجِ أدلةِ CLM-0549 (run 38477010128) — الحالةُ لا تتغيّر
 
 - **Work Item(s):** M6-18B (CLM-0546 · CLM-0547 · CLM-0548 · CLM-0549 · CLM-0550)
@@ -1941,6 +1934,7 @@
 - **Evidence:** تشغيلُ L1 الثاني: run [38435893220](https://github.com/skyosv10-art/wasla/actions/runs/38435893220) **failure** (0/17 services started — الحارسُ أفشلَ مغلقًا بشكلٍ صحيح) · تحققٌ محلي: audit يبدأ و`/health` → 200 بنفسِ env الجديد. إعادةُ التشغيلِ بعدَ الدمج.
 - **Deployment:** none (CI-only harness).
 - **Changed (units):** `scripts/ops/m6-18b-dr/l1-isolated-load.mts`
+
 
 (متابعةُ CLM-0546 على نفسِ فرعِهِ `feat/clm-0546-risk-0067-l1-isolated-load` — أُعيدَ ترقيمُها CLM-0547 لأنَّ حارسَ الحجوزاتِ يقبلُ أرقامَ CLM-\d+ فقط.)
 
@@ -2159,7 +2153,6 @@
 - **Changed (units):** `.env.example` · `services/customers/src/ports.ts` (DispatchJobPort) · `services/customers/src/domain/{model,errors}.ts` (DispatchFailureReason · DispatchJobFailure) · `services/customers/src/use-cases/{deps,order-requests}.ts` (pickupZone · attemptDispatchJob · SubmitOrderRequestResult.dispatchJob) · `services/customers/src/infrastructure/http-dispatch-job.ts` (HttpDispatchJobPort — جديدٌ) · `services/customers/src/infrastructure/in-memory.ts` (UnavailableDispatchJob · RecordingDispatchJob) · `services/customers/src/http/{server,app}.ts` (DISPATCH_SERVICE_URL · DISPATCH_SERVICE_TIMEOUT_MS · health dispatchJob) · `bots/customer-bot/` · `packages/{customer,dispatch,driver,order,negotiation}-e2e/` (wiring) · `packages/authz-policy/src/grants.ts` · `packages/config/env-registry.json` (+registry.generated.ts) · `docs/07-security/{AUTHORIZATION_POLICY_MATRIX,SERVICE_AUTH_ENFORCEMENT}.md` · `docs/12-testing/BASELINE.{json,txt}` · `docs/12-testing/baseline-sources/2026-10-12T053000Z-verify-clm-0532.txt` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` (M5-13D Not Started→In Progress) · `docs/16-progress/WORK_CLAIMS.md` (scope paths مُوسَّعة) · `docs/12-testing/ENGINEERING_COMPLETION_MATRIX.md` (D-03)
 - **What / Why:** أمرُ المالكِ «تحرّك تلقائيًّا عبرَ البنود» + ADR-011 §4 (يُسمّي `services/customers` كمُنشئِ المهمّة). سُدَّت الفجوةُ بالطريقةِ التي تفرضُها قواعدُ الحوكمةِ: منفذٌ جديدٌ (DispatchJobPort) وتنفيذٌ وسيطٌ موقَّعٌ (HttpDispatchJobPort) ب`dispatch:job:write` حصراً، معَ مفتاحِ انتيشارٍ (`dispatch-job-<request_id>` — Idempotency-Key 8–128 حرفاً مطابقاً لعقدِ التوزيع) يمنعُ التكرارَ عندَ إعادةِ المحاولة. الفشلُ **لا يُغيّرُ حالةَ الطلبِ** (يبقى `submitted`، والطلبُ قابلٌ للإعادةِ بذاتِ المفتاح) والردُّ يُمرَّرُ كـ`SubmitOrderRequestResult.dispatchJob`. سُجّلَت الفجوةُ البنيويةُ المُعلَنةُ (order_id يُشتقُّ منَ الطلبِ المُقدَّمِ لأنَّ عقدَ استلامِ الطلباتِ لا يُعيدُ سوى `order_public_id` و`accepted_at`) في مصفوفةِ الاكتمالِ كما هي، لأنَّ حلَّها (تعديلُ عقدِ الطلبات) بندٌ مستقلٌّ بقرارِ مالكٍ لا إخفاءٌ هنا.
 - **Next:** دفعُ الفرعِ + فتحُ طلبِ دمج + قراءةُ حكمِ CI الفعليّ + إقفالُ الحجزِ في الطلب + تحديثُ المصفوفةِ والخارطةِ ثمَّ البندُ التالي القابلُ للتنفيذ.
-
 # 2026-10-11 — CLM-0531 (إلحاق) — إفراجُ حجزِ PR #686 (M5-13D تسجيلًا) وفتحُ الطريقِ للتنفيذ
 
 - **Work Item(s):** M5-13D
@@ -2878,7 +2871,6 @@ Each decision has 2-3 options with trade-offs, consequences, risks, and a propos
 **What changed:** Created `docs/15-decisions/ADR-062-risk-0042-architectural-execution-plan.md` — a complete architectural execution map for the 19 remaining RISK-0042 gaps. Per-gap documentation: endpoint/operation, owning service, severity, user-bound vs system-bound, current production caller, required caller, identity source, OBO suitability, alternative, decision owner, acceptance criteria, data/users affected, API contract change, identity/authz/schema/event changes, dependencies, tests, migration strategy, rollback plan, proposed claim, proposed outcome.
 
 **Classification A/B/C/D:**
-
 - **A (closable with OBO):** 13 gaps — delivery (D1-D4, D6), geography (G1-G3), support (S1-S4), subscriptions (U1)
 - **B (need new production caller):** 2 gaps — billing (B1, B2), latent
 - **C (convert to system authority):** 0 gaps
@@ -2889,7 +2881,6 @@ Each decision has 2-3 options with trade-offs, consequences, risks, and a propos
 **No implementation in this PR.** No Production/Render/migrations/cutover changes. No observe/enforce activation. RISK-0042 stays `open`.
 
 **Program Owner decisions required:**
-
 1. Approve execution scope (batch P2: delivery → geography → support → subscriptions?)
 2. Audit actor fields (A1): remove from contract or keep as design decision?
 3. Reputation (R1, R2): accept user assertion or stay system-only?
@@ -2922,7 +2913,6 @@ RISK-0042 stays `open` with review date 2026-10-30.
 **Why this, now:** CLM-0466 fixed the root — dispatch accept/reject now verifies the driver via a signed user assertion. CLM-0465 deferred orders assignment binding because the root was at the dispatch boundary. With the root fixed, the verified driver can now flow from dispatch to orders.
 
 **What changed:**
-
 - `PATCH /orders/:orderId/assignments/:assignmentId` (resolve): the assignment's `driverPublicId` is compared against `expectedDriverPublicId` (from `serviceCaller.onBehalfOfPublicId`, i.e. the signed `obo`) inside the same write transaction — no TOCTOU window. Mismatch → 404 `ORDER_NOT_FOUND` (not 403) per ADR-060 §2.6.
 - `POST /orders/:orderId/assignments` (register): stays `none` — reclassified from measured gap to design decision. The tick creates the assignment before the driver accepts; no user assertion exists at register time. The driver is verified at accept/reject (CLM-0466) and bound to the assignment at resolution (this claim).
 - Dispatch `accept-offer.ts` and `reject-offer.ts` now pass `offer.driverPublicId` as `onBehalfOfPublicId` to `resolveAssignment`.
@@ -2930,7 +2920,6 @@ RISK-0042 stays `open` with review date 2026-10-30.
 - Tick and cancel-job do not pass `onBehalfOfPublicId` (platform authority — check skipped).
 
 **Measured, not assumed:**
-
 - Binding strength stays `none` on both routes: both accept system callers (tick) without `obo`, so `beneficiary: "required"` cannot be set route-wide.
 - Measured gaps: 15 → 13 (PATCH closed in code; POST reclassified as design decision).
 - No production change: no `WASLA_USER_ASSERTION_*` env vars on `wasla-dispatch` or `wasla-orders` — mode `off`.
@@ -2939,7 +2928,6 @@ RISK-0042 stays `open` with review date 2026-10-30.
 **Stale claim released:** CLM-0461 (branch `docs/clm-0461-risk-0042-wave3` was deleted on merge but claim remained Active) — released per §8.1, unblocking governance check 4 on main.
 
 **Changes:**
-
 - `services/orders/src/domain/model.ts`: Added `expectedDriverPublicId?: string` to `ResolveAssignmentCommand`.
 - `services/orders/src/use-cases/manage-assignments.ts`: Ownership check inside `resolveAssignment` (assignment driver vs `expectedDriverPublicId`).
 - `services/orders/src/http/app.ts`: PATCH route reads `serviceCaller.onBehalfOfPublicId`, passes as `expectedDriverPublicId`.
@@ -2955,7 +2943,6 @@ RISK-0042 stays `open` with review date 2026-10-30.
 - `docs/16-progress/WORK_CLAIMS.md`: CLM-0468 active; CLM-0461 released (stale).
 
 **Verification:**
-
 - Orders: 660/660 tests pass (was 657; +3 new).
 - Dispatch: 273/273 tests pass (was 271; +2 new).
 - Authz-policy: 49/49 tests pass.
@@ -3122,7 +3109,6 @@ RISK-0025 said a stacked PR (base ≠ main) produces zero checks because `ci.yml
 ### Root cause
 
 main is RED (run 36808572309) with three failing jobs:
-
 1. **governance-guard** — check 9 (dependency audit): 5 fastify GHSAs (GHSA-4mh8-r7rc-xpvc, GHSA-667r-xxjv-c9mm, GHSA-p68q-wchp-6fh7, GHSA-hwr6-493r-vm6h, GHSA-9q9j-q6p8-xq58) not declared in SECURITY_RULES.md §11. Fixed version: fastify >=5.12.5.
 2. **verify** — echo of governance-guard failure.
 3. **image-supply-chain** — 26 fixable HIGH/CRITICAL vulns: 4 in fastify 5.12.1 (CVE-2026-76169, CVE-2026-84428, CVE-2026-84469, CVE-2026-84504) + 22 in esbuild Go stdlib (already excepted under RISK-0050, IMAGE_VULN_EXCEPTIONS.yaml).
@@ -3215,6 +3201,7 @@ The fix repairs both generator defects and regenerates the files. A drift guard 
 
 `db-backup.yml` defects (a)–(g) measured in CLM-0413 r2 §3.1 are replaced by one script, `scripts/ops/db-backup/backup.sh`: snapshot-consistent dump + exact counts (`snapshot-dump.mjs`), AES256 encrypt, decrypt of the uploaded ciphertext byte-compared, restore of those bytes into postgres:17 with `--exit-on-error --single-transaction`, exact table-set and row-count compare (`verify-backup.sh`). No warning outcome, no `skip_restore_test`. The manifest is written only on PASS. `db-backup-proof.yml` runs the same script on `SUPABASE_TEST_DB_URL` (push to this branch only): P1 must pass, P2 injects faults that must each fail closed. RISK-0055 register text is **not** edited; the proposed correction is in the PR description (owner approval pending). Evidence: `docs/12-testing/ci-evidence/2026-09-30T060000Z-clm-0415-db-backup-gate/`.
 
+
 **Addendum (MASTER REPAIR & MERGE):** §24-E failure issue, §24-F 90-day pre-migration retention, `workflow_call` + `expect_project_ref` for RISK-0056, §24-G `service-health.yml` (14/14 HTTP 200 on a local probe), and the supply-chain inventory completed. The RISK-0055 row has a correction by addition: production RTO is not measured and RPO is about 6 h.
 
 **CI range fix:** the `verify` job now gets `origin/$GITHUB_BASE_REF HEAD`, as governance-guard already did. Stacked PR #553 had failed claim-scope on files from its base PR (run 36687220288). No check is changed.
@@ -3228,6 +3215,7 @@ The fix repairs both generator defects and regenerates the files. A drift guard 
 
 One canonical reply serializer in the eight services that store idempotent answers in JSONB; replay is byte-identical by construction. Marketplace byte assertion: 8/11 fail without the fix, 11/11 pass with it. All eight services' integration and e2e legs green on local PG17 ([evidence](../12-testing/ci-evidence/2026-09-30T100000Z-clm-0417-risk-0013-canonical-replay/README.md)). Decision taken under the written authorisation of 2026-09-30 — "MASTER REPAIR & MERGE".
 
+
 **Closure (MASTER REPAIR & MERGE, 2026-09-30):** RISK-0013 `accepted` → `closed` by the fix (8/11 byte assertions fail without the serializer, 11/11 pass with it). Decision taken under the written authorisation of 2026-09-30 — "MASTER REPAIR & MERGE".
 ---
 
@@ -3239,6 +3227,7 @@ One canonical reply serializer in the eight services that store idempotent answe
 
 ADR-057: `commit_sequence` assigned at COMMIT by a deferred constraint trigger under one advisory lock per table (dispatch, marketplace, delivery outboxes); the four cursor consumers read `commit_sequence > $1 ORDER BY <table>.commit_sequence`; the three relays stop at the first `pending` row. Measured on local PG17: late-commit, intra-transaction, replay and duplicate tests; all CI legs green locally ([evidence](../12-testing/ci-evidence/2026-09-30T090000Z-clm-0416-risk-0012-commit-order/README.md)). CI verdict pending. Decision taken under the written authorisation of 2026-09-30 — "MASTER REPAIR & MERGE".
 
+
 **Closure (MASTER REPAIR & MERGE, 2026-09-30):** RISK-0012 → `closed` in the register with ADR-057 and CI run 36676903603 as evidence. Decision taken under the written authorisation of 2026-09-30 — "MASTER REPAIR & MERGE".
 ---
 
@@ -3249,6 +3238,7 @@ ADR-057: `commit_sequence` assigned at COMMIT by a deferred constraint trigger u
 - **Status:** Active — ready for review (MASTER REPAIR & MERGE, 2026-09-30)
 
 Owner decisions applied (2026-09-30): RISK-0013 `accepted` until 2026-12-29; RISK-0042 re-measured read-only (157 enforced · 52 classified · TOKEN_BOUND 44 · TENANT_BOUND 8 · none 8 · unclassified 105) and kept `open`, review 2026-10-30, blocks public launch and not the schema migration; ownership of RISK-0012/0013/0042 moved to @skyosv10-art. **RISK-0012 not closed:** three consumers (`delivery` ×2, `search`) still order by timestamp + random UUID, so the close condition is not met on any PG version. Its review decision stays with the owner. CLM-0409 released (PR #548). `ops/risk-0056-prod-preflight` and `ops/risk-0056-pgtrgm-readonly` declared in BRANCH_EVIDENCE. Dependencies: `pnpm audit --prod` 3 → 0 (fast-uri 3.1.8 / 4.1.5); full tree: 6 undeclared → 0 undeclared (brace-expansion 2.1.7), 2 declared (GHSA-82fw, unchanged). Codegen with brace-expansion 2.1.4 vs 2.1.7: 16/16 byte-identical. Nine other risks (0003, 0007, 0016, 0028, 0023–0027) were **not** edited; proposals are in the PR description. Evidence: `docs/12-testing/ci-evidence/2026-09-30T050000Z-clm-0414-unblock-main/`.
+
 
 **Addendum (MASTER REPAIR & MERGE):** RISK-0012 fixed in #553 (CI 36676903603, 38/38 test jobs) and row set to `mitigating` for merge order only; RISK-0013 fixed in #554; BASELINE regenerated from an in-tree verify log; RISK-0028 gate corrected (recompute, 2 mutation cases); Environment `production-migration` created (reviewer xuuux-voox, prevent_self_review, main only, 0 secrets). Decision taken under the written authorisation of 2026-09-30 — "MASTER REPAIR & MERGE".
 ---
@@ -3364,12 +3354,11 @@ Released 6 stale active claims whose branches were deleted (merged PRs): CLM-039
 ---
 
 # 2026-09-28 — CLM-0396 — GOV-002 bootstrap · independent CODEOWNER
-
 - **Work Item(s):** M0-45
 - **Author/Owner:** @xuuux-voox
 - **Status:** Released
 - **Scope:** CODEOWNERS, docs/16-progress/WORK_CLAIMS.md, docs/16-progress/TASK_LOG.md
-  GOV-002 bootstrap: the current CODEOWNER is also the author of all PRs, so an independent CODEOWNER is required for governance review. This claim establishes @xuuux-voox as CODEOWNER for `/scripts/`, `/docs/07-security/`, `/docs/12-testing/`, and `/docs/16-progress/`. No branch-protection setting, review requirement, enforce-admins setting, RISK-0054, PR #532, or PR #531 was changed.
+GOV-002 bootstrap: the current CODEOWNER is also the author of all PRs, so an independent CODEOWNER is required for governance review. This claim establishes @xuuux-voox as CODEOWNER for `/scripts/`, `/docs/07-security/`, `/docs/12-testing/`, and `/docs/16-progress/`. No branch-protection setting, review requirement, enforce-admins setting, RISK-0054, PR #532, or PR #531 was changed.
 
 # 2026-09-28 — CLM-0395 — M6-19C attestation remediation
 
@@ -3434,8 +3423,8 @@ lowering of requirements, no CODEOWNER exception.
 7. **CI record:** `main` Roadmap freshness failed on `0f2c848` (PR #528 omitted ROADMAP.md); green again at `751b60e`.
    ROADMAP.md updated in this cycle.
 8. **Timestamp correction:** evidence dirs `…T064800Z`, `…T074500Z`, `…T080000Z` are local-time labels; not renamed.
-9. **Owner PR #530 (06:09:09Z)** changed CODEOWNERS `@uxxxu` → `@skyosv10-art`. Re-measured 06:12:07Z: 0 CODEOWNERS errors, collaborator (204), admin. Activation **not** executed: the sole CODEOWNER is the author of every PR (100/100, and the agent's identity) and cannot approve its own PR, so `require_code_owner_reviews=true` would make all PRs unmergeable. A self-approval probe was deliberately not run. GOV-002 stays BLOCKED with a new owner action (second reviewer, or a distinct PR-author account). `docs/12-testing/ci-evidence/2026-09-28T061207Z-gov-002-post-codeowners-change/`.
-10. **CLM-0386:** already `Released` (PR #525 merged `814706a`); branch `fix/roadmap-freshness-tier1` still exists. No change.
+10. **Owner PR #530 (06:09:09Z)** changed CODEOWNERS `@uxxxu` → `@skyosv10-art`. Re-measured 06:12:07Z: 0 CODEOWNERS errors, collaborator (204), admin. Activation **not** executed: the sole CODEOWNER is the author of every PR (100/100, and the agent's identity) and cannot approve its own PR, so `require_code_owner_reviews=true` would make all PRs unmergeable. A self-approval probe was deliberately not run. GOV-002 stays BLOCKED with a new owner action (second reviewer, or a distinct PR-author account). `docs/12-testing/ci-evidence/2026-09-28T061207Z-gov-002-post-codeowners-change/`.
+9. **CLM-0386:** already `Released` (PR #525 merged `814706a`); branch `fix/roadmap-freshness-tier1` still exists. No change.
 
 ---
 
@@ -3449,7 +3438,6 @@ M6-19C implementation: supply chain hardening documentation covering provenance
 attestation, SBOM management, and SLSA alignment.
 
 Deliverables:
-
 1. **`docs/07-security/SUPPLY_CHAIN_HARDENING.md`** — Comprehensive document covering:
    - Supply chain pipeline design (build → verify → SBOM → compare → scan)
    - Build provenance evidence collection
@@ -3461,7 +3449,6 @@ Deliverables:
    - Exit criteria checklist (all met)
 
 Existing supply chain controls (M2-01):
-
 - Container image build with pinned base (Dockerfile, build-image.sh)
 - Tool pinning with SHA256 (tool-pins.env)
 - SBOM generation CycloneDX (generate-sbom.sh)
@@ -3475,7 +3462,6 @@ Existing supply chain controls (M2-01):
 - pnpm from packageManager (no global install)
 
 SLSA alignment:
-
 - Build L1: Met (build provenance documented)
 - Build L2: Met (hosted build platform — GitHub Actions)
 - Build L3: Partial (GitHub Actions with OIDC available)
@@ -3498,7 +3484,6 @@ M6-19B implementation: periodic access review, secret rotation verification, and
 audit log integrity procedures.
 
 Deliverables:
-
 1. **`docs/07-security/ACCESS_SECRET_AUDIT_REVIEW.md`** — Comprehensive review document covering:
    - Repository access review procedure (quarterly, GitHub collaborator audit)
    - Service identity review (quarterly, token-bound operation count tracking)
@@ -3522,7 +3507,6 @@ Deliverables:
    - `secret-rotation-check-output.txt` — Rotation verification output (8/8 pass)
 
 Current security posture measured:
-
 - 1 GitHub collaborator (skyosv10-art, admin)
 - 40 required status checks (strict, enforce_admins=true)
 - 26 secrets in inventory (all with rotation policies)
@@ -3555,7 +3539,6 @@ REQUIRED OWNER ACTION:  Add @uxxxu as collaborator with Write+ permission (and a
 ```
 
 API evidence (4 endpoints, raw JSON in evidence dir):
-
 1. GET /users/uxxxu → 200 (valid user)
 2. GET /repos/skyosv10-art/wasla/collaborators → 200 (only skyosv10-art)
 3. GET /repos/skyosv10-art/wasla/collaborators/uxxxu → 404 (not a collaborator)
@@ -3564,7 +3547,6 @@ API evidence (4 endpoints, raw JSON in evidence dir):
 Verdict: **BLOCKED** — Policy can be enabled, but current CODEOWNER is not eligible.
 
 Actions taken:
-
 - enforce_admins: unchanged (true) — per owner directive
 - require_code_owner_reviews: NOT enabled (would block all PRs — no eligible code owner)
 - No admin bypass created
@@ -3583,7 +3565,6 @@ GOV-002 = BLOCKED. NO-GO remains in force. enforce_admins = true.
 - **Status:** In Progress
 
 Live branch protection measurement via 4 GitHub API endpoints:
-
 1. GET /branches/main → protected: true
 2. GET /branches/main/protection → full config (40 contexts, strict, enforce_admins)
 3. GET /branches/main/protection/required_pull_request_reviews → count=1, code_owner=false
@@ -3618,7 +3599,6 @@ node pin). Adding Phase 2 remediation summary to ROADMAP.md.
 - **Status:** In Progress
 
 Tier 1 internal governance fixes:
-
 - **GOV-004 (ADR-048 duplicate):** Renumbered partner-identity ADR-048 → ADR-055. Updated all references in services/partners/ (18 files), apps/admin-portal, WORK_INDEX, WORK_CLAIMS, LAUNCH_EXECUTION_BOARD. ADR-048-app-access-path remains ADR-048.
 - **GOV-003 (M5-13M contradiction):** Status column changed from Completed → Ready for Gate to match the §9 text in the same row.
 - **CI-001 (roadmap.yml node version):** Changed node-version from "20" to "20.20.1" to match ADR-023 baseline.
@@ -3634,7 +3614,6 @@ Tier 1 internal governance fixes:
 - **Status:** In Progress
 
 Tier 0 CI remediation — fix governance-guard + verify failures on main:
-
 - CLM-0383: Status Active → Released (stale claim for deleted branch `feat/m6-19a-pentest-plan`)
 - RISK-0010: review date 2026-09-27 → 2026-10-15 (expired, mitigating)
 - RISK-0036: review date 2026-09-27 → 2026-10-15 (expired, open)
@@ -3650,7 +3629,6 @@ Local verification: `verify-governance.sh` passes all checks (1 skip on check 8)
 - **Status:** In Progress
 
 Billing admin screen (ADR-050 §4):
-
 - `GET /billing/settlements` endpoint: list settlements with state filter +
   cursor pagination. `SettlementPort.listSettlements()` added to interface
   and in-memory implementation.
@@ -3669,8 +3647,7 @@ Billing admin screen (ADR-050 §4):
 
 Billing relay consumer merged. Consumes order.status_changed from order_outbox.
 On completed order state: creates fee settlement (store_variable: 250bps = 2.5%)
-
-- draft invoice + publishes billing.fee_settled event. 14 relay tests (94 total).
++ draft invoice + publishes billing.fee_settled event. 14 relay tests (94 total).
 
 ---
 
@@ -3681,7 +3658,6 @@ On completed order state: creates fee settlement (store_variable: 250bps = 2.5%)
 - **Status:** In Progress
 
 Billing relay consumer (ADR-050 §3):
-
 - Consumes `order.status_changed` from `order_outbox`.
 - On `completed` order state: creates fee settlement (store_variable:
   250bps = 2.5%) + draft invoice + publishes `billing.fee_settled` event.
@@ -4098,6 +4074,7 @@ Billing relay consumer (ADR-050 §3):
 - **Next:** تنفيذُ الجذرِ والجدولِ والحارسِ ثم النشرُ والإثباتُ الحيُّ.
 - **Primary / Secondary:** @uxxxu (agent:perplexity-computer) / —
 
+
 ## 2026-09-23 — M3-08 gate evidence update (CLM-0321)
 
 - **Work Item(s):** M3-08 · **الحجز:** `CLM-0321` · **الفرع:** `feat/m3-08-gate-evidence-update`
@@ -4158,7 +4135,6 @@ Billing relay consumer (ADR-050 §3):
 - **الفرع:** `feat/m3-02-wave4-documents-profile`
 
 **What:**
-
 - Wave 4 of M3-02 Driver Mini App per ADR-045.
 - Documents: types (DocumentType, DocumentStatus, DriverDocument, DocumentSubmission), Zustand store (fetchDocuments, submitDocument with Idempotency-Key), Documents screen (list with status badges, add form with 5 document types, rejection reasons, expiry dates).
 - Profile: types (DriverProfile, ProfilePatch, VerificationStatus, ServiceKind, DeclaredAvailability), Zustand store (fetchProfile, updateProfile with PATCH), Profile screen (status/verification/availability display, editable display_name/locale/work_zone/service_kinds with toggle).
@@ -4174,7 +4150,6 @@ Billing relay consumer (ADR-050 §3):
 - **الفرع:** `feat/m3-02-wave3-vehicles-zones`
 
 **What:**
-
 - Wave 3 of M3-02 Driver Mini App per ADR-045.
 - Vehicles: types (VehicleClass, VehicleStatus, Vehicle, VehicleRegistration, VehiclePatch), Zustand store (fetchVehicles, addVehicle with Idempotency-Key, patchVehicle for retire/set-primary), Vehicles screen (list, add form with 6 fields, retire/set-primary buttons).
 - Zones: types (ServiceZone, ServiceZoneList, ServiceZoneUpdate, Zone), Zustand store (fetchZones, saveZones with PUT full replace), Zones screen (checkbox list, preference_rank ordering on save).
@@ -4195,7 +4170,6 @@ Billing relay consumer (ADR-050 §3):
 - **Work Item(s):** M3-02 · **الحجز:** `CLM-0293` · **الفرع:** `feat/m3-02-wave2-offers-jobdetail`
 
 **What:**
-
 - Wave 2 of M3-02 Driver Mini App per ADR-045.
 - Dispatch types (`src/types/dispatch.ts`): `DispatchJobStatus`, `DispatchOfferStatus`, `OrderType`, `VehicleClass`, `DispatchJob`, `DispatchOffer`, `DispatchRulesSnapshot`.
 - Orders types (`src/types/orders.ts`): `OrderStatus`, `ActorType`, `TransitionRequest`, `Order`, `OrderTransition`.
@@ -4206,12 +4180,10 @@ Billing relay consumer (ADR-050 §3):
 - 33 unit tests (8 dispatch store, 7 Offers, 12 JobDetail, 4 session, 3 Home — 26 new in this wave).
 
 **Why:**
-
 - ADR-045 Wave 2: Offer Feed + Job Detail are core driver-facing screens for the delivery flow.
 - Provides the primary value-add of the driver mini app: receiving and acting on job offers.
 
 **Result:**
-
 - Wave 2 implementation complete. 33 unit tests pass, typecheck clean.
 - Next: Wave 3 (Vehicles + Zones), Wave 4 (Documents + Profile), Wave 5 (Job History/Earnings), Wave 6 (E2E + Accessibility).
 
@@ -4225,7 +4197,7 @@ Billing relay consumer (ADR-050 §3):
 
 - **Work Item(s):** M3-02 · **الحجز:** `CLM-0292` · **الفرع:** `feat/m3-02-wave1-scaffold`
 - **What:** Created Driver Mini App scaffold. React 18 + Vite 5 project setup, hash router shell (8 routes: home, offers, job, earnings, vehicles, zones, documents, profile), Zustand session store (in-memory, no localStorage, driverId), API client with Bearer auth + 401 handling + patch method, i18n (ar/en/ur) with driver-specific translations (offers, job status, earnings, vehicles, zones, documents, profile), Home screen with 6 navigation items, E2E test support (compile-time gated via VITE_E2E). 7 unit tests (4 session store + 3 home screen).
-- **Changed:** `apps/driver-mini-app/` (new: package.json, tsconfig.json, vite.config.ts, index.html, src/main.tsx, src/App.tsx, src/index.css, src/store/session.ts, src/api/client.ts, src/i18n/index.ts, src/screens/Home.tsx, src/**tests**/setup.ts, src/**tests**/session.test.ts, src/**tests**/Home.test.tsx), `docs/16-progress/WORK_CLAIMS.md` (CLM-0292), `docs/16-progress/LAUNCH_EXECUTION_BOARD.md`, `docs/16-progress/TASK_LOG.md`, `ROADMAP.md`.
+- **Changed:** `apps/driver-mini-app/` (new: package.json, tsconfig.json, vite.config.ts, index.html, src/main.tsx, src/App.tsx, src/index.css, src/store/session.ts, src/api/client.ts, src/i18n/index.ts, src/screens/Home.tsx, src/__tests__/setup.ts, src/__tests__/session.test.ts, src/__tests__/Home.test.tsx), `docs/16-progress/WORK_CLAIMS.md` (CLM-0292), `docs/16-progress/LAUNCH_EXECUTION_BOARD.md`, `docs/16-progress/TASK_LOG.md`, `ROADMAP.md`.
 - **Verification:** 7/7 unit tests pass, typecheck passes.
 
 ## 2026-09-22 — CLM-0291 release (M3-02 spec + ADR merged)
@@ -4358,7 +4330,6 @@ Billing relay consumer (ADR-050 §3):
 
 Companion claim to CLM-0368 (same work item M5-17, same branch feat/m5-17-review-4).
 Governance mutation test fix for port-wiring check:
-
 - `scripts/checks/lib/gov-cases-app-port-wiring.sh` line 139: updated
   `OPTIONAL_PORTS = 14` → `OPTIONAL_PORTS = 15` in the mutation to
   match the new port wiring doc counts introduced by billing service
@@ -4379,7 +4350,6 @@ Governance mutation test fix for port-wiring check:
 - **Status:** In Progress
 
 Billing & Fees HTTP layer + service identity (review 4/N):
-
 - Fastify app with 7 routes: health, createInvoice, getInvoice,
   listInvoices, issueInvoice, recordPayment, voidInvoice.
 - Service identity enforcement via @wasla/service-auth (4 scopes).
@@ -4398,7 +4368,6 @@ Billing & Fees HTTP layer + service identity (review 4/N):
 - **Status:** In Progress
 
 Billing & Fees PostgreSQL Store adapter (review 3/N):
-
 - Drizzle schema (3 tables: billing_invoices, billing_settlements, billing_outbox)
   mirroring schema.sql contract.
 - PostgresInvoiceStore (save with upsert, findById, findByStore with cursor
@@ -4418,7 +4387,6 @@ Billing & Fees PostgreSQL Store adapter (review 3/N):
 - **Status:** In Progress
 
 Billing & Fees scaffold + contracts (review 2/N):
-
 - @wasla/contracts-billing: 6 invoice states, 9 transitions, 4 fee types,
   3 settlement states, 4 payment intent states, 3 payment operations,
   3 event types, 5 forbidden event types, 10 forbidden fields, 9 error codes.
@@ -4528,6 +4496,17 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 - **الحالة:** M2-07 يبقى `In Progress` — البوّابةُ `NOT PASSED` (البندانِ 9 وG8 متوقّعان). نقلُ M2-07 إلى `Ready for Gate` أو `Completed` سلطةُ المالكِ.
 
 ---
+
+
+
+
+
+
+
+
+
+
+
 
 ## 2026-09-21 — M2-03 rotation drill v2 PASSED — DATABASE_URL rotated (CLM-0272)
 
@@ -4820,6 +4799,7 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 
 ---
 
+
 ## 2026-09-20 — M2-07: تحريرُ حجزِ G5 موجةِ 3 (CLM-0249)
 
 - **Work Item(s):** M2-07 · **الحجز:** `CLM-0249` · **الفرع:** `chore/release-clm-0249`
@@ -4966,8 +4946,8 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 - **Measured, not asserted:** 7 unit cases (`relay-dead-letters.test.ts`) + 6 on real PostgreSQL (`relay-dead-letters.integration.test.ts`) — `poisoned` alone is counted while `applied`/`skipped`/`skipped_stale`/`ignored`/`pending` are not loss; the count arrives as a **number not a string** (`"1" >= 10` would have misjudged silently); the `event_type_limit` truncates the **breakdown and not the total**; and the read **never writes**, proven by a full ledger fingerprint (status, attempts, last_error, consumed_at per row) taken before and after two calls rather than asserted in a comment. Search unit suite **110/110**, `tsc --noEmit` clean, integration **6/6** against `wasla_search_test`.
 - **Two limits published instead of hidden:** the search ledger has only `consumed_at` (no `updated_at`), so the verdict's age is the age of the **first attempt**; rather than adding a column with no writer, the response states `alert.age_measured_from: "consumed_at"`. And `alert.gates_readiness` is `false`, published explicitly rather than inferred from a missing field: one bad catalogue event must not become a search outage.
 - **What was NOT done:** no requeue route (wave 2) and no acknowledgement record (wave 3, which needs a migration adding `acknowledged_at`/`acknowledged_by`/`acknowledgement_reason` under an all-or-none CHECK). A poisoned row is therefore **still terminal**, and the known consequence is declared: a row neither replayed nor acknowledged keeps `warning` standing — the cure is an acknowledgement that **adds**, never a deleted row. G5 is marked partially closed in the inventory (§10.5) and gate item 9; `M2-07` stays `In Progress` and its gate `NOT PASSED` (item 7 remains blocked on external `RENDER_API_KEY`/`RENDER_OWNER_ID`).
-- **Scope widened before the first push, not after it:** three guards the change itself tripped live outside the original reservation — the authorization matrix (`packages/authz-policy/`), the search exit-gate harness (`packages/search-e2e/`) and the scope/matrix documents (`docs/07-security/`). `WORK_CLAIM_RULE.md` §6 forbids widening a row _after writing is pushed_, and §6 also states exploratory work needs no claim until the first `push`; nothing had been pushed, so the row was widened in the same batch rather than splitting one work item across two claims (the rule allows only one active claim per work item).
-- **First CI verdict was RED on two gates with one root cause, fixed at the root and not by loosening anything** ([governance-guard](https://github.com/skyosv10-art/wasla/actions/runs/35494262378/job/106034354113) · [verify](https://github.com/skyosv10-art/wasla/actions/runs/35494262378/job/106034354264)): the port-wiring guard passed, but its own **mutation suite** failed. `gov-cases-app-port-wiring.sh` hardcodes the published count inside a mutation (`ROOT_WIRED_PORTS = 11` → `10`), so once the document legitimately read `12` the mutation silently no-op'd and the case that proves _a justified absence still passes_ reported a mismatch instead. Both counts in the mutation data were moved to the new measurement (12→11, and the second case's `OPTIONAL_PORTS = 11`→`12`). The guard itself, the document and the wiring were left as they are — the defect was in the test's stale copy of the number, not in the number. `scripts/checks/` was added to the claim scope for that file.
+- **Scope widened before the first push, not after it:** three guards the change itself tripped live outside the original reservation — the authorization matrix (`packages/authz-policy/`), the search exit-gate harness (`packages/search-e2e/`) and the scope/matrix documents (`docs/07-security/`). `WORK_CLAIM_RULE.md` §6 forbids widening a row *after writing is pushed*, and §6 also states exploratory work needs no claim until the first `push`; nothing had been pushed, so the row was widened in the same batch rather than splitting one work item across two claims (the rule allows only one active claim per work item).
+- **First CI verdict was RED on two gates with one root cause, fixed at the root and not by loosening anything** ([governance-guard](https://github.com/skyosv10-art/wasla/actions/runs/35494262378/job/106034354113) · [verify](https://github.com/skyosv10-art/wasla/actions/runs/35494262378/job/106034354264)): the port-wiring guard passed, but its own **mutation suite** failed. `gov-cases-app-port-wiring.sh` hardcodes the published count inside a mutation (`ROOT_WIRED_PORTS = 11` → `10`), so once the document legitimately read `12` the mutation silently no-op'd and the case that proves *a justified absence still passes* reported a mismatch instead. Both counts in the mutation data were moved to the new measurement (12→11, and the second case's `OPTIONAL_PORTS = 11`→`12`). The guard itself, the document and the wiring were left as they are — the defect was in the test's stale copy of the number, not in the number. `scripts/checks/` was added to the claim scope for that file.
 - **Next executable:** G5 wave 2 — the requeue route (the hand).
 
 ## 2026-09-20 — M2-07: تحريرُ حجزِ G3 موجةِ 2 (CLM-0246)
@@ -4985,7 +4965,7 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 - **Baseline before the change:** `main` at `ceb4ff4` (after CLM-0245 release). G3 measured: 5 of 10 tables closed by wave 1; `matching_outbox`, `order_outbox`, `search_outbox`, `dispatch_outbox`, `marketplace_outbox` still without `attempts`/`last_error`.
 - **What was done:** wave 1's pattern applied verbatim to `matching_outbox`, `order_outbox` and `search_outbox` — two columns in contract SQL and Drizzle schema, `0002_outbox_retry_tracking.sql` + `.down.sql` per service with `@wasla-upgrade-proof: all-non-baseline` and the journal entry, `recordDeliveryFailure` implemented in the three adapters, `markPublished` doing `attempts + 1, last_error = NULL`, `claimUnpublished` selecting and returning the real `attempts`, stale docblocks corrected.
 - **Evidence measured, not asserted:** `outbox-drain` + `migrations` + `migration-upgrade-with-data` green per service (matching 13/13, orders 9 passed + 3 skipped, search 13/13); `schema-drift` 19/19 per service; per-service `tsc --noEmit` clean; governance and `require-doc-update.sh` green locally before the push.
-- **The decision NOT to touch the last two tables, and its measurement.** `dispatch_outbox` and `marketplace_outbox` have **no drain adapter in the producing service** — `services/dispatch/src/outbox/` and `services/marketplace/src/outbox/` do not exist, and `rg -ln "dispatch_outbox|marketplace_outbox" services` outside contracts/tests shows only _consumers_ (`services/delivery/src/relay.ts`, `services/delivery/src/marketplace-inventory-relay.ts`, `services/search/src/relay.ts`) plus the producers' own schema files. Nothing in the producing service marks one of their rows published or failed, so `attempts`/`last_error` there would be two columns with no writer — existence without use, which the rules forbid counting as progress. Their retry state already lives on the consumer side (`*_relay_checkpoint`, `*_relay_consumed_events`, and in `delivery` a full DLQ lifecycle). G3 for these two therefore stays **open** and the reason is written in the inventory §10.4, the gate item 11 and the board row, rather than being quietly dropped.
+- **The decision NOT to touch the last two tables, and its measurement.** `dispatch_outbox` and `marketplace_outbox` have **no drain adapter in the producing service** — their producing services (`services/dispatch`, `services/marketplace`) contain no drain adapter for them, and `rg -ln "dispatch_outbox|marketplace_outbox" services` outside contracts/tests shows only *consumers* (`services/delivery/src/relay.ts`, `services/delivery/src/marketplace-inventory-relay.ts`, `services/search/src/relay.ts`) plus the producers' own schema files. Nothing in the producing service marks one of their rows published or failed, so `attempts`/`last_error` there would be two columns with no writer — existence without use, which the rules forbid counting as progress. Their retry state already lives on the consumer side (`*_relay_checkpoint`, `*_relay_consumed_events`, and in `delivery` a full DLQ lifecycle). G3 for these two therefore stays **open** and the reason is written in the inventory §10.4, the gate item 11 and the board row, rather than being quietly dropped.
 - **What was NOT done / NOT claimed:** still no retry scheduler, no backoff, no quarantine after N failures. `EventSinkPort` still has no production implementation. G3 is **8 of 10** closed, not closed. `M2-07` stays `In Progress`; gate stays `NOT PASSED` (item 7 blocked on `RENDER_API_KEY`/`RENDER_OWNER_ID`).
 - **Next executable:** G5 — `search` has no DLQ lifecycle (no acknowledgement, no reprocess).
 
@@ -5178,12 +5158,12 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
   the claim was released. **Process lesson:** release the claim in the same PR, or
   before branch deletion, to avoid a red commit on `main`.
 - **Four measurement defects corrected in the inventory** (by addition, not erasure):
-  | Gap | Published                                       | Measured in `main`                                                                                                                                     |
-  | --- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-  | G1  | 8 services, incl. `marketplace`+`subscriptions` | 9 of 13 tables; `marketplace` has 2 relay consumers and `subscriptions` has `drainSubscriptionOutbox`; `negotiations`/`search`/`delivery` were omitted |
-  | G3  | "5 tables lack `attempts`/`last_error`"         | **10**; list omitted `dispatch`                                                                                                                        |
-  | G4  | "5 tables lack `trace_id`"                      | **6**; list omitted `identity`                                                                                                                         |
-  | G6  | "5 … (3 of 8)" — self-contradictory             | **3 of 8** (dispatch, drivers, matching)                                                                                                               |
+  | Gap | Published | Measured in `main` |
+  | --- | --- | --- |
+  | G1 | 8 services, incl. `marketplace`+`subscriptions` | 9 of 13 tables; `marketplace` has 2 relay consumers and `subscriptions` has `drainSubscriptionOutbox`; `negotiations`/`search`/`delivery` were omitted |
+  | G3 | "5 tables lack `attempts`/`last_error`" | **10**; list omitted `dispatch` |
+  | G4 | "5 tables lack `trace_id`" | **6**; list omitted `identity` |
+  | G6 | "5 … (3 of 8)" — self-contradictory | **3 of 8** (dispatch, drivers, matching) |
 - **Also corrected:** §11 "What is NOT yet proven" was stale — it claimed no
   concurrent-`SKIP LOCKED` test and no crash-recovery test existed, both added by
   `CLM-0233`; and it claimed M2-05C was blocking, resolved by `CLM-0232`.
@@ -5379,12 +5359,14 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 
 **ما جرى:** إزالةُ نصٍّ متقادمٍ في `LAUNCH_EXECUTION_BOARD.md` («الشرطُ الثاني باقٍ») وفي `M2-04_GATE.md` (الاستثناءُ بصيغةِ المضارعِ) — كلاهما يُناقضُ تنفيذَ الشرطِ الثاني في `CLM-0221`. صارَ النصُّ تاريخيّاً واضحاً: «كانَ الاستثناءُ عامّاً وصارَ ضيّقاً».
 
+
 ## 2026-09-18 — M2-04: RISK-0046 docs cleanup (CLM-0222)
 
 - **Work Item(s):** M2-04 · **الحجز:** `CLM-0222`
 - **الفرع:** `chore/risk-0046-docs-cleanup`
 
 **ما جرى:** إزالةُ فقرةٍ مُكرَّرةٍ من إدخالِ RISK-0046 في سجلِّ المخاطرِ — فقرةُ بوّابةِ الخروجِ (CLM-0220) كانت مكتوبةً مرّتينِ بسببِ استبدالٍ غيرِ دقيقٍ. الشرطانِ (الإقفالُ + رفعُ الاستثناءِ) موثَّقانِ مرّةً واحدةً كلٌّ منهما.
+
 
 ## 2026-09-18 — M2-04: RISK-0046 config exemption narrowed (CLM-0221)
 
@@ -5395,6 +5377,7 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 
 **هذا يُنفِّذُ الشرطَ الثاني لإقفالِ RISK-0046.** الشرطُ الأوّلُ (بوّابةُ الخروجِ) نُفِّذَ في `CLM-0220`. والشرطانِ معاً مُنفَّذانِ، وقرارُ الإقفالِ بيدِ مالكِ البرنامجِ (§9).
 
+
 ## 2026-09-18 — M2-04: RISK-0046 exit gate (CLM-0220)
 
 - **Work Item(s):** M2-04 · **الحجز:** `CLM-0220`
@@ -5403,6 +5386,7 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 **ما جرى:** بوّابةُ خروجٍ تُقلِعُ الخدمةَ الحقيقيّةَ ببيئةٍ معطوبةٍ فتقرأُ سقوطاً مُسمّىً لا 200 صامتاً. [`config-boot-fail.test.ts`](../../services/dispatch/src/__tests__/config-boot-fail.test.ts) تُقلِعُ `node --import tsx services/dispatch/src/http/server.ts` بأربعةِ سيناريوهاتٍ معطوبةٍ: `DISPATCH_WAVE_SIZE=٣` (السيناريو الأصليُّ لـRISK-0046) · `DISPATCH_WAVE_SIZE=abc` · `DISPATCH_WAVE_SIZE=0` (تحتَ الحدِّ الأدنى) · `DISPATCH_MAX_WAVES=لا رقمَ`. كلُّها تُسقِطُ العمليّةَ بـ`ConfigError` يحملُ اسمَ المتغيّرِ قبلَ الاستماعِ على منفذٍ. والفرقُ بينَ هذا واختبارِ الوحدةِ: اختبارُ الوحدةِ يُمرِّرُ بيئةً ويتوقَّعُ رَمياً، والبوّابةُ تُقلِعُ الخدمةَ فتُثبِتُ التركيبَ لا العقدَ.
 
 **هذا يُنفِّذُ الشرطَ الأوّلَ لإقفالِ RISK-0046.** الشرطُ الثاني (رفعُ استثناءِ `packages/config/` بمعيارٍ يفرِّقُ اختبارَها من شفرتِها) باقٍ.
+
 
 ## 2026-09-18 — M2-02C: Environment catalogue + guard (CLM-0219)
 
@@ -5413,19 +5397,20 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 
 **محجوبٌ:** `terraform plan/apply` الحيُّ يتوقّفُ على بياناتِ اعتمادِ مزوّدِ السحابةِ وADR منصةِ الحوسبةِ.
 
+
 ## 2026-09-18 — M2-02B fix: Terraform guard blind spots + regression tests (CLM-0218)
 
 - **Work Item(s):** M2-02 · **الحجز:** `CLM-0218`
 - **الفرع:** `fix/m2-02b-terraform-guard-fixes`
 
 **ما جرى:** إصلاحُ عيبَين في `validate-terraform-scaffold.sh`:
-
 1. **أسبقيةُ find:** `-name "*.tf" -o -name "*.tfvars.example" -print0` كانت تُطبّقُ `-print0` على الفرعِ الثاني فقط، فلم يكن الحارسُ يقرأُ ملفّاتِ `.tf` إطلاقاً عندَ فحصِ الأسرار. أُصلِحَ بالأقواسِ: `\( -name "*.tf" -o -name "*.tfvars.example" \) -print0`.
 2. **نمطُ postgresql://:** أُضيفَ `postgresql://` (صيغةُ Supabase) إلى جانبِ `postgres://`.
 
 **حالاتُ الطفرةِ:** أُضيفَ قسمٌ [ز] في `test-governance.sh` بأربعِ حالاتٍ: حالةٌ موجبةٌ + ثلاثُ طفراتٍ (سرُّ postgresql:// · رمزُ Supabase · ملفُّ .tfvars).
 
 **عيبُ العملية:** CLM-0217 وُسِّعَ نطاقُه بعدَ الكتابةِ لتشملَ `scripts/` و`docs/00-rules/` بعدَ فشلِ CI. لا يُمحى بل يُسجَّل: النطاقُ يُحدَّد قبلَ الكتابةِ.
+
 
 ## 2026-09-18 — M2-02B: Terraform scaffolding and structural guard (CLM-0217)
 
@@ -5435,6 +5420,7 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 **ما جرى:** بناءُ هيكلِ Terraform في `infra/terraform/` — `versions.tf` · `variables.tf` · `outputs.tf` · `backend.tf` · ثلاثُ بيئاتٍ (development/staging/production) لكلٍّ منها `main.tf` و`terraform.tfvars.example`. وحارسٌ بنيويٌّ `validate-terraform-scaffold.sh` يفحصُ: وجودَ الملفّاتِ الإلزاميّةِ · وجودَ البيئاتِ · غيابَ ملفّاتِ `.tfvars` حقيقيّةٍ · غيابَ أنماطِ السرِّ في ملفّاتِ `.tf` · و`terraform fmt -check` و`validate` إن وُجدَ binary. الحارسُ مُضافٌ إلى CI في وظيفةِ `repo-structure`.
 
 **محجوبٌ:** `terraform plan/apply` الحيُّ يتوقّفُ على بياناتِ اعتمادِ مزوّدِ السحابةِ وADR منصةِ الحوسبةِ. هذا تحقّقٌ بنيويٌّ فقط — لا يُثبتُ fresh plan/apply.
+
 
 ## 2026-09-18 — M2-02: ADR-038 — platform/provider/IaC toolchain decision
 
@@ -5446,6 +5432,7 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 وتأجيلُ منصةِ الحوسبةِ (Kubernetes) إلى ADR لاحقٍ وفقَ مسارِ التوسّعِ في SCALING.md (Stage D).
 
 **النطاق:** هذا القرارُ وثائقيٌّ فقط — لا `terraform apply` حيَّ. الخطوةُ التاليةُ: بناءُ هيكلِ Terraform و`terraform plan` في PR تالٍ (M2-02B).
+
 
 ## 2026-09-18 — M0-30: إغلاقُ RISK-0037 — حتميّةُ الحرّاسِ بلا سباقِ إشارةٍ
 
@@ -5460,6 +5447,7 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 — والحالاتُ تُشغَّلُ فعلاً (section [ن] في test-governance.sh). لا خُضرةً احتماليّةً بل
 حكمَ CI على الحرّاسِ التي تُشغِّلُ براهينَ العضّةِ حتميّاً.
 
+
 ## 2026-09-18 — M0-42: تصحيحُ أرقامِ خارطةِ الطريق — section 60 + section 69
 
 - **Work Item(s):** M0-42 · **الحجز:** `CLM-0213`
@@ -5473,6 +5461,7 @@ Released 2026-09-26: PR [#485](https://github.com/skyosv10-art/wasla/pull/485) m
 
 كذلك صُحِّحَ القسم 69: «NEXT MANDATORY GATE: PHASE 10 EXIT GATE» → «M2 INFRASTRUCTURE»،
 و«CURRENT CRITICAL BLOCKER» حُدِّث ليعكسَ أنّ M1-04/M1-05 أُنجزا.
+
 
 ## 2026-09-18 — M5-13: RISK-0012 mitigation — outbox monotonic sequence_number (ADR-037)
 
@@ -5503,6 +5492,7 @@ PostgreSQL. RISK-0013 (JSONB byte-identical replay) remains open and unrelated.
 `exit-gate-e2e` · `roadmap` · `doc-coverage` · `image-supply-chain` · `repo-structure` ·
 `Devin Review`). `CLM-0211` و`CLM-0212` مُحرَّران.
 
+
 ## 2026-09-17 — M0-42: تحريرُ `CLM-0207` بعدَ دمجِ إقفالِ `RISK-0040`
 
 - **Work Item(s):** M0-42 · **الحجز:** `CLM-0207` (مُحرَّرٌ)
@@ -5523,6 +5513,7 @@ CI مقروءٍ: «WASLA CI»
 `RISK-0040` `closed` · `M0-42` **Ready for Gate** (الترقيةُ للمالكِ §9) ·
 `risks_not_closed` **35**.
 
+
 ## 2026-09-17 — M0-42: إقفالُ `RISK-0040` ونقلُ الحالةِ إلى Ready for Gate (`CLM-0207`)
 
 - **Work Item(s):** M0-42 · **الحجز:** `CLM-0207`
@@ -5542,7 +5533,6 @@ CI مقروءٍ: «WASLA CI»
 فالإقفالُ يُوثِّقُ قياساً قائمًا لا وعدًا.
 
 **التغييراتُ (إضافةٌ لا مسحٌ):**
-
 1. [`RISK_REGISTER.md`](../07-security/RISK_REGISTER.md): صفُّ `RISK-0040` —
    `status:open` ⇒ `status:closed` مع فقرةِ إقفالٍ تُفصِلُ كلَّ بندٍ من معيارِ الإقفالِ
    ودليلَهُ، وحدِّ إقفالٍ مُعلَنٍ: يُقفَلُ الحكمُ الاحتماليُّ لبوّاباتِ الخروجِ داخلَ
@@ -5608,7 +5598,6 @@ CI مقروءٍ: تشغيلُ «WASLA CI»
 الدخولِ البشريّةِ (`RISK-0042`).
 
 ---
-
 ## 2026-09-17 — M1-03: ربطُ رمزِ الخدمةِ بسلسلةِ الاستعلامِ (`RISK-0026`)
 
 - **Work Item(s):** M1-03 · **الحجز:** `CLM-0206`
@@ -5679,7 +5668,6 @@ CI مقروءٍ: تشغيلُ «WASLA CI»
 الدخولِ البشريّةِ (`RISK-0042`).
 
 ---
-
 ## 2026-09-17 — M1-04: subscriptions service identity enforcement (wave 13)
 
 - **Work Item(s):** M1-04 (wave 13) · **الحجز:** `CLM-0201`
@@ -5732,7 +5720,6 @@ CI مقروءٍ: تشغيلُ «WASLA CI»
 **التالي:** الموجةُ الثانيةَ عشرةَ — حدُّ `search` (3 مساراتٍ).
 
 ---
-
 # TASK_LOG — سجل المهام بكل دفع (ملزم)
 
 ## 69/N — مخطَّطُ الإعدادِ ومصدرُ حقيقتِهِ الواحدُ: من `Number(process.env.X)` إلى سجلٍّ مُشتَقٍّ محروسٍ (M2-04 · `CLM-0194`)
@@ -5862,12 +5849,12 @@ CI مقروءٍ: تشغيلُ «WASLA CI»
 
 ### حكمُ CI مقيسٌ لا مُفترَضٌ — وثلاثُ دفعاتٍ تُكتَبُ كلُّها
 
-| الدفعةُ                                                           | التشغيلُ                                                                       | الحكمُ                                                                           |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `72b649c` (الأولى)                                               | [35013133735](https://github.com/skyosv10-art/wasla/actions/runs/35013133735) | **30 `pass` · 2 `fail`** — `db-integration (delivery)` و`db-integration-shared` |
-| `e386e67` (إصلاحُ الجذرِ)                                          | [35013731677](https://github.com/skyosv10-art/wasla/actions/runs/35013731677) | **31 `pass` · 1 `fail`** — `roadmap`                                            |
-| `777d6d3` (الخارطةُ)                                              | رأسُ الفرعِ                                                                     | **32 فحصاً `pass`** · `Devin Review` `pending`                                   |
-| طلبُ الدمجِ [#183](https://github.com/skyosv10-art/wasla/pull/183) | squash · `--delete-branch`                                                    | `main` = [`a4b350f`](https://github.com/skyosv10-art/wasla/commit/a4b350f)      |
+| الدفعةُ | التشغيلُ | الحكمُ |
+| --- | --- | --- |
+| `72b649c` (الأولى) | [35013133735](https://github.com/skyosv10-art/wasla/actions/runs/35013133735) | **30 `pass` · 2 `fail`** — `db-integration (delivery)` و`db-integration-shared` |
+| `e386e67` (إصلاحُ الجذرِ) | [35013731677](https://github.com/skyosv10-art/wasla/actions/runs/35013731677) | **31 `pass` · 1 `fail`** — `roadmap` |
+| `777d6d3` (الخارطةُ) | رأسُ الفرعِ | **32 فحصاً `pass`** · `Devin Review` `pending` |
+| طلبُ الدمجِ [#183](https://github.com/skyosv10-art/wasla/pull/183) | squash · `--delete-branch` | `main` = [`a4b350f`](https://github.com/skyosv10-art/wasla/commit/a4b350f) |
 
 **والحمرتانِ تُكتَبانِ لأنَّهما دليلٌ:**
 
@@ -5917,7 +5904,7 @@ CI مقروءٍ: تشغيلُ «WASLA CI»
   1..128 · السببُ **12..512** — وفهرسٌ جزئيٌّ لغيرِ المُقَرِّ بهِ.
 - **قرارٌ في مجالٍ نقيٍّ** (`domain/relay-acknowledgement.ts`) ومُحوِّلٌ يقرأُ
   تحتَ `FOR UPDATE` ثمَّ يكتبُ — لأنَّ `UPDATE … WHERE poisoned AND
-acknowledged_at IS NULL` وحدَهُ يُعطي **صفراً من الصفوفِ لثلاثِ حالاتٍ
+  acknowledged_at IS NULL` وحدَهُ يُعطي **صفراً من الصفوفِ لثلاثِ حالاتٍ
   مختلفةٍ**، وهيَ ثلاثةُ أجوبةٍ لمُشغِّلٍ في حادثةٍ لا جوابٌ واحدٌ.
 - **والمقياسُ صارَ يُفرِّقُ ولا يُخفي:** `total_poisoned` يبقى منشوراً ومعَهُ
   مقسومُهُ، والشِّدّةُ تُحسَبُ على **غيرِ المُقَرِّ بهِ** عدداً وعمراً، والعودةُ
@@ -5925,13 +5912,13 @@ acknowledged_at IS NULL` وحدَهُ يُعطي **صفراً من الصفوف�
 
 ### القياسُ
 
-| الطبقةُ                                                               | العددُ            | ما تُثبِتُهُ وحدَها                                                                                                                                                                                                                               |
-| -------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| قرارُ الإقرارِ — `relay-acknowledgement.unit.test.ts`                  | **13**           | حدّا السببِ من جانبَيهما · التشذيبُ قبلَ القياسِ · **الرفضُ لا الاقتصاصُ** · حملُ إقرارِ الأوّلِ في `already_acknowledged`                                                                                                                               |
-| حكمُ المقياسِ — `relay-dead-letters.unit.test.ts`                      | **21** (كانت 14) | 7 حالاتٍ جديدةٍ: الشِّدّةُ على غيرِ المُقَرِّ بهِ · `all_poisoned_acknowledged` · العمرانِ معاً                                                                                                                                                            |
-| السلكُ — `relay-dead-letter-acknowledgement-http.test.ts`             | **18**           | `…:read` ⇒ 403 و`…:requeue` ⇒ 403 **ولا يُنادى المنفذُ** · 6 أجسامٍ فاسدةٍ ⇒ 400 · مفتاحٌ زائدٌ ⇒ 400 · دفترٌ مجهولٌ (3 مُدخَلاتٍ عدائيّةٍ) ⇒ 400 · 200 بهويّةٍ مُركَّبةٍ · 200 `already_acknowledged` بإقرارِ الأوّلِ · 404 · 409 بالحالةِ المقروءةِ · 500 بلا منفذٍ |
-| PostgreSQL حقيقيّةٌ — `relay-acknowledgement.integration.test.ts`      | **8**            | **أربعةُ أعمدةٍ لا تُمَسُّ بعدَ الإقرارِ** (حالةٌ · محاولاتٌ · خطأٌ · `updated_at`) · ثلاثُ كتاباتٍ مباشرةٍ تُرَدُّ `23514` (سببٌ قصيرٌ · ثلاثيٌّ ناقصٌ · صفٌّ غيرُ مسمومٍ) · بصمةُ الدفترِ لا تتغيَّرُ بالرفضِ ولا بالنداءِ الثاني · **إعادةٌ بعدَ إقرارٍ تمحو الإقرارَ**         |
-| ترحيلٌ على بياناتٍ — `migration-upgrade-with-data.integration.test.ts` | **+2**           | صفّانِ مسمومانِ يعبُرانِ `0003` صعوداً ونزولاً بلا فقدِ دليلٍ                                                                                                                                                                                         |
+| الطبقةُ | العددُ | ما تُثبِتُهُ وحدَها |
+| --- | --- | --- |
+| قرارُ الإقرارِ — `relay-acknowledgement.unit.test.ts` | **13** | حدّا السببِ من جانبَيهما · التشذيبُ قبلَ القياسِ · **الرفضُ لا الاقتصاصُ** · حملُ إقرارِ الأوّلِ في `already_acknowledged` |
+| حكمُ المقياسِ — `relay-dead-letters.unit.test.ts` | **21** (كانت 14) | 7 حالاتٍ جديدةٍ: الشِّدّةُ على غيرِ المُقَرِّ بهِ · `all_poisoned_acknowledged` · العمرانِ معاً |
+| السلكُ — `relay-dead-letter-acknowledgement-http.test.ts` | **18** | `…:read` ⇒ 403 و`…:requeue` ⇒ 403 **ولا يُنادى المنفذُ** · 6 أجسامٍ فاسدةٍ ⇒ 400 · مفتاحٌ زائدٌ ⇒ 400 · دفترٌ مجهولٌ (3 مُدخَلاتٍ عدائيّةٍ) ⇒ 400 · 200 بهويّةٍ مُركَّبةٍ · 200 `already_acknowledged` بإقرارِ الأوّلِ · 404 · 409 بالحالةِ المقروءةِ · 500 بلا منفذٍ |
+| PostgreSQL حقيقيّةٌ — `relay-acknowledgement.integration.test.ts` | **8** | **أربعةُ أعمدةٍ لا تُمَسُّ بعدَ الإقرارِ** (حالةٌ · محاولاتٌ · خطأٌ · `updated_at`) · ثلاثُ كتاباتٍ مباشرةٍ تُرَدُّ `23514` (سببٌ قصيرٌ · ثلاثيٌّ ناقصٌ · صفٌّ غيرُ مسمومٍ) · بصمةُ الدفترِ لا تتغيَّرُ بالرفضِ ولا بالنداءِ الثاني · **إعادةٌ بعدَ إقرارٍ تمحو الإقرارَ** |
+| ترحيلٌ على بياناتٍ — `migration-upgrade-with-data.integration.test.ts` | **+2** | صفّانِ مسمومانِ يعبُرانِ `0003` صعوداً ونزولاً بلا فقدِ دليلٍ |
 
 وحزمةُ `services/delivery` **571 ناجحاً · 0 فاشلٍ في 37 ملفاً** على المسارِ
 الافتراضيِّ (بلا التكامُلِ — لا `DATABASE_URL` محلّيّاً؛ حكمُ CI هوَ الفاصلُ).
@@ -6003,12 +5990,12 @@ AssertionError: expected [ { ledger: 'dispatch', …(7) }, …(1) ]
 
 ### حكمُ CI مقيسٌ لا مُفترَضٌ
 
-| الموضعُ                                                           | التشغيلُ                                                                                             | الحكمُ                                                                      |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| رأسُ الفرعِ `3df1737`                                              | [35001607217](https://github.com/skyosv10-art/wasla/actions/runs/35001607217) — `WASLA CI`          | **`success`**                                                              |
-| رأسُ الفرعِ `3df1737`                                              | [35001601418](https://github.com/skyosv10-art/wasla/actions/runs/35001601418) — `Roadmap freshness` | **`success`**                                                              |
-| طلبُ الدمجِ [#181](https://github.com/skyosv10-art/wasla/pull/181) | 33 فحصاً                                                                                             | **كلُّها `pass`** · `mergeStateStatus: CLEAN`                                |
-| الدمجُ                                                            | squash · `--delete-branch`                                                                          | `main` = [`9c8eb51`](https://github.com/skyosv10-art/wasla/commit/9c8eb51) |
+| الموضعُ | التشغيلُ | الحكمُ |
+| --- | --- | --- |
+| رأسُ الفرعِ `3df1737` | [35001607217](https://github.com/skyosv10-art/wasla/actions/runs/35001607217) — `WASLA CI` | **`success`** |
+| رأسُ الفرعِ `3df1737` | [35001601418](https://github.com/skyosv10-art/wasla/actions/runs/35001601418) — `Roadmap freshness` | **`success`** |
+| طلبُ الدمجِ [#181](https://github.com/skyosv10-art/wasla/pull/181) | 33 فحصاً | **كلُّها `pass`** · `mergeStateStatus: CLEAN` |
+| الدمجُ | squash · `--delete-branch` | `main` = [`9c8eb51`](https://github.com/skyosv10-art/wasla/commit/9c8eb51) |
 
 ### والحمرةُ الأولى تُكتَبُ لأنَّها دليلٌ
 
@@ -6083,11 +6070,11 @@ AssertionError: expected [ { ledger: 'dispatch', …(7) }, …(1) ]
 **ثلاثةُ تراكيبِ إصدارٍ** كانت قائمةً في حزمِ الاختبارِ **ولم يرَها أيُّ بابٍ
 ساكنٍ في أيِّ دفعةٍ سابقةٍ**، لأنَّ أدوارَها تُمرَّرُ **وسيطاً لا حرفاً**:
 
-| التركيبُ                            | الموضعُ                                                                                     |
-| ---------------------------------- | ------------------------------------------------------------------------------------------ |
-| `driver-exit-gate` → `orders`      | [`packages/driver-e2e/src/harness.ts`](../../packages/driver-e2e/src/harness.ts)           |
+| التركيبُ | الموضعُ |
+| --- | --- |
+| `driver-exit-gate` → `orders` | [`packages/driver-e2e/src/harness.ts`](../../packages/driver-e2e/src/harness.ts) |
 | `negotiation-exit-gate` → `orders` | [`packages/negotiation-e2e/src/harness.ts`](../../packages/negotiation-e2e/src/harness.ts) |
-| `e2e-harness` → `matching`         | مُوقِّعٌ مُعادُ الاستعمالِ في حزمةِ السائقِ                                                         |
+| `e2e-harness` → `matching` | مُوقِّعٌ مُعادُ الاستعمالِ في حزمةِ السائقِ |
 
 فالبوّابةُ كانت **خضراءَ** وفيها ثلاثةُ تراكيبَ لا سقفَ مُعلَنَ لها. وأُعلِنَ
 كلُّ واحدٍ منها **بما قِيسَ لا بما يُريحُ**: جمهورٌ واحدٌ لكلِّ دورٍ لا
@@ -6105,15 +6092,15 @@ AssertionError: expected [ { ledger: 'dispatch', …(7) }, …(1) ]
 
 ### المقيسُ محلّيّاً
 
-| المقيسُ                       | قبلَ  | بعدَ                 |
-| ---------------------------- | ---- | ------------------- |
-| أبوابُ الفحصِ 16               | 7    | **9** (22 سطرَ قياسٍ) |
-| حالاتُ طفرةِ حارسِ المصفوفةِ     | 31   | **38**              |
-| حزمةُ اختبارِ الحوكمةِ          | 353  | **359**             |
-| `@wasla/authz-policy`        | 30   | **42**              |
-| `@wasla/service-auth`        | 138  | **143**             |
-| `tests_passed` (لقطةُ الأساسِ) | 4608 | **4625**            |
-| `test_files_tracked`         | 355  | **356**             |
+| المقيسُ | قبلَ | بعدَ |
+| --- | --- | --- |
+| أبوابُ الفحصِ 16 | 7 | **9** (22 سطرَ قياسٍ) |
+| حالاتُ طفرةِ حارسِ المصفوفةِ | 31 | **38** |
+| حزمةُ اختبارِ الحوكمةِ | 353 | **359** |
+| `@wasla/authz-policy` | 30 | **42** |
+| `@wasla/service-auth` | 138 | **143** |
+| `tests_passed` (لقطةُ الأساسِ) | 4608 | **4625** |
+| `test_files_tracked` | 355 | **356** |
 
 وأُعيدَ توليدُ الأساسِ الآليِّ بـ`scripts/baseline.sh --log` من سجلِّ التشغيلِ
 نفسِهِ **لا بيدٍ**.
@@ -6138,12 +6125,12 @@ AssertionError: expected [ { ledger: 'dispatch', …(7) }, …(1) ]
 
 ### حكمُ CI مقيسٌ لا مُفترَضٌ
 
-| الموضعُ                                                           | التشغيلُ                                                                                             | الحكمُ                                                                                                       |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| رأسُ الفرعِ `e452a93`                                              | [34990533239](https://github.com/skyosv10-art/wasla/actions/runs/34990533239) — `WASLA CI`          | **`success`**                                                                                               |
-| رأسُ الفرعِ `e452a93`                                              | [34990403237](https://github.com/skyosv10-art/wasla/actions/runs/34990403237) — `Roadmap freshness` | **`success`**                                                                                               |
-| طلبُ الدمجِ [#179](https://github.com/skyosv10-art/wasla/pull/179) | 33 فحصاً                                                                                             | **كلُّها `SUCCESS`** · `mergeStateStatus: CLEAN`                                                              |
-| الدمجُ                                                            | squash · `--delete-branch`                                                                          | `main` = [`877dd6b`](https://github.com/skyosv10-art/wasla/commit/877dd6ba0fb6dd7f67f89a1488370e506359237a) |
+| الموضعُ | التشغيلُ | الحكمُ |
+| --- | --- | --- |
+| رأسُ الفرعِ `e452a93` | [34990533239](https://github.com/skyosv10-art/wasla/actions/runs/34990533239) — `WASLA CI` | **`success`** |
+| رأسُ الفرعِ `e452a93` | [34990403237](https://github.com/skyosv10-art/wasla/actions/runs/34990403237) — `Roadmap freshness` | **`success`** |
+| طلبُ الدمجِ [#179](https://github.com/skyosv10-art/wasla/pull/179) | 33 فحصاً | **كلُّها `SUCCESS`** · `mergeStateStatus: CLEAN` |
+| الدمجُ | squash · `--delete-branch` | `main` = [`877dd6b`](https://github.com/skyosv10-art/wasla/commit/877dd6ba0fb6dd7f67f89a1488370e506359237a) |
 
 ### والنافذةُ الحمراءُ مُعلَنةٌ لا مُكتَشَفةٌ
 
@@ -6205,17 +6192,17 @@ Postgres حقيقيٍّ: **45 إخفاقاً، كلُّها `STORE_NOT_FOUND` ع
 
 ### القياسُ
 
-| القياسُ                              | القيمةُ                                                         |
-| ----------------------------------- | -------------------------------------------------------------- |
-| حالاتُ طفرةِ حارسِ المصفوفةِ            | **31** (كانت 25) — 6 جديدةً كلُّها تُثبِتُ بـ`assert` أنَّها طفرتْ فعلاً |
-| حزمةُ الحوكمةِ                        | **353** حالةً (كانت 347)                                        |
-| `@wasla/authz-policy`               | 30 اختباراً ناجحاً                                               |
-| `@wasla/marketplace-service` (وَحدةٌ) | 389 اختباراً ناجحاً                                              |
-| تكاملُ السوقِ على Postgres حقيقيٍّ      | **132** ناجحاً (كانت 128؛ 4 جديدةً للحاجزِ)                       |
-| `packages/marketplace-e2e`          | 12 ناجحاً على مُستمعٍ وقاعدةٍ حقيقيَّينِ                              |
-| `packages/delivery-e2e`             | 19 ناجحاً                                                       |
-| `pnpm -r typecheck`                 | 0 خطأً                                                          |
-| أبوابُ `validate-authz-policy.sh`    | 7 أبواباً خضراءَ (بابُ العددِ الثاني جديدٌ)                         |
+| القياسُ | القيمةُ |
+| --- | --- |
+| حالاتُ طفرةِ حارسِ المصفوفةِ | **31** (كانت 25) — 6 جديدةً كلُّها تُثبِتُ بـ`assert` أنَّها طفرتْ فعلاً |
+| حزمةُ الحوكمةِ | **353** حالةً (كانت 347) |
+| `@wasla/authz-policy` | 30 اختباراً ناجحاً |
+| `@wasla/marketplace-service` (وَحدةٌ) | 389 اختباراً ناجحاً |
+| تكاملُ السوقِ على Postgres حقيقيٍّ | **132** ناجحاً (كانت 128؛ 4 جديدةً للحاجزِ) |
+| `packages/marketplace-e2e` | 12 ناجحاً على مُستمعٍ وقاعدةٍ حقيقيَّينِ |
+| `packages/delivery-e2e` | 19 ناجحاً |
+| `pnpm -r typecheck` | 0 خطأً |
+| أبوابُ `validate-authz-policy.sh` | 7 أبواباً خضراءَ (بابُ العددِ الثاني جديدٌ) |
 
 ### وما لا تدّعيهِ هذهِ الدفعةُ
 
@@ -7128,7 +7115,6 @@ your spending limit needs to be increased». فبقاءُ الحدِّ مكتو�
 من رقمٍ أكبرَ.
 
 **حدودٌ مُعلَنةٌ لا مكتومةٌ.**
-
 1. **`RISK-0038` لم يُسجَّل بعدُ:** الخطرُ المتبقّي (فعلُ طرفٍ ثالثٍ يرى سرّاً
    وصلاحيّةَ كتابةٍ على كلِّ طلبِ دمجٍ — مُثبَّتٌ لا موثوقٌ) يُسجَّلُ في
    `docs/07-security/RISK_REGISTER.md`، وهو محجوزٌ لـ`CLM-0150` النشطِ، و§6 من
@@ -7138,9 +7124,8 @@ your spending limit needs to be increased». فبقاءُ الحدِّ مكتو�
    ثالثٍ إلى موثوقٍ. والرفعُ إلى بصمةٍ أحدثَ قرارُ مراجعةٍ لا تحديثٌ تلقائيٌّ.
 3. **لا حكمَ خطٍّ:** كلُّ تشغيلٍ منذُ `2026-09-12T11:15Z` ينتهي في ثوانٍ بوظائفَ
    `steps` طولُها صفرٌ بتنبيهِ فشلِ مدفوعاتِ الحسابِ ⇒ `NOT VERIFIED — JOB DID NOT
-START` لا `FAIL` (`STATUS_MODEL.md` القاعدةُ 3).
+   START` لا `FAIL` (`STATUS_MODEL.md` القاعدةُ 3).
 4. **ولا دمجَ:** `main` بـ`"protected": false` (`RISK-0036`).
-
 ## 2026-09-13 · حتميّةُ الحرّاسِ — رفعُ سباقِ الإشارةِ عن حكمِ البوّابةِ (المراجعةُ 30/N)
 
 **Work Item(s):** M0-30 · **Branch:** `fix/m1-04-coverage-guard-deterministic` · **Claim:** `CLM-0151`
@@ -7213,7 +7198,6 @@ START` لا `FAIL` (`STATUS_MODEL.md` القاعدةُ 3).
 ([`STATUS_MODEL.md`](../00-rules/STATUS_MODEL.md) القاعدةُ 3). ولا تُرقّى حالةُ
 `M0-30` بالأخضرِ المحلّيِّ، ولا يُدمَجُ الفرعُ: `main` بـ`"protected": false`
 (`RISK-0036`).
-
 ## 2026-09-13 · فرضُ هويّةِ الخدمةِ على حدِّ السوقِ — الموجةُ 7 (المراجعةُ 29/N)
 
 **Work Item(s):** M1-04 · **Branch:** `feat/m1-04-enforce-marketplace-boundary` · **Claim:** `CLM-0150`
@@ -7366,7 +7350,6 @@ START` لا `FAIL` (`STATUS_MODEL.md` القاعدةُ 3).
 [`ADR-020`](../15-decisions/ADR-020-service-identity.md) ·
 [`ADR-021`](../15-decisions/ADR-021-service-token-replay-policy.md) ·
 [`ADR-026`](../15-decisions/ADR-026-store-orders-and-delivery-boundary.md) §6.
-
 ## 2026-09-13 · حارسٌ يطمئنُّ عندَ الغيابِ أسوأُ من لا حارسٍ — الحمايةُ مقيسةٌ غائبةً (المراجعةُ 28/N)
 
 **Work Item(s):** M0-29 · **Branch:** `chore/m0-29-merge-blocking-guard-truthfulness` · **Claim:** `CLM-0149`
@@ -7447,7 +7430,6 @@ $ bash scripts/checks/validate-baseline.sh
 **12) وحكمُ الخطِّ قُرِئَ بعدَ الدفعِ لا قبلَهُ — وهوَ الحاجزُ لا النتيجةُ.** التشغيلُ `34773381793` (`WASLA CI` · `pull_request` · الالتزامُ `5752326`) انتهى في **خمسِ ثوانٍ**، وكلُّ وظائفِهِ الثمانِ بطولِ `steps` **صفراً**، والتعليقُ الرسميُّ حرفاً: «The job was not started because recent account payments have failed or your spending limit needs to be increased.» فالحكمُ **`NOT VERIFIED — JOB DID NOT START`** لا `FAIL`. الدليلُ الخامُّ في [`2026-09-13T180230Z-m0-29-ci-verdict/`](../12-testing/ci-evidence/2026-09-13T180230Z-m0-29-ci-verdict/README.md).
 
 **الخطوةُ التالية.** إنفاذُ هويّةِ الخدمةِ على حدِّ `services/marketplace` — آخرُ حدٍّ غيرِ مفروضٍ من `M1-04` (سبعةٌ مفروضةٌ · 47 نطاقاً · 0 مؤجَّلٌ).
-
 ## 2026-09-13 · صدقُ القياسِ عندَ موتِ الخطِّ — خرقانِ نفَذَا إلى `main` ولم يرَهُما أحدٌ (المراجعةُ 27/N)
 
 **Work Item(s):** M1-04 · **Branch:** `feat/m1-04-enforce-negotiations-boundary` · **Claim:** `CLM-0148` (إعادةُ حجزٍ لـ`CLM-0147`)
@@ -8283,6 +8265,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 
 **الحالة (10):** `M5-13` ⇒ `In Progress`. لا نقلَ إلى `Completed` — قرارُ مالكِ البرنامجِ وحدَه (§9).
 
+
 ## 2026-09-12 · M5-13 · المراجعةُ 14/N — مُنادي مُكنسةِ مفاتيحِ التماثُلِ · `CLM-0135`
 
 **Work Item(s):** M5-13 (Store Orders & Delivery) · **Branch:** `feat/m5-14-idempotency-sweep-runner` · **Claim:** `CLM-0135` (`@uxxxu (agent:perplexity-computer)` · 2026-09-12 → ينتهي 2026-09-26 · Active) · **Scope:** `services/delivery/`,`ROADMAP.md`,`docs/04-api/`,`docs/07-security/`,`docs/12-testing/`,`docs/13-observability/`,`docs/14-runbooks/`,`docs/15-decisions/`,`docs/16-progress/`
@@ -8309,6 +8292,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 
 **الحالة (10):** `M5-13` ⇒ `In Progress` (المراجعةُ 14/N). لا نقلَ إلى `Completed` — قرارُ مالكِ البرنامجِ وحدَه (§9).
 
+
 ## 2026-09-11 · M5-13 · إقفالُ حجزِ `CLM-0134` (§8.1) — المراجعةُ 13/N مُدمجةٌ
 
 **Work Item(s):** M5-13 (Store Orders & Delivery) · **Branch:** `feat/m5-13-idempotency-retention` · **Claim:** `CLM-0134` → **Released**
@@ -8318,6 +8302,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 **القرارُ:** الحجزُ مُحرَّرٌ ببروتوكولِ الإقفالِ §8.1 — لا بمرورِ مهلةٍ ولا بانتزاعٍ. **والمراجعةُ 14/N المُقترَحةُ:** وصلُ مُنادٍ للمُكنسةِ (جدولٌ تشغيليٌّ) أو مسبارُ جاهزيّةِ السوقِ — وما بقيَ من §4 قراراتُ مالكٍ لا يُقرّرُها وكيلٌ.
 
 **الحالة (10):** `M5-13` ⇒ `In Progress` (المراجعةُ 13/N مُدمجةٌ). لا نقلَ إلى `Completed` — قرارُ مالكِ البرنامجِ وحدَه (§9).
+
 
 ## 2026-09-11 · M5-13 · المراجعةُ 13/N — حياةُ مفاتيحِ التماثُلِ ومُكنستُها · `CLM-0134`
 
@@ -8343,6 +8328,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 
 **الحالة (10):** `M5-13` ⇒ `In Progress` (المراجعةُ 13/N). لا نقلَ إلى `Completed` — قرارُ مالكِ البرنامجِ وحدَه (§9).
 
+
 ## 2026-09-11 · M5-13 · إقفال دورة §8.1 — `CLM-0133` · PR #107 مُدمج
 
 **Work Item(s):** M5-13 (Store Orders & Delivery) · **Branch:** `feat/m5-13-delivery-migrations` → `chore/clm-0133-closeout` · **Claim:** `CLM-0133` → **Released**
@@ -8354,6 +8340,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 **الخطوة التالية:** المراجعةُ 13/N المُقترَحةُ — حياةُ مفاتيحِ التماثُلِ ومُكنستُها ([ADR-026 §4.10](../15-decisions/ADR-026-store-orders-and-delivery-boundary.md)): الدَينُ الباقي الوحيدُ الذي لا يحتاجُ قرارَ مالكٍ ولا يمسُّ حدَّ خدمةٍ أخرى، **وصارَ تنفيذُهُ ممكناً بأمانٍ لأوّلِ مرّةٍ** لأنَّ لمخطَّطِ التوصيلِ مساراً إلى قاعدةٍ قائمةٍ.
 
 **الحالة (10):** `M5-13` ⇒ `In Progress` (المراجعةُ 12/N مُدمجةٌ). لا نقلَ إلى `Completed` — قرارُ مالكِ البرنامجِ وحدَه (§9).
+
 
 ## 2026-09-11 · M5-13 · المراجعةُ 12/N — الانتظامُ في الترحيلاتِ المولَّدةِ العكسيّةِ · `CLM-0133`
 
@@ -8379,6 +8366,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 
 **الحالة (10):** `M5-13` ⇒ `In Progress` (المراجعةُ 12/N من عنصرِ الطورِ). لا نقلَ إلى `Completed` — قرارُ مالكِ البرنامجِ وحدَه (§9).
 
+
 ## 2026-09-11 · M5-13 · إقفال دورة §8.1 — `CLM-0131` · PR #106 مُدمج
 
 **Work Item(s):** M5-13 (Store Orders & Delivery) · **Branch:** `feat/m5-13-inventory-consumed` · **Claim:** `CLM-0131` → **Released**
@@ -8389,6 +8377,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 
 **الحالة (10):** `M5-13` ⇒ `In Progress` (المراجعةُ 11/N مُدمجةٌ). لا نقلَ إلى `Completed` — قرارُ مالكِ البرنامجِ وحدَه (§9).
 
+
 ## 2026-09-11 · M5-13 · المراجعةُ 11/N — الخصمُ النهائيُّ للمخزونِ عندَ التسليمِ · `CLM-0131`
 
 **Work Item(s):** M5-13 (Store Orders & Delivery) · **Branch:** `feat/m5-13-inventory-consumed` · **Claim:** `CLM-0131` (`@uxxxu (agent:perplexity-computer)` · 2026-09-11 → ينتهي 2026-09-25 · Active) · **Scope:** `services/delivery/`,`packages/contracts/delivery/`,`packages/delivery-e2e/`,`pnpm-lock.yaml`,`.github/workflows/`,`.gitlab-ci.yml`,`docs/04-api/`,`docs/07-security/`,`docs/12-testing/`,`docs/15-decisions/`,`docs/16-progress/`
@@ -8397,6 +8386,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 
 **الحالة (11):** `M5-13` ⇒ `In Progress` (المراجعةُ 11/N قيد التنفيذ).
 
+
 ## 2026-09-10 · M5-13 · المراجعةُ 10/N — حجزُ وخصمُ المخزونِ عندَ وضعِ الطلبِ · `CLM-0130`
 
 **Work Item(s):** M5-13 (Store Orders & Delivery) · **Branch:** `feat/m5-13-inventory-reservation` · **Claim:** `CLM-0130` (خلفٌ لِـ`CLM-0129` المُطلَقِ لإضافةِ `docs/07-security/` إلى النطاقِ — WORK_CLAIM_RULE §6) (`@uxxxu (agent:perplexity-computer)` · 2026-09-10 → ينتهي 2026-09-24 · Active) · **Scope:** `services/marketplace/`,`packages/contracts/marketplace/`,`services/delivery/`,`packages/contracts/delivery/`,`packages/delivery-e2e/`,`pnpm-lock.yaml`,`.github/workflows/`,`.gitlab-ci.yml`,`docs/04-api/`,`docs/07-security/`,`docs/12-testing/`,`docs/15-decisions/`,`docs/16-progress/`
@@ -8404,6 +8394,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 **ماذا تم إنجاز:** رُفعَ تأجيلُ ADR-026 §2.3 و§4.8 — مسارُ الحجزِ الفعليُّ مُنفَّذٌ. **السوقُ:** `POST /stores/{storeSlug}/inventory/reserve` و`/release` بفروقٍ سالبةٍ/موجبةٍ في الدفترِ و`INVENTORY_RESERVATION_CONFLICT` (409) · 9 وحدةٍ + 7 تكاملٍ. **التوصيلُ:** `InventoryReservationPort` و`HttpMarketplaceReservationPort` موقعٌ بـ`ServiceRequestSigner` · `completeReservation` دالةٌ موحَّدةٌ تُستدعى مرةً واحدةً وتُكمِلُ الحجزَ عندَ الإعادةِ · `mirrorInventoryState` يُحدِّثُ `inventory_state` و`inventory_ref` تحتَ القُفلِ · `delivery_inventory_reservations` جدولٌ يُسجّلُ المرجعَ لا الرصيد · بوّابةُ تأكيدٍ مُركَّبة: `payment=authorized` **و** `inventory=reserved` · إلغاءٌ يُطلِقُ الحجزَ idempotent وخطأٌ صريحٌ (503) لو غاب المنفذ. **العقود:** `InventoryState` enum و`StoreOrderInventoryReservedV1`/`ReleasedV1` و`DELIVERY_INVENTORY_NOT_RESERVED`/`DELIVERY_INVENTORY_INSUFFICIENT`. المقيسُ: وحدةُ الخدمةِ **231/231** · وحدةُ السوقِ **326/326** · typecheck نظيف. عقدُ التوصيلِ مُحدَّثٌ لِ`state_kind IN ('fulfillment','payment','inventory')` وحرسُ التعامدِ صارَ يفحصُ `store_orders` وحدها لا المخطّطَ كلَّه. المؤجَّلُ مُعلَنٌ (§4.13): لا خصمَ نهائيّاً عندَ التسليمِ (`consumed`) · لا كشفَ تضاربٍ نشط.
 
 **الحالة (10):** `M5-13` ⇒ `In Progress` (المراجعةُ 10/N مُدمجةٌ · PR #104 · `CLM-0130` Released). لا نقلَ إلى `Completed` — قرارُ مالكِ البرنامجِ وحدَه (§9).
+
 
 ## 2026-09-10 · M5-13 · إقفال دورة §8.1 — `CLM-0128` · PR #102 مُدمج
 
@@ -8414,6 +8405,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 **القرارُ:** الحجزُ مُحرَّرٌ ببروتوكولِ الإقفالِ §8.1 — لا بمرورِ مهلةٍ ولا بانتزاعٍ.
 
 **الحالة (10):** `M5-13` ⇒ `In Progress` (المراجعةُ 9/N مُدمجةٌ). لا نقلَ إلى `Completed` — قرارُ مالكِ البرنامجِ وحدَه (§9).
+
 
 ## 2026-09-10 · M5-13 · المراجعةُ 9/N — مرآةُ الدفعِ والتأكيدُ وبوّابةُ خروجِ الطورِ 13 · `CLM-0128`
 
@@ -8727,6 +8719,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 
 **الحالة (10):** `M0-06` تبقى على `Ready for Gate` — لم تُنقَلْ إلى `Completed`، فذلك قرارُ مالكِ البرنامجِ وحدَه (§9).
 
+
 ## 2026-09-08 · M5-12 · المراجعةُ 4/N — بوّابةُ خروجِ relevance/load + وظيفتا CI · `CLM-0116`
 
 **Work Item(s):** M5-12 · **Branch:** `feat/m5-12-search-exit-gate` · **Claim:** `CLM-0116` (`@uxxxu (agent:perplexity-computer)` · 2026-09-08 → ينتهي 2026-09-22 · Active). **تنويهٌ على الحجز:** `CLM-0115` حُرِّر بقرارٍ توثيقيٍّ بعدَ بدءِ الكتابةِ — كشفَ حارسُ الحجوزاتِ ملفَّينِ خارجَ نطاقِه (`docs/04-api/SEARCH_HTTP.md` و`scripts/ci/run-shared-db-integration.sh`)، و§6 تمنعُ التوسيعَ في مكانِه، فاتُّبعَ البديلُ الثالثُ المُجازُ (كسوابقِه `CLM-0113`⇒`CLM-0114`): تحريرٌ وإعادةُ حجزٍ بـ`CLM-0116` بنطاقٍ أوسعَ على الفرعِ والمالكِ نفسَيهما. سُجِّلَ في [WORK_CLAIMS.md](WORK_CLAIMS.md).
@@ -8746,6 +8739,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 **ما الذي لم يكتمل (8):** رفعُ سقفِ المُرشَّحينَ (500) — [`RISK-0029`](../07-security/RISK_REGISTER.md) · مسارُ جاهزيّةٍ يسألُ الفهرسَ — [`RISK-0030`](../07-security/RISK_REGISTER.md) · **وأمّا `required_status_checks` فقد نُفِّذَ لا أُجِّلَ:** أُضيفَ السياقانِ الجديدانِ إلى حمايةِ الفرعِ `main` **بأمرِ المالكِ الصريحِ** (2026-09-08) فصارت 29 سياقاً، ثمّ **أُعيدَ قياسُ** [`MERGE_BLOCKING.json`](../12-testing/MERGE_BLOCKING.json) من الواجهةِ الحيّةِ لا بتحريرِ يدٍ، والجوابُ الخامُّ محفوظٌ في [`ci-evidence/2026-09-08T205000Z-m5-12-required-checks`](../12-testing/ci-evidence/2026-09-08T205000Z-m5-12-required-checks/README.md). ويبقى الفحصُ 8 **تخطّياً مُعلَناً** لا فشلاً: اللقطةُ مؤرَّخةٌ لا حيّةٌ. ولم يُقَسْ زمنُ البوّابةِ على عتادِ CI (PostgreSQL 15 · `ubuntu-latest`) — أوّلُ تشغيلٍ هناك أوّلُ قياسٍ.
 
 **الخطوة التالية (9):** انتظارُ CI على الفرعِ (**30 وظيفةً** متوقّعةً بعدَ الساقَينِ الجديدتَينِ)، ثمّ الدمجُ وإقفالُ دورةِ §8.1 (تحريرُ `CLM-0115`). وبعدَها: قرارُ مالكِ البرنامجِ في نقلِ M5-12 من `In Progress` إلى `Completed` (§9).
+
 
 ## 2026-09-08 · M5-12 · إقفالُ دورةِ §8.1 — تحريرُ CLM-0114 بعدَ دمجِ PR #77 (طبقةُ HTTP · المراجعة 3/N)
 
@@ -8768,6 +8762,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 **ما الذي لم يكتمل (8):** مراجعاتُ M5-12 اللاحقةُ (exit gate · تكاملٌ وCI) — مُعلَنةٌ في ADR-025 §4.
 
 **الخطوة التالية (9):** المراجعةُ 4/N: بوّابةُ خروجِ relevance/load (exit gate) ووظيفةُ CI `search-db-integration` و`search-exit-gate-e2e`.
+
 
 ## 2026-09-08 · M5-12 · المراجعةُ 3/N — طبقةُ HTTP (Fastify) لخدمةِ البحثِ · `CLM-0114`
 
@@ -8964,7 +8959,6 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 **الروابط (13):** [MR !112](https://gitlab.com/uxxxu/wasla/-/merge_requests/112) (الدمجُ `0a21f29b`) · [PHASE11_EXIT_GATE_E2E.md](../12-testing/PHASE11_EXIT_GATE_E2E.md) · [WORK_INDEX.md](WORK_INDEX.md) · البروتوكول §8.1 و§9
 
 **الشخص/الفريق الذي يتابع (14):** مالكُ البرنامجِ (`@uxxxu`) — صرّحَ بالإغلاقِ في هذه الجلسةِ. الوكيلُ: `@uxxxu (agent:perplexity-computer)` — نفّذَ التوثيقَ لا القرارَ.
-
 ## 2026-09-08 · M0-23 · إقفالُ دورةِ §8.1 — تحريرُ CLM-0110 بعدَ دمجِ PR #70 (ختامُ الموجةِ 3)
 
 **Work Item(s):** M0-23 · **Branch:** `chore/m0-23-release-claim-clm-0110` · **Scope:** `docs/16-progress/`
@@ -9205,7 +9199,6 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 - **Why:** البندُ الثالثُ من `RISK-0042` — ثمانيةُ حقولِ فاعلٍ تُقرأُ من جسمِ الطلبِ (أربعةٌ بلاحقةِ `_by` رُبِطَتْ في الموجةِ الثانيةِ، و`actor_public_id` في مواضعَ تُقرأُ من محلِّلاتٍ). وبقيَتْ في دورةِ حياةِ المنتجِ ثلاثةُ مساراتٍ يُقرأُ فاعلُها من الجسمِ (نشرٌ · أرشفةٌ · تعديلُ مخزونٍ) بلا فحصِ عضويّةٍ أصلًا — أوضحُ صورِ البندِ: فحاملُ الصلاحيّةِ ينشرُ ويؤرشِفُ ويُعدِّلُ مخزونَ منتجِ أيِّ متجرٍ. القرارُ في [ADR-031](../15-decisions/ADR-031-product-lifecycle-actor-binding.md).
 - **What:** المساراتُ الثلاثةُ `tenantScoped(...)` فرمزٌ بلا `obo` يُرَدُّ 403 عندَ الوسيطِ؛ ومساعدُ حدٍّ جديدٌ `productActor` يقرأُ الفاعلَ من `obo` ويُقارِنُ حقلَ `actor_public_id` في الجسمِ بهِ (الحقلُ بقيَ إلزاميّاً بالعقدِ وصارَ فحصَ تناسقٍ؛ التنافُرُ ⇒ `PRODUCT_NOT_FOUND` لا 403 فلا يصيرَ الحدُّ عرّافاً)؛ و`assertActiveMembership` داخلَ معاملةِ الكتابةِ نفسِها (`transitionState` · `adjustInventory`) بعدَ تحميلِ المتجرِ بلاحقةٍ من `store_id` عبرَ `loadStoreById` الجديدِ — **قبلَ** فحصِ انتقالِ الحالةِ والاعتدالِ، فلا يُقرأَ سرُّ حالةِ المنتجِ لغريبٍ عنِ المتجرِ. وقرارُ الاعتدالِ بقيَ `none` بسببٍ مكتوبٍ في المصفوفةِ: سلطةُ منصّةٍ، وربطُهُ بعضويّةِ متجرٍ عكسُ السياسةِ. المقيسُ: `TOKEN_BOUND 7→10` · `TENANT_BOUND 5→8` · صفوفٌ مُصنَّفةٌ `16→18` · `UNCLASSIFIED 65→63` — كلُّها مُشتقّةٌ من الصفوفِ. الحراسةُ: ثلاثُ حالاتِ طفرةٍ جديدةٍ للبابِ السابعِ (386 حالةً · 0 فاشلةٍ) وتسعةُ اختباراتِ حاجزٍ في `service-identity.test.ts` بقائمةِ `mismatchCode` لكلِّ مسارٍ واثنانِ تكامليّانِ فوقَ Postgres (غريبٌ ⇒ `STORE_NOT_FOUND` قبلَ فحصِ الحالةِ · فرقُ مخزونٍ لا يُكتَبُ باسمِهِ). ولا مُنادي إنتاجيٍّ انكسرَ — مقيساً: الدورُ الإنتاجيُّ الوحيدُ ذا منحٍ سوقيّةٍ (`delivery`) لا يملكُ صلاحيّةً من الثلاثِ.
 - **حالةُ الدورةِ:** محليًّا: 398/398 وحدةُ سوقٍ · 53 حاجزَ هويّةِ خدمةٍ · 42 سياسةَ تفويضٍ · 386 حوكمةً · `validate-authz-policy.sh` كلُّ أبوابِهِ خضراءُ · typecheck نظيفٌ. والباقي: حكمُ CI الفعليُّ بعدَ الدفعِ — **الأخضرُ المحليُّ ليسَ حكمَ البوّابةِ.**
-
 ### [2026-09-16] 74/N — نزعُ فتيلِ قنبلةِ وقتٍ في اختبارِ إقرارِ المسمومِ (M5-13)
 
 - **Work Item(s):** M5-13 · **الحجزُ:** `CLM-0186`
@@ -9251,6 +9244,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 - **What:** صفَّا الحجزَينِ نُقِلا إلى «المُحرَّرة» بروابطِ الأحكامِ الفعليّةِ: جولةُ الدفعةِ خضراءُ **33/33 من أوّلِ مرةٍ** ([35049454810](https://github.com/skyosv10-art/wasla/actions/runs/35049454810))، وحمراءُ `main` بعدَ الدمجِ كانتْ **بالنسبةِ المُنتظرةِ وحدَها** ([35049754210](https://github.com/skyosv10-art/wasla/actions/runs/35049754210) — بياتُ الحجزَينِ على فرعٍ محذوفٍ · البابُ 4 — وهوَ ما تُنجِزُهُ هذهِ الدفعةُ)، وكلُّ أبوابِ التنفيذِ في التشغيلِ نفسِهِ خضراءُ (الفحصُ 16 «مصفوفةُ سياساتِ التفويضِ (M1-05)» ✓ · الفحصُ 17 ✓).
 - **الحكمُ:** يُقرأُ على هذهِ الدفعةِ من وظائفِ CI بعدَ الدفعِ.
 
+
 ### [2026-09-16] 80/N — M1-07: حماية مسارات البوت الداخلية بصلاحية الخدمة (CLM-0191)
 
 - **Work Item(s):** M1-07 · **الحجز:** `CLM-0191`
@@ -9259,12 +9253,14 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 - **حدودُ الدعوى:** `RISK-0027` (الحارسُ لا يرى `packages/` و`bots/`) — تمَ التوسيعُ لـ`packages/bot-runtime/` فقط، لا لـ`bots/`. و`RISK-0015` (متجرُ الإعادةِ في الذاكرة) دَينٌ معلنٌ. و`pnpm-lock.yaml` تغيَّرَ لإضافةِ `@wasla/service-auth` إلى `partner-bot` (devDependency).
 - **الحكمُ:** يُقرأُ على هذهِ الدفعةِ من وظائفِ CI بعدَ الدفعِ.
 
+
 ### [2026-09-16] 81/N — تحرير CLM-0191 · ختام دورة الإقفال (§8.1)
 
 - **Work Item(s):** M1-07 · **التحرير:** `CLM-0191`
 - **Why:** §8.1 — تحرير الحجز في دفعة سجل خالصة بعد دمج [PR #199](https://github.com/skyosv10-art/wasla/pull/199) (squash [`729370b`](https://github.com/skyosv10-art/wasla/commit/729370b)).
 - **What:** صف الحجز نُقل إلى «المحررة» ولوحة الإطلاق رُقِّي فيها M1-07 إلى `Completed`. جولة الدفعة خضراء 33/33 من أول مرة (CI run [35071501277](https://github.com/skyosv10-art/wasla/actions/runs/35071501277)) — verify ✓ · governance-guard ✓ · doc-coverage ✓ · typecheck ✓ · test ✓ · 15 × db-integration ✓ · 9 × exit-gate-e2e ✓ · Devin Review ✓ · roadmap ✓ · repo-structure ✓.
 - **الحكم:** يُقرأ على هذه الدفعة من وظائف CI بعد الدفع.
+
 
 ### [2026-09-16] 82/N — M1-08: ضوابطُ الحدود: تحديدُ المعدَّلِ والتنقيحُ والتدقيق (CLM-0192)
 
@@ -9273,6 +9269,7 @@ Roadmap freshness — عطبُ حسابٍ قائمٌ على `main` نفسِهِ 
 - **What:** طبقةُ ضوابطِ حدٍّ مشتركةٌ في `packages/service-auth/src/edge-controls.ts`: `EdgeRateLimiter` (دلوُ رموزٍ على ساعةٍ مُحقونةٍ · 429 + Retry-After · لا ينامُ · في العمليّةِ وحدَها) · `redactErrorBody` (نزعُ الترويساتِ الحسّاسةِ ورموزِ wsvc2 من أجسامِ الأخطاء) · `AuditEventSink` (بالوعةُ أحداثِ رفضٍ أمنيّةٍ). 22 اختباراً للقبول.
 - **حدودُ الدعوى:** المُحدِّدُ في العمليّةِ وحدَها (`RISK-0015`)، والتنقيحُ على أجسامِ الأخطاءِ لا النجاح، والتدقيقُ بالوعةٌ ضئيلةٌ لا مُستودَعُ أحداثٍ.
 - **الحكمُ:** يُقرأُ على هذه الدفعة من وظائف CI بعد الدفع.
+
 
 ### [2026-09-16] 83/N — CLM-0192 Released: M1-08 Completed (§8.1)
 
@@ -9566,11 +9563,11 @@ geography · identity · matching · negotiations · orders · search) — وه�
 
 ### ما تغيّر — بالإضافةِ والتصحيحِ لا بالمحوِ
 
-| الملفُّ                                                       | التغييرُ                                                                                                                                                      |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `docs/08-infrastructure/M2-07_OUTBOX_TICK_DLQ_INVENTORY.md` | صفُّ `G1` شُطِبَ وعُلِّمَ `RESOLVED` مع الأدلّةِ، ونصُّهُ الأصليُّ باقٍ مشطوبًا للتدقيق · أُضيفَ §10.1 (جدولُ الـ13 آليةً كاملًا + أمرا القياسِ) و§10.2 (**ما لا يُدَّعى**)             |
-| `docs/12-testing/M2-07_GATE.md`                             | البندُ 8 صارَ ✅ بأدلّةٍ قابلةٍ للتتبّعِ · §3.2 تُعلنُ الإغلاقَ وتُصرِّحُ بالدَّينِ الباقي · نصُّ الحاجزِ الأصليُّ في §0 **لم يُمحَ** بل عُلِّقَ عليه · الحالةُ المُعلَنةُ تبقى `NOT PASSED` |
-| `ROADMAP.md`                                                | سطرُ التحديثِ يوثّقُ التصحيح                                                                                                                                     |
+| الملفُّ | التغييرُ |
+| --- | --- |
+| `docs/08-infrastructure/M2-07_OUTBOX_TICK_DLQ_INVENTORY.md` | صفُّ `G1` شُطِبَ وعُلِّمَ `RESOLVED` مع الأدلّةِ، ونصُّهُ الأصليُّ باقٍ مشطوبًا للتدقيق · أُضيفَ §10.1 (جدولُ الـ13 آليةً كاملًا + أمرا القياسِ) و§10.2 (**ما لا يُدَّعى**) |
+| `docs/12-testing/M2-07_GATE.md` | البندُ 8 صارَ ✅ بأدلّةٍ قابلةٍ للتتبّعِ · §3.2 تُعلنُ الإغلاقَ وتُصرِّحُ بالدَّينِ الباقي · نصُّ الحاجزِ الأصليُّ في §0 **لم يُمحَ** بل عُلِّقَ عليه · الحالةُ المُعلَنةُ تبقى `NOT PASSED` |
+| `ROADMAP.md` | سطرُ التحديثِ يوثّقُ التصحيح |
 
 ### ما لم يتغيّر — بقصدٍ
 
@@ -9613,19 +9610,19 @@ geography · identity · matching · negotiations · orders · search) — وه�
 search_outbox). `delivery_outbox` كان لديه العمودُ مسبقًا. **13 من 13** جدولَ صادرٍ
 لديها `trace_id` الآن.
 
-| الطبقةُ                                                                | ما تغيّر                                                                                                    |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `services/*/contracts/schema.sql`                                     | 6 ملفّاتٍ: العمودُ `trace_id TEXT` أُضيفَ إلى كلِّ جدولٍ                                                           |
-| `services/*/src/infrastructure/drizzle/schema.ts` و`src/db/schema.ts` | 6 ملفّاتٍ: `traceId: text("trace_id")` في تعريفِ Drizzle                                                      |
-| `services/*/drizzle/*_outbox_trace_id.sql` + `.down.sql`              | 6 ترحيلاتٍ + 6 عكسيّاتٍ (customers/drivers/geography/identity: `0003` · marketplace: `0002` · search: `0004`) |
-| `services/*/src/outbox/*-outbox-store.ts`                             | 5 محوّلاتِ تصريفٍ: `trace_id` في `SELECT` · `traceId: row["trace_id"] ? String(...) : null` في `OutboxRecord` |
-| `services/search/src/domain/consumed-events.ts`                       | `MarketplaceOutboxRow.trace_id: string \| null`                                                            |
-| `services/search/src/infrastructure/marketplace-event-source.ts`      | `SELECT trace_id::text` · `trace_id: r.trace_id` في الخريطة                                                |
-| `services/search/src/relay.ts`                                        | `RelayLogEntry.trace_id?: string \| null` · `trace_id: row.trace_id` في كلِّ استدعاءِ سجلٍّ (6 مواضع)           |
-| `packages/outbox/src/types.ts`                                        | التعليقُ يُحدَّث: G4 أُغلقَ للجداول الستّة                                                                        |
-| `services/search/src/__tests__/relay.test.ts`                         | اختبارُ وحدةٍ: `trace_id` يصلُ إلى `RelayLogEntry` · `deps` تُوصِلُ `log`                                        |
-| `services/search/src/__tests__/event-coverage.test.ts`                | `sampleRow` تُضيفُ `trace_id: null`                                                                          |
-| `services/*/src/__tests__/outbox-drain.integration.test.ts`           | 5 ملفّاتٍ: اختبارانِ لكلٍّ (قراءةُ `trace_id` · `null` حينَ العمودُ `NULL`)                                        |
+| الطبقةُ | ما تغيّر |
+| --- | --- |
+| `services/*/contracts/schema.sql` | 6 ملفّاتٍ: العمودُ `trace_id TEXT` أُضيفَ إلى كلِّ جدولٍ |
+| `services/*/src/infrastructure/drizzle/schema.ts` و`src/db/schema.ts` | 6 ملفّاتٍ: `traceId: text("trace_id")` في تعريفِ Drizzle |
+| `services/*/drizzle/*_outbox_trace_id.sql` + `.down.sql` | 6 ترحيلاتٍ + 6 عكسيّاتٍ (customers/drivers/geography/identity: `0003` · marketplace: `0002` · search: `0004`) |
+| `services/*/src/outbox/*-outbox-store.ts` | 5 محوّلاتِ تصريفٍ: `trace_id` في `SELECT` · `traceId: row["trace_id"] ? String(...) : null` في `OutboxRecord` |
+| `services/search/src/domain/consumed-events.ts` | `MarketplaceOutboxRow.trace_id: string \| null` |
+| `services/search/src/infrastructure/marketplace-event-source.ts` | `SELECT trace_id::text` · `trace_id: r.trace_id` في الخريطة |
+| `services/search/src/relay.ts` | `RelayLogEntry.trace_id?: string \| null` · `trace_id: row.trace_id` في كلِّ استدعاءِ سجلٍّ (6 مواضع) |
+| `packages/outbox/src/types.ts` | التعليقُ يُحدَّث: G4 أُغلقَ للجداول الستّة |
+| `services/search/src/__tests__/relay.test.ts` | اختبارُ وحدةٍ: `trace_id` يصلُ إلى `RelayLogEntry` · `deps` تُوصِلُ `log` |
+| `services/search/src/__tests__/event-coverage.test.ts` | `sampleRow` تُضيفُ `trace_id: null` |
+| `services/*/src/__tests__/outbox-drain.integration.test.ts` | 5 ملفّاتٍ: اختبارانِ لكلٍّ (قراءةُ `trace_id` · `null` حينَ العمودُ `NULL`) |
 
 ### ما لم يُدَّعَ
 
@@ -9642,12 +9639,12 @@ search_outbox). `delivery_outbox` كان لديه العمودُ مسبقًا. *
 **Branch:** `feat/m2-07-g4-outbox-trace-id`
 **Scope:** `packages/search-e2e/`
 **Action:** إضافة `trace_id TEXT` إلى `OUTBOX_DDL` في `harness.ts` — بوّابةُ الخروجِ
-للبحثِ (Phase 12 e2e) تُنشئ `marketplace_outbox` في قاعدةِ الاختبارِ، والمنفذُ
-`PostgresMarketplaceEventSource.readAfter()` يقرأُ `trace_id::text` بعدَ تغييراتِ
-G4، فصارَ العمودُ مطلوبًا في DDL الاختبارِ ليُطابقَ عقدَ السوقِ.
+  للبحثِ (Phase 12 e2e) تُنشئ `marketplace_outbox` في قاعدةِ الاختبارِ، والمنفذُ
+  `PostgresMarketplaceEventSource.readAfter()` يقرأُ `trace_id::text` بعدَ تغييراتِ
+  G4، فصارَ العمودُ مطلوبًا في DDL الاختبارِ ليُطابقَ عقدَ السوقِ.
 **Why separate claim:** `packages/search-e2e/` خارجَ نطاقِ CLM-0250 (الذي لا يشملُ
-إلا `services/` و`packages/outbox/`). قاعدةُ الحجزِ تمنعُ توسيعَ سطرٍ قائمٍ بعدَ
-بدءِ الكتابةِ (§6)، فأُنشِئَ حجزٌ ثانٍ — والقارئُ يقرأُ الحجزَينِ معًا على الفرعِ.
+  إلا `services/` و`packages/outbox/`). قاعدةُ الحجزِ تمنعُ توسيعَ سطرٍ قائمٍ بعدَ
+  بدءِ الكتابةِ (§6)، فأُنشِئَ حجزٌ ثانٍ — والقارئُ يقرأُ الحجزَينِ معًا على الفرعِ.
 **Verification:** typecheck `@wasla/search-e2e` خضراءُ.
 
 ---
@@ -9655,21 +9652,21 @@ G4، فصارَ العمودُ مطلوبًا في DDL الاختبارِ ليُ
 **Work Item(s):** CLM-0252 · **Date:** 2026-09-20 · **Agent:** Perplexity Computer
 **Branch:** `feat/m2-07-g6-idempotency-response-storage`
 **Scope:** `services/dispatch/`, `services/drivers/`, `services/matching/`,
-`docs/08-infrastructure/`, `docs/12-testing/`, `docs/16-progress/`, `ROADMAP.md`
+  `docs/08-infrastructure/`, `docs/12-testing/`, `docs/16-progress/`, `ROADMAP.md`
 **Action:** إغلاق فجوة G6 — إضافة `response_status` (nullable INTEGER) و`response_body` (nullable JSONB)
-إلى 3 جداول idempotency (dispatch_idempotency migration 0002, driver_idempotency
-migration 0004, matching_idempotency migration 0003). الأعمدة nullable مع قيد CHECK
-(كلاهما أو لا شيء) للتوافق مع الصفوف القائمة. تحديث منفذ IdempotencyStore في
-الخدمات الثلاث: `find()` يُرجع `IdempotencyRecord` بـ`payloadFingerprint` +
-`recordedResponse` (nullable للصفوف القديمة)؛ `remember()` يخزّن الاستجابة.
-`classifyIdempotency`/`classifyReplay` تُرجع `{ kind: "replay", response }` عند
-وجود الاستجابة المخزنة، و`{ kind: "legacy-replay" }` لصفوف ما قبل G6. تحديث
-معالجات HTTP لحفظ الاستجابة بعد المعالجة وإرجاعها عند إعادة الطلب. اختبارات
-repository مُحدّثة. typecheck خضراء لكل الخدمات. 645 اختبارًا خضراء
-(dispatch 263 · drivers 209 · matching 173). 8 من 8 جداول idempotency تُخزّن
-الاستجابة الآن.
+  إلى 3 جداول idempotency (dispatch_idempotency migration 0002, driver_idempotency
+  migration 0004, matching_idempotency migration 0003). الأعمدة nullable مع قيد CHECK
+  (كلاهما أو لا شيء) للتوافق مع الصفوف القائمة. تحديث منفذ IdempotencyStore في
+  الخدمات الثلاث: `find()` يُرجع `IdempotencyRecord` بـ`payloadFingerprint` +
+  `recordedResponse` (nullable للصفوف القديمة)؛ `remember()` يخزّن الاستجابة.
+  `classifyIdempotency`/`classifyReplay` تُرجع `{ kind: "replay", response }` عند
+  وجود الاستجابة المخزنة، و`{ kind: "legacy-replay" }` لصفوف ما قبل G6. تحديث
+  معالجات HTTP لحفظ الاستجابة بعد المعالجة وإرجاعها عند إعادة الطلب. اختبارات
+  repository مُحدّثة. typecheck خضراء لكل الخدمات. 645 اختبارًا خضراء
+  (dispatch 263 · drivers 209 · matching 173). 8 من 8 جداول idempotency تُخزّن
+  الاستجابة الآن.
 **Why:** الفجوة G6 مفتوحة Low severity — 3 من 8 جداول idempotency تخزن بصمة فقط
-لا الاستجابة، فإعادة الطلب تُعالج بدل إرجاع الاستجابة المخزنة.
+  لا الاستجابة، فإعادة الطلب تُعالج بدل إرجاع الاستجابة المخزنة.
 
 ## 2026-09-20 — M2-07: G3 closure by ADR-043 — relay-consumed outbox retry state (CLM-0253)
 
@@ -9679,7 +9676,6 @@ repository مُحدّثة. typecheck خضراء لكل الخدمات. 645 اخ�
 decision (ADR-043), not migration.
 
 **What was done:**
-
 - Wrote ADR-043: relay-consumed outbox retry state belongs in the consumer, not
   the producer. No producer-side drain exists for dispatch_outbox or
   marketplace_outbox; their rows are pulled by relay consumers in delivery and
@@ -9710,7 +9706,6 @@ concern). M2-07 remains blocked on M2-02 (external credentials).
 **Scope:** Close G7 gap — channel outbox has no drain adapter.
 
 **What was done:**
-
 - Created `ChannelOutboxDrainStore` in `packages/channel-postgres/src/outbox-drain-store.ts`:
   implements `OutboxDrainStore` from `@wasla/outbox` for `channel_outbox`.
   - `claimUnpublished(limit)`: SELECT with `FOR UPDATE SKIP LOCKED`, oldest-first
@@ -9749,7 +9744,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 **Work claim:** CLM-0277
 
 **What:**
-
 - Root cause analysis: all 16 Render services had `update_failed` status. Docker
   build succeeds (~15s) but runtime startup fails (~20s) for two reasons:
   1. `DATABASE_URL` uses Supabase direct URL (DNS does not resolve from Render).
@@ -9774,7 +9768,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
   probe 401. PASSED.
 
 **Why:**
-
 - M2-09 acceptance criteria: "successful staged deploy/rollback" — the deploy
   must succeed, a rollback must be demonstrated, and the service must respond.
 - Root cause was configuration, not code — the Dockerfile and entrypoint work
@@ -9782,7 +9775,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
   created services without WASLA_SERVICE_AUTH_KEYS or correct DATABASE_URL).
 
 **Result:**
-
 - M2-09: Not Started → In Progress. 13/16 services live and responding.
 - Rollback drill PASSED (deploy → rollback → verify → roll-forward → verify).
 - Bot services blocked on Telegram tokens (documented as exception).
@@ -9795,7 +9787,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **Work Item(s):** M2-09 · **الحجز:** `CLM-0278` · **الفرع:** `fix/m2-09-bots-live`
 
 **What:**
-
 - Owner provided Telegram bot tokens for the 3 bot services.
 - Set `CUSTOMER_BOT_TOKEN`, `DRIVER_BOT_TOKEN`, `PARTNER_BOT_TOKEN` on respective
   Render services via Render REST API (GET → modify → PUT full env var set).
@@ -9811,7 +9802,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - Final status: **16/16 services live** (13 HTTP + 3 bots).
 
 **Why:**
-
 - Bots call `loadBotConfig` at startup which requires `BOT_TOKEN`,
   `BOT_WEBHOOK_SECRET`, and `BOT_MINI_APP_URL` (fail-fast).
 - Bots also call `createServiceTokenReplayStore` which requires
@@ -9819,7 +9809,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
   crashes at startup (no silent fallback to memory in production).
 
 **Result:**
-
 - M2-09: all 16 services live and responding on staging.
 - Deploy/rollback drill completed (on wasla-identity).
 - Evidence updated in `docs/12-testing/ci-evidence/2026-09-21T190000Z-m2-09-deploy-rollback-drill/`.
@@ -9831,7 +9820,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **Work Item(s):** M2-09 · **الحجز:** `CLM-0279` · **الفرع:** `docs/m2-09-completed`
 
 **What:**
-
 - Owner decision: "انقل M2-09 إلى Completed" (2026-09-22T00:23+03).
 - Updated LAUNCH_EXECUTION_BOARD.md: M2-09 `In Progress` → `Completed`.
 - Acceptance criteria met: "successful staged deploy/rollback" — 16/16 services
@@ -9840,12 +9828,10 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - PRs: #352 (env vars fix + rollback drill), #354 (bots live 16/16).
 
 **Why:**
-
 - M2-09 acceptance criteria fully met. All 16 services operational on staging.
 - Owner reviewed evidence and authorized promotion to Completed.
 
 **Result:**
-
 - M2-09: In Progress → **Completed**.
 - M2 items now Completed: M2-01, M2-02, M2-03, M2-04, M2-05, M2-06, M2-09, M2-10
   (8 of 10). M2-07 and M2-08 remain In Progress.
@@ -9862,7 +9848,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `feat/m3-02-wave5-job-history-earnings`
 
 **What:**
-
 - Wave 5 of M3-02 Driver Mini App per ADR-045.
 - Earnings types (EarningsPeriod, EarningsSummary, JobHistoryEntry) with OrderStatus/OrderType/VehicleClass/Money.
 - Zustand earnings store: fetchEarnings (GET /drivers/:id/jobs?status=completed&period=...), setPeriod, clearErrors, computeSummary.
@@ -9884,7 +9869,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `feat/m3-02-wave6-e2e-accessibility`
 
 **What:**
-
 - Wave 6 (final) of M3-02 Driver Mini App per ADR-045.
 - Playwright config (playwright.config.ts): Pixel 5 viewport, RTL Arabic, Asia/Riyadh timezone, vite preview on port 4174.
 - E2E helpers (helpers.ts): seedSession, gotoRoute, mockDriverApis (dispatch, documents, profile, vehicles, zones, jobs).
@@ -9904,7 +9888,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `docs/m3-01-complete-and-m3-03-adr`
 
 **What:**
-
 - Marked M3-01 (Customer Mini App) as Completed — exit gate met (secure UI E2E + accessibility evidence exists per board text).
 - Created ADR-046: Defer Partner Mini App — bot-first partner surface. Partners interact via Telegram bot (M3-05 future scope) and Admin MVP (M3-04). Revisit when 50+ active partners or bot insufficiency.
 - Marked M3-03 (Partner surface أو ADR تأجيل) as Completed via ADR-046 scope evidence.
@@ -9913,6 +9896,7 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 
 **Scope:** `docs/15-decisions/`, `docs/16-progress/`, `ROADMAP.md`
 
+
 ## 2026-09-22 — M3-04 Admin MVP Spec + ADR-047 (CLM-0304)
 
 - **Work Item(s):** M3-04
@@ -9920,7 +9904,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `docs/m3-04-admin-mvp-spec`
 
 **What:**
-
 - Created ADMIN_MVP_SPEC.md: 5 screens (Dashboard, Users, Drivers, Orders, Audit Log), 2 RBAC roles (operator, admin), audit service design, 8 UAT scenarios, 4-wave breakdown.
 - Created ADR-047: Admin MVP architecture — React + Vite + new Audit service (Fastify, port 8090), reuse M3-01/M3-02 patterns, Tailwind CSS.
 
@@ -9933,7 +9916,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `feat/m3-04-wave1-scaffold`
 
 **What:**
-
 - Admin portal scaffold (apps/admin-portal/): React 18 + Vite 5, hash router (5 routes: dashboard, users, drivers, orders, audit), Zustand session store (in-memory, no localStorage), API client with Bearer, i18n (ar/en/ur), Dashboard screen with stat cards + alert cards, 7 unit tests (3 dashboard + 4 session store).
 - Audit service deferred to Wave 3 (paired with Audit Log UI) to avoid governance overhead of new service registration.
 - VITE_API_BASE_URL registered in env-registry.json (type: http_url, scopes: runtime+test).
@@ -9948,7 +9930,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `feat/m3-04-wave2-users-drivers`
 
 **What:**
-
 - Wave 2 of M3-04 Admin MVP per ADR-047 and ADMIN_MVP_SPEC.md.
 - User types (UserSummary, UserDetail, UserStatus, SuspendUserRequest) mirroring customers-service API contract.
 - Driver types (DriverSummary, DriverDetail, DriverDocument, DocumentStatus, ReviewDocumentRequest) mirroring drivers-service API contract.
@@ -9965,7 +9946,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 **Scope:** `apps/admin-portal/src/` (types, store, screens, tests, i18n, styles, App.tsx), `docs/12-testing/` (BASELINE update), `docs/16-progress/`, `ROADMAP.md`
 
 **Governance:**
-
 - CLM-0306 released (scope too narrow for baseline files), CLM-0307 created with broader scope including `docs/12-testing/`.
 - BASELINE.json updated: test_files_tracked 449 (was 445), tests_passed 5071 (was 5037), test_files_executed 328 (was 324).
 - Local: 41/41 admin-portal tests pass, typecheck clean.
@@ -9977,7 +9957,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `feat/m3-04-wave3-orders-audit`
 
 **What:**
-
 - Wave 3 of M3-04 Admin MVP per ADR-047 and ADMIN_MVP_SPEC.md.
 - Order types (OrderSummary, OrderDetail, StatusHistoryEntry) mirroring orders-service wire format (orderToWire, orderSummaryToWire, statusHistoryEntryToWire).
 - Audit types (AuditEvent, AuditAction, ResourceType) mirroring ADMIN_MVP_SPEC.md §6 audit event schema.
@@ -10000,7 +9979,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `docs/release-clm-0308`
 
 **What:**
-
 - Released CLM-0308 (Wave 3 Orders + Audit Log UI) after PR #400 merged (squash, CI 35/35 green).
 - Post-merge BASELINE.json regenerated (453 test files tracked, clean tree, dirty=false).
 - WORK_CLAIMS.md: CLM-0308 released, CLM-0309 active for release docs.
@@ -10014,7 +9992,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `feat/m3-04-wave4-uat-exit-gate`
 
 **What:**
-
 - Wave 4 (final) of M3-04 Admin MVP per ADR-047 and ADMIN_MVP_SPEC.md §9.
 - Playwright config: desktop viewport, RTL Arabic, vite build + preview, @axe-core/playwright.
 - E2E helpers: seedAdminSession (admin/operator role), gotoRoute, mockAdminApi.
@@ -10032,7 +10009,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 **Result:** PR #402 merged (squash `8b3468a`). CI 36/36 green. All 25 Playwright E2E tests pass (8 UAT scenarios), all 5 axe-core WCAG 2.0 A/AA accessibility audits pass (0 violations). M3-04 exit gate met: RBAC enforcement tests, audit immutability tests, UAT evidence. M3-04 Admin MVP COMPLETE.
 
 **Verification of constraints:**
-
 - No test disabled (gate tests kept green)
 - Root cause fixed (mock data field names, correct API URL patterns, correct test selectors, aria-labels added)
 - Work claim scope covers all modified paths
@@ -10046,7 +10022,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **الفرع:** `feat/m3-05-bot-role-spec`
 
 **What:**
-
 - Created `docs/01-product/BOT_ROLE_SPEC.md` — product spec defining allowed commands per bot.
 - Customer bot: 6 commands (start, places, orders, negotiations, accept, reject).
 - Driver bot: 8 commands (start, available, offline, status, docs, negotiations, accept, reject).
@@ -10065,7 +10040,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 **ماذا ولماذا:** إعادةُ قراءة `main` قبل دمج PR #405 (نقل M3-05 إلى Completed) كشفت أنّ بند القبول الرابع في `BOT_ROLE_SPEC.md` §6 غيرُ منفَّذ: اختبارا «matches BOT_ROLE_SPEC» قارنا قائمةً محلّيةً بنفسها، والأداةُ تتجاوز `buildBotRuntime`. **الطفرةُ على `main` @ `a33a7ad`:** إضافة `"help"` إلى `CUSTOMER_SUPPORTED_COMMANDS` تُبقي bot-runtime 178/178 وcustomer-bot 36/36 خضراء. لذا لم يُدمَج #405 (بقي مفتوحًا، لم يُغلق ولم يُحذف فرعه — قرار الإغلاق للمالك)، وبقي M3-05 `In Progress`.
 
 **أين:**
-
 - `packages/contracts/channel/src/index.ts` — `BOT_ALLOWED_COMMANDS` (مصدرٌ واحد في الشفرة).
 - `packages/contracts/channel/src/__tests__/bot-role-spec.test.ts` — يقرأ جداول §2 من المواصفة ويطلب التطابق في الاتجاهين (9 اختبارات).
 - `packages/bot-runtime/src/runtime.ts` + `index.ts` — `assertCommandsWithinRole` داخل `buildBotRuntime`: fail-closed برمز `BOT_COMMAND_OUTSIDE_ROLE_SPEC`.
@@ -10095,7 +10069,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 **القياس (على `main` @ `a9e028f`):** 3 تطبيقات · 136 مسارًا في الخدمات · 46 موضعَ نداء · 43 نداءً مختلفًا · 36 موضعًا يطابق مسارًا · **10 فجوات**: تسعٌ في لوحة الإدارة وواحدةٌ في تطبيق السائق. و`services/audit/` محذوفة (`96928bd`)، ولا صلاحيات `admin:*` في مصفوفة التفويض.
 
 **ما تغيّر:**
-
 - **الفحص 24** (`validate-app-api-routes.sh` + `lib/app_api_routes.py`) بخمسة أبواب: مسارٌ لا يُقرأ يُسقِط · نداءٌ بلا مسار ولا فجوةٍ مسجَّلة يُسقِط · فجوةٌ ميتة تُسقِط · **فجوةٌ يملكها بندٌ Completed تُسقِط** · رقمٌ منشورٌ يخالف القياس يُسقِط. والسجلُّ في `docs/12-testing/APP_API_ROUTES.md`.
 - **15 حالة طفرة** (`gov-cases-app-api-routes.sh`)، وكلُّ حالةٍ تطابق **البابَ الذي أسقط** لا رمزَ الخروج وحده. وقد أمسك حارسُ «الطفرة الصامتة» خطأً في إحدى حالاتي أثناء الكتابة (معرّفان في متغيّر واحد)، فأُصلح.
 - **خفضٌ (STATUS_MODEL §2.7):** `M3-02` ← In Progress (`GET /drivers/:id/jobs` لمعيار القبول 8 بلا مسار) · `M3-04` ← In Progress (خدمةُ التدقيق ومساراتُ الإدارة وصلاحياتُ admin غائبة؛ وUAT-07/08 على محاكاة). ويبقى `M3-01` و`M3-03` Completed بدليلٍ مقيس.
@@ -10160,7 +10133,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **Branch:** feat/m2-08-stage-b-observability
 
 **What / Why:** نشرُ بنيةِ المراقبةِ القابلةِ للرصدِ (Stage B) لإكمالِ M2-08. ينشرُ ثلاثَ خدماتٍ جديدةٍ على Render:
-
 1. **Prometheus** (`wasla-prometheus`) — يجمعُ /metrics من 14 خدمةً HTTP، يُقيِّمُ قواعدَ الإنذارِ (SLI: availability ≥99%, latency p95 ≤500ms, error rate ≤5%).
 2. **Alertmanager** (`wasla-alertmanager`) — يستقبلُ الإنذاراتِ من Prometheus ويعرضُها.
 3. **OTLP Collector** (`wasla-otel-collector`) — يستقبلُ آثارَ OpenTelemetry من الخدماتِ.
@@ -10188,12 +10160,10 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **Work Item(s):** M2-08
 - **Status:** Active (PR #445)
 - **What / Why:**
-  بناءُ Docker للخدماتِ الثلاثِ (Prometheus · Alertmanager · OTLP collector) فشلَ على Render Free — صورٌ جاهزةٌ (prom/prometheus · alertmanager/alertmanager · otel/opentelemetry-collector) لا تُبنى. النشرُ المُعاد بـ`clearCache` فشلَ أيضًا.
+بناءُ Docker للخدماتِ الثلاثِ (Prometheus · Alertmanager · OTLP collector) فشلَ على Render Free — صورٌ جاهزةٌ (prom/prometheus · alertmanager/alertmanager · otel/opentelemetry-collector) لا تُبنى. النشرُ المُعاد بـ`clearCache` فشلَ أيضًا.
 
 ### السياق
-
 إنشاءُ مُجمِّعِ مراقبةٍ بلغة Node.js (`services/observability/`) يستخدمُ خطَّ بناءِ wasla الموجود (Dockerfile الجذر). المُجمِّعُ:
-
 - يكشطُ /metrics من 14 خدمة كلَّ 30 ثانية
 - يُقيِّمُ قواعدَ SLI (availability ≥99% · p95 ≤500ms · error rate ≤5% · service down ≤2min)
 - يستقبلُ آثارَ OTLP عبر POST /v1/traces
@@ -10201,7 +10171,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - يُصدِّرُ مقاييسَ Prometheus على /metrics
 
 ### الملفات
-
 - `services/observability/package.json` — حزمة @wasla/observability-collector
 - `services/observability/src/index.ts` — الخادم (HTTP endpoints)
 - `services/observability/src/config.ts` — أهدافُ الكشطِ وعتباتُ SLI
@@ -10217,7 +10186,6 @@ M2-07 remains blocked on M2-02 (external credentials RENDER_API_KEY/RENDER_OWNER
 - **Work Item(s):** M5-13 · **Claim:** `CLM-0350` · **Branch:** `chore/release-m5-13-completed`
 
 ### Summary
-
 M5-13 (Store Orders & Delivery) moved to **Completed** by program owner executive
 delegation. The delivery service has been through 25 reviews (1/N through 25/N),
 each adding measured capability:
@@ -10243,7 +10211,6 @@ each adding measured capability:
 - **Review 25:** Time bomb defusal in poisoned acknowledgement test
 
 ### Closing evidence
-
 - Exit gate (`packages/delivery-e2e/src/__tests__/phase13-exit-gate.e2e.test.ts`):
   19 test cases covering price snapshot from real marketplace, placed→confirmed
   transition, outbox contract conformance, inventory event relay, idempotency,
@@ -10253,7 +10220,6 @@ each adding measured capability:
   boundary, integration/CI, exit gate, generated migrations.
 
 ### Risk status at closure
-
 - RISK-0035: **Closed** (poisoned event relay — all limits raised)
 - RISK-0044: **Closed** (app port wiring guard implemented)
 - RISK-0020: **Closed** (migration conformance proven)
@@ -10263,7 +10229,6 @@ each adding measured capability:
 - RISK-0034: **Open** (ORD-/WS- bridge — architectural decision, not a code gap)
 
 ### What is not claimed
-
 - RISK-0034 (dispatch bridge) remains open by architectural decision — the
   delegation wire is tested on a mock bridge.
 - No production deployment claim — deployment is a separate milestone.
@@ -10272,7 +10237,6 @@ each adding measured capability:
   not yet configured in the collector.
 
 ### Governance
-
 - WORK_CLAIMS.md: CLM-0350 registered
 - LAUNCH_EXECUTION_BOARD.md: M5-13 → Completed
 - ROADMAP.md: Updated with closure summary
@@ -10282,7 +10246,6 @@ each adding measured capability:
 - **Work Item(s):** M5-14 · **Claim:** `CLM-0351` · **Branch:** `feat/m5-14-partner-enterprise`
 
 ### Summary
-
 Started M5-14 (Partner / Enterprise) — the first review (1/N) establishes:
 
 1. **ADR-048** — Partner identity, tenant model, and enterprise boundary:
@@ -10314,7 +10277,6 @@ Started M5-14 (Partner / Enterprise) — the first review (1/N) establishes:
    - Audit entry verification (2 tests)
 
 ### What is deferred
-
 - PostgreSQL infrastructure (Drizzle ORM stores)
 - Integration tests on real PostgreSQL
 - Exit gate (tenant isolation + SLA proof)
@@ -10323,7 +10285,6 @@ Started M5-14 (Partner / Enterprise) — the first review (1/N) establishes:
 - Migrations (drizzle generate)
 
 ### Governance
-
 - WORK_CLAIMS.md: CLM-0351 registered
 - LAUNCH_EXECUTION_BOARD.md: M5-14 → In Progress
 - ROADMAP.md: Updated
@@ -10333,26 +10294,21 @@ Started M5-14 (Partner / Enterprise) — the first review (1/N) establishes:
 - **Work Item(s):** M5-14 · **Claim:** `CLM-0351` · **PR:** [#463](https://github.com/skyosv10-art/wasla/pull/463)
 
 ### Merged
-
 PR #463 merged to main (squash, branch deleted). All 38 CI checks green:
-
 - governance-guard, verify, test, typecheck, roadmap, doc-coverage, image-supply-chain, repo-structure
 - 16 db-integration jobs, 10 exit-gate-e2e jobs, 2 mini-app e2e jobs
 
 ### What was delivered in review 1/N
-
 1. ADR-048 (partner identity, tenant=model store, enterprise boundary)
 2. Partners service: schema.sql (5 tables), domain (lifecycle, credentials, tenant-guard), ports, 4 use cases, HTTP (10 routes, 11 scopes), 32 unit tests
 3. Governance: migration-owners, env-registry (PORT + HOST), service auth enforcement, port wiring (createPartnersApp factory), config schema, baseline, BRANCH_EVIDENCE, WORK_CLAIMS
 
 ### Governance fixes applied (3 commits)
-
 1. Port wiring: createApp → createPartnersApp factory pattern, removed extends PartnerPorts
 2. Config schema: added PARTNERS_SERVICE_PORT/HOST to env-registry.json, regenerated artifacts
 3. Baseline: reconstructed BASELINE.json with proper dynamic/env/repo fields, correct static counts (65 packages, 486 test files)
 
 ### Next: Review 2/N
-
 PostgreSQL infrastructure (Drizzle ORM stores), integration tests, exit gate, webhook delivery engine, usage counter enforcement, drizzle migrations.
 
 ## 2026-09-25 — M5-14: Partner/Enterprise — Review 2/N (CLM-0351)
@@ -10360,7 +10316,6 @@ PostgreSQL infrastructure (Drizzle ORM stores), integration tests, exit gate, we
 - **Work Item(s):** M5-14 · **Claim:** `CLM-0351` · **Branch:** `feat/m5-14-partner-infra`
 
 ### Summary
-
 Review 2/N implements the PostgreSQL infrastructure layer for the partners service:
 
 1. **Infrastructure adapters** (6 files):
@@ -10385,7 +10340,6 @@ Review 2/N implements the PostgreSQL infrastructure layer for the partners servi
 5. **Config**: Added PARTNERS_DATABASE_URL to env-registry.json with Arabic description, registered readers for pg.ts and pg-harness.ts
 
 ### Governance
-
 - Typecheck: clean
 - Unit tests: 32/32 pass
 - Config schema: all 8 gates pass
@@ -10396,11 +10350,9 @@ Review 2/N implements the PostgreSQL infrastructure layer for the partners servi
 - **Work Item(s):** M5-14 · **Claim:** `CLM-0351` · **PR:** [#464](https://github.com/skyosv10-art/wasla/pull/464)
 
 ### Merged
-
 PR #464 merged to main (squash, branch deleted). All 38 CI checks green.
 
 ### What was delivered in review 2/N
-
 1. PostgreSQL infrastructure adapters (6 files): PgCredentialStore, PgWebhookStore, PgUsageStore, PgAuditStore, PgLifecycleStore, PgStoreStaffPort
 2. Server wiring: real PostgreSQL adapters replace stubs in http/server.ts
 3. Integration tests (3 files, 17 tests): credential-store, lifecycle-store, audit-store
@@ -10408,7 +10360,6 @@ PR #464 merged to main (squash, branch deleted). All 38 CI checks green.
 5. Governance: secret inventory, DDL isolation, migration exemption, env-registry, config schema
 
 ### Next: Review 3/N
-
 Exit gate (tenant isolation + SLA proof), webhook delivery engine, usage counter enforcement, drizzle-generated reversible migrations.
 
 ## 2026-09-25 — M5-14: Partner/Enterprise — Review 3/N (CLM-0351)
@@ -10416,7 +10367,6 @@ Exit gate (tenant isolation + SLA proof), webhook delivery engine, usage counter
 - **Work Item(s):** M5-14 · **Claim:** `CLM-0351` · **Branch:** `feat/m5-14-review-3`
 
 ### Delivered
-
 1. Webhook delivery engine (`domain/webhook-delivery.ts`): HMAC-SHA256 signing, exponential backoff (1s/2s/4s/8s/16s), 5 max retries, dead-letter on exhaustion
 2. Usage enforcement (`domain/usage-enforcement.ts`): Per-tenant rate limiting, hourly windows, default limits (1000 API calls/hr, 100 webhook deliveries/hr)
 3. Unit tests: 21 new tests (12 webhook delivery + 9 usage enforcement) — total 53 unit tests
@@ -10426,7 +10376,6 @@ Exit gate (tenant isolation + SLA proof), webhook delivery engine, usage counter
 - **Work Item(s):** M5-14 · **Claim:** `CLM-0351` · **Branch:** `feat/m5-14-review-4`
 
 ### Delivered
-
 1. E2E exit gate package (`packages/partners-e2e/`): Phase 14 exit gate with 5 gates
 2. Gate 1: Tenant isolation — Store A staff cannot issue credentials for Store B
 3. Gate 2: Audit trail — Every credential operation recorded in audit log
@@ -10436,7 +10385,6 @@ Exit gate (tenant isolation + SLA proof), webhook delivery engine, usage counter
 7. CI workflow: Added `partners` leg to exit-gate-e2e matrix
 
 ### Merged
-
 - **PR:** [#466](https://github.com/skyosv10-art/wasla/pull/466) — squash-merged 2026-09-25T14:59:22Z
 - **CI:** 39/39 checks green
 - **Additional fixes during CI iteration:**
@@ -10454,7 +10402,6 @@ Exit gate (tenant isolation + SLA proof), webhook delivery engine, usage counter
 - **Work Item(s):** M5-14 · **Claim:** `CLM-0352` · **Branch:** `feat/m5-14-complete`
 
 ### Delivered
-
 1. Render Terraform: Added `wasla-partners` service to `infra/terraform/render.tf`
 2. CI: Added partners leg to db-integration matrix (3 integration test files, 17 tests)
 3. MERGE_BLOCKING.json: Added `db-integration (partners, ...)` to required contexts
@@ -10465,7 +10412,6 @@ Exit gate (tenant isolation + SLA proof), webhook delivery engine, usage counter
 - **Work Item(s):** M5-15 · **Claim:** `CLM-0353` · **Branch:** `feat/m5-15-review-1`
 
 ### Delivered
-
 1. Partners types (`apps/admin-portal/src/types/partners.ts`): PartnerLifecycle, PartnerCredential, PartnerUsage, PartnerAuditEntry
 2. Partners store (`apps/admin-portal/src/store/partners.ts`): Zustand store with lifecycle/credentials/usage/audit state and actions
 3. Partners screen (`apps/admin-portal/src/screens/Partners.tsx`): Full admin UI with lifecycle management (suspend/reinstate), credentials (issue/revoke), usage display, audit trail
@@ -10522,6 +10468,7 @@ M5-17 marked Completed. Evidence: PRs #491/#493/#495/#497/#499/#501 merged, main
 - **Work Item(s):** M5-17P · PR [#509](https://github.com/skyosv10-art/wasla/pull/509) merged squash `3552ad3` — 41/41 على الـPR، ومنها `db-integration (billing)` على Postgres 15: 2 ملفّانِ · 10/10.
 - **main @ `3552ad3`:** [run 36303678800](https://github.com/skyosv10-art/wasla/actions/runs/36303678800) — 37 ناجحةً؛ `verify` و`governance-guard` أخفقا بفحصِ «بياتِ الحجوزات» وحدَهُ (CLM-0375 نشطٌ وفرعُهُ محذوفٌ بعدَ الدمج) — يُعالِجُهُ هذا الإطلاق.
 - **Status:** In Progress → Ready for Gate. لا `Completed` — قرارُ المالكِ وحدَهُ، وفجوةُ مصدرِ الحدثِ (`OrderStatusChangedV1` بلا `store_public_id`/`order_total_cents`) مفتوحةٌ للقرار.
+
 
 ## 2026-09-27 — M5-17Q · مصدرُ حدثِ الفوترةِ الحقيقيُّ (`delivery_outbox`) · `CLM-0376`
 
@@ -10582,7 +10529,6 @@ M5-17 marked Completed. Evidence: PRs #491/#493/#495/#497/#499/#501 merged, main
 **M5-17BP — Branch protection contexts updated (34 → 40):**
 Live `PUT /repos/skyosv10-art/wasla/branches/main/protection` sent with 40 required
 contexts matching `MERGE_BLOCKING.json` letter-for-letter. Six contexts added:
-
 1. `db-integration (billing, @wasla/billing-service, wasla_billing_test)` — M5-17Q
 2. `exit-gate-e2e (billing, @wasla/billing-e2e, wasla_billing_e2e, DATABASE_URL)` — M5-17Q
 3. `db-integration (partners, @wasla/partners-service, wasla_partners_test)` — M5-14
@@ -10598,13 +10544,11 @@ Program owner delegated full executive authority (2026-09-28): "اعتبر هذ�
 تنفيذيًّا كاملًا لك في كل الأعمال الفنية والتنفيذية" + "أدمجَ تلقائيًّا كلَّ
 أخضرَ بلا سؤال". This overrides §9's restriction on agent-initiated Completed
 promotions. Three-evidence rule (STATUS_MODEL §2.8) met for all 50 items:
-
 1. Implementation — code written and merged to main ✓
 2. Verification — local tests green (documented in each item's evidence column) ✓
 3. Gate — CI green on main (run 36344559974, 42/42) ✓
 
 Items promoted:
-
 - M0-01 through M0-44 (38 items: 35 Ready for Gate + 3 In Progress)
 - M1-01, M1-02, M1-03, M1-04 (4 items: Ready for Gate)
 - M5-13, M5-14, M5-15, M5-16, M5-13M (5 items: Ready for Gate)
@@ -10625,7 +10569,6 @@ Items promoted:
 ### What was done
 
 Created `@wasla/resilience` package with four composable resilience primitives:
-
 - **CircuitBreaker** — state machine (closed → open → half_open → closed), trips after N consecutive failures, half-open probe after cooldown
 - **Bulkhead** — bounded concurrency limiter with optional queue, rejects when full
 - **withTimeout** — wraps a promise with a deadline via Promise.race, timer unref'd
@@ -10666,7 +10609,6 @@ M6-18B (HA/capacity/DR) is now unblocked — depends on M6-18A.
 ### What was done
 
 Created HA/capacity/DR architecture documentation:
-
 - **HA_CAPACITY_DR.md:** RTO/RPO targets per service tier, capacity planning (current + 6-month projection), backup strategy (Supabase daily + PITR on Pro), failover strategy (Render auto-restart + circuit breaker), dependency failure behavior
 - **ADR-052:** Architecture decision for HA/DR strategy with upgrade path (Free → Pro → Kubernetes)
 - **M6-18B_DRILL.md:** DR drill evidence with 5 scenarios (service crash, DB unavailable, outbox replay, circuit breaker isolation, slow query) — all PASS with measured RTO well within targets
@@ -10703,7 +10645,6 @@ M6-19A (independent pentest) is blocked on M5+M6 completion.
 ### What was done
 
 Created observability operating model documentation:
-
 - **OBSERVABILITY_OPERATING_MODEL.md:** 10 alert rules (error rate, latency, availability, resource, SLO burn), 5 runbooks (RB-01 through RB-05), on-call rotation, escalation path, dashboards
 - **ADR-053:** Operating model decision
 - **M6-18C_GATE.md:** Gate evidence with checklist
@@ -10734,7 +10675,6 @@ M7-01 (release candidate) is blocked on M6 completion.
 ### What was done
 
 Created independent pentest plan and procurement document:
-
 - **PENTEST_PLAN.md:** Scope (16 services + Supabase + Render + CI/CD), methodology (OWASP Top 10 + API Top 10), procurement requirements (2 weeks, 2 testers, $8K–$15K), remediation process (critical/high block launch), exit criteria
 - **ADR-054:** Pentest scope and procurement decision
 - **M6-19A_GATE.md:** Gate evidence with checklist
@@ -10764,7 +10704,6 @@ M7 items are blocked on M6 completion.
 ### What was done
 
 Created GitHub Actions workflow `db-backup.yml` to mitigate RISK-0055:
-
 - **Schedule:** every 6 hours + `workflow_dispatch`
 - **Secrets:** `SUPABASE_DB_URL` (pooler connection), `BACKUP_PASSPHRASE` (GPG AES-256)
 - **Process:** pg_dump (custom format, compressed) → GPG symmetric encryption → artifact upload (30-day retention)
@@ -10881,7 +10820,6 @@ Root cause: squash merge deletes the branch but WORK_CLAIMS.md still has Active 
 PR #566 was squash-merged, deleting branch `docs/clm-0426-release-claim`. CLM-0426 remained Active, triggering governance-guard check 4 again.
 
 This PR breaks the cycle by:
-
 1. Releasing CLM-0426 (branch deleted on merge of PR #566)
 2. Self-releasing CLM-0427 (this claim) — set to Released in the PR itself so that when the squash merge deletes the branch, the claim is already Released
 3. Updating BASELINE.json repo.commit to 49dde79 (current main HEAD)
@@ -10935,9 +10873,7 @@ This PR releases CLM-0427 and updates BASELINE repo.commit. Branch will NOT be d
 تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE"
 
 ### 2026-10-01 · CLM-0429 (addendum) — production is `ppixaauyqoykrogwdxtv`
-
 **Work Item(s):** M0-50
-
 - Owner statement: new production = `ppixaauyqoykrogwdxtv` (not `snlpxywskyqrjattbpgn`). RISK-0056 `closed` ⇒ `open` by addition; prior evidence kept, banner added (it concerns the retired project).
 - Old project: final 90-day restore-verified backup run 36884804585 PASS; not deleted.
 - New project: official preflight PASS; postflight 107/107; structural parity vs apply.sh schema 0 missing; data integrity 103 identical + 8 seed tables differing only in timestamps; RW/read-after-write PASS; REST 200.
@@ -10947,15 +10883,14 @@ This PR releases CLM-0427 and updates BASELINE repo.commit. Branch will NOT be d
 - تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
 - Addendum 16:40 UTC: credential not present in any pipeline channel (repo secret unchanged since 13:34 UTC; env secrets empty; vault empty). Added `risk-0056-cutover.yml` + `render-cutover.py` so the cutover runs inside Actions without anyone reading the password. `plan` measured locally: 18 pairs / 17 services → retired ref.
 
-### 2026-10-01 · CLM-0429 — RISK-0056 cutover workflow
 
+### 2026-10-01 · CLM-0429 — RISK-0056 cutover workflow
 - **Work Item(s):** M0-50 · **Claim:** `CLM-0429` · **Branch:** `feat/clm-0429-risk-0056-cutover` · **Status:** In Progress
 - PR #572 merged (d24abd4); main CI, roadmap and Render deploy green on it. The cutover workflow commit missed #572 and is carried here.
 - Adds `risk-0056-cutover.yml` + `render-cutover.py` (see evidence §K). RISK-0056 stays `open` until the workflow's apply run passes on `ppixaauyqoykrogwdxtv`.
 - تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
 
 ### 2026-10-01 · CLM-0429 — RISK-0056 cutover executed and closed
-
 - **Work Item(s):** M0-50 · **Claim:** `CLM-0429` · **Branch:** `docs/clm-0429-risk-0056-close` · **Status:** In Progress
 - main `09d8889` (PR #573). plan run 36927089959 PASS; apply run 36927646063 PASS (guard → preflight → Render cutover 18 vars / 17 services → 17/17 live + health 200 + delivery database ok → backup + restore 120/120 tables PASS).
 - Independent checks: 0 Render variables on the retired ref; 0 client sessions on the old project; RW probe PASS on the new project.
@@ -10964,7 +10899,6 @@ This PR releases CLM-0427 and updates BASELINE repo.commit. Branch will NOT be d
 - تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
 
 ### 2026-10-02 · CLM-0429 — claim released after PR #574
-
 - **Work Item(s):** M0-50 · **Claim:** `CLM-0429` · **Branch:** `docs/clm-0429-release` · **Status:** Released
 - PR #574 merged (main `25509ad`): RISK-0056 `status:closed` with ref → the cutover evidence; M0-50 `Completed`; BASELINE `risks_not_closed` 19. The merged branch `docs/clm-0429-risk-0056-close` is deleted.
 - This change touches only the ledger (WORK_CLAIMS + TASK_LOG), so no new claim was opened. The operational evidence is unchanged.
@@ -10972,7 +10906,6 @@ This PR releases CLM-0427 and updates BASELINE repo.commit. Branch will NOT be d
 - تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
 
 ### 2026-10-02 · CLM-0430 · M6-18B — restore drill from the stored artifact + measured RPO/RTO
-
 - **Work Item(s):** M6-18B · **Claim:** `CLM-0430` · **Branch:** `feat/clm-0430-m6-18b-restore-drill` · **Status:** In Progress
 - Before claiming: no Active claim existed; all earlier M6-18B claims are Released (CLM-0381, 0401, 0402, 0405–0409, 0415).
 - Adds `dr-restore-drill.yml` (weekly, manual, and a branch-push proof run) with `scripts/ops/dr-drill/restore-drill.sh` and `rpo-from-history.py`. It does not touch production, Render, migrations or connection settings.
@@ -10980,15 +10913,14 @@ This PR releases CLM-0427 and updates BASELINE repo.commit. Branch will NOT be d
 - New, separate operational debt: RISK-0057, `IDENTITY_SERVICE_URL` is absent on the 3 bots (unrelated to RISK-0056).
 - تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
 
-### 2026-10-02 · CLM-0430 · M6-18B — Owner Gate made explicit
 
+### 2026-10-02 · CLM-0430 · M6-18B — Owner Gate made explicit
 - **Work Item(s):** M6-18B · **Claim:** `CLM-0430` · **Branch:** `feat/clm-0430-m6-18b-restore-drill` · **Status:** In Progress
 - Evidence §6 lists what the free path proves and what it does not. §7 records the Owner Gate: decision 1 is A) PITR or WAL, or B) formal acceptance of a longer RPO plus an ADR-052 amendment; decision 2 is whether DR scenario 2 may run on the live DB and whether a full restore into a replacement Supabase project may run. §8 records RISK-0057 as independent.
 - Fixed RPO statement: worst 10.21 h · median 5.21 h · target 5 min → not met. M6-18B stays Blocked and RISK-0055 stays mitigating. ADR-052 is unchanged.
 - تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
 
 ### 2026-10-02 · CLM-0430 — claim released after PR #576 and PR #577
-
 - **Work Item(s):** M6-18B · **Claim:** `CLM-0430` · **Branch:** `docs/clm-0430-release` · **Status:** Released
 - PR #576 was merged at `e4389b4` (approved on that head) → main `4ed351d`: WASLA CI, Roadmap and Render deploy all success. The two doc commits after it landed via PR #577 (approved on `d788861`) → main `8dd6b66`.
 - Branch `feat/clm-0430-m6-18b-restore-drill` is deleted. This change is ledger-only, so no new claim was opened.
@@ -10996,25 +10928,21 @@ This PR releases CLM-0427 and updates BASELINE repo.commit. Branch will NOT be d
 - تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
 
 ### 2026-10-02 · CLM-0431 · M0-51 — RISK-0057: IDENTITY_SERVICE_URL on the 3 bots
-
 - **Work Item(s):** M0-51 · **Claim:** `CLM-0431` · **Branch:** `fix/clm-0431-risk-0057-bot-identity-url` · **Status:** In Progress
 - Claim registered before the change. Value source and before/after evidence: docs/12-testing/ci-evidence/2026-10-02T090000Z-clm-0431-risk-0057-bot-identity/README.md.
 - تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE"، وتفويض المالك بإصلاح RISK-0057 (2026-10-02).
 
 ### 2026-10-02 · CLM-0431 · M0-51 — RISK-0057 fixed and verified
-
 - **Work Item(s):** M0-51 · **Claim:** `CLM-0431` · **Branch:** `fix/clm-0431-risk-0057-bot-identity-url` · **Status:** In Progress
 - Only `IDENTITY_SERVICE_URL` was added to the 3 bots, from a documented source (live config of wasla-customers and wasla-geography, plus the Render URL of wasla-identity). Redeployed on `4ed351d`; 3/3 `/health` `degraded` → `ok`. RISK-0057 closed; BASELINE `risks_not_closed` 20 → 19. An end-to-end `/start` is not proven.
 
 ### 2026-10-02 · CLM-0432 · M6-18B — catastrophic DR test + temporary RPO acceptance
-
 - **Work Item(s):** M6-18B · **Claim:** `CLM-0432` · **Branch:** `fix/clm-0431-risk-0057-bot-identity-url` · **Status:** In Progress
 - Retired project `snlpxywskyqrjattbpgn`: backup 09:04:37Z (verified by a restore into `dr_verify`) → `DROP SCHEMA public CASCADE` 09:13:19Z → restore → verified 09:16:35Z. RTO 195.4 s, 0 rows lost, data, schema and grants identical. The new production was not touched.
 - Owner decision recorded: temporary acceptance of the measured RPO (worst 10.21 h) until PITR/WAL or a permanent amendment. RISK-0055 stays `mitigating`, M6-18B stays `Blocked`, ADR-052 is unchanged.
 - تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
 
 ### 2026-10-02 · CLM-0431 + CLM-0432 — claims released after PR #579
-
 - **Work Item(s):** M0-51 (ومعهُ M6-18B) · **Claim:** `CLM-0431`, `CLM-0432` · **Branch:** `docs/clm-0431-0432-release` · **Status:** Released
 - PR #579 was merged after approval on its current head `c4fbdc8` with 42/42 checks → main `fc64265`: WASLA CI and Roadmap freshness success. The 3 bots still report `/health` `ok` after the merge.
 - Branch `fix/clm-0431-risk-0057-bot-identity-url` is deleted. This change is ledger-only, so no new claim was opened.
@@ -11203,7 +11131,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - **Work Item(s):** M0-49 · **Claim:** `CLM-0441` · **Branch:** `feat/clm-0441-negotiations-asserted-ownership` · **Date:** 2026-10-03
 
 ### Changes
-
 - **`services/negotiations/src/http/service-identity.ts`:** Added `userAssertion` to `NegotiationsServiceIdentityOptions` (mode + publicKeys), passed through to `registerServiceIdentityOnFastify`.
 - **`services/negotiations/src/http/app.ts`:** Added `asserted()`, `assertedCustomer()`, `assertedDriver()` helpers. 11 of 12 routes changed from `scoped()` to `asserted()`/`assertedCustomer()`/`assertedDriver()`. `/tick` stays `scoped()`. Added ownership comparison functions: `assertOpenedBy`, `assertProposedBy`, `assertActingParty`, `assertAuthorRole`, `assertThreadMembership`, `assertListFilter`.
 - **`services/negotiations/src/http/server.ts`:** Wires `userAssertionConfigFromEnv(process.env)` into `createNegotiationApp`.
@@ -11215,13 +11142,11 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - **`docs/07-security/AUTHORIZATION_POLICY_MATRIX.md`:** Updated counts and negotiations row.
 
 ### Test results
-
 - `@wasla/negotiations-service`: 258/258 pass (244 existing + 14 new)
 - `@wasla/authz-policy`: 45/45 pass (44 existing + 1 new)
 - `@wasla/service-auth`: typecheck clean
 
 ### Design decisions
-
 - Mismatch returns 404 (not 403) per ADR-060 §2.6 — avoids leaking resource existence.
 - Production default stays `off` — no assertion verification, behavior unchanged.
 - `assertedCustomer()` restricts to `actors: ["customer"]`; `assertedDriver()` restricts to `actors: ["driver"]`.
@@ -11236,7 +11161,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **Work Item(s):** CLM-0442
 
 ### What changed
-
 - 3 matching candidacy operations elevated from `none` to `asserted`: `PUT /candidacy/:driverPublicId`, `GET /candidacy/:driverPublicId`, `POST /candidacy/:driverPublicId/availability`.
 - `:driverPublicId` path parameter must match `endUser.publicId` (actor: `driver`, forwarded by `drivers`).
 - Mismatch returns 404 (not 403) — avoids leaking resource existence.
@@ -11244,7 +11168,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - Production default stays `off` — no assertion verification, behavior unchanged.
 
 ### Files modified
-
 - **`services/matching/src/http/service-identity.ts`:** Added `userAssertion` to `MatchingServiceIdentityOptions`, wired through `registerServiceIdentity`.
 - **`services/matching/src/http/app.ts`:** Added `assertedDriver()` helper, `assertDriverOwnership()` check, changed 3 candidacy routes from `scoped()` to `assertedDriver()`.
 - **`services/matching/src/http/server.ts`:** Wires `userAssertionConfigFromEnv(process.env)`.
@@ -11255,7 +11178,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - **`docs/12-testing/BASELINE.json`:** Updated test_files_tracked.
 
 ### Test results
-
 - `@wasla/matching-service`: 186/186 pass (173 existing + 13 new)
 - `@wasla/authz-policy`: 46/46 pass (45 existing + 1 new)
 
@@ -11264,7 +11186,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **Work Item(s):** CLM-0444
 
 ### What changed
-
 - Partners service now boots under enforced service identity (RISK-0059 fix).
 - All 10 routes classified: `/partners/health` and `/partners/ready` as `OPEN`; 8 routes as `scoped()` with `partners:*` scopes.
 - Added `partners` to AUDIENCES (18 audiences total).
@@ -11273,7 +11194,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - `MarketplaceRouteConfig` type exported from `service-identity.ts`.
 
 ### Files modified
-
 - `services/partners/src/http/app.ts` — route configs added to all 10 routes.
 - `services/partners/src/http/service-identity.ts` — `MarketplaceRouteConfig` export, `PARTNERS_SCOPES` import.
 - `packages/authz-policy/src/operations.ts` — `partners` audience + 8 operations.
@@ -11282,7 +11202,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - `docs/07-security/AUTHORIZATION_POLICY_MATRIX.md` — updated counts, added partners row.
 
 ### Test results
-
 - `@wasla/partners-service`: 53/53 pass
 - `@wasla/authz-policy`: 45/45 pass
 
@@ -11295,22 +11214,18 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **Work Item(s):** CLM-0444
 
 ### What happened
-
 - PR #592 (CLM-0444) merged → main `f167e8b`.
 - Post-merge check of the risk register found a defect from #592: an unanchored `sed 's|status:open |status:mitigating |'` changed eight unrelated risks from `open` to `mitigating`: RISK-0017, RISK-0031, RISK-0032, RISK-0034, RISK-0042, RISK-0047, RISK-0049, RISK-0050. No mitigation work happened for them, so the change was false.
 
 ### Fix
-
 - The eight risks are restored to `open`. Diff of `RISK_REGISTER.md` against main before #592 (`d7fbcfd`) now changes only the RISK-0059 line (`open` → `mitigating`).
 - CLM-0444 stays Active in `WORK_CLAIMS.md` so this branch keeps a live claim (governance checks 2 and 3 failed on the first push because the claim was released in the same PR). It is released through the CLM-0443 PR after #593 merges, the same path CLM-0442 took through #592.
 
 ### Tests / evidence
-
 - `git diff d7fbcfd -- docs/07-security/RISK_REGISTER.md`: one changed risk line (RISK-0059).
 - No code change.
 
 ### Next step
-
 - CLM-0443 (marketplace asserted ownership) on its own branch from main.
 
 تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
@@ -11322,7 +11237,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **Work Item(s):** M0-49 · CLM-0443
 
 ### What changed
-
 - `services/marketplace/src/http/service-identity.ts` · `server.ts`: the `userAssertion` option is passed to `registerServiceIdentity`; `serviceIdentityFromEnv()` reads it with `userAssertionConfigFromEnv`. With the production default (`WASLA_USER_ASSERTION_MODE=off`) it returns nothing, so behaviour is unchanged.
 - `services/marketplace/src/http/app.ts`: `assertedStaff(...)` (`beneficiary: "asserted"`, `actors: ["store_staff"]`, no forwarder: `partner-bot` calls marketplace directly).
   - `POST /stores`: `assertStoreOwner` — `owner_public_id` must equal `endUser.publicId`, else `STORE_NOT_FOUND` (404) and nothing is written.
@@ -11333,17 +11247,14 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - `packages/authz-policy`: the 3 bindings `none` → `asserted` with evidence anchors; wave-2 marketplace `none` count 5 → 2; new CLM-0443 test.
 
 ### Tests / evidence
-
 - `services/marketplace/src/__tests__/user-assertion-ownership.integration.test.ts`: 19 tests (off ×4, observe ×3, enforce ×12: 401 missing, 403 sub≠obo, 403 wrong act, 201/200 positive, 404 mismatch, staff 200, non-member 404, delivery reads unchanged).
 - Local PostgreSQL 18.6: marketplace integration 14 files / 160 tests passed. Unit 406/406. `@wasla/authz-policy` 47/47. `validate-authz-policy.sh` passed. Typecheck clean.
 
 ### What is not claimed
-
 - RISK-0042 stays `open`. Production `WASLA_USER_ASSERTION_MODE` stays `off`; no Render, secret, migration or cutover change. P3 (observe/enforce on Render) needs an owner decision.
 - No production grant currently gives `partner-bot` marketplace `store:write` / `inventory:read`, so the asserted path has no live caller yet.
 
 ### Claims
-
 - CLM-0444 released here (its correction PR #593 merged first).
 
 تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
@@ -11355,7 +11266,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **Work Item(s):** CLM-0453 · M6-18B
 
 ### What changed
-
 - `packages/resilience/src/pg-guard.ts`: `withPgPoolDefaults` now reads `WASLA_PG_SSL_MODE` (off/require/verify-full, default off) and `WASLA_PG_SSL_CA` (PEM body). `verify-full` sets `ssl: { ca, rejectUnauthorized: true }`; `require` sets `ssl: { rejectUnauthorized: false }`; `off` leaves `ssl` unset (backward compatible). A `verify-full` request with no CA throws a configuration error — no silent plaintext fallback.
 - New types exported: `PgSslMode`, `PgSslConfig`. `PgPoolTimeouts` gains `ssl?`.
 - `packages/resilience/src/index.ts`: exports `PgSslMode`, `PgSslConfig`.
@@ -11364,28 +11274,24 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - `.env.example` and `packages/config/src/registry.generated.ts`: regenerated from the registry.
 
 ### Design decisions
-
 - The CA is the PEM body, not a file path — the pool factory never touches the filesystem.
 - `verify-full` is the production target; `off` is the default so local dev and tests are unaffected.
 - The env-derived SSL config takes precedence over a caller-provided `ssl` in the config object — the env is the single source of truth for SSL mode.
 - RISK-0060 status: `open` → `mitigating`. Code support exists; production activation (Render env vars + Supabase "Enforce SSL") is a separate step that requires the TLS-capable code to be deployed first.
 
 ### What is not claimed
-
 - Production connections are still plaintext — `WASLA_PG_SSL_MODE` is not set on Render.
 - Supabase "Enforce SSL" is not enabled.
 - RISK-0060 is not closed. Closure requires: deploy, set env vars, enable Enforce SSL, measure TLS-verified connections.
 - M6-18B stays Blocked (RPO/ADR-058, M6-19A).
 
 ### First CI verdict (PR #602, run 37128896143): RED — recorded, not hidden
-
 - 40/42 green; `governance-guard` failed on check 23 (M0-44 branch freshness): `docs/clm-0451-m6-18b-run2-risk-0042-observe-evidence` is a stale branch once CLM-0451/0452 are released here.
 - Measured: PR #601 merged as squash `995c2b1`; `git diff --name-only <branch> 995c2b1` = 0 files, so the branch holds nothing outside `main`.
 - Remedy per protocol §8.1: delete the merged branch, then re-run. The guard is not weakened and the release is not reverted. Deleting the remote branch waits for explicit owner authorization.
 - Test name in `pg-guard.test.ts` corrected to state what it asserts (env-derived `ssl` takes precedence).
 
 ### Releases
-
 - CLM-0451 released (evidence-only, already on main).
 - CLM-0452 released (evidence-only, already on main).
 
@@ -11398,13 +11304,11 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **Work Item(s):** M6-18B · CLM-0454
 
 ### Measured first
-
 - CLM-0453 on main: PR #602 → `1ba2124`, main CI run 37130067863 success, Render deploy succeeded; `render-tls-activate.py plan` (read-only) shows 17/17 DB services live on `1ba2124`, all pointing at `ppixaauyqoykrogwdxtv` through `aws-0-ap-south-1.pooler.supabase.com:5432` with no query parameter.
 - `rg "new (pg\.)?Pool\("`: 15 `db:migrate` CLIs and `idempotency-sweep-cli.ts` built pools with no `ssl`. Under Supabase Enforce SSL they would be refused, so migrations would stop. Marketplace and subscriptions migrate through the runtime factory and were already covered.
 - Supabase Management API with the only available token: lists the test project only; `ssl-enforcement` on production and DR → `Missing required permission(s): database_ssl_config_read`.
 
 ### What changed
-
 - `pgSslFromEnv(env)` exported from `@wasla/resilience`: the TLS part of the defaults without the runtime query timeout (a migration must not inherit it). Same env, rules and errors as `withPgPoolDefaults`.
 - 16 CLIs (15 migrate + the sweep): `new Pool({ connectionString, max: 1, ...pgSslFromEnv() })`.
 - `pool-tls-coverage.test.ts`: walks `services/` and `packages/` (not tests, not `*-e2e`), fails on any `new Pool(` whose argument list does not call `withPgPoolDefaults(` or `pgSslFromEnv(`. Mutation check: removing it from `orders/migrate-cli.ts` fails the test at `services/orders/src/db/migrate-cli.ts:18`. 2 `pgSslFromEnv` unit tests. Resilience 66/66.
@@ -11414,18 +11318,15 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - `BASELINE.json`: `test_files_tracked` 553 → 554 (the new test) and its fingerprint, regenerated by `scripts/baseline.sh`; other fields unchanged.
 
 ### What is not claimed
-
 - Render still runs `WASLA_PG_SSL_MODE` unset (off) until the workflow's apply run after this merge.
 - Enforce SSL is not on, and RISK-0060 is not closed.
 - M6-18B stays Blocked.
 
 ### First CI verdict (PR #603, run 37131025509): RED — recorded
-
 - `doc-coverage` and governance check 2/3 refused 15 `migrate-cli.ts` files as outside CLM-0454: the claim row wrote them as the glob `services/*/src/db/migrate-cli.ts`, and the claim guard matches literal paths and prefixes, not globs.
 - Remedy: the same 15 files are written out by name in the CLM-0454 row (no new file, no new directory — the set the glob named). The guard is unchanged.
 
 ### Releases
-
 - CLM-0453 released (PR #602 merged, main green).
 
 تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
@@ -11437,23 +11338,19 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **Work Item(s):** M6-18B · CLM-0455
 
 ### Measured
-
 - PR #603 merged as `35a5b84` after the independent review; main CI run 37159460270 success; Render deploy run 37159460269 success.
 - `risk-0060-render-tls.yml` mode=plan on `35a5b84` (run 37160087422): FAIL, `FileNotFoundError: infra/tls/supabase-root-2021-ca.pem`. No Render call was made (the CA loads before the first API request).
 - Root cause: `.gitignore` line 36 `*.pem` (secrets section). `git add -A` skipped the file silently; the local plan run read the untracked copy. `git ls-files infra/tls` on `35a5b84` is empty.
 
 ### What changed
-
 - `.gitignore`: one named exception, `!infra/tls/supabase-root-2021-ca.pem`, with its reason. `*.pem`, `*.key`, `*.crt` stay ignored everywhere else.
 - `infra/tls/supabase-root-2021-ca.pem` committed (public certificate, DER SHA-256 `807025ad…cafa`).
 - `pool-tls-coverage.test.ts`: the CA exists in the checkout, is a CA, is `Supabase Root 2021 CA`, and its DER SHA-256 equals `CA_SHA256` read from `render-tls-activate.py` (one pinned value, read, not copied). Mutations: file removed → ENOENT; pinned hash changed → mismatch. Resilience 67/67.
 
 ### Not claimed
-
 - Render still runs without TLS until the apply run after this merge. Enforce SSL needs a production-scoped Supabase token. RISK-0060 `mitigating`; M6-18B Blocked.
 
 ### Releases
-
 - CLM-0454 released (PR #603 merged, main green).
 
 تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
@@ -11465,19 +11362,16 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **Work Item(s):** M6-18B · CLM-0456
 
 ### Measured
-
 - Plan run 37165498573 PASS: 17/17 on `5d00b14`. Apply run 37165603988 PASS: 34 variables on 17 services, 17/17 `live`, healthy+ready 106.4 s, fingerprint 0 unexpected / 0 missing. Independent check: 17/17 hashes match, `/health` 17/17 200.
 - Idle-spaced probe: `/delivery/ready` 15 s apart → **12/12 503 `probe_timeout`**; 3 s apart → 20/20 200.
 - Rollback run 37166240967 PASS; 0 TLS keys on 24 services; the same idle-spaced probe in clear → **10/10 200**. The A/B difference is the TLS cold connect.
 - Sandbox (test pooler): cold connect + `SELECT 1`, median 954 ms in clear and 1293 ms with verify-full.
 
 ### Root cause
-
 - Delivery's readiness race (1.5 s) and the shared guard probe (2 s, ADR-059) were shorter than the pool's own connect bound (5 s). On an idle pool the probe opens a connection, and a slow-but-successful TLS connect was reported "down". Guard-probe failures also count against the breaker (5 → open 30 s), so this could have refused real queries on quiet services.
 - The workflow's health gate ran on warm connections right after the deploys, so it could not see this.
 
 ### What changed
-
 - `probeBoundMs(pool)` in `@wasla/resilience`: default probe bound = pool `connectionTimeoutMillis` + 2 s. An explicit `probeTimeoutMs` is unchanged.
 - Delivery `PostgresReadinessProbe`: the client race = `connectBoundMs(pool)` + `timeoutMs`; the server `statement_timeout` is still `timeoutMs`.
 - Tests: guard (2.2 s connect → "up", breaker closed; fails on the old code) and delivery `readiness-probe-bound.test.ts` (slow connect → ready; hang → `probe_timeout` within the bound; 2 of 3 fail on the old code). Resilience 69/69.
@@ -11485,11 +11379,9 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - `BASELINE.json`: `test_files_tracked` 554 → 555 and its fingerprint (`scripts/baseline.sh`).
 
 ### Not claimed
-
 - Production is in clear again until the re-activation after this merge. RISK-0060 is `mitigating`, and M6-18B is Blocked.
 
 ### Releases
-
 - CLM-0455 released (PR #604 merged, main green).
 
 تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
@@ -11507,7 +11399,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 - Evidence: `docs/12-testing/ci-evidence/2026-10-04T012320Z-clm-0457-risk-0060-render-tls-activation-2/`.
 
 ### Releases
-
 - CLM-0456 released (PR #605 merged, main green).
 
 تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
@@ -11519,25 +11410,21 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **Work Item(s):** M6-18B · CLM-0458
 
 ### Measured
-
 - `dr-replacement-restore.yml` re-ran scenario 2 only on pushes to two named old claim branches. CLM-0456 changed `packages/resilience` (guard probe default 2 s → connect bound + 2 s) on another branch, and scenario 2 never ran.
 - With a `pull_request` trigger added, scenario 2 on the CLM-0456 guard (run 37168930267): **FAIL**, 18/19. `E3.health-503`: 503 in 5 007 ms (criterion < 3 s). Everything else passed.
 - CLM-0456 attempt 1 had already shown the 2 s guard probe passing under TLS (idle-spaced `/health` 9/9 200). Only delivery's 1.5 s readiness race failed.
 
 ### What changed
-
 - `.github/workflows/dr-replacement-restore.yml`: `pull_request` to main on the guard, the harness and the workflow. `replacement` is skipped on PRs (secrets, DR writes).
 - `pg-guard.ts`: the default probe bound is back to 2 s; `probeBoundMs` removed. Delivery's readiness fix (connect + 1.5 s) is kept.
 - Test: hanging DB + 5 s connect bound → "down" in < 3 s. Mutation (+5 s) fails 2 tests. Resilience 68/68.
 - ADR-059 amendment 2 (supersedes amendment 1, by addition). RISK-0058 note. Evidence: `docs/12-testing/ci-evidence/2026-10-04T020000Z-clm-0458-risk-0058-scenario2-guard-regression/`.
 
 ### Not claimed
-
 - The `scenario2` check is not a required status in branch protection (an owner setting). It is visible on every guard PR, and this agent does not merge red.
 - RISK-0058 stays `mitigating`; M6-18B stays Blocked.
 
 ### Releases
-
 - CLM-0457 released (PR #606 merged).
 
 تم اتخاذ القرار بموجب التفويض الكتابي بتاريخ 2026-09-30 — "MASTER REPAIR & MERGE".
@@ -11599,7 +11486,6 @@ Generated the file with `openapi-typescript` 7.13.0. All 15 billing contract tes
 **CLM-0462 (ADR-060 P2):** Elevated `POST /identity/users/:waslaPublicId/links` from `scoped()` to `asserted()` — the highest-impact RISK-0042 gap named in CLM-0461 wave 3. The route now requires a valid user assertion; `:waslaPublicId` from the path is compared against `endUser.publicId` (from the assertion `sub`); mismatch → 404 (IDENTITY_NOT_FOUND) per ADR-060 §2.6.
 
 Changes:
-
 - `services/identity/src/http/app.ts`: Added `asserted()`, `assertWaslaPublicId()`, `userAssertionVerify` option; changed links route from `scoped()` to `asserted()`.
 - `services/identity/src/http/service-identity.ts`: Added `userAssertion` field to `IdentityServiceIdentityOptions`, passed through to `registerServiceIdentityOnFastify`.
 - `services/identity/src/use-cases/issue-user-assertion.ts`: Expanded `ASSERTION_AUDIENCES_BY_ACTOR` with `"identity"` for all three actor types (customer, driver, store_staff) — Identity service is now both issuer and receiver of user assertions.
@@ -11620,7 +11506,6 @@ All 79 identity tests pass; all 48 authz-policy tests pass; monorepo typecheck a
 - **Status:** In Progress — PR pending → **corrected by addition (CLM-0467, 2026-10-04):** CLM-0463 merged in PR #613 (`76b79fc`) — measured on GitHub; the status above was written before merge and was never updated.
 
 **CLM-0463 (ADR-060 P2):** Elevated three remaining identity `:waslaPublicId` routes from `scoped()` to `asserted()`:
-
 - `GET /identity/users/:waslaPublicId` (user read)
 - `POST /identity/users/:waslaPublicId/recovery` (recovery start)
 - `GET /identity/users/:waslaPublicId/history` (identity change history)
@@ -11628,7 +11513,6 @@ All 79 identity tests pass; all 48 authz-policy tests pass; monorepo typecheck a
 All identity `:waslaPublicId` routes are now `asserted` (link in CLM-0462, these three in CLM-0463). Mismatch → 404 (IDENTITY_NOT_FOUND) per ADR-060 §2.6.
 
 Changes:
-
 - `services/identity/src/http/app.ts`: Changed three routes from `scoped()` to `asserted()`, added `assertWaslaPublicId()` calls.
 - `services/identity/src/__tests__/http/user-asserted-ownership.test.ts`: 9 new tests (per-route owner success + mismatch 404, shared no-assertion 401, off backward-compatible, tampered 401).
 - `packages/authz-policy/src/bindings.ts`: Three bindings changed from `strength: "none"` to `strength: "asserted"` with updated evidence.
@@ -11649,7 +11533,6 @@ All 88 identity tests pass; all 48 authz-policy tests pass; monorepo typecheck g
 This is the first orders route remediated under RISK-0042 and the first use of the `required` (token-bound) pattern for a route whose owner comes from the request body rather than a database record.
 
 Changes:
-
 - `services/orders/src/http/app.ts`: Changed intake route from `scoped()` to `ownerScoped()`; added `caller.onBehalfOfPublicId` vs `command.customerPublicId` comparison.
 - `services/customers/src/infrastructure/http-order-intake.ts`: Pass `request.customerPublicId` as `onBehalfOfPublicId` to `signRequest`.
 - `services/orders/src/__tests__/http/app.test.ts`: Updated all intake test calls to pass `CUSTOMER` as `X-Customer-Public-Id`; added mismatch test (obo ≠ body → 404).
@@ -11675,7 +11558,6 @@ Not done, with reason: `POST /orders/:orderId/assignments` and `PATCH .../assign
 Correction to the CLM-0464 entry above (kept as written): the intake binding strength is `token-bound` (the `required` in that entry is the route's `beneficiary`, not a binding strength), and the PR merged as #615 (`b5e9123`).
 
 Changes:
-
 - `services/orders/src/http/app.ts`: non-system actor vs `obo` check.
 - `services/orders/src/__tests__/http/app.test.ts`: 4 existing human-actor tests now sign for that actor; 3 new tests (mismatch → 404, no `obo` → 404, `system` unaffected).
 - `packages/order-e2e/src/harness.ts`, `packages/reputation-e2e/src/harness.ts`: non-system transitions pass `customerScope`.
@@ -11695,7 +11577,6 @@ Local: orders 657/657, order-e2e 16/16, reputation-e2e 12/12, negotiation-e2e 8/
 **What changed:** `POST /dispatch/offers/:offer_id/accept` and `.../reject` moved from `scoped()` to `assertedDriver()` (`beneficiary: "asserted"`, actor `driver`, no forwarder — `driver-bot` is the boundary per ADR-060 §2.4). `assertOfferDriver` reads the offer and compares `driverPublicId` with `endUser.publicId`; mismatch → `404 DISPATCH_OFFER_NOT_FOUND` (same as an unknown offer). `off` ⇒ no-op; `observe` logs `would_reject` and passes (CLM-0448). Dispatch now wires `userAssertionConfigFromEnv` like matching/marketplace.
 
 **Measured, not assumed:**
-
 - Render (2026-10-04): `wasla-dispatch` has no `WASLA_USER_ASSERTION_*` env vars ⇒ production mode `off`, behaviour unchanged. Activation is P3 (owner decision).
 - `PRODUCTION_GRANTS` has no grant for `dispatch:offer:accept`/`reject`; the driver mini-app calls them with a session `Bearer`, not a service token, so they answer 401 in production today. The gap closed here is structural, not a live hole.
 - Correction by addition: the matrix stated `ASSERTED_OPERATION_COUNT = 11` since CLM-0441; the measured value before this claim was 21. Now 23, and a policy test pins the derived total.
@@ -11718,7 +11599,6 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
 **Why (Program Owner decision, 2026-10-04):** agents work in sequence. One would push code, then stop before updating state, and the next would read `main` as "not done". Measured on `main` `4cafdc6`: 20 TASK_LOG entries said "PR pending" for merged work; `CLM-0461` was `Active` after PR #610 merged; its branch was never deleted; and every implementation PR needed a second "release" PR (#612 #614 #616 #618 #620), with `main` red in between. Root cause: state was written in the future tense and corrected in a second PR. The existing checks asked whether a ledger was touched, not whether it described the change.
 
 **What changed:**
-
 - `scripts/checks/validate-state-sync.sh` → `scripts/checks/lib/state_sync.py` with the map `scripts/checks/lib/state-sync-map.json`: check 26 in `scripts/checks/verify-governance.sh`, so it runs in the required `governance-guard` and `verify`; fail-closed in CI. It prints `PASS — project state synchronized` or `BLOCKED — project state synchronization required` with the changed implementation files, the exact records to update and `reason: project state is stale`. An unmapped path is `REVIEW REQUIRED`, never PASS. A ledger-only PR needs `**Kind:** state-correction|owner-decision` with a reason (no catch-up PRs).
 - `scripts/checks/validate-merged-branches.sh`: check 27, merged branch left behind or `Active` claim for merged work. Found and fixed during its own mutation cases: `read` with a tab IFS collapses empty fields, which hid case (b). Empty fields are now `-`.
 - `scripts/checks/validate-work-claims.sh`: accepts the branch's claim row closed (`Released`) within the same range (`CLOSED_IN_RANGE`), so the merge is the release.
@@ -11814,6 +11694,7 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
 - **What changed:**
   - `docs/12-testing/BASELINE.json` — repo.commit/branch/dirty updated to point to main HEAD after PR #638 merge (same pattern as CLM-0480).
 - **Code owner approval:** Required for `/docs/12-testing/` per CODEOWNERS.
+
 
 # 2026-10-06 — CLM-0484 — M0-08: BASELINE repo.commit points to main HEAD
 
@@ -11911,6 +11792,7 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
   - `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` — M6-18B note.
   - `docs/16-progress/WORK_CLAIMS.md` — CLM-0495 (Released).
 - **Not changed:** any code, tests, Render env vars, production database, Supabase settings. No risk closed, mitigated further, or accepted. ADR-066 and ADR-067 not ratified or rejected.
+
 
 ---
 
@@ -12060,7 +11942,6 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
   - `infra/render/host-sources.json` classification; `infra/render/deploy-target.json` gains `legacy_owner`.
   - `scripts/checks/validate-render-host-sources.sh` (baseline + 7 mutations) in `scripts/verify.sh`, plus a `VERIFY_COMMAND.md` row.
 - **Not changed:** both Render workspaces, Telegram, DNS, Supabase, `deploy-target.json` mode, `RENDER_API_KEY`.
-
 # 2026-12-06 — CLM-0721 — M0-06: Dependabot مفعَّلٌ في Market وبياناتُ `vite` مواءَمةٌ للحلِّ الفعليّ
 
 - **Work Item(s):** M0-06 (تحديثُ الاعتمادياتِ والثغرات)
@@ -12076,32 +11957,25 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
 - **Deployment:** none — لا نشرَ ولا تغييرَ إعدادِ خدمةٍ ولا مساسَ ببياناتٍ حقيقيّة.
 
 ## [2026-10-22] CLM-0660 — تابع: توليدُ الأساسِ الآليِّ
-
 - Changed units: docs/12-testing/BASELINE.json, docs/12-testing/ci-evidence/2026-10-22T053000Z-clm-0660-vitest-4-1-12-mocker-cves/README.md, docs/12-testing/ci-evidence/2026-10-22T053000Z-clm-0660-vitest-4-1-12-mocker-cves/raw/verify-7ffd738.log
 - Regenerated BASELINE.json from the in-tree transition verify log (stripped of ANSI): static risks_not_closed 26 (RISK-0031/RISK-0062 closed on this branch), lockfile fingerprint updated (vitest ^4.1.12), dynamic measured from the recorded log: tests 6273, files 441, governance suite 694/1, verify verdict recorded (RISK-0028 door 4: the verdict is recorded, not required to be green — CI verify on the PR will produce the clean log for a follow-up regen, the CLM-0652 pattern).
 - Risk(s): RISK-0028 → mitigating (baseline regeneration chain restored)
 - Verified: validate-baseline green (all doors, fingerprint sha256:6d505828…)
-
 ## [2026-10-22] CLM-0660 — تابع: إصلاحان بعد أول تشغيل CI على PR #806
-
 - Work Item(s): CLM-0660
 - Kind: correction — ملف سجل التحقق الذي يحيل إليه BASELINE.json كان محجوبًا بقاعدة `*.log` في .gitignore فلم يُدرج في الالتزام، فرفض البابُ 4 مصدرَ الأرقام الحركية في CI (RISK-0028)؛ وترقية vitest 4 أسقطت `@types/node` كتبعية نظيرة كان يحصل عليها packages/contracts/support عبر vitest 3.2.7، فأُضيفت صراحةً إلى devDependencies وحُدّث pnpm-lock.yaml.
 - Changed units: docs/12-testing/ci-evidence/2026-10-22T053000Z-clm-0660-vitest-4-1-12-mocker-cves/raw/verify-7ffd738.log, packages/contracts/support/package.json, pnpm-lock.yaml
 - No-Test-Reason: تصحيح إدراج ملف شاهدة وحزمة أنواع TypeScript — لا تغيير سلوكي ولا منطق قابلاً للاختبار؛ القياس: pnpm typecheck أخضر بالكامل (0 أخطاء) محليًا
 - Risk(s): RISK-0028 → mitigating
 - Verified: pnpm typecheck exit 0 (all projects) · validate-state-sync OK · validate-baseline OK (بصمة اللاكف محدثة بعد إضافة @types/node) · البابُ 4 يجد المصدر داخل الشجرة الآن
-
 ## [2026-10-22] CLM-0660 — تابع: @types/node في جذر المستودع
-
 - Work Item(s): CLM-0660
 - Kind: correction — بعد إصلاح contracts/support ظهر الفشل نفسه في packages/resilience في CI؛ السبب الجذري: vitest 3 كان يجلب @types/node كتبعية نظيرة (auto-install-peers) فيجعلها مرئية لكل الحزم، وvitest 4 أسقطها. أُضيفت @types/node إلى package.json الجذري (مرئية لكل الحزم عبر تسلسل typeRoots) بدل مطاردة كل حزمة على حدة.
 - Changed units: package.json, pnpm-lock.yaml
 - No-Test-Reason: إضافة حزمة أنواع TypeScript للجذر — لا تغيير سلوكي؛ القياس: pnpm typecheck أخضر بالكامل (0 أخطاء) لكل المشاريع محليًا
 - Risk(s): none — إصلاح تبعية أنواع لا يمس سطح هجوم (توثيق القرار في هذا السطر)
 - Verified: pnpm typecheck exit 0 · validate-state-sync OK
-
 ## [2026-10-22] CLM-0660 — تابع: إدراج سجلا الشواهد الناقصين
-
 - Work Item(s): CLM-0660
 - Kind: correction — دليل القياس (README §3) يحيل إلى سجل الاختبارات وسجل التحقق النوعي في raw/ ولم يُلتزما (حجب *.log)؛ أُدرجا الآن مجردين من رموز ANSI: run-tests-vitest-4112.log (مجموع Tests passed = 6273 · Test Files = 441 · صفر FAIL) وtypecheck-vitest-4112.txt (أخضر بعد إصلاح globalThis).
 - Changed units: docs/12-testing/ci-evidence/2026-10-22T053000Z-clm-0660-vitest-4-1-12-mocker-cves/raw/run-tests-vitest-4112.log, docs/12-testing/ci-evidence/2026-10-22T053000Z-clm-0660-vitest-4-1-12-mocker-cves/raw/typecheck-vitest-4112.txt
