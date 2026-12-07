@@ -984,7 +984,7 @@ jobs:
       # فعلٌ من طرفٍ أوّلٍ (actions) — لا يحتاجُ تثبيتاً ببصمةٍ. ويُثبِتُ أنَّ
       # ما فُحِصَ هو ما بُنِيَ، لا بيانٌ يُكتَبُ بعدَ البناءِ.
       - name: "إثباتُ أصلِ قوائمِ الموادِ (M6-19C)"
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             artifacts/sbom/pass1.cdx.json
