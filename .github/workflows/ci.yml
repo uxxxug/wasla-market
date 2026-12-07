@@ -60,7 +60,12 @@ jobs:
   # ───────────────────────────────────────────────────────────────────
   # 1) repo-structure — نظيرُ `.gitlab-ci.yml : repo-structure`
   #    أربعةُ سكربتاتٍ بالترتيبِ نفسِه، بلا قائمةٍ مضمَّنةٍ هنا (M0-04 البابُ 2).
-  # ───────────────────────────────────────────────────────────────────
+  # ───────────────────────────────────────────────────────────────────  # Pin guard: every remote action must be referenced by a full 40-hex SHA.
+  # A tag is a mutable pointer — whoever force-pushes it changes the code that runs
+  # here with this workflow's token, and nothing in the repository would show it.
+  # The script carries a negative test, so the guard is proven to fail on a moving
+  # reference rather than merely asserted to. It lives in this change, not the
+  # previous one, because the gate workflows are only pinned here.
   repo-structure:
     name: repo-structure
     runs-on: ubuntu-24.04
@@ -71,6 +76,10 @@ jobs:
           fetch-depth: 1
       - name: validate-repo-structure
         run: bash scripts/checks/validate-repo-structure.sh
+      - name: Self-test the action-pin guard (a moving ref must fail)
+        run: bash scripts/action-pins-check.sh --self-test
+      - name: Every remote action pinned to a full SHA
+        run: bash scripts/action-pins-check.sh
       - name: validate-launch-board
         run: bash scripts/checks/validate-launch-board.sh
       - name: validate-work-claims
@@ -461,7 +470,7 @@ jobs:
             db: wasla_bot_runtime_test
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        image: postgres:17 # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_DB: ${{ matrix.db }}
           POSTGRES_USER: postgres
@@ -545,7 +554,7 @@ jobs:
     container: node:20-alpine
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        image: postgres:17 # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_DB: wasla_shared_test
           POSTGRES_USER: postgres
@@ -666,7 +675,7 @@ jobs:
             var: DATABASE_URL
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        image: postgres:17 # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_DB: ${{ matrix.db }}
           POSTGRES_USER: postgres
@@ -1018,7 +1027,7 @@ jobs:
       WASLA_CORE_SHA: be5c8e0ebf3872e51779cea7b45ac6e8194d7377
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
+        image: postgres:17 # CLM-0414: production is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
