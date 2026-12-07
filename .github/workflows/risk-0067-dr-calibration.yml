@@ -67,10 +67,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Activate pinned pnpm and install
@@ -238,7 +238,7 @@ jobs:
             console.log("case F ok:", r.aborted, "· cleanup", JSON.stringify(r.cleanup.polls));'
       - name: Upload self-test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: risk-0067-dr-calibration-selftest-${{ github.run_id }}
           path: |
@@ -265,10 +265,10 @@ jobs:
         run: |
           test "$CONFIRM_TARGET" = "DR-ONLY pvyuhjadrygqqdoczmnd" \
             || { echo "::error::confirm_target must be exactly: DR-ONLY pvyuhjadrygqqdoczmnd"; exit 1; }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Target guard (DR session pooler only — before any install or connection)
@@ -285,7 +285,7 @@ jobs:
         run: node scripts/ops/risk-0067-dr-calibration/calibrate.mjs
       - name: Upload calibration report (counts, timings, error codes — no secrets)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: risk-0067-dr-calibration-${{ github.run_id }}
           path: risk0067-dr-calibration-report.json

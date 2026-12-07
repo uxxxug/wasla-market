@@ -66,7 +66,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: validate-repo-structure
@@ -91,7 +91,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # نظيرُ سلوكِ GitLab: المُشغِّلُ هناك يخرجُ على **فرعٍ مُسمّى**
           # (`CI_COMMIT_REF_NAME`). و`actions/checkout` على حدثِ
@@ -123,7 +123,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # نظيرُ سلوكِ GitLab: المُشغِّلُ هناك يخرجُ على **فرعٍ مُسمّى**
           # (`CI_COMMIT_REF_NAME`). و`actions/checkout` على حدثِ
@@ -141,7 +141,7 @@ jobs:
       # التي يقيسُ عليها الفحصُ يجبُ أن تكونَ حاضرةً حينَ يقيسُ — وهوَ عينُ
       # القرارِ المُوثَّقِ في الوظيفةِ `verify` أدناهُ (ADR-023 §6):
       # إعطاءُ الفحصِ بيئتَهُ لا تعطيلُهُ.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -175,7 +175,7 @@ jobs:
       # `bash git python3 coreutils findutils grep sed` — **بلا pnpm**.
       # فالعيبُ كان قائماً في GitLab هنا أيضاً ولم يُكتشَف لأنّ الوظيفةَ
       # لم تبدأ قطُّ. إعطاءُ الفحصِ بيئتَه لا تعطيلُه.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -206,7 +206,7 @@ jobs:
       VERIFY_SKIP_NODE: "1"
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # نظيرُ سلوكِ GitLab: المُشغِّلُ هناك يخرجُ على **فرعٍ مُسمّى**
           # (`CI_COMMIT_REF_NAME`). و`actions/checkout` على حدثِ
@@ -223,7 +223,7 @@ jobs:
       # بالسببِ نفسِه لو بدأت يوماً. لم تبدأ، فلم يُكتشَف. هذا أوّلُ تشغيلٍ
       # يكشفُه (INC/ADR-023 §6). وتوفيرُ السلسلةِ ليس تخفيفَ فحصٍ بل
       # إعطاءُ الفحصِ البيئةَ التي يقيسُها.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -253,7 +253,7 @@ jobs:
           fi
       - name: رفع أرتفاكت التحقق
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: verify-report
           path: artifacts/verify/
@@ -271,10 +271,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -294,7 +294,7 @@ jobs:
           pnpm -r run typecheck 2>&1 | tee typecheck.log
       - name: رفع سجل الأنواع
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: typecheck-log
           path: typecheck.log
@@ -313,10 +313,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -337,7 +337,7 @@ jobs:
           bash scripts/run-tests.sh 2>&1 | tee test.log
       - name: رفع سجل الاختبارات
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: test-log
           path: test.log
@@ -461,7 +461,7 @@ jobs:
             db: wasla_bot_runtime_test
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_DB: ${{ matrix.db }}
           POSTGRES_USER: postgres
@@ -497,7 +497,7 @@ jobs:
           done
           echo "apk add: أخفقت ثلاث محاولات متتالية — الإخفاق يبقى إخفاقاً" >&2
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: تفعيل pnpm المثبَّت
@@ -545,7 +545,7 @@ jobs:
     container: node:20-alpine
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_DB: wasla_shared_test
           POSTGRES_USER: postgres
@@ -581,7 +581,7 @@ jobs:
           done
           echo "apk add: أخفقت ثلاث محاولات متتالية — الإخفاق يبقى إخفاقاً" >&2
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: تفعيل pnpm المثبَّت
@@ -666,7 +666,7 @@ jobs:
             var: DATABASE_URL
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_DB: ${{ matrix.db }}
           POSTGRES_USER: postgres
@@ -702,7 +702,7 @@ jobs:
           done
           echo "apk add: أخفقت ثلاث محاولات متتالية — الإخفاق يبقى إخفاقاً" >&2
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: تفعيل pnpm المثبَّت
@@ -802,11 +802,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20.20.1"
       - name: تفعيل pnpm المثبَّت
@@ -827,7 +827,7 @@ jobs:
         run: pnpm --filter @wasla/customer-mini-app exec playwright test
       - name: Upload E2E report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: customer-mini-app-e2e-report
           path: apps/customer-mini-app/playwright-report/
@@ -848,11 +848,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20.20.1"
       - name: تفعيل pnpm المثبَّت
@@ -873,7 +873,7 @@ jobs:
         run: pnpm --filter @wasla/driver-mini-app exec playwright test
       - name: Upload E2E report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: driver-mini-app-e2e-report
           path: apps/driver-mini-app/playwright-report/
@@ -894,11 +894,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20.20.1"
       - name: تفعيل pnpm المثبَّت
@@ -919,7 +919,7 @@ jobs:
         run: pnpm --filter @wasla/admin-portal exec playwright test
       - name: Upload E2E report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: admin-portal-e2e-report
           path: apps/admin-portal/playwright-report/
@@ -949,7 +949,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: "بيئةُ القياسِ"
@@ -972,7 +972,7 @@ jobs:
         run: bash scripts/container/scan-image.sh wasla:ci-pass1
       - name: "رفعُ أدلّةِ سلسلةِ التوريدِ"
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: image-supply-chain-evidence
           path: |
@@ -984,7 +984,7 @@ jobs:
       # فعلٌ من طرفٍ أوّلٍ (actions) — لا يحتاجُ تثبيتاً ببصمةٍ. ويُثبِتُ أنَّ
       # ما فُحِصَ هو ما بُنِيَ، لا بيانٌ يُكتَبُ بعدَ البناءِ.
       - name: "إثباتُ أصلِ قوائمِ الموادِ (M6-19C)"
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: |
             artifacts/sbom/pass1.cdx.json
@@ -1018,7 +1018,7 @@ jobs:
       WASLA_CORE_SHA: be5c8e0ebf3872e51779cea7b45ac6e8194d7377
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
+        image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -1030,11 +1030,11 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: wasla-core at the pinned SHA
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: uxxxug/wasla-core
           ref: ${{ env.WASLA_CORE_SHA }}
@@ -1042,7 +1042,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: pnpm (pinned)
@@ -1079,7 +1079,7 @@ jobs:
           done
       - name: upload core-e2e logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: core-e2e-logs
           path: .core-e2e/logs/

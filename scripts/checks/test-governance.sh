@@ -1582,18 +1582,18 @@ t "إعلانٌ يتيمٌ بلا ملفٍّ يُرفَض" fail _wf_rm roadmap.y
 #  بل حُوِّلَ الحقنُ إلى سيرٍ **قائمٍ** — والمقيسُ هو المقيسُ نفسُه: أيُّ فعلٍ
 #  خارجيٍّ يدخلُ أيَّ سيرٍ بلا بصمةٍ يُرَدُّ.)
 t "فعلُ طرفٍ ثالثٍ بوسمٍ متحرِّكٍ يُرفَض" fail \
-  _wf_sed 's|      - uses: actions/checkout@v4|      - uses: sshnaidm/gemini-code-review-action@v2|' roadmap.yml
+  _wf_sed 's|      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4|      - uses: sshnaidm/gemini-code-review-action@v2|' roadmap.yml
 # (5) وبصمةٌ بلا وسمٍ مقروءٍ تُرفَض: أربعونَ خانةً لا يُراجِعُها بشرٌ بلا اسمٍ.
 t "بصمةٌ بلا وسمٍ مقروءٍ تُرفَض" fail \
-  _wf_sed 's|      - uses: actions/checkout@v4|      - uses: sshnaidm/gemini-code-review-action@ecc2434351ef76b0084b788a3d61ec7d3acf44f9|' roadmap.yml
+  _wf_sed 's|      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4|      - uses: sshnaidm/gemini-code-review-action@ecc2434351ef76b0084b788a3d61ec7d3acf44f9|' roadmap.yml
 # (5ب) والحالةُ الموجبةُ المقابلةُ: بصمةٌ + وسمٌ مقروءٌ تمرُّ — وإلّا كانَ الحارسُ مانعاً للعملِ لا للخطرِ.
 t "بصمةٌ بوسمٍ مقروءٍ تمرُّ" pass \
-  _wf_sed 's|      - uses: actions/checkout@v4|      - uses: sshnaidm/gemini-code-review-action@ecc2434351ef76b0084b788a3d61ec7d3acf44f9 # v2|' roadmap.yml
+  _wf_sed 's|      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4|      - uses: sshnaidm/gemini-code-review-action@ecc2434351ef76b0084b788a3d61ec7d3acf44f9 # v2|' roadmap.yml
 # (6) ومرجعُ فرعٍ في فعلِ طرفٍ أوّلٍ أسوأُ من الوسمِ — يتغيَّرُ بكلِّ دفعةٍ.
-t "فعلُ طرفٍ أوّلٍ بمرجعِ فرعٍ يُرفَض" fail _wf_sed 's|actions/checkout@v4|actions/checkout@main|' roadmap.yml
+t "فعلُ طرفٍ أوّلٍ بمرجعِ فرعٍ يُرفَض" fail _wf_sed 's|actions/checkout@11d5960a326750d5838078e36cf38b85af677262|actions/checkout@main|' roadmap.yml
 # (7) وصورةُ حاوٍ بوسمٍ لا ببصمةٍ.
 t "صورةُ حاوٍ بلا بصمةٍ تُرفَض" fail \
-  _wf_sed 's|      - uses: actions/checkout@v4|      - uses: docker://alpine:3.20|' roadmap.yml
+  _wf_sed 's|      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4|      - uses: docker://alpine:3.20|' roadmap.yml
 
 # (8) و(9) `pull_request_target` بالصياغتَينِ. والثانيةُ ليست ترفاً:
 # أوّلُ صياغةِ الحارسِ أَلزمت بدايةَ السطرِ فمرَّت `on: [pull_request_target]` بـrc=0
