@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: Refuse anything but the typed commit on main
@@ -95,7 +95,7 @@ jobs:
       RISK0056_OUT: out
       RISK0056_LOCK_TIMEOUT: 5s
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: Require the environment secret (fail-closed)
@@ -103,7 +103,7 @@ jobs:
           [ -n "$RISK0056_DB_URL" ] || { echo "::error::PRODUCTION_MIGRATION_DB_URL is not set in Environment production-migration"; exit 1; }
           [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ] || exit 1
           echo "secret present (value not printed) · backup job: ${{ needs.backup.result }}"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Enable pinned pnpm and install
@@ -115,7 +115,7 @@ jobs:
         run: bash scripts/ops/risk-0056/apply.sh
       - name: Upload evidence (no URLs, no secrets)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: risk-0056-${{ inputs.mode }}-${{ github.run_id }}
           path: out/*.json*

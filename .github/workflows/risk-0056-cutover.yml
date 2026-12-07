@@ -75,7 +75,7 @@ jobs:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: Require secrets (fail-closed)
@@ -90,7 +90,7 @@ jobs:
           set -euo pipefail
           RISK0056_DB_URL="$PRODUCTION_MIGRATION_DB_URL" python3 scripts/ops/risk-0056/guard-target.py production
           RISK0056_DB_URL="$SUPABASE_DB_URL" python3 scripts/ops/risk-0056/guard-target.py production
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Enable pinned pnpm and install
@@ -113,7 +113,7 @@ jobs:
         run: python3 scripts/ops/risk-0056/render-cutover.py plan --out out/render-plan.json
       - name: Upload evidence (no URLs, no secrets)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: risk-0056-cutover-preflight-${{ github.run_id }}
           path: out/*.json*
@@ -131,7 +131,7 @@ jobs:
       NEW_DB_URL: ${{ secrets.PRODUCTION_MIGRATION_DB_URL }}
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: Re-check the target (fail-closed)
@@ -142,7 +142,7 @@ jobs:
           python3 scripts/ops/risk-0056/render-cutover.py apply --out out/render-cutover.json
       - name: Upload evidence (no URLs, no secrets)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: risk-0056-cutover-${{ github.run_id }}
           path: out/*.json
