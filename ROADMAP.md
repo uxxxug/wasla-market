@@ -18,7 +18,7 @@ CLM-0696 (2026-10-26): تشخيصٌ مقيسٌ لبوابةِ SBOM على main (
 CLM-0694 (2026-10-25): تصحيحُ تجاوزِ نطاقٍ — استرجاعُ حقلِ `note` لبندِ T1 في `deploy-target.json` إلى نصّهِ الأصليِّ حرفيًّا (تعديلُهُ في CLM-0691 كانَ خلافاً لتوجيهِ المالكِ «لا تغيّر deploy-target.json») وتوثيقُ التقادمِ في الخطةِ لا في الحقلِ؛ حارسُ الهدفِ 42/42 · كلُّ حقولِ القرارِ دون تغييرٍ. لا رفعَ حالةٍ ولا نشرَ. راجع `docs/16-progress/TASK_LOG.md` (CLM-0694) · [الدليل](docs/12-testing/ci-evidence/2026-10-25T120000Z-clm-0694-deploy-target-note-revert/README.md).
 CLM-0693 (2026-10-25): تقويةُ الحارسِ 29 بعدَ اكتشافٍ مَقيسٍ لثغرتَينِ كانتا تُمرِّرانِه (M5: صيغُ ترطيبٍ في تعليقاتٍ فقط · M6: `new URL` سليمٌ مجاورٌ وقيمةُ `allowlistUrl` غائبةٌ) — تجريدُ التعليقاتِ قبلَ المطابقةِ واستخراجُ مسارِ الخاصيةِ تحديدًا + طفرتا M5/M6 في حزمةِ الحوكمةِ (823→826) + اختبارٌ سلوكيٌّ للمدخلِ (`main-entry-wiring.test.ts`: هُويّةُ `buildAppWithEdge` · مساراتُ النطاقِ حاضرةٌ · الحدُّ بتمكينٍ من env وحدَه) + تسجيلُ قارئِ `WASLA_EDGE_ENABLED` في env-registry وإعادةُ توليدِ الأرتفاكتَينِ + تصحيحُ أدلّةِ CLM-0691 ومتابعةُ INC-0007 (لا صلاحيّةَ لقراءةِ الأسرارِ ⇒ لا دليلَ حديثاً على المعالجة). **لا رفعَ لحالةٍ ولا تشغيلَ T1 ولا دليلَ D4.3.** راجع `docs/16-progress/TASK_LOG.md` (CLM-0693) · [الدليل](docs/12-testing/ci-evidence/2026-10-25T114500Z-clm-0693-guard29-hardening/README.md).
 CLM-0692 (2026-10-25): حكمُ ما بعدَ الدمجِ لـ#837 — WASLA CI (40188403736) وRoadmap freshness (40188403702) ناجحانِ على main `9ef059d8` وحذفُ الفرعِ مُتحقَّقٌ؛ توثيقٌ فقط (سابقةُ CLM-0666/0668) لا يرفعُ حالةً ولا يغلقُ خطرًا. راجع `docs/16-progress/TASK_LOG.md` (CLM-0692) · [الدليل](docs/12-testing/ci-evidence/2026-10-25T113000Z-clm-0692-post-merge-verdict-837/README.md).
-CLM-0691 (2026-10-25): وحدةُ D6 — وصلُ `buildAppWithEdge` في مدخلِ بوتِ العميلِ (`main.ts`) معَ فشلٍ مغلقٍ لا يتغيّرُ (بلا `WASLA_EDGE_ENABLED` يعودُ التركيبُ مطابقًا لـ`buildApp`) + الحارسُ 29 (`validate-edge-wiring.sh`) بطفراتِ M1–M4 يقيسُ الترطيبَ وحلولَ `allowlistUrl` من موقعِ الوحدةِ (قياسٌ لا افتراضَ نشرٍ) + تصحيحٌ مؤرَّخٌ لوثائقِ T1 المتقادمةِ (`allowlistUrl` أُصلِحَ في CLM-0662 · #809) وإعادةُ توليدِ الأساسِ بقرارٍ مكتوبٍ (28→29 فحصَ حوكمةٍ). **لا يعني هذا تشغيلَ T1:** `approved=false` + `approval=null` بلا تعديلٍ، و`WASLA_EDGE_ENABLED` غيرُ مسجَّلٍ في env-registry *(تصحيحٌ 2026-10-26 · CLM-0696: سُجِّلَ في CLM-0693 — التسجيلُ ليسَ تفعيلاً؛ الفشلُ المغلقُ قائمٌ)*، وD4.3 لا يُثبَتُ إلا بقياسٍ من البيئةِ الحيّةِ بإذنِ المالكِ. مدخلُ بوتِ السائقِ وحدةٌ لاحقةٌ عندَ اختبارِ مسارِهِ. راجع `docs/16-progress/TASK_LOG.md` (CLM-0691) · `docs/15-decisions/ADR-025-marketplace-search-read-model.md` §6.11.
+CLM-0691 (2026-10-25): وحدةُ D6 — وصلُ `buildAppWithEdge` في مدخلِ بوتِ العميلِ (`main.ts`) معَ فشلٍ مغلقٍ لا يتغيّرُ (بلا `WASLA_EDGE_ENABLED` يعودُ التركيبُ مطابقًا لـ`buildApp`) + الحارسُ 29 (`validate-edge-wiring.sh`) بطفراتِ M1–M4 يقيسُ الترطيبَ وحلولَ `allowlistUrl` من موقعِ الوحدةِ (قياسٌ لا افتراضَ نشرٍ) + تصحيحٌ مؤرَّخٌ لوثائقِ T1 المتقادمةِ (`allowlistUrl` أُصلِحَ في CLM-0662 · #809) وإعادةُ توليدِ الأساسِ بقرارٍ مكتوبٍ (28→29 فحصَ حوكمةٍ). **لا يعني هذا تشغيلَ T1:** `approved=false` + `approval=null` بلا تعديلٍ، و`WASLA_EDGE_ENABLED` غيرُ مسجَّلٍ في env-registry _(تصحيحٌ 2026-10-26 · CLM-0696: سُجِّلَ في CLM-0693 — التسجيلُ ليسَ تفعيلاً؛ الفشلُ المغلقُ قائمٌ)_، وD4.3 لا يُثبَتُ إلا بقياسٍ من البيئةِ الحيّةِ بإذنِ المالكِ. مدخلُ بوتِ السائقِ وحدةٌ لاحقةٌ عندَ اختبارِ مسارِهِ. راجع `docs/16-progress/TASK_LOG.md` (CLM-0691) · `docs/15-decisions/ADR-025-marketplace-search-read-model.md` §6.11.
 CLM-0662 (2026-10-22): إصلاحُ عيوبِ توجيهِ Channel Edge إلى الخدماتِ (G-S9.7 · D1–D5/D8 من تدقيقِ CLM-0661) في الحزمةِ وتركيبِ البوتينِ — قراءةُ المصادقةِ قبلَ الحذفِ · خريطةُ وجهاتٍ وموقِّعٌ بجمهورٍ حرفيٍّ لكلِّ خدمةٍ · تمريرُ الاستعلامِ وفقَ عقدِ `query` في القائمةِ (E-20: تثبيتٌ مضمرٌ لـ`visible_only=true` ورفضٌ مغلقٌ لغيرِ GET) · تصنيفُ `serviceIdentity` لمساراتِ الحدِّ · فشلٌ مغلقٌ عندَ التركيبِ. الرحلةُ الحيّةُ محجوبةٌ بقرارِ منحٍ (لا جمهورَ `search` لأيِّ دورٍ إنتاجيٍّ في M1-05) وD6/D7 وحدتانِ لاحقتانِ. راجع `docs/16-progress/TASK_LOG.md` (CLM-0662). (2026-10-23: أُعيدَ تأسيسُ الفرعِ على main `ea98c4c8` بعدَ دمجِ #810 — إصلاحِ الفحصِ 15 الذي كانَ يُسقطُ CI — وتجديدُ الأساسِ بقياسٍ جديدٍ: 6292 اختبارًا · البصمةُ `20ad9ad5`؛ راجع قسمَ إعادةِ التأسيسِ في دليلِ الأدلةِ)
 CLM-0592 (2026-10-17): متابعةُ دقةِ دليلِ CLM-0591 — إصلاحُ تعارضِ G-S2/G-S4 · تضييقُ ادعاءِ §H بجردٍ مصنَّفٍ (قوانينُ §0/§1-2 · المراحلُ خارجَ الجرد) · تصريحُ تسعةِ صفوفٍ بلا دليلٍ مستقلٍ · تصحيحُ نسبةِ رأسِ [R1]. G4 وG-S2 لم يُحسما. راجع `docs/16-progress/TASK_LOG.md` (CLM-0592).
 CLM-0591 (2026-10-17): التتبّعُ الشاملُ للمصادرِ المتبقيةِ (VISION · SERVICES · التطبيقاتُ الثلاثة · جودةُ الواجهات · ROADMAP · الخارطةُ الحاكمة · إعادةُ استخدامِ CLM-0580) — أربعُ مراجعَ لكلِّ متطلبٍ بالاتجاهين. فجواتٌ جديدة: G-S2 تسعيرُ الاشتراكِ بلا مرساةٍ في المستودع (معروضٌ للمالك) · G-S1/G-S3/G-S4 تقادمُ مواصفاتٍ · الخارطةُ الحاكمةُ مفعّلةٌ آليًا. لا نسبةَ اكتمال. راجع `docs/16-progress/TASK_LOG.md` (CLM-0591).
@@ -95,27 +95,27 @@ CLM-0528 (2026-10-11): أحكامُ ما بعد دمج PR #682 (CLM-0526) — ma
 CLM-0525 (2026-10-11): ADR-069 المرحلة 2 الجزء 2 — حزمة الحدّ `packages/channel-edge` + تركيب البوتين + تهيئة جلسة التطبيقين + سقالة `packages/app-edge-e2e`. معطَّلة افتراضيًا (fail-closed) · لا تغيير في قوائم السماح ولا إنتاجي حي. راجع `docs/16-progress/TASK_LOG.md`.
 **Repository:** `skyosv10-art/wasla` (this repository is WASLA MARKET)
 **Last updated:** 2026-10-12 (CLM-0532: M5-13D — سدُّ فجوةِ D-03 — مهمّةُ توزيعٍ موقَّعةٌ بعدَ `orders/intake` · 567→568 ملفَّ اختبارٍ · env-registry+authz-policy+security docs مُحدَّثة؛ TASK_LOG CLM-0532 · CLM-0528: post-merge verdict PR #682 — main 221a2c4b all green (WASLA CI 38109270230 40/40 · freshness · branch cleanup)؛ Render deploy لم يُطلق عمدًا · CLM-0526: M0-52 فئة documentation في خريطة STATE-SYNC · CLM-0525: ADR-069 المرحلة 2 الجزء 2 — حزمة الحدّ `packages/channel-edge` + تركيب البوتين + تهيئة الجلسة + سقالة `app-edge-e2e` · CLM-0521: ADR-069 المرحلة 2 الجزء 1 — صيغة قوائم سماح حدّ القناة + الحارس 28 `edge-allowlist-guard` (29 مدخلًا، كلها production_open=false) + 6 حالات طفرة؛ لا حدَّ قناةٍ ولا توصيل تطبيقات بعد · CLM-0520: أحكام ما بعد الدمج — #677 main أخضر (WASLA CI 37963835520 · Render deploy 37963835582) · CLM-0519: ADR-069 المرحلة الأولى مُنفَّذة ومدموجة — مسارات جلسات الهوية I-01..I-13 · CLM-0518: ADR-069 مقترح — مسار المصادقة البشرية (حدّ قناة) بانتظار موافقة المالك · CLM-0517: جرد الاكتمال الهندسي — 65 صفًّا، ENGINEERING_COMPLETE = NO · CLM-0516: أحكام ما بعد الدمج موثقة (main أخضر على 34a71520) · CLM-0515: CVEs جديدة في ثنائي esbuild — استثناء محروس (37913607058) · CLM-0514: RISK-0060 closed — deliberate plaintext-rejection probe PASS (37879172647); M6-18B blockers = RISK-0058/0066/0067 · CLM-0513: probe workflow GITHUB_ENV same-step fix (run 37877806604 root-caused; re-dispatch post-merge) · CLM-0512: RISK-0060 plaintext-rejection probe workflow prepared, execution post-merge · CLM-0511: CLM-0510 post-merge CI-verdict record — all green, render-deploy PASS 24/24 live=59bea99; RISK-0067 stays mitigating · CLM-0510: RISK-0067 app-side pool limits — bounded `max` via `withPgPoolDefaults` (`WASLA_PG_POOL_MAX`, default 2, 1..10) on every guarded pool, `?? 10` fallbacks and partners' hard-coded 10 removed; RISK-0067 → mitigating; M6-18B Blocked; M7 not started)
-**Last milestone (M1-05 — the authorization policy matrix):** `M1-04` answers *is this request from a service the system knows?* Nothing in the repository answered *is this service entitled to what it carries?* — and the vacuum was a **correct decision half-implemented**: `packages/service-auth/src/{enforce,index,token}.ts` and `services/orders/src/http/service-identity.ts` each state in prose that the gateway must not hold a role→scope matrix, and each names `M1-05` as its owner. So the matrix had a declared home and no existence, and `mintServiceToken` passed `scp` through without asking about entitlement. Added: `packages/authz-policy` as the single source (80 enforced operations, 10 production roles with 18 grants, 8 isolated test-fleet roles, 16 classified owner/tenant bindings, pure decision functions), 27 rejection-heavy tests across all three dimensions (`owner`/`role`/`tenant`), and governance check 16 wired into the single entry point — drift-proof in **both** directions, with 16 mutation cases proving the guard bites.
-**The board's number was never measured, and it is corrected by addition, not erasure:** the `M1-05` row said *inventory of 107 operations*. The live measurement is **8 boundaries · 89 registered routes · 80 enforced operations · 9 `OPEN` routes · 64 enforced scopes · 0 routes with neither a scope nor `OPEN`**. The `107` stays written on the board because it is the prior evidence; the measurement is written beside it with the guard that reproduces it.
-**Two gaps the measurement surfaced that were not on anyone's list — `RISK-0042`:** (1) **ownership is caller-asserted.** `assertOwner()` compares `order.customerPublicId` against the `X-Customer-Public-Id` header, whose **shape** is validated and whose truth is not — and the token carries `sub`/`aud`/`scp` with **no beneficiary identity at all**, so `TOKEN_BOUND_OPERATION_COUNT = 0` out of 80. (2) **tenant membership is never checked.** `storeSlug` is read from the path and handed to the repository in **eleven** marketplace routes, so a holder of `marketplace:staffWrite` can write staff into *any* store. Both are recorded by addition; `RISK-0026` (resource identity in the query string) is **not** claimed closed.
-**The limit of the green, stated where it cannot be missed:** **green here means "no drift in configuration"; it does not mean "an over-privileged token cannot be minted."** Runtime enforcement at the signer was rejected for this wave on measurement, not taste: nine `*-e2e` packages sign with wider-than-any-grant scope sets **deliberately** — one of them signs with a *production* role — so the barrier would fail all nine, and rewriting them lies outside the scope `CLM-0177` reserved. The alternative that was **explicitly refused** is softening the barrier with an environment or name exemption: a barrier with a back door is measured by the widest thing it admits. What this wave does not close now has a board item with a measured exit criterion (`M1-05B`), not a footnote.
-**A guard cannot enforce what it cannot read, and three of its own mutation cases were lying:** `OPERATION_BINDINGS` rows are written **flat rather than `.map()`-generated** so the static guard can read them, and the bot role — a template literal `${config.bot}-bot` — is expanded over the `BOT_KINDS` declared in the contract. Writing the mutation suite then caught **three cases that mutated nothing** (targeting strings absent from the file) and therefore reported green falsely, and a fourth that exposed **real blindness in the guard**: a `split` anchored on a name *prefix* also matched `PRODUCTION_GRANTS_RENAMED`, so the guard read a matrix whose name had been removed and still passed. The anchor is now a word-boundary match and both rename cases are permanent.
+**Last milestone (M1-05 — the authorization policy matrix):** `M1-04` answers _is this request from a service the system knows?_ Nothing in the repository answered _is this service entitled to what it carries?_ — and the vacuum was a **correct decision half-implemented**: `packages/service-auth/src/{enforce,index,token}.ts` and `services/orders/src/http/service-identity.ts` each state in prose that the gateway must not hold a role→scope matrix, and each names `M1-05` as its owner. So the matrix had a declared home and no existence, and `mintServiceToken` passed `scp` through without asking about entitlement. Added: `packages/authz-policy` as the single source (80 enforced operations, 10 production roles with 18 grants, 8 isolated test-fleet roles, 16 classified owner/tenant bindings, pure decision functions), 27 rejection-heavy tests across all three dimensions (`owner`/`role`/`tenant`), and governance check 16 wired into the single entry point — drift-proof in **both** directions, with 16 mutation cases proving the guard bites.
+**The board's number was never measured, and it is corrected by addition, not erasure:** the `M1-05` row said _inventory of 107 operations_. The live measurement is **8 boundaries · 89 registered routes · 80 enforced operations · 9 `OPEN` routes · 64 enforced scopes · 0 routes with neither a scope nor `OPEN`**. The `107` stays written on the board because it is the prior evidence; the measurement is written beside it with the guard that reproduces it.
+**Two gaps the measurement surfaced that were not on anyone's list — `RISK-0042`:** (1) **ownership is caller-asserted.** `assertOwner()` compares `order.customerPublicId` against the `X-Customer-Public-Id` header, whose **shape** is validated and whose truth is not — and the token carries `sub`/`aud`/`scp` with **no beneficiary identity at all**, so `TOKEN_BOUND_OPERATION_COUNT = 0` out of 80. (2) **tenant membership is never checked.** `storeSlug` is read from the path and handed to the repository in **eleven** marketplace routes, so a holder of `marketplace:staffWrite` can write staff into _any_ store. Both are recorded by addition; `RISK-0026` (resource identity in the query string) is **not** claimed closed.
+**The limit of the green, stated where it cannot be missed:** **green here means "no drift in configuration"; it does not mean "an over-privileged token cannot be minted."** Runtime enforcement at the signer was rejected for this wave on measurement, not taste: nine `*-e2e` packages sign with wider-than-any-grant scope sets **deliberately** — one of them signs with a _production_ role — so the barrier would fail all nine, and rewriting them lies outside the scope `CLM-0177` reserved. The alternative that was **explicitly refused** is softening the barrier with an environment or name exemption: a barrier with a back door is measured by the widest thing it admits. What this wave does not close now has a board item with a measured exit criterion (`M1-05B`), not a footnote.
+**A guard cannot enforce what it cannot read, and three of its own mutation cases were lying:** `OPERATION_BINDINGS` rows are written **flat rather than `.map()`-generated** so the static guard can read them, and the bot role — a template literal `${config.bot}-bot` — is expanded over the `BOT_KINDS` declared in the contract. Writing the mutation suite then caught **three cases that mutated nothing** (targeting strings absent from the file) and therefore reported green falsely, and a fourth that exposed **real blindness in the guard**: a `split` anchored on a name _prefix_ also matched `PRODUCTION_GRANTS_RENAMED`, so the guard read a matrix whose name had been removed and still passed. The anchor is now a word-boundary match and both rename cases are permanent.
 
 **Previous milestone (M0-22B — branch protection on `main`, which fell with the billing block, is restored and measured after the write, not before it; the acceptance item's second half is in force again)
-**Earlier milestone (M0-22B, second half):** the protection set on 2026-09-05 (27 required contexts, proven to block with `405` twice) fell silently with the billing block on 2026-09-13 — `RISK-0036` recorded a measured absence (`protected:false`, `/protection` answering `404` after the repo went public), with remediation reserved to the owner: upgrade to Pro or make the repository public. The repository is now public and the block has lifted, so the declared constraint dissolved — and the protection was **restored first, before any new work**, so that this cycle's own PR passes under the enforcement it reinstates. `PUT /branches/main/protection` was sent from the snapshot body in [`MERGE_BLOCKING.json`](docs/12-testing/MERGE_BLOCKING.json), then **measured after the write**: 31 required contexts matching the expanded `ci.yml` job list letter-for-letter (27 grew to 31 with the `search` and `delivery` items), `strict:true`, `enforce_admins:true`, `protected:true` — evidence in [`ci-evidence/2026-09-14T215000Z-m0-22b-protection-restored/`](docs/12-testing/ci-evidence/2026-09-14T215000Z-m0-22b-protection-restored/README.md). The guard's own live question now answers green (exit 0): matching the pipeline, proven by `405`, asked live. One defect was caught by the post-write measurement itself: the first `PUT` sent an empty protection object (a client-side path error reading the snapshot's root instead of its `.protection` member) and GitHub answered `200` — protection with **zero** required checks. Had the `200` been accepted as proof, `main` would have been "protected" by nothing; the re-measure showed `contexts: 0`, and the second `PUT` with the correct body fixed it. Recorded in the evidence README rather than erased: `200` from `PUT` is not evidence of protection; the measurement after the write is what separates "sent" from "in force". `RISK-0036` stays `open` (closing it is the owner's call, §9) with the measured update; the M0-22B status stays `Ready for Gate` — what was restored is the *force* of the third evidence, not a new status.
+**Earlier milestone (M0-22B, second half):** the protection set on 2026-09-05 (27 required contexts, proven to block with `405` twice) fell silently with the billing block on 2026-09-13 — `RISK-0036` recorded a measured absence (`protected:false`, `/protection` answering `404` after the repo went public), with remediation reserved to the owner: upgrade to Pro or make the repository public. The repository is now public and the block has lifted, so the declared constraint dissolved — and the protection was **restored first, before any new work**, so that this cycle's own PR passes under the enforcement it reinstates. `PUT /branches/main/protection` was sent from the snapshot body in [`MERGE_BLOCKING.json`](docs/12-testing/MERGE_BLOCKING.json), then **measured after the write**: 31 required contexts matching the expanded `ci.yml` job list letter-for-letter (27 grew to 31 with the `search` and `delivery` items), `strict:true`, `enforce_admins:true`, `protected:true` — evidence in [`ci-evidence/2026-09-14T215000Z-m0-22b-protection-restored/`](docs/12-testing/ci-evidence/2026-09-14T215000Z-m0-22b-protection-restored/README.md). The guard's own live question now answers green (exit 0): matching the pipeline, proven by `405`, asked live. One defect was caught by the post-write measurement itself: the first `PUT` sent an empty protection object (a client-side path error reading the snapshot's root instead of its `.protection` member) and GitHub answered `200` — protection with **zero** required checks. Had the `200` been accepted as proof, `main` would have been "protected" by nothing; the re-measure showed `contexts: 0`, and the second `PUT` with the correct body fixed it. Recorded in the evidence README rather than erased: `200` from `PUT` is not evidence of protection; the measurement after the write is what separates "sent" from "in force". `RISK-0036` stays `open` (closing it is the owner's call, §9) with the measured update; the M0-22B status stays `Ready for Gate` — what was restored is the _force_ of the third evidence, not a new status.
 
 **Previous milestone (M0-40 — every "CI verdict unknown" claim in the repository is now audited against the live API on every gate run, and the phrase turned out to mean two different things)**
-**Milestone (M0-40):** the account block lifted, and the repository was left holding rows that say *we do not know* in a time where knowing had become possible — with nothing obliging anyone to revisit them. Deleting those sentences would be deleting evidence, so they were kept and made **auditable instead**: [`docs/12-testing/CI_VERDICT_AUDIT.md`](docs/12-testing/CI_VERDICT_AUDIT.md) carries every fingerprint with its classification and its run, and check 15 ([`scripts/checks/audit-ci-verdicts.sh`](scripts/checks/audit-ci-verdicts.sh)) re-measures **every row against GitHub on every gate run** — a recorded classification that diverges from the live measurement fails the gate.
+**Milestone (M0-40):** the account block lifted, and the repository was left holding rows that say _we do not know_ in a time where knowing had become possible — with nothing obliging anyone to revisit them. Deleting those sentences would be deleting evidence, so they were kept and made **auditable instead**: [`docs/12-testing/CI_VERDICT_AUDIT.md`](docs/12-testing/CI_VERDICT_AUDIT.md) carries every fingerprint with its classification and its run, and check 15 ([`scripts/checks/audit-ci-verdicts.sh`](scripts/checks/audit-ci-verdicts.sh)) re-measures **every row against GitHub on every gate run** — a recorded classification that diverges from the live measurement fails the gate.
 **What the measurement actually found, and it contradicts the earlier summary:** "NOT VERIFIED" is an **overloaded phrase** in this repository. Some of it is about the **production layer** (M0-15, nothing deployed to measure) and some about **merge authority** (M0-22A, a real 200 on a real merge), neither of which is a claim of ignorance about a CI verdict — so a guard keyed on the bare phrase would demand audits for verdicts that never existed, which is a false alarm people learn to ignore. The guard therefore keys on an explicit marker in the line itself (`account_billing_blocked`, `JOB DID NOT START`, `Jobs Started: 0`). Four fingerprints merged during the block (`c2134ad`, `402140c`, `0dbd333`, `6b1faa6`) each have a run with **31 jobs of which zero started** — their "unknown" is **true and stays**, and no retroactive verdict is obtainable for them: re-running today judges today's code, not that push. Four others (`d2bf46f`, `bee9ed7`, `bea99c2b`, `e31b2ca`) have **real green verdicts**, so the blanket reading "no item has a verdict" was wrong.
 **Two defects the guard found in itself before it was trusted:** (1) the GitHub API **does not match an abbreviated sha** and answers with zero runs — an answer that reads as "no verdict" and would have greened a false claim of ignorance; `3cb44c35` returns zero runs abbreviated and run 34877247715 (`success`) in full. (2) Eleven-digit decimal tokens on the board (`34065473979`) are **run ids, not commits**, and every digit is inside the hex range, so they pass any pattern; they are now resolved through git, then through the API, and an unresolvable token is a **failure** where a judgement is possible and a **declared partial** where it is not. Governance suite 307 → **322 cases**; static `governance_checks` 14 → 15. `RISK-0039` is narrowed, not closed: green on `main` is measured twice over, but the code merged during the block still never passed a gate **on the day it merged** — the aggregate is green, not each push — and with `RISK-0036` a verdict is read without blocking a merge.
 
 **Previous milestone (M0-39 — a mandatory board check could disable itself by nothing more than a change of working directory, and CI is the only thing that saw it)**
-**Milestone (M0-39):** the claim-release push for M0-38 touched **ledgers only, no code** — and CI still turned red in two synthetic cases that are green on every local run. Cause: `validate-launch-board.sh` reads the board from its argument `$1`, then cross-checks the board's IDs against `Work Item(s)` in a **hard-coded relative** `docs/16-progress/TASK_LOG.md`. From the repository root — which is where CI runs — a one-row synthetic board was compared against the *real* task log, so the guard failed truthfully and meaninglessly. From anywhere else — which is where the local harness runs — `[ -f ]` was false and **the whole cross-check vanished silently**. The false red is the lesser half: a mandatory check that cancels itself on a `cd` is worse than a missing one, because a missing guard is visible. The closing line `OK: Work Item references … match` was also printed *outside* the condition, announcing a match even when no log had been read. Fixed at the root: the log is now derived from the **board's own directory**, a board named `LAUNCH_EXECUTION_BOARD.md` with no sibling log is a **failure, not a skip**, and the success line names the log it actually compared. Five new cases (302 → **307**, 0 failing) pin all three claims, including rejection from `/` — the assertion that had never been measured. No gate was disabled, no test loosened, no case silenced: the two red cases stayed as they were and now pass because the guard became correct.
+**Milestone (M0-39):** the claim-release push for M0-38 touched **ledgers only, no code** — and CI still turned red in two synthetic cases that are green on every local run. Cause: `validate-launch-board.sh` reads the board from its argument `$1`, then cross-checks the board's IDs against `Work Item(s)` in a **hard-coded relative** `docs/16-progress/TASK_LOG.md`. From the repository root — which is where CI runs — a one-row synthetic board was compared against the _real_ task log, so the guard failed truthfully and meaninglessly. From anywhere else — which is where the local harness runs — `[ -f ]` was false and **the whole cross-check vanished silently**. The false red is the lesser half: a mandatory check that cancels itself on a `cd` is worse than a missing one, because a missing guard is visible. The closing line `OK: Work Item references … match` was also printed _outside_ the condition, announcing a match even when no log had been read. Fixed at the root: the log is now derived from the **board's own directory**, a board named `LAUNCH_EXECUTION_BOARD.md` with no sibling log is a **failure, not a skip**, and the success line names the log it actually compared. Five new cases (302 → **307**, 0 failing) pin all three claims, including rejection from `/` — the assertion that had never been measured. No gate was disabled, no test loosened, no case silenced: the two red cases stayed as they were and now pass because the guard became correct.
 **Pattern, recorded twice in one day:** `rg` missing on the runner (M0-38) and the working directory here. Both are the same species — **a guard depending on something in its environment that it neither declares nor verifies, and going quiet when that environment changes.** Standing rule from now on: any guard reading a file by a fixed relative path is suspect until its independence from the working directory is measured, and a missing mandatory input is a failure rather than a skip.
 
 **Previous milestone (M0-38 — the work-claim ledger can no longer contradict itself, one reader answers "is this claim active?" for both guards, and three guards that used to disable themselves silently now fail closed; **and GitHub Actions produced its first real verdict since 2026-09-13**)
-**Last milestone (M0-38):** running the governance gate *with network access* — not reading code — turned check 4 red: two claims (`CLM-0078`, `CLM-0079`) were still `Active` while their branches were deleted, and one of them already carried a **measured release note** written the same day. The ledger, which is the only source of path ownership, was asserting a thing and its opposite, because the guard read the status column and never read the release notes beside it. Locally, without network, that check skips silently — so the defect only existed where it mattered. Four holes were closed, and three of them were found by *running* things, not by planning: (1) a door that pairs every `Active` row with release notes in both directions, network-free, with diacritics normalised, keeping the precision limit that a note about *another* claim's release must not count; (2) **one reader** (`scripts/checks/lib/claims_rows.sh`) after the two guards were measured disagreeing — one matched the status exactly, the other by substring, and the second one's header claimed they were identical, so *writing the release evidence re-created the defect*, and `Paused` was ignored entirely by the first even though it locks scope; (3) **fail-closed imports**, because wiring that shared reader in flipped two existing mutation cases to "pass": the synthetic stage copied only the guard file, the import failed, the row list came back empty, and the guard cheerfully reported "no active claims" and exited green — a guard that cancels itself on a missing file is more dangerous than a missing guard, since the absence is visible and the self-cancellation is not; and (4) the one that only CI could find — see below.
-**CI, measured 2026-09-14T17:16Z:** the account block described in `RISK-0039` has lifted. Run [34873584143](https://github.com/skyosv10-art/wasla/actions/runs/34873584143) actually **started**: 30 jobs with real runner ids and executed steps, not `steps: []` / `runner_id: 0`. Its verdict was **red for a real defect**: the test-invocation guard's first door scanned with `rg … 2>/dev/null || true`, and `rg` is not installed on the GitHub runner — so the missing tool produced an empty offender list and the door passed green on nothing, in the one place that matters. That case is green on every local run; the guard whose stated purpose is to stop "local disagreeing with CI" was itself disagreeing with CI. The scan now runs in `python3` inside the same file that scans `package.json` (one scanner, one fewer tool in the trust path, and a scan failure is an error rather than a skip), and a new case re-runs the same mutation with `rg` crippled in `PATH`. Governance suite 292 → **302 cases, 0 failing**; `scripts/verify.sh` green; the gate green **with** network. Then run [34876097859](https://github.com/skyosv10-art/wasla/actions/runs/34876097859) came back **32/32 jobs successful — the first genuinely green CI verdict in this repository since 2026-09-13.** `RISK-0039` stays open until a green verdict is measured on `main` and the merges marked "NOT VERIFIED" during the block are reviewed; `RISK-0036` (no branch protection) is still open, so a verdict is now *read* but does not yet *block* a merge.
+**Last milestone (M0-38):** running the governance gate _with network access_ — not reading code — turned check 4 red: two claims (`CLM-0078`, `CLM-0079`) were still `Active` while their branches were deleted, and one of them already carried a **measured release note** written the same day. The ledger, which is the only source of path ownership, was asserting a thing and its opposite, because the guard read the status column and never read the release notes beside it. Locally, without network, that check skips silently — so the defect only existed where it mattered. Four holes were closed, and three of them were found by _running_ things, not by planning: (1) a door that pairs every `Active` row with release notes in both directions, network-free, with diacritics normalised, keeping the precision limit that a note about _another_ claim's release must not count; (2) **one reader** (`scripts/checks/lib/claims_rows.sh`) after the two guards were measured disagreeing — one matched the status exactly, the other by substring, and the second one's header claimed they were identical, so _writing the release evidence re-created the defect_, and `Paused` was ignored entirely by the first even though it locks scope; (3) **fail-closed imports**, because wiring that shared reader in flipped two existing mutation cases to "pass": the synthetic stage copied only the guard file, the import failed, the row list came back empty, and the guard cheerfully reported "no active claims" and exited green — a guard that cancels itself on a missing file is more dangerous than a missing guard, since the absence is visible and the self-cancellation is not; and (4) the one that only CI could find — see below.
+**CI, measured 2026-09-14T17:16Z:** the account block described in `RISK-0039` has lifted. Run [34873584143](https://github.com/skyosv10-art/wasla/actions/runs/34873584143) actually **started**: 30 jobs with real runner ids and executed steps, not `steps: []` / `runner_id: 0`. Its verdict was **red for a real defect**: the test-invocation guard's first door scanned with `rg … 2>/dev/null || true`, and `rg` is not installed on the GitHub runner — so the missing tool produced an empty offender list and the door passed green on nothing, in the one place that matters. That case is green on every local run; the guard whose stated purpose is to stop "local disagreeing with CI" was itself disagreeing with CI. The scan now runs in `python3` inside the same file that scans `package.json` (one scanner, one fewer tool in the trust path, and a scan failure is an error rather than a skip), and a new case re-runs the same mutation with `rg` crippled in `PATH`. Governance suite 292 → **302 cases, 0 failing**; `scripts/verify.sh` green; the gate green **with** network. Then run [34876097859](https://github.com/skyosv10-art/wasla/actions/runs/34876097859) came back **32/32 jobs successful — the first genuinely green CI verdict in this repository since 2026-09-13.** `RISK-0039` stays open until a green verdict is measured on `main` and the merges marked "NOT VERIFIED" during the block are reviewed; `RISK-0036` (no branch protection) is still open, so a verdict is now _read_ but does not yet _block_ a merge.
 
 **Previous milestone (M0-34 — a migration upgrade is now proven against a database that already holds rows, and a guard makes that proof mandatory for every non-baseline migration)
 **Last milestone:** the last remaining gap in `RISK-0020` was that every migration proof ran against an **empty** database: apply, roll back, re-apply. Production databases are never empty, and the difference is not theoretical — `drizzle-kit` emitted `ALTER TABLE … ADD COLUMN "expires_at" timestamptz NOT NULL;` as a single statement in `services/delivery/drizzle/0001`. That succeeds on an empty table and fails with `23502` on a table holding one row; only a human reviewer caught it. Two layers now close that: a live proof that applies baseline migrations, **seeds rows with known values**, applies the remaining migrations **to the populated database**, and asserts every row survives with the backfill equal to `created_at + interval '24 hours'` exactly — then rolls back a step and asserts the rows are still there. And a fourth gate in `validate-migrations.sh` rejects any non-baseline migration that has no declared upgrade proof, and rejects the single-statement `ADD COLUMN … NOT NULL` pattern outright. Nine mutation cases prove the gate both rejects and accepts. Measured locally on PostgreSQL 18.6; **CI is still account-blocked (`RISK-0039`), so no gate verdict exists and `RISK-0020` stays open**.
@@ -136,11 +136,11 @@ repository with its own code, data, tests, CI and releases.
 MARKET creates the work.  MOVE executes the work.  CORE coordinates it.
 ```
 
-| System | Repository | Role |
-|---|---|---|
-| WASLA CORE | `noor-seez/wasla-core` | shared operating layer and coordinator |
-| WASLA MOVE | `noor-seez/ceezr` | field execution |
-| WASLA MARKET | `skyosv10-art/wasla` | this repository — commerce |
+| System       | Repository             | Role                                   |
+| ------------ | ---------------------- | -------------------------------------- |
+| WASLA CORE   | `noor-seez/wasla-core` | shared operating layer and coordinator |
+| WASLA MOVE   | `noor-seez/ceezr`      | field execution                        |
+| WASLA MARKET | `skyosv10-art/wasla`   | this repository — commerce             |
 
 No monorepo, no merged repositories, no shared runtime package, no
 cross-database access between the three.
@@ -191,7 +191,7 @@ today is not a claim of ownership.
 - [x] Gate proven on a live CI run: run "Roadmap freshness" on commit
       `2cb88e4c` failed with
       `ROADMAP.md was not updated alongside implementation changes:
-      - .github/workflows/roadmap.yml`.
+    - .github/workflows/roadmap.yml`.
       That failure is the gate correctly refusing its own bootstrap commit,
       which added the workflow without touching ROADMAP.md. The commit that
       updates this file passes.
@@ -204,7 +204,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
 - **CLM-0521 + CLM-0523 ربط الدليل بجسم الحالة (2026-10-10):** الحارس 28 يقرأ E-18/E-19/E-20 من جسم حالة `it()`/`test()` المسمّاة بمحلل TypeScript (`ts_evidence.cjs`)، لا من نصوص متفرّقة في الملف. والمحلل الغائب فشل مغلق، ووظيفتا `governance-guard` و`verify` في CI صارتا تثبّتان الاعتماديات (قيس فشل `verify` المغلق بلا تثبيت في التشغيل 38069490474). 65 حالة طفرة. القاعدة والمداخل لم تتغيّر.
 - **CLM-0521 قاعدة E-18/E-19 النهائية (2026-10-10):** بقرار المالك صار E-18 مطلوبًا لكل O يُفتح، وE-19 لكل O يقبل عقده جسمًا. العقد مقيس من الشفرة (`accepts_body` + `EA-BODY-CONTRACT`)، لا من الطريقة. وصيغت القاعدة في ADR-069 §2.8. 49 حالة طفرة. لا مدخل فُتح.
 - **CLM-0521 تشديد قبل الدمج + CLM-0522 (2026-10-10):** الحارس 28 صار يمنع فتح O بلا E-18 (+E-19 للمسارات ذات الجسم) للمسار نفسه والمستقبل `off`، وفتح P بلا شقّي E-20، ويطابق `required_scopes` بالضبط مع الشفرة واللقطة وكتالوج الخدمة (+منح `PRODUCTION_GRANTS` عند الفتح)، و`service` مع وجهة اللقطة. 38 حالة تطابق رمز الباب. كشف وصحّح انحراف صلاحية `GET /dispatch/jobs/:job_id/offers`. لا مدخل فُتح. CLM-0522: مصدر قياس الأساس الجديد.
-- **CLM-0521 متابعة (2026-10-10 · 838aaab0):** تسكين فجوة E-23: ``evidence_tests`` صارت شرطَ حصرٍ على كل فئة O (لا شرطَ فتحٍ فقط) + طفرة حالة الدليل + إعادة استيراد ``refs/baseline/recorded`` قبل حالة سياق git في test-governance (جذر RISK-0028 4b: حالات طفرة لاحقة كانت تُسقط الـref). نتيجة الحزمة محليًا: 589 ناجحة · 0 فاشلة.
+- **CLM-0521 متابعة (2026-10-10 · 838aaab0):** تسكين فجوة E-23: `evidence_tests` صارت شرطَ حصرٍ على كل فئة O (لا شرطَ فتحٍ فقط) + طفرة حالة الدليل + إعادة استيراد `refs/baseline/recorded` قبل حالة سياق git في test-governance (جذر RISK-0028 4b: حالات طفرة لاحقة كانت تُسقط الـref). نتيجة الحزمة محليًا: 589 ناجحة · 0 فاشلة.
 - **CLM-0521 (2026-10-10):** ADR-069 المرحلة 2 — الجزء 1: `packages/channel-edge/allowlist/{customer,driver}-mini-app.json` (29 مدخلًا بفئات O/P/W/N وكلها `production_open:false`) + الحارس 28 `edge-allowlist-guard` (الفئة مقابل الشفرة، الدليل، نداء التطبيق (الفحص 24)، لقطة التصنيف التاريخية) + 6 حالات طفرة + `docs/12-testing/EDGE_ALLOWLIST.md`. الأساس أُعيد توليده (governance_checks 27→28). **غير منجز:** حزمة حدّ القناة (Fastify plugin) وتركيب البوتين وتهيئة `main.tsx` وحزمة `app-edge-e2e` — مطالبة مستقلة؛ فتح أي مسار في الإنتاج لم يحدث. حكم CI يُوثَّق بعد الدفع. Evidence: `docs/12-testing/ci-evidence/2026-10-10T000000Z-clm-0521-edge-allowlist-guard`.
 - **CLM-0520 (2026-10-09):** أحكام ما بعد الدمج لـ CLM-0519 (PR #677 · main `1db258a4`): WASLA CI نجح (37963835520) وRoadmap freshness نجح (37963835584) وRender deploy نجح آليًّا (37963835582 — commit-pinned على كل دمج كود؛ لا إعداد ولا سر غُيّر بيد المطالبة). البرهان الحي (تطبيق يبدّل جلسة إلى `wua1`) يبقى مطلوبًا قبل إعلان P-03 COMPLETE. Evidence: `docs/12-testing/ci-evidence/2026-10-09T171500Z-clm-0519-post-merge-verdicts`.
 - **CLM-0519 (2026-10-09):** ADR-069 المرحلة الأولى — مساراتُ جلساتِ الهويةِ (`POST /identity/sessions` + `/exchange` + `/revoke`) بنطاقاتِ `identity:session:{issue,exchange,revoke}` في PRODUCTION_GRANTS لـ`customer-bot` و`driver-bot`؛ الفاعلُ من `serviceIdentity.caller` لا من جسمِ الطلب (I-03)؛ `IDENTITY_USER_SUSPENDED` أعيدَ تصنيفُه 409→403 (I-11)؛ بوابةٌ جديدةٌ `clm-0519-identity-sessions.e2e.test.ts` — I-01..I-13 على منفّذَي الذاكرةِ وPostgresِ حقيقيّ (52/52)؛ 88/88 وحدات identity؛ `authz-policy` GREEN (169 عمليةً). لا تغييرِ إنتاجٍ ولا Render ولا ترحيلٍ جديد. **المرحلةُ الثانيةُ (قائمةُ السماحِ وحمايةُ المساراتِ وتوصيلُ التطبيقاتِ) لم تُبدأ** — مطالبةٌ مستقلةٌ بقرارِ مالكٍ مستقل. Evidence: `docs/12-testing/ci-evidence/2026-10-09T160000Z-clm-0519-identity-session-routes`.
@@ -354,7 +354,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   inventory as the code improved — fixed with a `reader` mode. Docs: `ADR-032`,
   `docs/08-infrastructure/CONFIG_SCHEMA.md`, `docs/12-testing/M2-04_GATE.md`. Not claimed: the guard
   is textual/pattern-based, `packages/config/` is excluded from measurement for a written reason,
-  reader *choice* is unguarded, and no boot-with-broken-env exit gate exists yet — that is what
+  reader _choice_ is unguarded, and no boot-with-broken-env exit gate exists yet — that is what
   would close `RISK-0046`. Promotion to `Completed` is the program owner's authority alone (§9).
 
 - **M1-08 — claim `CLM-0192`: edge abuse/error/audit controls — COMPLETED.** A shared edge-controls
@@ -467,7 +467,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   insufficient scope, differing only in `logReason`, so the rejection code cannot be used as a
   probe for which routes are bound. Ownership is then read from the token
   (`ownerPublicIdOf`), and `X-Customer-Public-Id` stays required **by the contract** but is
-  demoted from judge to a value that must *match* the signed beneficiary; a mismatch returns
+  demoted from judge to a value that must _match_ the signed beneficiary; a mismatch returns
   `ORDER_NOT_FOUND`, not 403, because 403 would disclose that the order exists and belongs to
   someone other than the identity named in the header. `TOKEN_BOUND_OPERATION_COUNT` went from
   **0 to 2**, derived from the matrix rows and rejected by the guard if hand-written. Decision:
@@ -484,7 +484,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   write. Rejection is `STORE_NOT_FOUND` (404), an error code already in the published
   contract, so no contract changes; 403 was rejected because the difference between 403 and
   404 turns the boundary into an oracle for which stores exist.
-  `TOKEN_BOUND_OPERATION_COUNT` went **2 → 7**, and a *second* derived count
+  `TOKEN_BOUND_OPERATION_COUNT` went **2 → 7**, and a _second_ derived count
   (`TENANT_BOUND_OPERATION_COUNT = 5`) was added because one number hides that one of the two
   dimensions is zero. Decision:
   [ADR-029](docs/15-decisions/ADR-029-tenant-membership-binding.md).
@@ -503,7 +503,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
 
   **The static guard was fixed in the guard, not in the code it reads.** Gate 7's helper
   inventory required the closing brace at column zero, so a helper nested inside the app
-  factory was invisible to it. The first fix was to constrain the *code's* shape — which is
+  factory was invisible to it. The first fix was to constrain the _code's_ shape — which is
   moving the problem. Instead the anchor now captures indentation and requires the closing
   brace at the declaration's own depth, with **two** mutation cases: nesting alone **passes**,
   nesting plus emptying the requirement **fails** — so the pass is a reading, not a blindness.
@@ -546,7 +546,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
 - **One deliberate exception, written because it looks like the opposite of closed-by-default.**
   The middleware computes `identity === undefined ? false : identity.beneficiary === "required"`.
   `undefined` can only occur on an **unregistered** route, because the `onRoute` boot guard kills
-  the app for any *registered* route that is unclassified. An unregistered route guards no
+  the app for any _registered_ route that is unclassified. An unregistered route guards no
   resource, and requiring a beneficiary there replaces an honest **404 with a lying 403**,
   merging path typos with security refusals in operator logs. This surfaced as a **real
   regression**: the first draft defaulted to `true` and broke a pre-existing test that says in
@@ -662,7 +662,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   `src/domain/dependency-probe.ts` — a pure `CachedDependencyProbe` with an injected clock
   that caches one observation per TTL per replica (`MARKETPLACE_PROBE_TTL_MS`, default
   15000), caches failures as well as successes (otherwise a marketplace outage costs a full
-  timeout on *every* heartbeat, i.e. the protection disappears exactly when it is needed),
+  timeout on _every_ heartbeat, i.e. the protection disappears exactly when it is needed),
   coalesces concurrent heartbeats onto a single in-flight call, and never reports a negative
   age; and `src/infrastructure/http-marketplace-probe.ts` — a signed `GET /health` call with
   an **empty scope list** (a health probe reads no store and no product), a client-side
@@ -692,7 +692,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   needed neither an owner decision nor an independent scope. The headline finding is that
   **the rule §4.8 wrote is wrong and was not implemented.** §4.8 asked for "comparing the
   observed `quantity_after` against active order lines", but a reservation is a negative delta
-  in the marketplace's *own* inventory ledger (`services/marketplace/src/domain/reservation.ts`
+  in the marketplace's _own_ inventory ledger (`services/marketplace/src/domain/reservation.ts`
   writes `reason_code: 'reservation'` as `system:delivery`) and `product_inventory.quantity_on_hand`
   carries `CHECK (>= 0)`. So `quantity_after` is already net of our reservations: a store with
   three units and one order reserving all three reports `quantity_after = 0`, which is perfect
@@ -716,7 +716,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   `store_orders`, the only row carrying both the marketplace `store_id` and the `order_id`
   (reservations carry `store_slug`), so no marketplace table is joined and no cross-boundary
   `REFERENCES` is added. `GET /delivery/inventory-conflicts` returns the flags with the
-  applied filter echoed in the body — whoever reads a zero learns *under which filter* it was
+  applied filter echoed in the body — whoever reads a zero learns _under which filter_ it was
   zero — and is deliberately absent from `api.openapi.yml`, following the sweep route
   precedent exactly. The contract guard in `packages/contracts/delivery` earned a mention: it
   forbids `reserved_quantity` anywhere in the delivery schema (delivery holds no balance,
@@ -730,7 +730,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   outbound only — an independent scope for all eleven routes together); no write route for
   acknowledgement yet (the columns exist and are read, acknowledgement is manual on the
   database); no metric, alert or time series on the flags; no retention policy for the flag
-  ledger; and a flag does not prove damage — a `shrinkage` exceeding free stock is *refused*
+  ledger; and a flag does not prove damage — a `shrinkage` exceeding free stock is _refused_
   by the marketplace, so a recorded loss is a floor, not a measure.
 - **M5-13 (Store Orders & Delivery) — review 17/N, claim `CLM-0138`.** Inbound service
   authentication on the delivery boundary, lifting the debt declared in ADR-026 §4.18 ("no
@@ -750,7 +750,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   an expired token and `AUTHN_AUDIENCE_MISMATCH` for a token aimed at another boundary,
   otherwise `AUTHN_UNAUTHENTICATED`. A test was written asserting two and **failed**; the
   assertion and the source comments were corrected to the measured truth rather than the
-  behaviour bent to the guess. Both exceptions are only ever spoken *after* the signature is
+  behaviour bent to the guess. Both exceptions are only ever spoken _after_ the signature is
   proven, so they serve an honest operator diagnosing a deployment mistake and tell an attacker
   without a key nothing. Denials use this contract's flat envelope
   `{error_code, message, trace_id}` — not dispatch's `code` — and deliberately carry no
@@ -780,7 +780,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   (`docs/15-decisions/ADR-036-request-binding-includes-query.md`, `RISK-0026` → `mitigating`,
   scheme `wsvc2` → `wsvc3`) and the replay store is now shared on PostgreSQL (`ADR-035`,
   `RISK-0015` closed). Read the sentences above with their dates. Role-to-scope
-  granting is `M1-05`: this boundary declares what each route *requires*; who deserves a scope
+  granting is `M1-05`: this boundary declares what each route _requires_; who deserves a scope
   is the token issuer's decision. `docs/12-testing/M1-04_GATE.md` still describes five
   enforced boundaries and needs a sixth-wave update — a declared debt. **(Paid in review 22/N
   below.)**
@@ -802,7 +802,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   measured unsigned** — their HTTP tests all call through the signing harness, so enforcement
   was inferred from middleware existence. Four boundary cases were added
   (`service-identity.test.ts` 20 → 24): each route unsigned ⇒ `401 AUTHN_UNAUTHENTICATED`, and
-  each route with a valid token carrying a *different* delivery scope ⇒ `403 AUTHZ_FORBIDDEN`.
+  each route with a valid token carrying a _different_ delivery scope ⇒ `403 AUTHZ_FORBIDDEN`.
   The delivery boundary as measured today: **13 routes = 11 closed (one scope each) + 2 open by
   written decision** (`GET /delivery/health`, `GET /delivery/ready`). The gate document now
   carries a three-layer status header, a new §3.1 with a four-row measured-evidence table for
@@ -816,7 +816,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   (account billing, `docs/14-runbooks/CI_RUNNER_UNBLOCK.md`). `services/marketplace` remains the
   only implemented boundary with no enforcement, stated plainly rather than in a footnote.
   `api.openapi.yml` was not touched. No deployment was measured. The guard matches scope
-  *names*, not the rationale next to them, and covers delivery only.
+  _names_, not the rationale next to them, and covers delivery only.
 - **M1-04 (central auth middleware) — scope-table guard generalised to all six boundaries,
   review 23/N, claim `CLM-0144`.** Review 22/N closed the delivery drift with a unit-test guard
   and explicitly declared that it "covers delivery only". Measuring that residue produced a
@@ -873,7 +873,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   alongside `services/`, and a new **gate 7** takes a census of every production file containing
   `fetch(` under `services/`, `bots/`, and `packages/` (excluding `__tests__` and `*.test.ts`)
   and requires each one to be either a counted client or an exception **declared with its reason**
-  inside `<!-- fetch-exceptions:begin/end -->` in the ledger. Gate 7 also rejects a *dead*
+  inside `<!-- fetch-exceptions:begin/end -->` in the ledger. Gate 7 also rejects a _dead_
   exception (a listed file that no longer exists), rejects smuggling a real client into the
   exception list to exempt it from the ledger, and rejects deletion of the marker block —
   measured today as **22 raw callers = 16 counted clients + 11 declared exceptions** (the eleven
@@ -987,7 +987,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   `service:<name>/on-behalf-of:<publicId>`), and any non-empty body is **rejected `400`, never
   silently ignored** — silent ignoring would produce the worst outcome available: a row in an
   **accountability ledger** bearing a name other than the one the caller believes it signed
-  with. The rejection is justified by *the route having no body at all*, not by one field being
+  with. The rejection is justified by _the route having no body at all_, not by one field being
   reserved, so there is no ban-list to forget a future addition in. A composed identity longer
   than 128 characters is **rejected, not truncated**: a truncated identity in an accountability
   ledger is a lie that reads as a fact.
@@ -995,7 +995,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   **by construction**, so whoever reads the board does not close incidents in their own name;
   a read-only token is answered `403` on a real socket in the phase-13 gate.
   **The first acknowledgement wins, in one statement** (`WITH upd AS (UPDATE … WHERE
-  acknowledged_at IS NULL RETURNING …) SELECT … UNION ALL … WHERE NOT EXISTS`), so there is no
+acknowledged_at IS NULL RETURNING …) SELECT … UNION ALL … WHERE NOT EXISTS`), so there is no
   window between "is it acknowledged?" and "acknowledge it" for a concurrent call to enter —
   proven with `Promise.all` and two different acknowledgers: one wins, the other reads the
   winner, and never both. The second call answers **`200`, not `409`**, with an explicit
@@ -1004,7 +1004,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   that cannot help, but staying silent about the difference would let a second operator believe
   an incident is in their custody when it is in someone else's. There is deliberately **no
   `Idempotency-Key`**: the operation is idempotent **in its nature** (`WHERE acknowledged_at IS
-  NULL`), not by machinery, and demanding a key here would falsely imply the key is the
+NULL`), not by machinery, and demanding a key here would falsely imply the key is the
   protection — which would break the day key semantics change.
   A malformed `adjustmentId` is `400` **before touching the database**, not `404`, because
   `404` would send an operator hunting the database for a row that exists; an unknown flag is
@@ -1026,7 +1026,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   ([`RISK-0035`](docs/07-security/RISK_REGISTER.md), `high`): the marketplace writes
   `actor_public_id: "system:delivery"` on the reservation-decrement event, and the delivery
   inventory relay's classifier requires `^WS-[0-9]{10}$`, so the row is **poisoned and the
-  checkpoint advances past it** — the event is *lost*, not held. It surfaced because this is the
+  checkpoint advances past it** — the event is _lost_, not held. It surfaced because this is the
   first case in the repository that relays inventory **after** placing an order (measured: 2
   applied, 1 poisoned), and it stayed hidden because `observed_quantity_after` is absolute, so
   any later applied event repairs the snapshot. Fixing it means either widening the classifier's
@@ -1040,7 +1040,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   policy for the flag ledger; `trace_id` still not published in the rows; still no
   `securitySchemes` in the published contract; `services/marketplace` still not enforced.
 - **M5-13 (Store Orders & Delivery) — review 19/N, claim `CLM-0140`.** The concurrency
-  refusal now tells the caller *when* to retry. Until now a lost idempotency-key race
+  refusal now tells the caller _when_ to retry. Until now a lost idempotency-key race
   answered a bare `409 DELIVERY_IDEMPOTENT_REQUEST_IN_FLIGHT`: correct, and useless — it
   said "you failed" without saying "retry", so the caller either spun in a tight loop
   (turning a millisecond of contention into database load) or gave up and lost a request
@@ -1245,7 +1245,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   `attempt = attempt_count + 1`, so an exhausted row gets exactly **one** more try and
   then re-poisons with a fresh reason.
   **The rewind cost is published in the response.** `rewind_cost:
-  "full_rescan_from_zero"` — there is no way to rewind *precisely* to just before one
+"full_rescan_from_zero"` — there is no way to rewind _precisely_ to just before one
   event without copying a third field into the ledger and creating a duplicated source of
   truth, which §4.23's own preamble rejects. Idempotency makes every terminal row on the
   way back a **no-op**; the price is a batched rescan from the start of the outbox, a
@@ -1344,8 +1344,9 @@ Nothing else has been changed in this repository by the WASLA integration work.
   `pg_blocking_pids` before the winner commits — fails on the old design with the
   exact CI symptom, passes on the fix: 126/126 integration, 533/533 unit). No test
   weakened, no skip classified.
+
 - **M5-13 (poisoned-row acknowledgement) — review 24/N, claim `CLM-0181`.** The metric
-  from review 21/N could say *warning* forever about a row that **is never coming back**:
+  from review 21/N could say _warning_ forever about a row that **is never coming back**:
   the producer was deleted, or the payload was corrupt at the source, so the requeue path
   of review 22/N re-poisons it on every attempt. One option was left to the operator in
   practice — **learn to ignore the alarm** — and that is a measurement defect, not a
@@ -1354,15 +1355,15 @@ Nothing else has been changed in this repository by the WASLA integration work.
   **thirteenth scope**, `delivery:ops:relay-dead-letters:acknowledge`, **separate from
   both `…:read` and `…:requeue`**: acknowledgement silences a **judgement**, so a stolen
   dashboard token would otherwise mute a real loss alarm with no hand repairing anything,
-  and a token trusted to *retry* is not thereby trusted to declare a loss acceptable.
+  and a token trusted to _retry_ is not thereby trusted to declare a loss acceptable.
   Rejection happens **before the port is called**, and that is asserted, not assumed.
   **It adds, it does not erase.** `consumed_status` stays `poisoned`, `attempt_count`,
   `last_error` and `updated_at` are **untouched** (measured on four columns after the
   write), and `total_poisoned` is still published alongside its split
   (`total_acknowledged_poisoned` + `total_unacknowledged_poisoned`). Only **severity**
   excludes acknowledged rows, and the return to `ok` carries a **named** reason,
-  `all_poisoned_acknowledged`, never `no_poisoned_rows` — a dashboard can tell *nothing
-  broke* from *everything broke and was signed off*. Both ages are published, the alert
+  `all_poisoned_acknowledged`, never `no_poisoned_rows` — a dashboard can tell _nothing
+  broke_ from _everything broke and was signed off_. Both ages are published, the alert
   age counting **unacknowledged** rows only.
   **The reason is mandatory and the bound rejects rather than truncates.** Trimmed, 12..512
   characters, enforced in the pure decision **and** by a database `CHECK`, because a
@@ -1375,7 +1376,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   operator inside an incident needs three answers, not one. The second call is a **200
   `already_acknowledged` carrying the first acknowledger** (the §4.20 precedent), the
   transaction rolls back, and no overwrite happens. **Requeue after acknowledgement clears
-  the acknowledgement triple** — a row judged *handled* does not carry that judgement into
+  the acknowledgement triple** — a row judged _handled_ does not carry that judgement into
   a second life. Constraints do the enforcing: all-or-none triple · acknowledgement only on
   `poisoned` · reason bounds · a partial index on unacknowledged rows.
   Measured: **46 cases in four layers** — 13 decision · 7 verdict · 18 on the wire · 8 on
@@ -1391,7 +1392,7 @@ Nothing else has been changed in this repository by the WASLA integration work.
   **The batch's discovery is a production defect in review 22/N, not in this item —
   `RISK-0044` (high):** `relayRequeuePort` was **never wired** into the production root
   (`services/delivery/src/http/server.ts`) or into the exit-gate harness
-  (`packages/delivery-e2e/src/harness.ts`). Route fourteen — declared *live* — answered
+  (`packages/delivery-e2e/src/harness.ts`). Route fourteen — declared _live_ — answered
   **500 to every operator** for roughly 24 hours while **35 tests were green**, because
   every test builds the app with its own dependencies and therefore witnesses nothing about
   the root's composition. Both ports are now wired in both places and the boot log names
@@ -1411,13 +1412,14 @@ Nothing else has been changed in this repository by the WASLA integration work.
   fields (`acknowledgedPoisoned`, `unacknowledgedPoisoned`,
   `oldestUnacknowledgedPoisonedAt`). The **expectation** was corrected with those three
   fields plus the two new totals, and the comparison **stayed `toEqual` — it was not
-  softened to `toMatchObject`**: a field added silently to a published response *must*
+  softened to `toMatchObject`**: a field added silently to a published response _must_
   fail this test, and that is exactly what it did. Softening the comparison would have
   switched off the guard that worked. **That file does not run locally** (`describe.skipIf`,
   no `DATABASE_URL`), making this the **second case in two days** where the CI verdict
   proved something local green cannot — the first was `already_recorded` in review 23/N.
   Local green is not a gate verdict, written twice now from measurement rather than
   advice.
+
 - M5-13R moves to `Ready for Gate`, not `Completed`. M5-13 moved to `Completed` on
   2026-09-25 (CLM-0350) by program owner executive delegation: 25 reviews completed,
   exit gate (inventory/payment E2E) passing in CI, all 5 deferred items raised,
@@ -1454,13 +1456,13 @@ Nothing. No legacy component is switched off before its replacement is proven.
 
 ## Blockers
 
-| # | Blocker | Impact | What unblocks it |
-|---|---|---|---|
-| B-1 | Production data inventory unknown (row counts, live orders, duplicate identities) | No migration can be planned against real volumes | Read access to production, or an exported inventory |
-| B-2 | Duplicate-identity merge policy undecided | Identity handover to CORE cannot complete | An owner decision on canonical selection and conflict rules |
-| B-3 | No CORE database or environment provisioned | Integration against CORE cannot be executed end-to-end yet | Infrastructure decision and provisioning |
-| B-4 | Regulatory pricing policy undecided | Commercial pricing rules cannot be finalised | A legal/regulatory decision |
-| B-5 | No production release approval | No production deployment will be attempted | Explicit owner approval |
+| #   | Blocker                                                                           | Impact                                                     | What unblocks it                                            |
+| --- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
+| B-1 | Production data inventory unknown (row counts, live orders, duplicate identities) | No migration can be planned against real volumes           | Read access to production, or an exported inventory         |
+| B-2 | Duplicate-identity merge policy undecided                                         | Identity handover to CORE cannot complete                  | An owner decision on canonical selection and conflict rules |
+| B-3 | No CORE database or environment provisioned                                       | Integration against CORE cannot be executed end-to-end yet | Infrastructure decision and provisioning                    |
+| B-4 | Regulatory pricing policy undecided                                               | Commercial pricing rules cannot be finalised               | A legal/regulatory decision                                 |
+| B-5 | No production release approval                                                    | No production deployment will be attempted                 | Explicit owner approval                                     |
 
 ## Open questions
 
@@ -1471,12 +1473,12 @@ Nothing. No legacy component is switched off before its replacement is proven.
 
 ## Risks
 
-| Risk | Severity | Note |
-|---|---|---|
-| Services present here that the architecture assigns to CORE or MOVE | high | Presence is not ownership; each needs an evidenced disposition |
-| Order model conflating commercial and operational concerns | high | Must be split before the fulfillment flow is wired |
-| Contracts drifting ahead of implementation | medium | A contract without a producer and consumer is not implemented |
-| Ownership and tenancy asserted by the caller, not bound to the token | high | `RISK-0042` — `TOKEN_BOUND_OPERATION_COUNT = 0`; 11 marketplace routes never check store membership; closed by `M1-05B` |
+| Risk                                                                 | Severity | Note                                                                                                                    |
+| -------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Services present here that the architecture assigns to CORE or MOVE  | high     | Presence is not ownership; each needs an evidenced disposition                                                          |
+| Order model conflating commercial and operational concerns           | high     | Must be split before the fulfillment flow is wired                                                                      |
+| Contracts drifting ahead of implementation                           | medium   | A contract without a producer and consumer is not implemented                                                           |
+| Ownership and tenancy asserted by the caller, not bound to the token | high     | `RISK-0042` — `TOKEN_BOUND_OPERATION_COUNT = 0`; 11 marketplace routes never check store membership; closed by `M1-05B` |
 
 ## Tests that pass at this commit
 
@@ -1755,12 +1757,14 @@ Governance/Integrity Blockers (no PR review, broken evidence chain, ADR-048
 duplicate, M5-13M contradiction, historical §9 violations, RISK-0042/47/50 open).
 
 **Phase 2 Tier 0 (PR #523 merged `cf75fc8`):**
+
 - CLM-0383 released (Active → Released, branch deleted after PR #522 merge)
 - RISK-0010 review extended 2026-09-27 → 2026-10-15
 - RISK-0036 review extended 2026-09-27 → 2026-10-15
 - CI green 42/42. `governance-guard` + `verify` pass on main.
 
 **Phase 2 Tier 1 (PR #524 merged `1d0adf5`):**
+
 - GOV-004: ADR-048 (partner-identity) renumbered → ADR-055. 18 references
   updated across services/partners/ and apps/admin-portal.
 - GOV-003: M5-13M status Completed → Ready for Gate (matching §9 text).
@@ -1769,6 +1773,7 @@ duplicate, M5-13M contradiction, historical §9 violations, RISK-0042/47/50 open
 ### 2026-09-28 — GOV-002/005 Live Protection Measurement (PR #526)
 
 Live measurement via 4 GitHub API endpoints at commit `814706a`:
+
 - `required_approving_review_count: 1` (was 0 — owner updated after Phase 1 audit)
 - `require_code_owner_reviews: false` (FAIL — policy requires true)
 - 40 status check contexts, strict=true, enforce_admins=true
@@ -1819,8 +1824,8 @@ Live measurement via 4 GitHub API endpoints at commit `814706a`:
 - **New blocker RISK-0054:** PRs #524–#529 merged with 0 reviews while `required_approving_review_count=1`. The earlier
   "review count PASS" was a configuration reading, not enforcement. Agent merging paused while open.
 - **M6-19B → Blocked** (was Ready for Gate): guard `validate-secret-rotation.sh` rewritten fail-closed (errors were swallowed)
-  + 8 mutation cases; service-identity "measured" values withdrawn (copied); DB/audit baselines unmeasured; rotation age
-  unmeasurable. `docs/12-testing/M6-19B_GATE.md`.
+  - 8 mutation cases; service-identity "measured" values withdrawn (copied); DB/audit baselines unmeasured; rotation age
+    unmeasurable. `docs/12-testing/M6-19B_GATE.md`.
 - **M6-19C → Blocked** (was Ready for Gate): no attestation produced; SLSA claims corrected to Build L0; RISK-0052 mis-citation
   corrected. `docs/12-testing/M6-19C_GATE.md`.
 - M6 dependency matrix: `docs/12-testing/M6_DEPENDENCY_MATRIX.md`. `main` Roadmap freshness failed on `0f2c848` (PR #528 omitted
@@ -1903,18 +1908,18 @@ CLM-0669 (2026-10-23): G-S9.20 وRISK-0071 على PostgreSQL 18.6 بسكربتٍ
 CLM-0672 (2026-10-24): أربعُ ثغراتِ `fast-uri` المنشورةُ 2026-10-23 في شجرةِ الإنتاجِ (كانت تُسقطُ `verify` على كلِّ تشغيلٍ جديد) أُغلقت بالتثبيتِ القسريِّ `^3.1.9` و`~4.2.3` (قفزةٌ ثانويّةٌ بقرارِ المالكِ بعدَ مراجعةِ الفرق)؛ التدقيقُ نظيفٌ والاختباراتُ متطابقةٌ قبلُ وبعدُ (5968). راجع `docs/12-testing/ci-evidence/2026-10-24T060000Z-clm-0672-fast-uri-ghsa/README.md`.
 CLM-0673 (2026-10-24): مراجعةٌ فعليّةٌ لـ RISK-0034 بقرارِ المالكِ (لا تمديد) — الجسرُ `ORD-`/`WS-` ما زالَ غيرَ موصولٍ وقرارُه مؤجّلًا في ADR-026 §4.7؛ فجوةٌ وظيفيّةٌ بلا تعرّضٍ حيٍّ؛ `open` و`medium` بلا تغييرٍ والمراجعةُ التاليةُ 2026-11-07. راجع `docs/12-testing/ci-evidence/2026-10-24T070000Z-clm-0673-risk-0034-review/README.md`.
 CLM-0670 (2026-10-24): إلغاءاتُ e2e بمهلةِ العشرِ دقائقَ منذُ 2026-10-22T11:21Z سببُها المقيسُ بطءُ جلبِ حزمِ apt لـ `--with-deps` من `azure.archive.ubuntu.com` (≈50 kB/s مقابلَ ≈18 MB/s) — عطلُ بيئةٍ لا عيبُ اختبارٍ؛ خياراتُ العلاجِ لقرارِ المالك؛ توثيقٌ فقط بلا تغييرٍ في CI. راجع `docs/12-testing/ci-evidence/2026-10-24T000000Z-clm-0670-playwright-install-timeout/README.md`.
-CLM-0678 (2026-10-24): حارسُ محتوى دليلِ العزلِ E1–E4 (RISK-0069 · مراجعةُ #822): `isolation_evidence` لم يعد يُقبَلُ بوجودِ الملفِّ وحده — يُفحَصُ محتواهُ (مشروعُ اختبارٍ منفصلٌ · امتيازاتٌ محدودةٌ ومنحٌ · `wasla-prod-db` غيرَ مرتبطةٍ · مفاتيحٌ وبصماتٌ بلا مادةِ مفتاحٍ)؛ 12 حالةً سالبةً وعينٌ موجبٌ و42/42 طفرةً؛ `open`/`high` بلا تغيير والتجميدُ قرارُ المالك. راجع `docs/12-testing/ci-evidence/2026-10-24T130000Z-clm-0678-risk-0069-evidence-content-guard/README.md`. | 
+CLM-0678 (2026-10-24): حارسُ محتوى دليلِ العزلِ E1–E4 (RISK-0069 · مراجعةُ #822): `isolation_evidence` لم يعد يُقبَلُ بوجودِ الملفِّ وحده — يُفحَصُ محتواهُ (مشروعُ اختبارٍ منفصلٌ · امتيازاتٌ محدودةٌ ومنحٌ · `wasla-prod-db` غيرَ مرتبطةٍ · مفاتيحٌ وبصماتٌ بلا مادةِ مفتاحٍ)؛ 12 حالةً سالبةً وعينٌ موجبٌ و42/42 طفرةً؛ `open`/`high` بلا تغيير والتجميدُ قرارُ المالك. راجع `docs/12-testing/ci-evidence/2026-10-24T130000Z-clm-0678-risk-0069-evidence-content-guard/README.md`. |
 CLM-0671 (2026-10-24): الخيارُ B لإلغاءاتِ e2e (CLM-0670) **معتمَدٌ بقرارِ المالكِ معالجةً مدعومةً بقياسٍ محدود** — مصادرُ apt من `https://archive.ubuntu.com` بدلَ azure في المهامِّ الثلاثِ وحدَها، بفشلٍ مغلق؛ 30/30 محاولةً بلا إلغاءٍ وحدثا بطءِ azure نجحَ B فيهما، لكنّهما في المهمّةِ نفسِها، وانقطاعُ archive.ubuntu.com لم يُختبَر؛ المسبارُ حُذف؛ المهلةُ 10 دقائقَ بلا تغيير. راجع `docs/12-testing/ci-evidence/2026-10-24T010000Z-clm-0671-apt-mirror-option-b/README.md`.
 CLM-0674 (2026-10-24): مراجعةٌ فعليّةٌ لـ RISK-0011 — ضابطُ التحريرِ فعّالٌ لكن لا مهلةَ قِدَمٍ ولا توليدَ مُجدوَلًا رغمَ إغلاقِ RISK-0001؛ الانحرافُ الآنَ صفرٌ وأكبرُ قفزةٍ تاريخيّةٍ +321؛ `mitigating`/`medium` بلا تغيير؛ المراجعةُ التاليةُ 2026-11-09. راجع `docs/12-testing/ci-evidence/2026-10-24T090000Z-clm-0674-risk-0011-review/README.md`.
-CLM-0679 (2026-10-24): تنفيذُ الخيارِ (b) من مراجعةِ RISK-0041 — 0 عمليّةٍ مؤمَّنةٍ بلا `401`/`403` موثَّقَينِ عبرَ العقودِ الستةَ عشرَ (audit/support/billing مُكمَّلة) والصحةُ/الجهوزيةُ `security: []` مطابقةً للشفرة، وبابُ 9-هـ يقيسُ كلَّ عمليّةٍ (K2 · K3 · 403 · الوعدُ الكاذبُ) بخمسِ حالاتٍ وخمسِ طفرات؛ `mitigating`/`high` بلا تغيير والقفلُ قرارُ المالك. راجع `docs/12-testing/ci-evidence/2026-10-24T131500Z-clm-0679-risk-0041-contract-security-coverage/README.md` وأُعيدَ توليدُ أنواعِ عقودِ billing/support المتوافقة (`api-types.ts`). | 
+CLM-0679 (2026-10-24): تنفيذُ الخيارِ (b) من مراجعةِ RISK-0041 — 0 عمليّةٍ مؤمَّنةٍ بلا `401`/`403` موثَّقَينِ عبرَ العقودِ الستةَ عشرَ (audit/support/billing مُكمَّلة) والصحةُ/الجهوزيةُ `security: []` مطابقةً للشفرة، وبابُ 9-هـ يقيسُ كلَّ عمليّةٍ (K2 · K3 · 403 · الوعدُ الكاذبُ) بخمسِ حالاتٍ وخمسِ طفرات؛ `mitigating`/`high` بلا تغيير والقفلُ قرارُ المالك. راجع `docs/12-testing/ci-evidence/2026-10-24T131500Z-clm-0679-risk-0041-contract-security-coverage/README.md` وأُعيدَ توليدُ أنواعِ عقودِ billing/support المتوافقة (`api-types.ts`). |
 CLM-0675 (2026-10-24): مراجعةٌ فعليّةٌ لـ RISK-0041 — 16/16 عقدًا مفروضًا تُعلِنُ المُصادقةَ ومحروسةٌ بالبابِ 9، معَ بقيّتَين مقيستَين: `401`/`403` ناقصةٌ في billing/support/audit، وانحدارُ العمليّةِ غيرُ محروسٍ في 4 عقود؛ `mitigating`/`high` بلا تغيير، والقفلُ قرارُ المالك؛ المراجعةُ التاليةُ 2026-11-09. راجع `docs/12-testing/ci-evidence/2026-10-24T100000Z-clm-0675-risk-0041-review/README.md`.
 CLM-0676 (2026-10-24): مراجعةٌ فعليّةٌ لـ RISK-0068 (قراءةٌ فقط) — المحفّزُ يدويٌّ فقط والهدفُ مجمَّدٌ و0 تشغيلٍ منذ 2026-10-19، والحرّاسُ ترفضُ إعادةَ `push`؛ رصيدُ الدقائقِ غيرُ مقيس؛ `open`/`high` بلا تغيير والقرارُ للمالك؛ المراجعةُ التاليةُ 2026-11-09. راجع `docs/12-testing/ci-evidence/2026-10-24T110000Z-clm-0676-risk-0068-review/README.md`.
-CLM-0680 (2026-10-24): سلامةُ طابعِ الأساسِ وقياسُ اتّصالِهِ (RISK-0011 · الأجزاءُ غيرُ القراريّةِ): `generated_at` يُفحَص (مفهومٌ · غيرُ مستقبليٍّ · لا يسبقُ التزامَهُ) واتّصالُ الالتزامِ بـmain يُعلَنُ إشعاراً؛ 3 حالاتٍ و3 طفراتٍ؛ خياراتُ قرارِ المالكِ (بوّابةُ انجرافٍ أم حدُّ قِدَمٍ — M0-08) معروضةٌ لا مُنفَّذةٌ. راجع `docs/12-testing/ci-evidence/2026-10-24T134500Z-clm-0680-risk-0011-baseline-staleness/README.md`. | 
-CLM-0681 (2026-10-24): المقابسُ الخامُّ في بصرِ البابِ 7 (G-S9.19 · RISK-0027): قيسَ أنّ كلَّ مراجعِ `node:net`/`node:tls`/`node:dgram` في الشجرةِ الحيّةِ استيرادٌ نوعيٌّ (`import type { AddressInfo }` · 10 ملفّاتِ e2e) لا استخدامٌ تشغيليٌّ، فأُضيفَ بابٌ 7-د يحصي التشغيليَّ منها ويستثني النوعيَّ المُمحى ترجمةً، بثلاثِ حالاتٍ سالبةٍ وتحكّمٍ موجبٍ وثلاثِ طفراتٍ حاكمةٍ؛ الجردُ 42 ملفّاً بلا مقبسٍ تشغيليٍّ جديد. الحارسُ وحدَه — لا تغييرَ في شيفرةِ الإنتاجِ ولا إغلاقَ للخطرِ (قرارُ المالكِ). راجع `docs/12-testing/ci-evidence/2026-10-24T155500Z-clm-0681-risk-0027-raw-socket-guard/README.md`. | 
-CLM-0682 (2026-10-24): إصلاحُ عيبٍ في بابِ 7-د كشفتْهُ مراجعةٌ مستقلةٌ بعدَ الدمجِ (G-S9.19 · RISK-0027): استثناءُ `import type` كانَ سطرَ فرعيَّ مطابقةٍ فمرَّ سطرٌ تشغيليٌّ يحملُ التعليقَ `// import type` أو `require` بعدَ استيرادٍ نوعيٍّ في السطرِ نفسِهِ — الإصلاحُ قصُّ التعليمةِ النوعيِّ من رأسِ السطرِ ثمّ فحصُ الباقي، بحالتانِ سالبتينِ للثغرةِ وتحكّمٍ موجبٍ للاستيرادِ النوعيِّ متعدّدِ الأسطرِ وطفرتَينِ حاكمتَينِ (إعادةُ المنطقِ القديمِ تُعيدُ الثغرةَ). الحاكمةُ 783/0 · الشجرةُ الحيّةُ بلا انحرافٍ (0 مقابسٍ تشغيليّةٍ). معَ تصحيحِ عددِ جردِ CLM-0681 إلى 11 ملفّاً. راجع `docs/12-testing/ci-evidence/2026-10-24T171500Z-clm-0682-risk-0027-socket-guard-line-test/README.md`. | 
-CLM-0683 (2026-10-24): المرحلةُ الثانيةُ من التكليف (G-S9.19 · RISK-0027): قياسُ أنماطِ الهروبِ من الحارسِ النصّيِّ أثبتَ ثلاثةً تمرُّ خضراءَ — التفويضُ عبرَ ملفٍّ مستثنٍ (تصديرُ fetch الخامِ باسمٍ محايدٍ واستيرادُهُ من إنتاجٍ)، والاسمُ الديناميكيُّ للوحدةِ (`require("node:"+"net")`)، و`node:child_process` بلا أيِّ بصرٍ (`exec("curl …")`). أُغلِقَ الثالثُ — معَ `node:dns` — بإدماجِهما في نمطِ بابِ 7-د بآليّةِ CLM-0682 (استثناءٌ نوعيٌّ تعليمةً لا سطراً)؛ الجردُ قبلَ الشيفرةِ: صفرُ مراجعَ تشغيليّةٍ في نطاقِ الحارسِ فلا استثناءً جديداً ولا جرداً يتغيّرُ، و6 حالاتٍ (4 سالبةً + تحكّمٌ موجبٌ + طفرتانِ حاكمتانِ: حذفُ البابِ يُعيدُ العمى). الأوّلانِ حدٌّ متبقٍّ موثَّقٌ بقرارِ المالكِ (خياراتُ AST في الدليلِ) ولا يُدَّعى إغلاقُهُما. راجع `docs/12-testing/ci-evidence/2026-10-24T190000Z-clm-0683-risk-0027-process-dns-escape/README.md`. | 
-CLM-0684 (2026-10-24): اختبارُ تكاملٍ حقيقيٌّ لرحلةِ بحثِ المتاجرِ عبرَ الحدودِ (G-S9.7): عميلٌ → الحدُّ الحقيقيُّ (createChannelEdge · قائمةُ سماحٍ اصطناعيةٌ للاختبارِ وحدَهُ) يوقِّعُ بدورٍ مُعلَنٍ ويحوِّلُ إلى حدِّ البحثِ الحقيقيِّ المفروضِ الهويّةِ الذي يقرأُ من إسقاطٍ مشتقٍّ عبرَ المُرحِّلِ على PostgreSQL حقيقيٍّ — 7 حالاتٍ: الأهليّةُ (المعتمَدُ بمنتجٍ ظاهرٍ وحدَهُ · ثلاثةُ حقولٍ) · 401 بلا جلسةٍ · 401 بمفتاحٍ مزوَّفٍ من حدِّ البحثِ نفسِهِ · 403 بلا صلاحيةٍ · 400 لمعاملٍ غيرِ مصرَّحٍ بهِ (E-20 مغلقٌ عبرَ الرحلةِ) · حدّا العقدِ. الوحدةُ المُحوَّرةُ الوحيدةُ `exchangeSession` (مُثبَتةٌ في app-edge-e2e). قياسٌ محليٌّ: 187/187 وحدةً · 94/94 تكاملاً · 3 طفراتٍ حاكمةٍ. لا فتحَ P ولا نشرَ ولا منحةَ — `production_open=false` كما هو (قرارُ المالكِ). راجع `docs/12-testing/ci-evidence/2026-10-24T193000Z-clm-0684-gs9-7-store-search-journey/README.md`. | 
-CLM-0685 (2026-10-24): اختباراتُ مستوىِ HTTP لمساراتِ الشركاءِ الثلاثةِ التي قاسَ PRODUCT_STATUS §3.4 أنّها بلا اختبارٍ (‎`DELETE /partners/credentials/:id` · `POST /partners/lifecycle/suspend` · `POST /partners/lifecycle/reinstate`) — 15 حالةً على طبقتينِ: السلوكُ بمخازنَ وهميّةٍ (نجاحٌ · 401 بلا فاعلٍ · 403 غيرُ عضوٍ · 403 دورٌ دونَ مديرٍ · رفضُ الانتقالِ غيرِ المشروعِ · التدقيقُ) وفرضُ هويّةِ الخدمةِ بتوقيعٍ حقيقيٍّ (401/403/نجاحٌ). ثلاثُ طفراتٍ حاكمةٍ مُلتقَطةٍ. القياسُ المحليُّ 68/68 وتصحيحُ الأنواعِ نظيفٌ. لا تغييرَ في شيفرةِ الإنتاجِ. راجع `docs/12-testing/ci-evidence/2026-10-24T215000Z-clm-0685-partners-http-routes/README.md`. | 
+CLM-0680 (2026-10-24): سلامةُ طابعِ الأساسِ وقياسُ اتّصالِهِ (RISK-0011 · الأجزاءُ غيرُ القراريّةِ): `generated_at` يُفحَص (مفهومٌ · غيرُ مستقبليٍّ · لا يسبقُ التزامَهُ) واتّصالُ الالتزامِ بـmain يُعلَنُ إشعاراً؛ 3 حالاتٍ و3 طفراتٍ؛ خياراتُ قرارِ المالكِ (بوّابةُ انجرافٍ أم حدُّ قِدَمٍ — M0-08) معروضةٌ لا مُنفَّذةٌ. راجع `docs/12-testing/ci-evidence/2026-10-24T134500Z-clm-0680-risk-0011-baseline-staleness/README.md`. |
+CLM-0681 (2026-10-24): المقابسُ الخامُّ في بصرِ البابِ 7 (G-S9.19 · RISK-0027): قيسَ أنّ كلَّ مراجعِ `node:net`/`node:tls`/`node:dgram` في الشجرةِ الحيّةِ استيرادٌ نوعيٌّ (`import type { AddressInfo }` · 10 ملفّاتِ e2e) لا استخدامٌ تشغيليٌّ، فأُضيفَ بابٌ 7-د يحصي التشغيليَّ منها ويستثني النوعيَّ المُمحى ترجمةً، بثلاثِ حالاتٍ سالبةٍ وتحكّمٍ موجبٍ وثلاثِ طفراتٍ حاكمةٍ؛ الجردُ 42 ملفّاً بلا مقبسٍ تشغيليٍّ جديد. الحارسُ وحدَه — لا تغييرَ في شيفرةِ الإنتاجِ ولا إغلاقَ للخطرِ (قرارُ المالكِ). راجع `docs/12-testing/ci-evidence/2026-10-24T155500Z-clm-0681-risk-0027-raw-socket-guard/README.md`. |
+CLM-0682 (2026-10-24): إصلاحُ عيبٍ في بابِ 7-د كشفتْهُ مراجعةٌ مستقلةٌ بعدَ الدمجِ (G-S9.19 · RISK-0027): استثناءُ `import type` كانَ سطرَ فرعيَّ مطابقةٍ فمرَّ سطرٌ تشغيليٌّ يحملُ التعليقَ `// import type` أو `require` بعدَ استيرادٍ نوعيٍّ في السطرِ نفسِهِ — الإصلاحُ قصُّ التعليمةِ النوعيِّ من رأسِ السطرِ ثمّ فحصُ الباقي، بحالتانِ سالبتينِ للثغرةِ وتحكّمٍ موجبٍ للاستيرادِ النوعيِّ متعدّدِ الأسطرِ وطفرتَينِ حاكمتَينِ (إعادةُ المنطقِ القديمِ تُعيدُ الثغرةَ). الحاكمةُ 783/0 · الشجرةُ الحيّةُ بلا انحرافٍ (0 مقابسٍ تشغيليّةٍ). معَ تصحيحِ عددِ جردِ CLM-0681 إلى 11 ملفّاً. راجع `docs/12-testing/ci-evidence/2026-10-24T171500Z-clm-0682-risk-0027-socket-guard-line-test/README.md`. |
+CLM-0683 (2026-10-24): المرحلةُ الثانيةُ من التكليف (G-S9.19 · RISK-0027): قياسُ أنماطِ الهروبِ من الحارسِ النصّيِّ أثبتَ ثلاثةً تمرُّ خضراءَ — التفويضُ عبرَ ملفٍّ مستثنٍ (تصديرُ fetch الخامِ باسمٍ محايدٍ واستيرادُهُ من إنتاجٍ)، والاسمُ الديناميكيُّ للوحدةِ (`require("node:"+"net")`)، و`node:child_process` بلا أيِّ بصرٍ (`exec("curl …")`). أُغلِقَ الثالثُ — معَ `node:dns` — بإدماجِهما في نمطِ بابِ 7-د بآليّةِ CLM-0682 (استثناءٌ نوعيٌّ تعليمةً لا سطراً)؛ الجردُ قبلَ الشيفرةِ: صفرُ مراجعَ تشغيليّةٍ في نطاقِ الحارسِ فلا استثناءً جديداً ولا جرداً يتغيّرُ، و6 حالاتٍ (4 سالبةً + تحكّمٌ موجبٌ + طفرتانِ حاكمتانِ: حذفُ البابِ يُعيدُ العمى). الأوّلانِ حدٌّ متبقٍّ موثَّقٌ بقرارِ المالكِ (خياراتُ AST في الدليلِ) ولا يُدَّعى إغلاقُهُما. راجع `docs/12-testing/ci-evidence/2026-10-24T190000Z-clm-0683-risk-0027-process-dns-escape/README.md`. |
+CLM-0684 (2026-10-24): اختبارُ تكاملٍ حقيقيٌّ لرحلةِ بحثِ المتاجرِ عبرَ الحدودِ (G-S9.7): عميلٌ → الحدُّ الحقيقيُّ (createChannelEdge · قائمةُ سماحٍ اصطناعيةٌ للاختبارِ وحدَهُ) يوقِّعُ بدورٍ مُعلَنٍ ويحوِّلُ إلى حدِّ البحثِ الحقيقيِّ المفروضِ الهويّةِ الذي يقرأُ من إسقاطٍ مشتقٍّ عبرَ المُرحِّلِ على PostgreSQL حقيقيٍّ — 7 حالاتٍ: الأهليّةُ (المعتمَدُ بمنتجٍ ظاهرٍ وحدَهُ · ثلاثةُ حقولٍ) · 401 بلا جلسةٍ · 401 بمفتاحٍ مزوَّفٍ من حدِّ البحثِ نفسِهِ · 403 بلا صلاحيةٍ · 400 لمعاملٍ غيرِ مصرَّحٍ بهِ (E-20 مغلقٌ عبرَ الرحلةِ) · حدّا العقدِ. الوحدةُ المُحوَّرةُ الوحيدةُ `exchangeSession` (مُثبَتةٌ في app-edge-e2e). قياسٌ محليٌّ: 187/187 وحدةً · 94/94 تكاملاً · 3 طفراتٍ حاكمةٍ. لا فتحَ P ولا نشرَ ولا منحةَ — `production_open=false` كما هو (قرارُ المالكِ). راجع `docs/12-testing/ci-evidence/2026-10-24T193000Z-clm-0684-gs9-7-store-search-journey/README.md`. |
+CLM-0685 (2026-10-24): اختباراتُ مستوىِ HTTP لمساراتِ الشركاءِ الثلاثةِ التي قاسَ PRODUCT_STATUS §3.4 أنّها بلا اختبارٍ (‎`DELETE /partners/credentials/:id` · `POST /partners/lifecycle/suspend` · `POST /partners/lifecycle/reinstate`) — 15 حالةً على طبقتينِ: السلوكُ بمخازنَ وهميّةٍ (نجاحٌ · 401 بلا فاعلٍ · 403 غيرُ عضوٍ · 403 دورٌ دونَ مديرٍ · رفضُ الانتقالِ غيرِ المشروعِ · التدقيقُ) وفرضُ هويّةِ الخدمةِ بتوقيعٍ حقيقيٍّ (401/403/نجاحٌ). ثلاثُ طفراتٍ حاكمةٍ مُلتقَطةٍ. القياسُ المحليُّ 68/68 وتصحيحُ الأنواعِ نظيفٌ. لا تغييرَ في شيفرةِ الإنتاجِ. راجع `docs/12-testing/ci-evidence/2026-10-24T215000Z-clm-0685-partners-http-routes/README.md`. |
 CLM-0686 (2026-10-25): M0-08 — قرارُ المالكِ «اعتمادُ إنذارِ 96 ساعةً» (#797): البابُ 4(هـ) في `validate-baseline.sh` يقيسُ عمرَ الأساسِ (رأسُ origin/main ناقصاً `generated_at`) ويُنذِرُ فوقَ 96 س دونَ إسقاطٍ؛ العتبةُ من القياسِ (103 إعادةِ توليدٍ منذ 2026-09-25 · أقصى فجوةٍ 58.2 س). 7 حالاتٍ منها طفرةُ «تحويلِ الإنذارِ إلى بوّابةٍ» تُكشَف. تحويلُهُ إلى بوّابةٍ قرارٌ مستقلٌّ لم يُتَّخَذ. راجع `docs/12-testing/ci-evidence/2026-10-25T040000Z-clm-0686-m0-08-baseline-staleness-warn/README.md`.
 CLM-0687 (2026-10-25): RISK-0055/#570 — قرارُ المالكِ «الخيارُ (ب)»: RISK-0072 جديدٌ (open/high · مراجعةٌ 2026-11-09) يتتبّعُ أنّ قياسَ DR (CLM-0436 · CLM-0450) غيرُ معتمَدٍ وغيرُ محدَّثٍ، وأنّ استعادةَ auth/storage/vault لم تُمارَس؛ RISK-0055 يبقى closed بملاحظةِ نطاقٍ (RPO وحدَه)؛ لا DR حيٌّ ولا إنفاقَ. راجع `docs/12-testing/ci-evidence/2026-10-25T050000Z-clm-0687-risk-0072-dr-currency/README.md`.
 CLM-0688 (2026-10-25): G-S9.7 — قرارُ المالكِ «اعتمادُ العقدِ ومعه D4» (#797): ADR-025 §6.9 يعتمدُ عقدَ `GET /search/stores` ويقبلُ D4.1 على دليلِ CLM-0684 بفجوةٍ مُعلَنةٍ (لا متجرَ مؤرشَفًا مبذورًا). D4.2 (برهانُ `E-20:store-eligible` وطفراتُه) وD4.3 (T1 بإذنٍ منفصلٍ) غيرُ منفَّذَين؛ `production_open=false` · NO-GO. [الدليل](docs/12-testing/ci-evidence/2026-10-25T060000Z-clm-0688-search-stores-contract-d4/README.md)
