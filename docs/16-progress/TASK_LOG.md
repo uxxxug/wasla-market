@@ -1,3 +1,16 @@
+# 2026-12-07 — CLM-0722 — M0-06: تثبيتُ إجراءاتِ CI على SHA كامل
+
+- **Work Item(s):** M0-06
+- **Author:** @uxxxug (agent:perplexity-computer)
+- **Status:** Open — للمراجعة. 96 مرجعاً مثبَّتاً، وحارسٌ باختبارٍ سالب؛ لا تغييرَ سلوكٍ في أي خط.
+- **Deployment:** none — لا نشرَ ولا هجرةَ ولا مفتاح: تغييرُ مراجعِ الإجراءاتِ داخلَ سيرِ العملِ فقط.
+- **ما كان:** 96 مرجعَ `uses:` في 20 سيرَ عملٍ تُحلُّ عبر وسومٍ متحرّكة (`@v4`, `@v5`, `@v7`, `@v2`). وسمٌ متحرّكٌ يعني أنّ من يملك force-push عليه يُغيّرُ الشيفرةَ التي تعملُ بصلاحيةِ السير، ولا يُظهرُ المستودعُ ذلك.
+- **ما صار:** كلُّها على SHA كاملٍ من 40 خانةً مع تعليقٍ بالوسم، وحارسٌ `scripts/action-pins-check.sh` باختبارٍ سالبٍ داخليّ (`--self-test`)، ووظيفةُ CI باسم `action-pins`.
+- **الوحداتُ المعدَّلة:** .github/workflows/ci.yml · .github/workflows/db-backup.yml · .github/workflows/db-backup-proof.yml · .github/workflows/dr-isolated-restore-proof.yml · .github/workflows/dr-render-cutover.yml · .github/workflows/dr-replacement-restore.yml · .github/workflows/dr-restore-drill.yml · .github/workflows/merged-branch-cleanup.yml · .github/workflows/render-deploy.yml · .github/workflows/risk-0056-apply.yml · .github/workflows/risk-0056-apply-proof.yml · .github/workflows/risk-0056-cutover.yml · .github/workflows/risk-0060-plaintext-probe.yml · .github/workflows/risk-0060-render-tls.yml · .github/workflows/risk-0067-dr-calibration.yml · .github/workflows/risk-0067-l1-isolated-load.yml · .github/workflows/roadmap.yml · .github/workflows/service-health.yml · `scripts/action-pins-check.sh` · `tools/doc-gate/WORKFLOW_PINS.json`.
+- **Evidence:** `bash scripts/action-pins-check.sh --self-test` → ✓ (المتحرّكُ يُكشَف، المثبَّتُ يمرّ) · الفحصُ → 97 إجراءً بعيداً، 0 غير مثبَّت · `sha256sum` لسيرَي البوابة: `7709994a…b73b` · `1e1c4a39…9162` · بصماتُ الوسومِ من `git ls-remote --tags` على مستودعِ كلِّ إجراء. يُضافُ رقمُ التشغيلِ بعدَ فتحِ الطلب.
+- **Next:** بصمتا سيرَي عملِ البوابةِ مُدرَجتان هنا أولاً؛ تثبيتُهما نفسِهما في طلبٍ ثانٍ — لأنّ `integrity.mjs` يقرأُ القائمةَ من فرعِ الأساس، فلا يبيّضُ طلبٌ نفسَه.
+- **حارسُ سلسلةِ التوريدِ يتعلّمُ البصمةَ:** `scripts/checks/validate-workflow-supply-chain.sh` كان يرفضُ أيَّ مرجعٍ غيرِ `@vN` لفعلِ طرفٍ أوّلٍ (GitHub)، وهو ما يُصادِمُ التثبيتَ على SHA. صار يقبلُ بصمةً كاملةً من 40 خانةً مع وسمٍ مقروءٍ، ويظلُّ يرفضُ مرجعَ الفرعِ (`@main`). و`scripts/checks/test-governance.sh` حُدِّثت حقنُه إلى الصيغةِ المثبَّتةِ فبقيت حالةُ «مرجعُ فرعٍ يُرفَض» سالبةً فعّالةً.
+
 # 2026-12-07 — CLM-0710 — مراجعةُ حالةِ M8 (ليست إغلاقاً)
 
 - **Work Item(s):** M8-04 (مصفوفةُ السيناريوهاتِ الـ22) · M8-02 · M8-03 (الربطُ بالهويّةِ والتنفيذُ عبرَ CORE)

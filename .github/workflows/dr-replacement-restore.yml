@@ -64,10 +64,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Activate pinned pnpm and install
@@ -104,7 +104,7 @@ jobs:
           exit $verdict
       - name: Upload scenario 2 record (timings and statuses only)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dr-scenario2-${{ github.run_id }}
           path: out/*.json
@@ -122,7 +122,7 @@ jobs:
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
       DR_REPLACEMENT_DB_URL: ${{ secrets.DR_REPLACEMENT_DB_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Require the secrets (fail-closed)
@@ -167,7 +167,7 @@ jobs:
         env:
           DRILL_T0_MS: ${{ steps.pick.outputs.t0 }}
         run: bash scripts/ops/m6-18b-dr/replacement-restore.sh art out
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Activate pinned pnpm and install
@@ -179,7 +179,7 @@ jobs:
         run: ./services/audit/node_modules/.bin/tsx scripts/ops/m6-18b-dr/service-on-replacement.mts | tee out/service.json
       - name: Upload replacement record (no data, totals and timings only)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dr-replacement-${{ github.run_id }}
           path: out/*.json

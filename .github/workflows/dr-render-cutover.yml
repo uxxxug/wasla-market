@@ -70,7 +70,7 @@ jobs:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
       DR_REPLACEMENT_DB_URL: ${{ secrets.DR_REPLACEMENT_DB_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: DR target guard (replacement project only)
@@ -79,7 +79,7 @@ jobs:
         run: |
           mkdir -p out
           python3 scripts/ops/m6-18b-dr/render-dr-cutover.py plan --out out/plan.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: dr-render-plan-${{ github.run_id }}
@@ -110,7 +110,7 @@ jobs:
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
       DR_REPLACEMENT_DB_URL: ${{ secrets.DR_REPLACEMENT_DB_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: DR target guard (replacement project only)
@@ -125,7 +125,7 @@ jobs:
       - name: Start the data clock
         id: t0
         run: echo "ms=$(date +%s%3N)" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ${{ needs.backup.outputs.artifact }}
           path: art
@@ -133,7 +133,7 @@ jobs:
         env:
           DRILL_T0_MS: ${{ steps.t0.outputs.ms }}
         run: bash scripts/ops/m6-18b-dr/replacement-restore.sh art out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: dr-render-restore-${{ github.run_id }}
@@ -149,7 +149,7 @@ jobs:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
       DR_REPLACEMENT_DB_URL: ${{ secrets.DR_REPLACEMENT_DB_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: DR target guard (replacement project only)
@@ -160,7 +160,7 @@ jobs:
         run: |
           mkdir -p out
           python3 scripts/ops/m6-18b-dr/render-dr-cutover.py apply --out out/cutover.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: dr-render-cutover-${{ github.run_id }}
