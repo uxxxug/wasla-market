@@ -461,7 +461,7 @@ jobs:
             db: wasla_bot_runtime_test
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_DB: ${{ matrix.db }}
           POSTGRES_USER: postgres
@@ -545,7 +545,7 @@ jobs:
     container: node:20-alpine
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_DB: wasla_shared_test
           POSTGRES_USER: postgres
@@ -666,7 +666,7 @@ jobs:
             var: DATABASE_URL
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_DB: ${{ matrix.db }}
           POSTGRES_USER: postgres
@@ -1018,7 +1018,7 @@ jobs:
       WASLA_CORE_SHA: be5c8e0ebf3872e51779cea7b45ac6e8194d7377
     services:
       postgres:
-        image: postgres:17  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
+        image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
