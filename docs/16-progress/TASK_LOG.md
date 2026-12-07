@@ -10,7 +10,20 @@
 - **Evidence:** `bash scripts/action-pins-check.sh --self-test` → ✓ (المتحرّكُ يُكشَف، المثبَّتُ يمرّ) · الفحصُ → 97 إجراءً بعيداً، 0 غير مثبَّت · `sha256sum` لسيرَي البوابة: `7709994a…b73b` · `1e1c4a39…9162` · بصماتُ الوسومِ من `git ls-remote --tags` على مستودعِ كلِّ إجراء. يُضافُ رقمُ التشغيلِ بعدَ فتحِ الطلب.
 - **الطبقةُ المستقلّة (تحقّق ٤):** `tools/doc-gate/integrity.mjs` صار 1.1.0: يرفضُ كلَّ `uses:` بعيدٍ ليس SHA كامل، وكلَّ صورةٍ (`docker://`، `container:`، `services.*.image:`) بلا `@sha256:`. يعملُ من فرعِ الأساسِ داخل `doc-gate-integrity` — السياقُ المطلوبُ الوحيدُ في Ruleset الحيّ — فلا يستطيعُ الطلبُ تعديلَ الفاحصِ ولا اختبارِه ولا حذفَ استدعائه. وسبعُ صورٍ ثُبِّتت بـdigest: `postgres:17` · `postgis/postgis:17-3.5` · `redis:7-alpine` · `hiett/serverless-redis-http:latest`.
 - **Next:** بصمتا سيرَي عملِ البوابةِ مُدرَجتان هنا أولاً؛ تثبيتُهما نفسِهما في طلبٍ ثانٍ — لأنّ `integrity.mjs` يقرأُ القائمةَ من فرعِ الأساس، فلا يبيّضُ طلبٌ نفسَه.
+
 - **حارسُ سلسلةِ التوريدِ يتعلّمُ البصمةَ:** `scripts/checks/validate-workflow-supply-chain.sh` كان يرفضُ أيَّ مرجعٍ غيرِ `@vN` لفعلِ طرفٍ أوّلٍ (GitHub)، وهو ما يُصادِمُ التثبيتَ على SHA. صار يقبلُ بصمةً كاملةً من 40 خانةً مع وسمٍ مقروءٍ، ويظلُّ يرفضُ مرجعَ الفرعِ (`@main`). و`scripts/checks/test-governance.sh` حُدِّثت حقنُه إلى الصيغةِ المثبَّتةِ فبقيت حالةُ «مرجعُ فرعٍ يُرفَض» سالبةً فعّالةً.
+
+# 2026-12-07 — CLM-0723 — M0-06: تثبيتُ سيرَي عملِ البوابةِ نفسِهما
+
+- **Work Item(s):** M0-06
+- **Author:** @uxxxug (agent:perplexity-computer)
+- **Status:** Completed — مُثبَّتٌ في المستودع، وينشط على `main` بعد الدمج
+- **Deployment:** لا نشر؛ أثر داخل GitHub Actions وحده
+- **ما كان:** `doc-gate.yml` و`doc-gate-integrity.yml` يُحلّانِ إجراءاتِهما بوسومٍ متحرّكة (`@v4`, `@v7`).
+- **ما صار:** كلُّ مرجعٍ فيهما على SHA كاملٍ من 40 خانة؛ وخطوتا الحارس (`--self-test` ثم الفحص) في وظيفة `repo-structure`، لأن وظيفةً جديدةً تصير سياقًا مطلوبًا في الحماية.
+- **الوحدات:** `.github/workflows/doc-gate.yml` · `.github/workflows/doc-gate-integrity.yml` · `.github/workflows/ci.yml` · `docs/00-rules/GIT_RULES.md` · `docs/16-progress/`
+- **Evidence:** بصمتا السيرَينِ `7709994a…b73b` و`1e1c4a39…9162` أُدرجتا في CLM-0722 قبل تعديل الملفين.
+- **Next:** مراجعة مستقلة قبل الدمج.
 
 # 2026-12-07 — CLM-0710 — مراجعةُ حالةِ M8 (ليست إغلاقاً)
 

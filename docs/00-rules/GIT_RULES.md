@@ -189,3 +189,11 @@ refactor(identity): extract phone normalization
 - DoR / DoD: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 - الأمان: [SECURITY_RULES.md](SECURITY_RULES.md)
 - سير العمل الكامل: [/CONTRIBUTING.md](../../CONTRIBUTING.md)
+
+## 9. تثبيت الإجراءات على SHA كامل
+
+كل `uses:` لإجراء بعيد في `.github/workflows/**` يُكتب على **SHA كامل من 40 خانة** مع تعليق يسجّل
+الوسم المقابل. الوسم متحرّك: من يملك `force-push` عليه يغيّر الشيفرة التي تعمل بصلاحية السير، ولا
+يُظهر المستودع ذلك في أي فرق. الحارس `scripts/action-pins-check.sh` يفحص كل الملفات ويرفض ما ليس
+SHA ولا مسارًا محليًا، وله اختبار سالب داخلي (`--self-test`). يسري الحكم على سيرَي عمل البوابة
+نفسيهما، وبصمتهما تُدرج في طلب سابق لتغيير الملفين — فلا يبيّض طلبٌ نفسَه.
