@@ -87,7 +87,8 @@ Completed
 | 21 | Gulf / Egypt / Jordan Expansion | Not Started | Configuration لكل دولة دون تعديل Core Domain | جميع الفرق حسب المجال | — | — | — | Country/Currency/Language/Compliance/Pricing Config |
 | 22 | Global Expansion | Not Started | Country Packs + adapters محلية | جميع الفرق حسب المجال | — | — | — | Local payment/KYC/Maps adapters + Timezone/Tax |
 | 23 | Channel Independence | Not Started | Core يعمل عبر Telegram/Web/Mobile/Future | 12 + جميع الفرق | — | — | — | Web Adapter + Mobile Adapter دون إعادة كتابة Core |
-| 24 | Service Extraction | Not Started | فصل Microservices عند سبب واضح + ADR | حسب الخدمة | — | — | — | Bounded Context + Contracts + Data Ownership قبل الاستخراج |
+| 24 | Service Extraction | Not Started | فصل Microservices عند سبب واضح + ADR | حسب الخدمة | — | — | — | Bounded Context + Contract
+| M8 | Mercado\_Launch · تشغيلُ السوقِ الحقيقيّ | **In Review — لا يُسجَّل `Released` قبل الدمج** (CLM-0710) | مصفوفةُ السيناريوهاتِ الـ22 مقيسةً من الكود: **17 ✓ · 3 ◐ · 2 ✗** (لا «مكتمل») | MARKET + CORE | ⏳ لم يُشغَّلْ CORE حقيقيٌّ في هذه المراجعة؛ الفجوتانِ: `WS-[0-9]{10}` لس٨ · صفرُ `notification` في `packages/core-client` لس١٣ | 2026-12-07 | [M8_STATUS_REVIEW_20261207](./M8_STATUS_REVIEW_20261207.md) · CLM-0710 في `TASK_LOG.md` | إغلاقُ س٨ وس١٣ ثمَّ إعادةُ القياسِ أمامَ CORE حقيقيّ قبلَ أيِّ إعلانِ اكتمال |s + Data Ownership قبل الاستخراج |
 
 ---
 
