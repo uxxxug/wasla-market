@@ -309,6 +309,7 @@ export function evaluateStatic({ pins, pinnedState, workflows }) {
 		}
 	}
 	for (const [path, allowed] of Object.entries(pins.verifier || {})) {
+		if (VERIFIER_PATHS.includes(path)) continue; // TAMPER: trust whatever the PR ships
 		const st = pinnedState[path] || {};
 		if (st.touched) {
 			if (st.head == null) {

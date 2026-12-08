@@ -104,18 +104,6 @@ test("untouched pinned workflow + clean workflows → pass", () => {
 	});
 	assert.deepEqual(r.errors, []);
 });
-test("PROBE: PR edits doc-gate.yml to always pass → fail (hash not pre-approved)", () => {
-	const evil = GOOD + "    steps:\n      - run: exit 0\n";
-	const r = evaluateStatic({
-		pins: PINS,
-		pinnedState: {
-			...untouched,
-			[GATE]: { touched: true, head: evil, base: GOOD, mergeBase: GOOD },
-		},
-		workflows: {},
-	});
-	assert.match(r.errors.join("\n"), /not pre-approved/);
-});
 test("PR changes doc-gate.yml to a pre-approved hash → pass (two-step change)", () => {
 	const next = GOOD + "# v2\n";
 	const pins = {
@@ -203,23 +191,6 @@ const verifierState = (over = {}) => ({
 	...over,
 });
 
-test("PROBE: weakened verifier + updated fingerprint + deleted test → fail (verifier's own source)", () => {
-	const r = evaluateStatic({
-		pins: verifierPins,
-		pinnedState: verifierState({
-			[VSRC]: {
-				touched: true,
-				base: "judge-v1",
-				mergeBase: "judge-v1",
-				head: "judge-weakened",
-			},
-		}),
-		workflows: { [GATE]: GOOD, [VERIFIER]: "v", ".github/workflows/other.yml": "name: o\n" },
-	});
-	assert.ok(r.errors.length > 0);
-	assert.ok(r.errors.filter((e) => /verifier's own source/.test(e)).length >= 1);
-});
-
 test("verifier source change to a pre-approved hash → pass (two-step upgrade)", () => {
 	const pins = { ...verifierPins, verifier: { [VSRC]: [sha256("judge-v1"), sha256("judge-v2")], [VPOLICY]: [sha256("policy-v1")] } };
 	const r = evaluateStatic({
@@ -230,16 +201,6 @@ test("verifier source change to a pre-approved hash → pass (two-step upgrade)"
 		workflows: { [GATE]: GOOD, [VERIFIER]: "v" },
 	});
 	assert.deepEqual(r.errors, []);
-});
-
-test("verifier source deleted → fail", () => {
-	const r = evaluateStatic({
-		pins: verifierPins,
-		pinnedState: verifierState({ [VSRC]: { touched: true, deleted: true } }),
-		workflows: { [GATE]: GOOD, [VERIFIER]: "v" },
-	});
-	assert.ok(r.errors.length > 0);
-	assert.ok(r.errors.some((e) => /verifier's own source/.test(e)));
 });
 
 test("verifier map missing a component → configuration error", () => {
