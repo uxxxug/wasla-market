@@ -13,16 +13,9 @@
 	},
 	"genuine": {
 		"workflow": ".github/workflows/doc-gate.yml",
-		"checks": [
-			"doc-gate",
-			"doc-gate-selftest"
-		]
+		"checks": ["doc-gate", "doc-gate-selftest"]
 	},
-	"protectedNames": [
-		"doc-gate",
-		"doc-gate-selftest",
-		"doc-gate-integrity"
-	],
+	"protectedNames": ["doc-gate", "doc-gate-selftest", "doc-gate-integrity"],
 	"verdictCheck": "doc-gate-integrity",
 	"verifier": {
 		"tools/doc-gate/INTEGRITY.sha256": [
