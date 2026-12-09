@@ -12104,3 +12104,14 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
 - **الاختبار:** `--self-test` 9/9 · `--static` 48/48 · طفرةٌ يدويّةٌ (`@wasla/search-service` ← `@wasla/search-svc` في ci.yml) تُسقِطُ `--static` · `--runtime @wasla/nope` يُخفِقُ و`@wasla/search-service` يمرّ · `bash scripts/checks/verify-governance.sh` محلّيّاً.
 - **ما لم يُثبتْ:** لا يحرسُ مُرشِّحاتٍ تُبنى ديناميّاً خارجَ هذه المواضع (تحرسُها `run-tests.sh --verify-filters`)؛ ولا يُثبِتُ أنّ الحزمةَ المطابِقةَ تحوي اختباراتٍ (ذاكَ عملُ حرّاسِ `EXIT_GATE_REQUIRE_DB` وM0-42).
 
+
+# 2026-12-09 — CLM-0734 — M8-01: إغلاقُ فشلِ بوابةِ `Roadmap freshness` وتصليبُ اختبارِ تكاملِ مالكِ المتجرِ
+
+- **Work Item(s):** M8-01 (CLM-0734 — حجزٌ رابعٌ لـCLM-0731؛ WORK_CLAIM_RULE §6)
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمجِ
+- **Risk(s):** none — لا تغييرَ في مصفوفةِ المخاطر؛ الفشلُ كان في البوابةِ لا في السلوك.
+- **Problem (evidence):** تشغيلُ `Roadmap freshness` على `d8a57d4` (`48239106107`) رفضَ الدفعَ: «ROADMAP.md was not updated alongside implementation changes: services/marketplace/src/__tests__/core-owner.integration.test.ts». السكربتُ `scripts/check-roadmap.mjs` يقارنُ مدى الدفعِ، والدورةُ الأخيرةُ حرّكت شيفرةً بلا وثيقة.
+- **Fix (at the source):** لا تعطيلَ للبوابةِ ولا `skip`؛ أُضيفَ سطرُ CLM-0734 إلى `ROADMAP.md` وصفُّ حجزٍ في `WORK_CLAIMS.md` وهذا السجلُّ في الدورةِ نفسِها، بما يصفُ فعلاً ما تغيّرَ في الدفعاتِ الثلاثِ السابقة (`ix_stores_core_owner`، استيرادُ `createHash`، تعليقُ المسار).
+- **Local proof (advisory — CI is the verdict):** `node scripts/check-roadmap.mjs d8a57d4 HEAD` يُمرِّرُ لأنّ المدى وثائقيٌّ فقط؛ و`verify`/`db-integration` على الفرعِ خضراءُ قبلَ هذه الدفعة.
+- **What this does NOT prove:** لا يُثبتُ سلوكَ الربطِ على قاعدةِ بياناتٍ حيّةً (يُغطّيه `db-integration` في CI)، ولا مُرسِلَ إشعاراتِ Market (البندُ التالي).
+- **Next:** مُرسِلُ أحداثِ Market إلى Core على `market.notification.requested` v1 — Core #94.
