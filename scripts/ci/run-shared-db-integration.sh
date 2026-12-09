@@ -59,6 +59,13 @@ echo "القاعدةُ المشتركةُ: ${DATABASE_URL%%\?*}"
 echo "السيقانُ: ${#LEGS[@]}"
 echo
 
+# M0-42 · `pnpm --filter <اسمٍ لا يُطابِق>` يخرجُ 0: ساقٌ لحزمةٍ زائلةٍ كانت ستُحسَبُ ناجحةً
+# ولم تُشغِّلْ شيئاً. فيُثبَتُ قبلَ الحلقةِ أنّ كلَّ اسمٍ في جردِ pnpm — وإلّا إخفاقٌ صريح.
+LEG_PKGS=()
+for entry in "${LEGS[@]}"; do LEG_PKGS+=("${entry##*|}"); done
+node "$ROOT/scripts/ci/assert-pnpm-filter.mjs" --runtime "${LEG_PKGS[@]}" || exit 1
+echo
+
 PASSED=()
 FAILED=()
 

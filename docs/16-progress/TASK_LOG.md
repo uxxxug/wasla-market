@@ -12076,3 +12076,21 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
 - **تصحيحُ الدفعةِ الثانية (CLM-0729):** التشغيلُ `47988248583` على رأسِ PR #32 (`989fddb`) أسقطَ
   الفحوصَ 2 و3 و26: لا صفَّ حجزٍ للفرع، ومسارُ الفرعِ في السجلِّ قُرِئَ مسارَ دليلٍ. أُضيفَ صفُّ CLM-0729
   (`Released`) وأُعيدَت صياغةُ سطرِ الفرعِ. لا تغييرَ في أيِّ فاحصٍ ولا في بايتاتِ `demo/verifier-tamper`.
+
+# 2026-12-08 — CLM-0730 — M0-42 — مُرشِّحُ pnpm الذي لا يُطابِقُ حزمةً إخفاقٌ في سيقانِ مصفوفاتِ CI
+
+- **Claim:** CLM-0730
+- **Work Item(s):** M0-42 (سلامةُ حارسِ استدعاءِ الاختبارات — بابُ المُرشِّحِ الفارغ).
+- **Kind:** governance — حارسُ CI جديدٌ وربطُه؛ لا شيفرةَ تشغيليّةً ولا ترحيلَ ولا Ruleset.
+- **Status:** Released (CLM-0730 — الدمجُ هو التحرير).
+- **الطلب:** على الفرع `ci/pnpm-filter-fail-closed`، مُكدَّسٌ فوقَ PR #32 (CLM-0729).
+- **العطبُ المقيسُ:** `pnpm --filter @wasla/does-not-exist test:integration` يطبعُ «No projects matched the filters» ويخرجُ **0** (pnpm 9.15.9، مقيسٌ محلّيّاً). `scripts/run-tests.sh --verify-filters` يحرسُ شِقَّيه منذ M0-42، لكنّ `pnpm --filter ${{ matrix.pkg }}` في `.github/workflows/ci.yml` (وظيفتا `db-integration` و`exit-gate-e2e`) وحلقةَ `scripts/ci/run-shared-db-integration.sh` بلا حارس: حذفُ حزمةٍ أو انجرافُ اسمِها يُخضِرُ الساقَ ولم يُشغَّلْ اختبار. رصدَه وكيلُ wasla-copy في مستودعِه (سيقانٌ لحزمٍ محذوفةٍ تُعلَنُ SUCCESS)؛ في Market الثغرةُ **كامنةٌ** — 33/33 اسماً في ci.yml موجود.
+- **المنفَّذ:**
+  - `scripts/ci/assert-pnpm-filter.mjs` (Node بلا اعتماديات — يعملُ في حاوياتِ `node:20-alpine` بلا python):
+    `--static` يقرأُ `.github/workflows/*.yml` و`scripts/ci/*.sh` ويُطابِقُ كلَّ `pkg:` و`--filter` حرفيٍّ و`"leg|@pkg"` بحزمِ المستودع (48 مرجعاً · 0 غيرُ مطابِق)؛ `--runtime <name>...` يُطابِقُ بـ`pnpm -r list --depth -1 --json` ويرفضُ الجردَ الفارغَ أو غيرَ المقروء؛ `--self-test` 9 حالاتٍ سالبةٍ وضابطة.
+  - `.github/workflows/ci.yml`: خطوتا `--self-test` و`--static` في `repo-structure`، وخطوةُ `--runtime "${{ matrix.pkg }}"` قبلَ تشغيلِ كلِّ ساقٍ في `db-integration` و`exit-gate-e2e`.
+  - `scripts/ci/run-shared-db-integration.sh`: `--runtime` لكلِّ أسماءِ `LEGS` قبلَ الحلقة.
+  - `docs/12-testing/DB_INTEGRATION_CI.md`: قسمُ «A filter that matches nothing is a failure» يوثّقُ الحارسَ وحدودَه.
+- **الاختبار:** `--self-test` 9/9 · `--static` 48/48 · طفرةٌ يدويّةٌ (`@wasla/search-service` ← `@wasla/search-svc` في ci.yml) تُسقِطُ `--static` · `--runtime @wasla/nope` يُخفِقُ و`@wasla/search-service` يمرّ · `bash scripts/checks/verify-governance.sh` محلّيّاً.
+- **ما لم يُثبتْ:** لا يحرسُ مُرشِّحاتٍ تُبنى ديناميّاً خارجَ هذه المواضع (تحرسُها `run-tests.sh --verify-filters`)؛ ولا يُثبِتُ أنّ الحزمةَ المطابِقةَ تحوي اختباراتٍ (ذاكَ عملُ حرّاسِ `EXIT_GATE_REQUIRE_DB` وM0-42).
+

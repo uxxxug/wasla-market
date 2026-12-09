@@ -124,3 +124,12 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/wasla_drivers_test \
 - **Change:** every `postgres:` service in `.github/workflows/ci.yml` moved from `postgres:15` to `postgres:17`. That covers `db-integration`, `db-integration-shared` and `exit-gate-e2e`. The reason is that production (Supabase) runs PostgreSQL 17.
 - **Measured before the change:** all 17 `db-integration` legs, the 12 `exit-gate-e2e` legs and `db-integration-shared` were run locally on PostgreSQL 17.11. Evidence: `docs/12-testing/ci-evidence/2026-09-30T050000Z-clm-0414-unblock-main/pg17-local-run.txt`.
 - **Local runner:** `scripts/ci/run-integration-local.sh` (RISK-0007) reads the leg matrix from `ci.yml` itself, so the local run and CI cannot drift apart.
+
+## A filter that matches nothing is a failure (CLM-0730 · M0-42, 2026-12-08)
+
+- **Measured:** `pnpm --filter @wasla/does-not-exist test:integration` prints "No projects matched the filters" and exits **0** (pnpm 9.15.9). So a `db-integration` or `exit-gate-e2e` leg whose package was deleted or renamed would report SUCCESS without running one test. `scripts/run-tests.sh --verify-filters` guarded its own two halves (M0-42), but not the matrix legs in `ci.yml` nor the loop in `scripts/ci/run-shared-db-integration.sh`.
+- **Guard:** `scripts/ci/assert-pnpm-filter.mjs` (plain Node, so it also runs in the `node:20-alpine` containers):
+  - `--static` (job `repo-structure`): every literal `pkg:`, `--filter <name|./path>` and `"leg|@pkg"` in `.github/workflows/*.yml` and `scripts/ci/*.sh` must name a package in the repository. Comment lines and `${{ … }}` / `$var` / `<placeholder>` are skipped; those are resolved at run time.
+  - `--runtime <name>...` (each `db-integration` and `exit-gate-e2e` leg, and `run-shared-db-integration.sh` before its loop): the name must be in `pnpm -r list --depth -1 --json`. An empty or unreadable list fails closed.
+  - `--self-test` (job `repo-structure`): negative cases — a vanished matrix package, a literal `--filter` with no package, a `./path` filter with no package, a vanished shared-script leg, an empty and an unreadable pnpm list — must all be rejected; the control passes.
+- **Not proven by this guard:** that the matched package contains tests. That remains the job of `EXIT_GATE_REQUIRE_DB` and the M0-42 invocation guard.

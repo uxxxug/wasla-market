@@ -81,6 +81,12 @@ jobs:
         run: bash scripts/action-pins-check.sh --self-test
       - name: Every remote action pinned to a full SHA
         run: bash scripts/action-pins-check.sh
+      # M0-42 · `pnpm --filter <اسمٍ لا يُطابِق>` يخرجُ 0 («No projects matched»):
+      # ساقٌ لحزمةٍ زائلةٍ أو منجرفةِ الاسمِ تُخضِرُ ولم تُشغِّلْ شيئاً. الطبقةُ الساكنةُ هنا.
+      - name: Self-test the pnpm-filter guard (a filter that matches nothing must fail)
+        run: node scripts/ci/assert-pnpm-filter.mjs --self-test
+      - name: Every literal pnpm filter names a workspace package
+        run: node scripts/ci/assert-pnpm-filter.mjs --static
       - name: validate-launch-board
         run: bash scripts/checks/validate-launch-board.sh
       - name: validate-work-claims
@@ -518,6 +524,8 @@ jobs:
           echo "pnpm   $(pnpm --version)"
       - name: install
         run: pnpm install --frozen-lockfile
+      - name: "${{ matrix.leg }} · the filter matches a package (M0-42 · fail-closed)"
+        run: node scripts/ci/assert-pnpm-filter.mjs --runtime "${{ matrix.pkg }}"
       - name: "${{ matrix.leg }} · test:integration"
         env:
           DATABASE_URL: postgres://postgres:postgres@postgres:5432/${{ matrix.db }}
@@ -723,6 +731,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: "اسمُ متغيّرِ الوصلِ يختلفُ بينَ البوّاباتِ بقصدٍ (لا يُوحَّد)"
         run: echo "${{ matrix.var }}=postgres://postgres:postgres@postgres:5432/${{ matrix.db }}" >> "$GITHUB_ENV"
+      - name: "${{ matrix.leg }} · the filter matches a package (M0-42 · fail-closed)"
+        run: node scripts/ci/assert-pnpm-filter.mjs --runtime "${{ matrix.pkg }}"
       - name: "${{ matrix.leg }} · exit gate"
         # `EXIT_GATE_REQUIRE_DB=1`: داخلَ هذهِ الوظيفةِ **التخطّي إخفاقٌ**. وبلا هذا يكفي
         # خطأٌ في اسمِ متغيّرِ الوصلِ لتُخرِجَ `vitest` صفراً وتُعلَنَ الوظيفةُ خضراءَ
