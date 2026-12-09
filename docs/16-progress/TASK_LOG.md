@@ -1918,6 +1918,15 @@
 - **Statuses unchanged:** RISK-0067 `mitigating` · M6-18B `Blocked` · NO-GO · R-02 · R-07 · P-03 · P-04 · P-05 كما هي.
 - **Next:** (1) حجزٌ هندسيٌّ مستقلٌّ لإخضاعِ مجمعِ الإعادةِ لميزانيةِ الأسطولِ واستبدالِ اختبارِ `17 × 2 ≤ 40` بفحصٍ بنيويّ؛ (2) حجزُ تصحيحِ الخطة §9.
 
+# 2026-12-09 — CLM-0731 — M8-01: ربطُ المتجرِ بهويةِ مالكٍ في CORE (D-STORE-IDENTITY)
+
+- **Work Item(s):** M8-01 (CLM-0731) · M8-01 (CLM-0732 · ملفُّ القفل) · M8-01 (CLM-0733 · سجلُّ المتغيّرات)
+- **Status:** Active — يُقفلُ مع الدمجِ
+- **Changed (units):** `services/marketplace/contracts/schema.sql` · `services/marketplace/drizzle/0004_store_core_owner.sql` (+`.down.sql` · `meta/_journal.json`) · `services/marketplace/src/app/{context,stores}.ts` · `services/marketplace/src/http/{app,core-identity-directory}.ts` · `services/marketplace/contracts/api.openapi.yml` · `packages/contracts/marketplace/` · `packages/core-client/src/client.ts` · `packages/authz-policy/` · `packages/config/env-registry.json` (+أرتفاكتاه) · `docs/07-security/AUTHORIZATION_POLICY_MATRIX.md` · `docs/12-testing/APP_API_ROUTES.md` (+الأساس) · `ROADMAP.md`
+- **Local proof (advisory — CI is the verdict):** marketplace `406 passed` (21 ملفاً) · contracts `47` · authz-policy `52` · `pnpm -r typecheck` نظيف · اختبارُ التكاملِ `core-owner.integration.test.ts` مُقيَّدٌ بقاعدةِ بياناتٍ ويُشغَّلُ في CI.
+- **What this does NOT prove:** سلوكَ الربطِ على قاعدةِ بياناتٍ حيّة؛ ولا مُرسِلَ إشعاراتِ Market (البندُ التالي)؛ ولا نقلَ ملكيةٍ بين أعضاء (يبقى مفتوحاً).
+- **Next:** مُرسِلُ أحداثِ Market إلى Core على عقدِ `market.notification.requested` v1 (Core #94).
+
 # 2026-10-14 — CLM-0552 — M0-25: السياقُ المطلوبُ `db-integration (bot-runtime, …)` بلا مُنتِج — إضافةُ الـleg واختباراتِ تكاملٍ حقيقية
 
 - **Work Item(s):** M0-25 (CLM-0552) · M2-04 (CLM-0553 — حجزٌ ثانٍ على الفرعِ نفسِه لتسجيلِ قارئَيِ `DATABASE_URL` في سجلِّ الإعداد؛ WORK_CLAIM_RULE §6)
