@@ -1,7 +1,7 @@
 أساسُ البيئةِ والاختبارات — WASLA
 الصيغةُ: wasla.baseline/v1
-التاريخ (UTC): 2026-12-09T04:10:54Z
-الالتزام: 20ec2bba946145089e3c2725fc1d11fdc468a445  الفرع: d-store-identity  شجرةٌ مُعدَّلةٌ (7 ملفّاً)
+التاريخ (UTC): 2026-12-09T05:35:13Z
+الالتزام: bf1d29764c94fbdc1ae240f33def26f17242dd8e  الفرع: d-store-identity  شجرةٌ نظيفةٌ
 البيئة: node v22.23.5 · pnpm 9.15.9 · Linux/x86_64 · python 3.12.3
 القفل: pnpm-lock.yaml · 5137 سطراً · sha256 25696b78ac4449fd…
 

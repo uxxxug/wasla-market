@@ -1,14 +1,14 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-09T04:10:54Z",
+  "generated_at": "2026-12-09T05:35:13Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "20ec2bba946145089e3c2725fc1d11fdc468a445",
+    "commit": "bf1d29764c94fbdc1ae240f33def26f17242dd8e",
     "branch": "d-store-identity",
-    "dirty": true,
-    "dirty_files": 7,
-    "dirty_reason": "أساسٌ بعد إضافة عمود المالك وهجرة 0004 وتسجيل متغيّري CORE (CLM-0731)",
-    "tracked_files": 3920
+    "dirty": false,
+    "dirty_files": 0,
+    "dirty_reason": "أساسٌ بعد مطابقة فهرس المالك في المرآة (CLM-0731)",
+    "tracked_files": 3921
   },
   "env": {
     "node": "v22.23.5",
