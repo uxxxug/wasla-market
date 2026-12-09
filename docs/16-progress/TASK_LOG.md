@@ -1921,8 +1921,9 @@
 # 2026-12-09 — CLM-0731 — M8-01: ربطُ المتجرِ بهويةِ مالكٍ في CORE (D-STORE-IDENTITY)
 
 - **Work Item(s):** M8-01 (CLM-0731) · M8-01 (CLM-0732 · ملفُّ القفل) · M8-01 (CLM-0733 · سجلُّ المتغيّرات)
-- **Status:** Active — يُقفلُ مع الدمجِ
-- **Changed (units):** `services/marketplace/contracts/schema.sql` · `services/marketplace/drizzle/0004_store_core_owner.sql` (+`.down.sql` · `meta/_journal.json`) · `services/marketplace/src/app/{context,stores}.ts` · `services/marketplace/src/http/{app,core-identity-directory}.ts` · `services/marketplace/contracts/api.openapi.yml` · `packages/contracts/marketplace/` · `packages/core-client/src/client.ts` · `packages/authz-policy/` · `packages/config/env-registry.json` (+أرتفاكتاه) · `docs/07-security/AUTHORIZATION_POLICY_MATRIX.md` · `docs/12-testing/APP_API_ROUTES.md` (+الأساس) · `ROADMAP.md`
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمجِ
+- **Risk(s):** none — لا تغييرَ في مصفوفةِ المخاطر؛ الربطُ اختياريٌّ وفشلُهُ مغلقٌ (بلا عميلٍ لا يُكتبُ مالك)
+- **Changed (units):** `services/marketplace/contracts/schema.sql` · `services/marketplace/drizzle/0004_store_core_owner.sql` (+`.down.sql` · `meta/_journal.json`) · `services/marketplace/src/app/{context,stores}.ts` · `services/marketplace/src/http/{app,core-identity-directory}.ts` · `services/marketplace/contracts/api.openapi.yml` · `packages/contracts/marketplace/` · `packages/core-client/src/client.ts` · `packages/authz-policy/` · `packages/config/env-registry.json` (+أرتفاكتاه) · `docs/07-security/AUTHORIZATION_POLICY_MATRIX.md` · `docs/12-testing/APP_API_ROUTES.md` (+الأساس) · `.env.example` · `pnpm-lock.yaml` · `ROADMAP.md`
 - **Local proof (advisory — CI is the verdict):** marketplace `406 passed` (21 ملفاً) · contracts `47` · authz-policy `52` · `pnpm -r typecheck` نظيف · اختبارُ التكاملِ `core-owner.integration.test.ts` مُقيَّدٌ بقاعدةِ بياناتٍ ويُشغَّلُ في CI.
 - **What this does NOT prove:** سلوكَ الربطِ على قاعدةِ بياناتٍ حيّة؛ ولا مُرسِلَ إشعاراتِ Market (البندُ التالي)؛ ولا نقلَ ملكيةٍ بين أعضاء (يبقى مفتوحاً).
 - **Next:** مُرسِلُ أحداثِ Market إلى Core على عقدِ `market.notification.requested` v1 (Core #94).
