@@ -153,6 +153,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_stores_slug_lower ON stores (LOWER(slug));
 CREATE UNIQUE INDEX IF NOT EXISTS ux_stores_owner_active
     ON stores (owner_public_id) WHERE state <> 'archived';
 CREATE INDEX IF NOT EXISTS ix_stores_state_category ON stores (state, category_id);
+-- D-STORE-IDENTITY: قراءةُ المتاجرِ بمالكِها في CORE (سؤالُ «ما متاجرُ هذا المالك؟»).
+CREATE INDEX IF NOT EXISTS ix_stores_core_owner ON stores (core_owner_identity_id);
 
 -- ─────────────────────────────────────────────────────────────────────
 -- 3) store_reviews — دفترُ قراراتِ المتجر، لا يُعدَّل ولا يُحذف

@@ -87,7 +87,7 @@ describe.runIf(PG_ENABLED)("CORE store ownership (D-STORE-IDENTITY)", () => {
     const stores = service(activeDirectory);
     const store = await stores.registerStore(
       input("dates-one", ACTIVE),
-      envelope("store.register", "k1"),
+      envelope("store.register", "core-owner-key-1"),
     );
     expect(store.coreOwnerIdentityId).toBe(ACTIVE);
     // The commercial owner is Market's own id and is not replaced by the link.
@@ -97,7 +97,7 @@ describe.runIf(PG_ENABLED)("CORE store ownership (D-STORE-IDENTITY)", () => {
   it("refuses an identity CORE does not confirm, and writes no store", async () => {
     const stores = service(activeDirectory);
     await expect(
-      stores.registerStore(input("dates-two", "33333333-3333-4333-8333-333333333333"), envelope("store.register", "k2")),
+      stores.registerStore(input("dates-two", "33333333-3333-4333-8333-333333333333"), envelope("store.register", "core-owner-key-2")),
     ).rejects.toMatchObject({ code: "MARKETPLACE_VALIDATION_FAILED" });
     await expect(stores.getStore("dates-two")).rejects.toMatchObject({ code: "STORE_NOT_FOUND" });
   });
@@ -105,20 +105,20 @@ describe.runIf(PG_ENABLED)("CORE store ownership (D-STORE-IDENTITY)", () => {
   it("refuses to link when no CORE directory is configured (fail closed)", async () => {
     const stores = service();
     await expect(
-      stores.registerStore(input("dates-three", ACTIVE), envelope("store.register", "k3")),
+      stores.registerStore(input("dates-three", ACTIVE), envelope("store.register", "core-owner-key-3")),
     ).rejects.toMatchObject({ code: "MARKETPLACE_UNAVAILABLE" });
   });
 
   it("refuses when CORE is unreachable rather than dropping the link", async () => {
     const stores = service(unavailableDirectory);
     await expect(
-      stores.registerStore(input("dates-four", ACTIVE), envelope("store.register", "k4")),
+      stores.registerStore(input("dates-four", ACTIVE), envelope("store.register", "core-owner-key-4")),
     ).rejects.toMatchObject({ code: "MARKETPLACE_UNAVAILABLE" });
   });
 
   it("transfers the link to another CORE identity", async () => {
     const stores = service(activeDirectory);
-    await stores.registerStore(input("dates-five", ACTIVE), envelope("store.register", "k5"));
+    await stores.registerStore(input("dates-five", ACTIVE), envelope("store.register", "core-owner-key-5"));
     const transferred = await stores.linkCoreOwner({ storeSlug: "dates-five", coreOwnerIdentityId: OTHER });
     expect(transferred.coreOwnerIdentityId).toBe(OTHER);
     expect((await stores.getStore("dates-five")).coreOwnerIdentityId).toBe(OTHER);
@@ -126,7 +126,7 @@ describe.runIf(PG_ENABLED)("CORE store ownership (D-STORE-IDENTITY)", () => {
 
   it("revokes the link with null and keeps the commercial owner", async () => {
     const stores = service(activeDirectory);
-    await stores.registerStore(input("dates-six", ACTIVE), envelope("store.register", "k6"));
+    await stores.registerStore(input("dates-six", ACTIVE), envelope("store.register", "core-owner-key-6"));
     const revoked = await stores.linkCoreOwner({ storeSlug: "dates-six", coreOwnerIdentityId: null });
     expect(revoked.coreOwnerIdentityId).toBeUndefined();
     expect(revoked.ownerPublicId).toBe(OWNER);
@@ -135,7 +135,7 @@ describe.runIf(PG_ENABLED)("CORE store ownership (D-STORE-IDENTITY)", () => {
 
   it("refuses to transfer to an identity CORE does not confirm", async () => {
     const stores = service(activeDirectory);
-    await stores.registerStore(input("dates-seven", ACTIVE), envelope("store.register", "k7"));
+    await stores.registerStore(input("dates-seven", ACTIVE), envelope("store.register", "core-owner-key-7"));
     await expect(
       stores.linkCoreOwner({ storeSlug: "dates-seven", coreOwnerIdentityId: "44444444-4444-4444-8444-444444444444" }),
     ).rejects.toMatchObject({ code: "MARKETPLACE_VALIDATION_FAILED" });
