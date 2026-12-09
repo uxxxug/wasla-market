@@ -178,6 +178,8 @@ export const stores = pgTable(
       .on(table.ownerPublicId)
       .where(sql`${table.state} <> 'archived'`),
     index("ix_stores_state_category").on(table.state, table.categoryId),
+    // D-STORE-IDENTITY: قراءةُ متاجرِ مالكٍ واحدٍ في CORE.
+    index("ix_stores_core_owner").on(table.coreOwnerIdentityId),
   ],
 );
 
