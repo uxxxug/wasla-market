@@ -45,7 +45,8 @@ function envelope<T>(routeKey: string, key: string) {
   return {
     key,
     routeKey,
-    requestHash: `hash-${key}`,
+    // طلبيّةُ التفرّدِ تُخزَّنُ بصمةً: sha256 ستّةٌ وستّونَ حرفاً (لا نصٌّ حرّ).
+    requestHash: createHash("sha256").update(key).digest("hex"),
     present: (outcome: T) => ({ responseStatus: 201, responseBody: outcome as unknown }),
   };
 }

@@ -426,11 +426,11 @@ export function createMarketplaceApp(options: MarketplaceAppOptions): FastifyIns
   /**
    * Link / transfer / clear the CORE owner (D-STORE-IDENTITY).
    *
-   * `put` and not `post`: the same body twice has the same result, and the
+   * `put` and not `post`: the same request twice has the same result, and the
    * resource that changes is the store's link, not a new record. The guard is
    * the same as every other store write (staff assertion plus the end-user
-   * ownership check), and the owner is read from the stored store rather than
-   * from the body so a caller cannot name someone else's store.
+   * ownership check), and `storeSlug` names the store while the current owner
+   * is read from the stored row — a caller cannot name someone else's store.
    */
   app.put("/stores/:storeSlug/core-owner", { config: assertedStaff(MARKETPLACE_SCOPES.storeWrite) }, async (request, reply): Promise<FastifyReply> => {
     const storeSlug = pathParam(request.params, "storeSlug");
