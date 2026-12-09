@@ -11,6 +11,8 @@
  *  5. the link is not the commercial owner: `owner_public_id` is unchanged, so
  *     clearing the CORE link never changes who owns the store in Market.
  */
+import { createHash } from "node:crypto";
+
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { MarketplaceStoreService } from "../app/stores.js";
