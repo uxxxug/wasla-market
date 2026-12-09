@@ -2487,6 +2487,10 @@
         {
           "file": "packages/core-client/src/config.ts",
           "mode": "bag"
+        },
+        {
+          "file": "services/marketplace/src/http/server.ts",
+          "mode": "bag"
         }
       ],
       "note_ar": "سرٌّ يُحفظُ في مخزنِ أسرارِ البيئةِ فقط؛ لا يُسجَّلُ ولا يُطبَع."
@@ -2523,6 +2527,10 @@
       "readers": [
         {
           "file": "packages/core-client/src/config.ts",
+          "mode": "bag"
+        },
+        {
+          "file": "services/marketplace/src/http/server.ts",
           "mode": "bag"
         }
       ],

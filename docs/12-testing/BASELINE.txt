@@ -1,26 +1,26 @@
 أساسُ البيئةِ والاختبارات — WASLA
 الصيغةُ: wasla.baseline/v1
-التاريخ (UTC): 2026-12-06T08:12:49Z
-الالتزام: ed3803a5e8794fc13789611ab26eb984f5d98814  الفرع: feat/clm-0709-core-e2e  شجرةٌ نظيفةٌ
-البيئة: node v20.20.2 · pnpm 9.15.9 · Linux/x86_64 · python 3.14.8
-القفل: pnpm-lock.yaml · 5134 سطراً · sha256 844f741e2c92c354…
+التاريخ (UTC): 2026-12-09T04:10:54Z
+الالتزام: 20ec2bba946145089e3c2725fc1d11fdc468a445  الفرع: d-store-identity  شجرةٌ مُعدَّلةٌ (7 ملفّاً)
+البيئة: node v22.23.5 · pnpm 9.15.9 · Linux/x86_64 · python 3.12.3
+القفل: pnpm-lock.yaml · 5137 سطراً · sha256 25696b78ac4449fd…
 
 العدَّاداتُ الساكنةُ (مُبصَّمةٌ):
   packages                   76
   packages_with_typecheck    72
   packages_with_test         76
-  test_files_tracked         597
+  test_files_tracked         598
   ci_jobs                    14
   ci_allow_failure           0
   governance_checks          29
   risks_not_closed           29
 
-العدَّاداتُ الحركيّةُ (مقيسةٌ من docs/12-testing/ci-evidence/2026-12-06T073000Z-clm-0709-baseline-regen/raw/verify-local-after-fix.log):
+العدَّاداتُ الحركيّةُ (مقيسةٌ من docs/12-testing/baseline-sources/2026-12-09T0400Z-verify.txt):
   tests_passed               6358
   test_files_executed        449
-  governance_suite_cases     828
-  governance_suite_failed    0
-  verify_overall             passed
+  governance_suite_cases     811
+  governance_suite_failed    16
+  verify_overall             failed
 
-البصمة: sha256:ee6715bac02911c46c6eed24ef2e402bed5cf287a81c72bd070ff52512de6738
+البصمة: sha256:33c61d96b4e4b8dc7be20f77300bd1a7417ee2956ac2f5277db617088afbb249
 المرجع: docs/12-testing/BASELINE_FORMAT.md

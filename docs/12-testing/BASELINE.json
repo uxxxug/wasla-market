@@ -1,32 +1,32 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-06T08:12:49Z",
+  "generated_at": "2026-12-09T04:10:54Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "ed3803a5e8794fc13789611ab26eb984f5d98814",
-    "branch": "feat/clm-0709-core-e2e",
-    "dirty": false,
-    "dirty_files": 0,
-    "dirty_reason": "",
-    "tracked_files": 3893
+    "commit": "20ec2bba946145089e3c2725fc1d11fdc468a445",
+    "branch": "d-store-identity",
+    "dirty": true,
+    "dirty_files": 7,
+    "dirty_reason": "أساسٌ بعد إضافة عمود المالك وهجرة 0004 وتسجيل متغيّري CORE (CLM-0731)",
+    "tracked_files": 3920
   },
   "env": {
-    "node": "v20.20.2",
+    "node": "v22.23.5",
     "pnpm": "9.15.9",
     "os": "Linux",
     "arch": "x86_64",
-    "python": "3.14.8"
+    "python": "3.12.3"
   },
   "lock": {
     "path": "pnpm-lock.yaml",
-    "sha256": "844f741e2c92c3547b7ce3fee284033d7267964c58272b45090d79eeed393dca",
-    "lines": 5134
+    "sha256": "25696b78ac4449fdac6a991b80876054f9a536f531bf1f05c433fa9630a67d51",
+    "lines": 5137
   },
   "static": {
     "packages": 76,
     "packages_with_typecheck": 72,
     "packages_with_test": 76,
-    "test_files_tracked": 597,
+    "test_files_tracked": 598,
     "ci_jobs": 14,
     "ci_allow_failure": 0,
     "governance_checks": 29,
@@ -34,13 +34,13 @@
   },
   "dynamic": {
     "measured": true,
-    "source": "docs/12-testing/ci-evidence/2026-12-06T073000Z-clm-0709-baseline-regen/raw/verify-local-after-fix.log",
+    "source": "docs/12-testing/baseline-sources/2026-12-09T0400Z-verify.txt",
     "tests_passed": 6358,
     "test_files_executed": 449,
-    "governance_suite_cases": 828,
-    "governance_suite_failed": 0,
-    "verify_overall": "passed"
+    "governance_suite_cases": 811,
+    "governance_suite_failed": 16,
+    "verify_overall": "failed"
   },
-  "fingerprint": "sha256:ee6715bac02911c46c6eed24ef2e402bed5cf287a81c72bd070ff52512de6738",
+  "fingerprint": "sha256:33c61d96b4e4b8dc7be20f77300bd1a7417ee2956ac2f5277db617088afbb249",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
