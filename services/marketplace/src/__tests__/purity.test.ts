@@ -183,6 +183,7 @@ const APPLICATION_FILES: readonly string[] = [
 ];
 const HTTP_FILES: readonly string[] = [
   "http/app.ts",
+  "http/core-identity-directory.ts",
   "http/errors.ts",
   "http/mappers.ts",
   "http/requests.ts",
@@ -362,6 +363,7 @@ describe("لا شبكةَ ولا قاعدةَ بيانات ولا نظامَ م�
     expect(Object.keys(dependencies ?? {}).sort()).toEqual([
       "@wasla/auth-sdk",
       "@wasla/contracts-marketplace",
+      "@wasla/core-client",
       "@wasla/observability",
       // `@wasla/resilience` دخلت بقرارٍ موثَّقٍ (RISK-0058 · ADR-059 · CLM-0438): حارسُ الحوضِ
       // وقاطعُ الدائرةِ وصحّةُ القاعدةِ الصادقةُ. حزمةُ ورقةٍ بلا تبعيّاتٍ، لا شبكةَ ولا ملفّات.

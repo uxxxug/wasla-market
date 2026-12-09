@@ -146,13 +146,20 @@ export function draftStore(input: {
   categoryId: unknown;
   category: CategoryFacts;
   activeStoreCount: number;
+  coreOwnerIdentityId?: unknown;
 }): StoreDraft {
   const ownerPublicId = assertWaslaPublicId(input.ownerPublicId, "owner_public_id");
   assertOwnerStoreLimit(input.activeStoreCount);
   assertStoreCategory(input.category);
 
+  const coreOwnerIdentityId =
+    input.coreOwnerIdentityId === undefined || input.coreOwnerIdentityId === null
+      ? undefined
+      : assertUuid(input.coreOwnerIdentityId, "core_owner_identity_id");
+
   const draft: StoreDraft = {
     ownerPublicId,
+    ...(coreOwnerIdentityId === undefined ? {} : { coreOwnerIdentityId }),
     slug: assertStoreSlug(input.slug),
     titleAr: assertBoundedText(input.titleAr, "title_ar", STORE_TITLE_MIN_LENGTH, STORE_TITLE_MAX_LENGTH),
     categoryId: assertUuid(input.categoryId, "category_id"),

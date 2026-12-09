@@ -134,6 +134,18 @@ function requiredString(payload: Record<string, unknown>, key: string): string {
   return value;
 }
 
+const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** اختياريٌّ صريح: الغيابُ و`null` لا يُخطئان، وقيمةٌ ليست UUID تُرفَض بالاسم. */
+function optionalUuid(payload: Record<string, unknown>, key: string): string | undefined {
+  const value = payload[key];
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string" || !UUID_TEXT.test(value)) {
+    throw validationFailed(key, "UUID or null");
+  }
+  return value;
+}
+
 function optionalString(payload: Record<string, unknown>, key: string): string | undefined {
   const value = payload[key];
   if (value === undefined || value === null) return undefined;
@@ -178,6 +190,7 @@ export const REGISTER_STORE_KEYS = Object.freeze([
   "title_ur",
   "description_ar",
   "category_slug",
+  "core_owner_identity_id",
 ]);
 export const STORE_DECISION_KEYS = Object.freeze([
   "decision",
@@ -242,14 +255,17 @@ export function parseRegisterStore(raw: unknown): {
   titleUr?: string;
   descriptionAr?: string;
   categorySlug: string;
+  coreOwnerIdentityId?: string;
 } {
   const payload = object(raw);
   onlyKeys(payload, REGISTER_STORE_KEYS);
   const titleEn = optionalString(payload, "title_en");
   const titleUr = optionalString(payload, "title_ur");
   const descriptionAr = optionalString(payload, "description_ar");
+  const coreOwnerIdentityId = optionalUuid(payload, "core_owner_identity_id");
   return {
     ownerPublicId: requiredString(payload, "owner_public_id"),
+    ...(coreOwnerIdentityId === undefined ? {} : { coreOwnerIdentityId }),
     storeSlug: requiredString(payload, "store_slug"),
     titleAr: requiredString(payload, "title_ar"),
     ...(titleEn === undefined ? {} : { titleEn }),
@@ -257,6 +273,21 @@ export function parseRegisterStore(raw: unknown): {
     ...(descriptionAr === undefined ? {} : { descriptionAr }),
     categorySlug: requiredString(payload, "category_slug"),
   };
+}
+
+/** جسمُ ربطِ المالكِ: uuid أو `null` صريحٌ للإلغاء — لا مفتاحَ غائب. */
+export function parseCoreOwner(raw: unknown): { coreOwnerIdentityId: string | null } {
+  const payload = object(raw);
+  onlyKeys(payload, ["core_owner_identity_id"]);
+  if (!("core_owner_identity_id" in payload)) {
+    throw validationFailed("core_owner_identity_id", "a UUID or null");
+  }
+  const value = payload["core_owner_identity_id"];
+  if (value === null) return { coreOwnerIdentityId: null };
+  if (typeof value !== "string" || !UUID_TEXT.test(value)) {
+    throw validationFailed("core_owner_identity_id", "a UUID or null");
+  }
+  return { coreOwnerIdentityId: value };
 }
 
 export function parseStoreDecision(raw: unknown): {

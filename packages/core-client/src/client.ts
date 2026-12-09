@@ -15,6 +15,7 @@
  * Status: Active
  */
 import { CoreHttp, type CoreHttpOptions } from "./http.js";
+import { CoreRequestError } from "./errors.js";
 import type { CoreEventEnvelope } from "./envelopes.js";
 
 export type ChannelType = "telegram" | "phone" | "email" | "web" | "partner_api";
@@ -128,6 +129,34 @@ export class CoreClient {
       idempotent: true,
     });
     return res.body;
+  }
+
+  /**
+   * Read one CORE identity by id.
+   *
+   * A product that links a resource to a person or an organization stores the
+   * id and must confirm it is still a live identity before writing it — there is
+   * no useful "guess and repair later" for an owner link. A 404 is answered as
+   * `null`; every other failure throws, so a caller cannot read an outage as
+   * "the identity does not exist" and quietly drop a link.
+   */
+  async getIdentity(
+    identityId: string,
+    ctx: CallContext = {},
+  ): Promise<{ readonly identity_id: string; readonly status: "active" | "suspended" | "merged" } | null> {
+    try {
+      const res = await this.http.request<{ identity_id: string; status: "active" | "suspended" | "merged" }>({
+        method: "GET",
+        path: `/v1/identities/${encodeURIComponent(identityId)}`,
+        token: this.serviceToken,
+        correlationId: ctx.correlationId,
+        idempotent: true,
+      });
+      return res.body;
+    } catch (error) {
+      if (error instanceof CoreRequestError && error.status === 404) return null;
+      throw error;
+    }
   }
 
   /** Verify an end-user bearer token. Throws CoreUnauthenticatedError on 401. */

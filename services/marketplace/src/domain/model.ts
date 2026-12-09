@@ -88,6 +88,8 @@ export interface CategoryFacts {
 /** مسوّدةُ متجرٍ جديدٍ: `draft` والتسلسلُ 1، وكلاهما مُعلَنٌ لا مُفترَض. */
 export interface StoreDraft {
   readonly ownerPublicId: string;
+  /** Verified CORE identity; the draft carries only the id CORE confirmed. */
+  readonly coreOwnerIdentityId?: string;
   readonly slug: string;
   readonly titleAr: string;
   readonly titleEn?: string;

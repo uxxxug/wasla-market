@@ -360,6 +360,48 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '503': {$ref: '#/components/responses/ServiceUnavailable'}
 
+  /stores/{storeSlug}/core-owner:
+    put:
+      tags: [stores]
+      summary: ربط المتجر بهويّة مالكه في CORE أو نقل الملكية أو إلغاؤها
+      operationId: linkStoreCoreOwner
+      description: |
+        المتجرُ كيانٌ تجاريٌّ يملكه Market،ومالكُه **هويّةٌ في CORE** (D-STORE-IDENTITY): Market
+        يتحقّق من وجودِ الهويّةِ وحالتِها عبر CORE قبل أن يكتب المرجع، ولا ينسخ اسماً ولا بريداً ولا
+        دوراً. والنقلُ إعادةُ ربطٍ، والإلغاءُ `null`؛ وكلاهما يترك أثراً في الحدثِ الصادرِ لا محواً
+        صامتاً. `null` لا يُحوِّل المتجرَ إلى «بلا مالك» في السوق: الملكيّةُ التجاريّةُ تبقى
+        `owner_public_id`، وهذا العمودُ مرجعُ CORE لا بديلٌ عنه.
+      security:
+        - ServiceAuth:
+            - marketplace:store:write
+      parameters:
+        - $ref: '#/components/parameters/StoreSlug'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [core_owner_identity_id]
+              additionalProperties: false
+              properties:
+                core_owner_identity_id:
+                  type: [string, 'null']
+                  format: uuid
+                  description: 'هويّةُ CORE الجديدة للمالكِ، أو `null` لإلغاءِ الربط.'
+      responses:
+        '200':
+          description: المتجر بعد الربط
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StoreResource'}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/AuthUnauthorized'}
+        '403': {$ref: '#/components/responses/AuthForbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+
   /stores/{storeSlug}/staff:
     get:
       tags: [staff]
@@ -1040,6 +1082,13 @@ components:
         title_ur: {type: [string, 'null'], minLength: 2, maxLength: 80}
         description_ar: {type: [string, 'null'], maxLength: 2000}
         category_slug: {$ref: '#/components/schemas/CategorySlug'}
+        core_owner_identity_id:
+          type: [string, 'null']
+          format: uuid
+          description: |
+            هويّةُ المالكِ في CORE (D-STORE-IDENTITY). Market لا ينسخ منها شيئاً ولا يملكها؛ يتحقّق
+            من وجودِها وحالتِها عند الربطِ ثمّ يحفظ المرجعَ وحدَه. غيابُها يعني «متجرٌ لم يُربط بعد»،
+            وهي حالةٌ مشروعةٌ أثناء الترحيلِ لا خطأُ تحقّق.
 
     StoreResource:
       type: object
@@ -1063,6 +1112,7 @@ components:
           type: boolean
           description: مُشتَقٌّ من `first_approved_at` لا عمودٌ مستقل؛ عمودان لحقيقةٍ واحدةٍ ينحرفان.
         first_approved_at: {type: [string, 'null'], format: date-time}
+        core_owner_identity_id: {type: [string, 'null'], format: uuid, description: 'هويّةُ المالكِ في CORE؛ مرجعٌ لا نسخة. `null` = لم يُربط بعد.'}
         created_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time}
 

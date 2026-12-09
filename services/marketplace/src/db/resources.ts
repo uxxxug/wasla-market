@@ -118,6 +118,7 @@ export class PostgresResourceStore {
         .values({
           storeId: sql`gen_random_uuid()`,
           ownerPublicId: draft.ownerPublicId,
+          coreOwnerIdentityId: draft.coreOwnerIdentityId ?? null,
           slug: draft.slug,
           titleAr: draft.titleAr,
           titleEn: draft.titleEn ?? null,
@@ -150,6 +151,23 @@ export class PostgresResourceStore {
    * لرابطٍ نُسخ من رسالةٍ بحرفٍ كبير — أي 404 على متجرٍ قائم. والدالّةُ تُطابق **الفهرسَ**
    * فيبقى مسارُ القراءةِ على فهرسٍ لا على مسحٍ كامل.
    */
+  /**
+   * Re-links a store to a CORE identity (or clears the link with `null`).
+   *
+   * A store is a Market entity; the identity is CORE's. This writes the
+   * reference only — Market never copies a name, an address or a role from CORE.
+   */
+  async setStoreCoreOwner(storeId: string, coreOwnerIdentityId: string | null): Promise<StoreRecord> {
+    const rows = await this.db
+      .update(stores)
+      .set({ coreOwnerIdentityId, updatedAt: sql`now()` })
+      .where(sql`${stores.storeId} = ${storeId}`)
+      .returning();
+    const row = rows[0];
+    if (!row) throw validationFailed("store", "one updated row");
+    return toStore(row);
+  }
+
   async findStoreBySlug(slug: string): Promise<StoreRecord | undefined> {
     const rows = await this.db
       .select()

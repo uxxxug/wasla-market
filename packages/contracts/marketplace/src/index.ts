@@ -356,6 +356,7 @@ export const MARKETPLACE_API_PATHS = [
   "/products/{productId}/publish",
   "/stores",
   "/stores/{storeSlug}",
+  "/stores/{storeSlug}/core-owner",
   "/stores/{storeSlug}/decisions",
   "/stores/{storeSlug}/inventory/reserve",
   "/stores/{storeSlug}/inventory/release",
@@ -367,11 +368,12 @@ export const MARKETPLACE_API_PATHS = [
 ] as const;
 
 /**
- * سبعةَ عشرَ مساراً فريداً تحمل إحدى وعشرين عمليّة: `/stores` و`/stores/{storeSlug}/staff`
+ * ثمانيةَ عشرَ مساراً فريداً تحمل اثنتين وعشرين عمليّة: `/stores` و`/stores/{storeSlug}/staff`
  * و`/stores/{storeSlug}/products` و`/products/{productId}/inventory` يحمل كلٌّ منها
- * `GET` و`POST`، و`/stores/{storeSlug}/staff/{memberPublicId}` يحمل `DELETE`.
+ * `GET` و`POST`، و`/stores/{storeSlug}/staff/{memberPublicId}` يحمل `DELETE`،
+ * و`/stores/{storeSlug}/core-owner` يحمل `PUT` (D-STORE-IDENTITY).
  */
-export const MARKETPLACE_API_OPERATION_COUNT = 21;
+export const MARKETPLACE_API_OPERATION_COUNT = 22;
 
 /** لا `502`: انظر §القاعدة في `services/marketplace/contracts/errors.md`. */
 export const MARKETPLACE_HTTP_STATUS_CODES = [200, 201, 400, 401, 403, 404, 409, 422, 503] as const;

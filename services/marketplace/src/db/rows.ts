@@ -79,6 +79,7 @@ function narrowOptional<T extends string>(
 export interface StoreRow {
   readonly storeId: string;
   readonly ownerPublicId: string;
+  readonly coreOwnerIdentityId: string | null;
   readonly slug: string;
   readonly titleAr: string;
   readonly titleEn: string | null;
@@ -95,6 +96,8 @@ export interface StoreRow {
 export interface StoreRecord {
   readonly storeId: string;
   readonly ownerPublicId: string;
+  /** CORE identity that owns the store; `undefined` means "not linked yet". */
+  readonly coreOwnerIdentityId?: string;
   readonly slug: string;
   readonly titleAr: string;
   readonly titleEn?: string;
@@ -112,6 +115,7 @@ export function toStore(row: StoreRow): StoreRecord {
   return {
     storeId: row.storeId,
     ownerPublicId: row.ownerPublicId,
+    coreOwnerIdentityId: row.coreOwnerIdentityId ?? undefined,
     slug: row.slug,
     titleAr: row.titleAr,
     titleEn: row.titleEn ?? undefined,

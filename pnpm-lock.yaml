@@ -1650,6 +1650,9 @@ importers:
       '@wasla/contracts-marketplace':
         specifier: workspace:*
         version: link:../../packages/contracts/marketplace
+      '@wasla/core-client':
+        specifier: workspace:*
+        version: link:../../packages/core-client
       '@wasla/observability':
         specifier: workspace:*
         version: link:../../packages/observability

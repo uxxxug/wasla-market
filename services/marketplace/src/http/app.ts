@@ -67,6 +67,7 @@ import {
   parseAddStaff,
   parseAdjustInventory,
   parseCategoryQuery,
+  parseCoreOwner,
   parseCreateProduct,
   parseInventoryQuery,
   parsePageQuery,
@@ -420,6 +421,26 @@ export function createMarketplaceApp(options: MarketplaceAppOptions): FastifyIns
       stores: page.items.map((store) => toStoreResource(store, index)),
       next_cursor: page.nextCursor ?? null,
     });
+  });
+
+  /**
+   * Link / transfer / clear the CORE owner (D-STORE-IDENTITY).
+   *
+   * `put` and not `post`: the same body twice has the same result, and the
+   * resource that changes is the store's link, not a new record. The guard is
+   * the same as every other store write (staff assertion plus the end-user
+   * ownership check), and the owner is read from the stored store rather than
+   * from the body so a caller cannot name someone else's store.
+   */
+  app.put("/stores/:storeSlug/core-owner", { config: assertedStaff(MARKETPLACE_SCOPES.storeWrite) }, async (request, reply): Promise<FastifyReply> => {
+    const storeSlug = pathParam(request.params, "storeSlug");
+    const input = parseCoreOwner(request.body);
+    const { stores, catalog } = deps();
+    const current = await stores.getStore(storeSlug);
+    assertStoreOwner(request, current.ownerPublicId, storeSlug);
+    const store = await stores.linkCoreOwner({ storeSlug, coreOwnerIdentityId: input.coreOwnerIdentityId });
+    const index = await catalog.categorySlugIndex();
+    return reply.status(200).send(toStoreResource(store, index));
   });
 
   app.get("/stores/:storeSlug", { config: scoped(MARKETPLACE_SCOPES.storeRead) }, async (request, reply): Promise<FastifyReply> => {

@@ -183,6 +183,7 @@ export const ENFORCED_OPERATIONS: readonly EnforcedOperation[] = [
   { audience: "marketplace", method: "POST", path: "/stores", scopes: ["marketplace:store:write"] },
   { audience: "marketplace", method: "GET", path: "/stores", scopes: ["marketplace:store:read"] },
   { audience: "marketplace", method: "GET", path: "/stores/:storeSlug", scopes: ["marketplace:store:read"] },
+  { audience: "marketplace", method: "PUT", path: "/stores/:storeSlug/core-owner", scopes: ["marketplace:store:write"] },
   { audience: "marketplace", method: "POST", path: "/stores/:storeSlug/review-requests", scopes: ["marketplace:store:review:request"] },
   { audience: "marketplace", method: "POST", path: "/stores/:storeSlug/decisions", scopes: ["marketplace:store:review:decide"] },
   { audience: "marketplace", method: "GET", path: "/stores/:storeSlug/reviews", scopes: ["marketplace:store:review:read"] },

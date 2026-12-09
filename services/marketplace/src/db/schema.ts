@@ -129,6 +129,8 @@ export const stores = pgTable(
   {
     storeId: uuid("store_id").primaryKey(),
     ownerPublicId: text("owner_public_id").notNull(),
+    // D-STORE-IDENTITY: reference to the CORE identity that owns the store.
+    coreOwnerIdentityId: uuid("core_owner_identity_id"),
     slug: text("slug").notNull(),
     titleAr: text("title_ar").notNull(),
     titleEn: text("title_en"),

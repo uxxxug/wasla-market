@@ -160,6 +160,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stores/{storeSlug}/core-owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * ربط المتجر بهويّة مالكه في CORE أو نقل الملكية أو إلغاؤها
+         * @description المتجرُ كيانٌ تجاريٌّ يملكه Market،ومالكُه **هويّةٌ في CORE** (D-STORE-IDENTITY): Market
+         *     يتحقّق من وجودِ الهويّةِ وحالتِها عبر CORE قبل أن يكتب المرجع، ولا ينسخ اسماً ولا بريداً ولا
+         *     دوراً. والنقلُ إعادةُ ربطٍ، والإلغاءُ `null`؛ وكلاهما يترك أثراً في الحدثِ الصادرِ لا محواً
+         *     صامتاً. `null` لا يُحوِّل المتجرَ إلى «بلا مالك» في السوق: الملكيّةُ التجاريّةُ تبقى
+         *     `owner_public_id`، وهذا العمودُ مرجعُ CORE لا بديلٌ عنه.
+         */
+        put: operations["linkStoreCoreOwner"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/stores/{storeSlug}/staff": {
         parameters: {
             query?: never;
@@ -444,6 +468,13 @@ export interface components {
             title_ur?: string | null;
             description_ar?: string | null;
             category_slug: components["schemas"]["CategorySlug"];
+            /**
+             * Format: uuid
+             * @description هويّةُ المالكِ في CORE (D-STORE-IDENTITY). Market لا ينسخ منها شيئاً ولا يملكها؛ يتحقّق
+             *     من وجودِها وحالتِها عند الربطِ ثمّ يحفظ المرجعَ وحدَه. غيابُها يعني «متجرٌ لم يُربط بعد»،
+             *     وهي حالةٌ مشروعةٌ أثناء الترحيلِ لا خطأُ تحقّق.
+             */
+            core_owner_identity_id?: string | null;
         };
         StoreResource: {
             /** Format: uuid */
@@ -462,6 +493,11 @@ export interface components {
             is_slug_locked: boolean;
             /** Format: date-time */
             first_approved_at: string | null;
+            /**
+             * Format: uuid
+             * @description هويّةُ المالكِ في CORE؛ مرجعٌ لا نسخة. `null` = لم يُربط بعد.
+             */
+            core_owner_identity_id?: string | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -1067,6 +1103,47 @@ export interface operations {
                         reviews: components["schemas"]["StoreReviewResource"][];
                         next_cursor: string | null;
                     };
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    linkStoreCoreOwner: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description يصبح `trace_id` في الخطأ؛ فصلُ التتبّعِ عن حمولةِ العملِ يمنع خلطَ المُعرّفِ التشغيليِّ ببياناتِ المجال. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                /** @description مُعرّف المتجر في الرابط؛ فريدٌ بلا حساسيةٍ لحالةِ الأحرفِ ومُقفَلٌ بعد أوّلِ اعتماد. */
+                storeSlug: components["parameters"]["StoreSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description هويّةُ CORE الجديدة للمالكِ، أو `null` لإلغاءِ الربط.
+                     */
+                    core_owner_identity_id: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description المتجر بعد الربط */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreResource"];
                 };
             };
             400: components["responses"]["ValidationError"];

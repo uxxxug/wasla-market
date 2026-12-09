@@ -429,6 +429,15 @@ export const OPERATION_BINDINGS: readonly OperationBinding[] = [
   },
   {
     audience: "marketplace",
+    method: "PUT",
+    path: "/stores/:storeSlug/core-owner",
+    dimension: "owner",
+    strength: "asserted",
+    evidence: "services/marketplace/src/http/app.ts:assertedStaff(MARKETPLACE_SCOPES.storeWrite) assertStoreOwner(request, current.ownerPublicId, storeSlug)",
+    note: "D-STORE-IDENTITY (CLM-0443): ربطُ المتجرِ بمالكِهِ في CORE أو نقلُ الملكيّةِ أو إلغاؤها. الفاعلُ من الرمزِ (`endUser.publicId`) ويُقارَنُ بمالكِ المتجرِ المخزَّنِ لا بجسمِ الطلب — فلا يُعيدُ مُنادٍ توجيهَ متجرِ غيرِه. الخلافُ 404 (`STORE_NOT_FOUND`) كالمتجرِ المجهولِ. و`assertedStaff` وحدَها لا تُثبِتُ المُنتَفِعَ حينَ يغيبُ `endUser` (رمزُ خدمةٍ)، وهذا مُعلَنٌ لا مُخفى.",
+  },
+  {
+    audience: "marketplace",
     method: "GET",
     path: "/stores/:storeSlug/reviews",
     dimension: "tenant",

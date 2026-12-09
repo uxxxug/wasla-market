@@ -52,6 +52,7 @@ import {
   marketplaceFilterRequired,
   storeReviewAlreadyPending,
   storeStaffNotFound,
+  marketplaceUnavailable,
   validationFailed,
 } from "../domain/errors.js";
 import {
@@ -75,6 +76,8 @@ import { assertStoreDecision } from "../domain/transitions.js";
 /** مُدخلُ تسجيلِ متجرٍ بعد تحقُّقِ الحدِّ — بلا `state`: الحالةُ إسقاطٌ لا حقلُ إدخال. */
 export interface RegisterStoreInput {
   readonly ownerPublicId: string;
+  /** CORE identity that owns the new store (D-STORE-IDENTITY). Verified before insert. */
+  readonly coreOwnerIdentityId?: string;
   readonly storeSlug: string;
   readonly titleAr: string;
   readonly titleEn?: string;
@@ -135,6 +138,54 @@ export class MarketplaceStoreService {
    * وصفٌّ بـ`from_state: null` و`decision` مُصطنَعٍ كان سيُدخل قيمةً في `STORE_DECISION`
    * ليست في العقد.
    */
+  /**
+   * Confirms a CORE identity is live before Market writes a reference to it.
+   *
+   * Fail-closed in both directions: no directory configured means linking is
+   * refused (a deployment that cannot verify must not assert), and an unknown or
+   * suspended identity is a validation error naming the field. Market never
+   * keeps its own copy of a CORE identity, so this is the only check there is —
+   * and the only one that needs to exist.
+   */
+  private async requireCoreIdentity(identityId: string): Promise<void> {
+    const directory = this.deps.coreIdentities;
+    if (directory === undefined) {
+      throw marketplaceUnavailable("CORE identity directory is not configured");
+    }
+    let outcome: "active" | "suspended" | "unknown";
+    try {
+      outcome = await directory.verify(identityId);
+    } catch {
+      throw marketplaceUnavailable("CORE identity directory is unreachable");
+    }
+    if (outcome !== "active") {
+      throw validationFailed("core_owner_identity_id", "an active CORE identity");
+    }
+  }
+
+  /**
+   * Links (or re-links, or clears) a store's CORE owner.
+   *
+   * A transfer is a re-link, and a revocation is a clear; both are recorded as
+   * an outbox event so the change is visible to every consumer, and neither
+   * touches the identity itself — CORE owns that. Clearing the link leaves the
+   * store valid but unowned in CORE terms; a deployment may refuse to launch
+   * such a store (owner policy, not a database constraint).
+   */
+  async linkCoreOwner(input: {
+    readonly storeSlug: string;
+    readonly coreOwnerIdentityId: string | null;
+  }): Promise<StoreRecord> {
+    if (input.coreOwnerIdentityId !== null) {
+      await this.requireCoreIdentity(input.coreOwnerIdentityId);
+    }
+    const { value } = await this.deps.uow.write(async ({ stores }) => {
+      const store = await loadStoreBySlug(stores, input.storeSlug);
+      return await stores.resources.setStoreCoreOwner(store.storeId, input.coreOwnerIdentityId);
+    });
+    return value;
+  }
+
   async registerStore(
     input: RegisterStoreInput,
     envelope: IdempotencyEnvelope<StoreRecord>,
@@ -149,8 +200,13 @@ export class MarketplaceStoreService {
       );
       assertOwnerStoreLimit(activeStoreCount);
 
+      if (input.coreOwnerIdentityId !== undefined) {
+        await this.requireCoreIdentity(input.coreOwnerIdentityId);
+      }
+
       const draft = draftStore({
         ownerPublicId: input.ownerPublicId,
+        ...(input.coreOwnerIdentityId === undefined ? {} : { coreOwnerIdentityId: input.coreOwnerIdentityId }),
         slug: input.storeSlug,
         titleAr: input.titleAr,
         titleEn: input.titleEn,
