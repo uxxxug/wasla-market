@@ -21,7 +21,7 @@ This inventory documents schema ownership and migration runner status for every 
 | Service | Schema Owner | Journal | Migrate Runner | Migrate CLI | Status |
 |---|---|---|---|---|---|
 | customers | @wasla/customers | 3 entries | yes | yes | RUNNER_PRESENT |
-| delivery | @wasla/delivery | 3 entries | yes | yes | RUNNER_PRESENT |
+| delivery | @wasla/delivery | 9 entries | yes | yes | RUNNER_PRESENT |
 | dispatch | @wasla/dispatch | 3 entries | yes | yes | RUNNER_PRESENT |
 | drivers | @wasla/drivers | 3 entries | yes | yes | RUNNER_PRESENT |
 | geography | @wasla/geography | 3 entries | yes | yes | RUNNER_PRESENT |
@@ -33,6 +33,17 @@ This inventory documents schema ownership and migration runner status for every 
 | reputation | @wasla/reputation | 3 entries | yes | yes | RUNNER_PRESENT |
 | search | @wasla/search | 3 entries | yes | yes | RUNNER_PRESENT |
 | subscriptions | @wasla/subscriptions | 3 entries | yes | yes | RUNNER_PRESENT |
+
+## Delivery: WASLA CORE bridge ledgers (CLM-0704 · CLM-0741)
+
+| Migration | Table | Owner | Holds | Does not hold |
+|---|---|---|---|---|
+| `0007_core_fulfillment_bridge` | `delivery_core_fulfillment_requests`, `delivery_core_inbox` | @wasla/delivery | the fulfillment request outbox to CORE and CORE's status; the de-duplication inbox for `core.*` events | driver, vehicle or trip data (MOVE's, via CORE) |
+| `0008_core_notification_requests` | `delivery_core_notification_requests` | @wasla/delivery | the notification request outbox to CORE (`market.notification.requested` v1): a CORE identity id, a template key, named facts, and relay state | a message subject or body, an address, or a channel credential — those are CORE's (wasla-core ADR 0026) |
+
+Both are additive, with tested down migrations (`migration-upgrade-with-data.integration.test.ts`). The delivery outcome of a notification is CORE's notification log, not this table.
+
+**Measured drift, not reconciled here (2026-12-10):** this inventory dates from 2026-09-18. Today 16 services have a Drizzle journal (`audit`, `billing` and `support` are missing from the table above), and the journal counts of most rows have changed since then. Only the `delivery` row is corrected in this change; the rest needs a separate inventory refresh with the guard.
 
 ## What is proven
 
