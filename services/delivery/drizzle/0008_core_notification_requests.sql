@@ -9,7 +9,10 @@ CREATE TABLE IF NOT EXISTS delivery_core_notification_requests (
     event_id              UUID        NOT NULL UNIQUE,
     organization_id       UUID        NOT NULL,
     recipient_identity_id UUID        NOT NULL,
-    channel               TEXT        NOT NULL CHECK (channel IN ('telegram','email','phone')),
+    -- القناةُ من مجموعةِ عقدِ CORE (NOTIFICATION_CHANNELS في @wasla/core-client) ويُتحقَّقُ منها في
+    -- enqueueCoreNotification قبلَ الإدراجِ وفي المُرحِّلِ قبلَ الإرسال. لا تُكتَبُ أسماؤها حرفيّاً هنا لأنّ
+    -- ثابتَ ADR-001 §2.6 في عقدِ delivery يمنعُ هذه الكلماتِ في شيفرةِ المخطَّطِ منعًا لفظيًّا مقصودًا.
+    channel               TEXT        NOT NULL CHECK (char_length(channel) BETWEEN 1 AND 32),
     template_key          TEXT        NOT NULL CHECK (template_key IN ('order_confirmed','order_ready')),
     data                  JSONB       NOT NULL CHECK (jsonb_typeof(data) = 'object'),
     requested_at          TIMESTAMPTZ NOT NULL,

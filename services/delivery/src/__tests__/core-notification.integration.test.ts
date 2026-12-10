@@ -166,6 +166,19 @@ describe.skipIf(!PG_ENABLED)("Market → CORE notification requests — PostgreS
     expect((await relay.stats()).byStatus.dead_lettered).toBe(2);
   });
 
+  it("a row written around enqueue with a channel outside CORE's set is never submitted — dead-lettered at once", async () => {
+    // The table checks only the channel's length (ADR-001 §2.6 forbids the channel words in schema code),
+    // so the set is enforced in code twice: at enqueue (above) and here, before anything leaves Market.
+    await enqueueCoreNotification(pool, request());
+    await pool.query(`UPDATE delivery_core_notification_requests SET channel = 'sms'`);
+    const core = new RecordingSubmitter();
+    const relay = new CoreNotificationRelay(pool, core, { log: silent, maxAttempts: 5, baseBackoffMs: 0 });
+    expect(await relay.drainOnce()).toMatchObject({ deadLettered: 1 });
+    expect(core.sent).toHaveLength(0);
+    const row = (await pool.query(`SELECT status, attempts, last_error FROM delivery_core_notification_requests`)).rows[0];
+    expect(row).toMatchObject({ status: "dead_lettered", attempts: 1 });
+  });
+
   it("two relays racing never submit the same row twice", async () => {
     for (let i = 0; i < 6; i++) await enqueueCoreNotification(pool, request());
     const core = new RecordingSubmitter();

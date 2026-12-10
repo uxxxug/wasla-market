@@ -913,7 +913,7 @@ export const deliveryCoreNotificationRequests = pgTable(
     ),
     check(
       "delivery_core_notification_requests_channel_check",
-      sql`${table.channel} IN ('telegram','email','phone')`,
+      sql`char_length(${table.channel}) BETWEEN 1 AND 32`,
     ),
     check(
       "delivery_core_notification_requests_template_key_check",
