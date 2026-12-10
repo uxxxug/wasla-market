@@ -15,7 +15,7 @@
     "@wasla/delivery-service": "workspace:*",
     "@wasla/marketplace-service": "workspace:*",
     "@wasla/service-auth": "workspace:*",
-    "pg": "^8.23.0",
+    "pg": "^8.23.1",
     "vitest": "^4.1.12"
   }
 }

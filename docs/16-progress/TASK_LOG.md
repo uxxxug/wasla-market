@@ -1,3 +1,14 @@
+# 2026-12-10 — CLM-0749 — ترقياتُ الإصدارِ الفرعيِّ والترقيعِ (بدلَ Dependabot #17)
+
+- **Work Item(s):** M0-06
+- **Status:** Active — يُقرأُ الإفراجُ مع الدمج.
+- **النطاق:** `pnpm-lock.yaml` · `apps/admin-portal/package.json` · `apps/customer-mini-app/package.json` · `apps/driver-mini-app/package.json` · `bots/customer-bot/package.json` · `bots/driver-bot/package.json` · `bots/partner-bot/package.json` · `packages/app-edge-e2e/package.json` · `packages/billing-e2e/package.json` · `packages/bot-runtime/package.json` · `packages/channel-e2e/package.json` · `packages/channel-edge/package.json` · `packages/channel-postgres/package.json` · `packages/customer-e2e/package.json` · `packages/delivery-e2e/package.json` · `packages/dispatch-e2e/package.json` · `packages/driver-e2e/package.json` · `packages/load-testing/package.json` · `packages/marketplace-e2e/package.json` · `packages/negotiation-e2e/package.json` · `packages/observability/package.json` · `packages/order-e2e/package.json` · `packages/partners-e2e/package.json` · `packages/reputation-e2e/package.json` · `packages/search-e2e/package.json` · `packages/service-auth/package.json` · `packages/subscription-e2e/package.json` · `packages/tick-scheduler/package.json` · `services/audit/package.json` · `services/billing/package.json` · `services/customers/package.json` · `services/delivery/package.json` · `services/dispatch/package.json` · `services/drivers/package.json` · `services/geography/package.json` · `services/identity/package.json` · `services/marketplace/package.json` · `services/matching/package.json` · `services/negotiations/package.json` · `services/observability/package.json` · `services/orders/package.json` · `services/partners/package.json` · `services/reputation/package.json` · `services/search/package.json` · `services/subscriptions/package.json` · `services/support/package.json` · `docs/07-security/SUPPLY_CHAIN_HARDENING.md` · سجلّاتُ التقدّم.
+- **ما يتغيّر:** pg 8.23.1 · fastify 5.12.8 · tsx 4.23.15 · drizzle-orm 0.45.4 · drizzle-kit 0.28.1→0.31.11 · @axe-core/playwright 4.14.1 · @playwright/test 1.65.2. أُعيدَ البناءُ على `main` الحاليِّ وأُعيدَ حلُّ القفل (فرعُ Dependabot قائمٌ على أساسٍ قديم).
+- **Evidence:** `pnpm audit` = لا ثغرات؛ `pnpm -r typecheck` خرجَ 0؛ `bash scripts/run-tests.sh` = 59 متوازيةً و16 مُسلسَلةً نجحت؛ drizzle-kit 0.31: `check` سليمٌ و`generate` بلا تغييرٍ في `services/reputation`.
+- **Risk(s):** none — ترقيعاتٌ داخلَ الإصداراتِ الرئيسةِ نفسِها ولا ثغرةَ معروفةً قبلَها ولا بعدَها (`pnpm audit` نظيف)؛ لا يُفتَحُ خطرٌ ولا يُغلَق.
+- **Deployment:** لا نشر. تُنشَرُ الخدماتُ بالترقيعاتِ مع النشرِ الاعتياديِّ التالي.
+- **Next:** الإصداراتُ الكبرى (#18 jest-dom 8 · #19 plugin-react 6 · #20 i18next 27 · #21 @types/node 26) تُقيَّمُ كلٌّ على حدة.
+
 # 2026-12-10 — CLM-0745 — نسخُ الفاحصِ 1.2.2 وسيرَي البوابةِ v7 (الخطوة 2)
 
 - **Work Item(s):** M0-06

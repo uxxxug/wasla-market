@@ -22,7 +22,7 @@
     "@wasla/bot-runtime": "workspace:*",
     "@wasla/contracts-channel": "workspace:*",
     "@wasla/customers-service": "workspace:*",
-    "pg": "^8.23.0",
+    "pg": "^8.23.1",
     "@wasla/channel-edge": "workspace:*",
     "@wasla/ownership": "workspace:*"
   },
@@ -30,7 +30,7 @@
     "@types/node": "^20.0.0",
     "@types/pg": "^8.23.1",
     "@wasla/channel-core": "workspace:*",
-    "tsx": "^4.23.12",
+    "tsx": "^4.23.15",
     "vitest": "^4.1.12"
   }
 }

@@ -20,7 +20,7 @@
     "@wasla/partner-bot": "workspace:*",
     "@wasla/service-auth": "workspace:*",
     "@wasla/telegram-adapter": "workspace:*",
-    "pg": "^8.23.0",
+    "pg": "^8.23.1",
     "vitest": "^4.1.12"
   }
 }
