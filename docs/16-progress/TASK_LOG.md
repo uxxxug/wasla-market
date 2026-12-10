@@ -12135,4 +12135,6 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
 - **Root cause:** خطوةُ «Require secrets» تتحقّقُ من الوجودِ وحدَه؛ سرٌّ موجودٌ بشكلٍ خاطئٍ (منفذ 6543، مستخدمٌ بلا `.ref`، مرجعُ DR، عبارةٌ قصيرة) كان يظهرُ عيبًا واحدًا في كلِّ تشغيلٍ متأخّرٍ داخلَ pg_dump أو guard-target.py أو gpg.
 - **Fix:** `scripts/ops/db-backup/check-secret-shape.py` + خطوةُ «Validate secret shape» في `db-backup.yml` بعدَ فحصِ الوجودِ وقبلَ أيِّ اتّصال؛ قسمُ §3a في `docs/14-runbooks/DB_BACKUP_SECRETS.md`؛ الفحص 30 في `verify-governance.sh`.
 - **Local proof (advisory — CI is the verdict):** `test-backup-secret-shape.sh` 19/19؛ طفرتان مُلتقَطتان: تعطيلُ قاعدةِ 6543 (18/19) وطباعةُ المستخدم (4/19 — فحصُ التسريبِ يعملُ في كلِّ حالة).
+- **Evidence:** `bash scripts/checks/test-backup-secret-shape.sh` محلّيًّا 19/19 على الفرع `ops/clm-0737-backup-secret-shape`؛ الحكمُ لتشغيلِ CI على طلبِ الدمج (governance-guard، الفحص 30).
+- **Deployment:** none — تغييرُ سيرِ عملٍ وفحصٍ فقط؛ أوّلُ أثرٍ حيٍّ هو التشغيلُ المجدولُ التالي لـ`db-backup.yml`، وسيفشلُ مغلقًا عند «Require secrets» ما دامَ السرّانِ غائبَين.
 - **What this does NOT prove:** أنَّ بيانات الاعتمادِ تعمل، ولا وجودَ نسخةٍ للإنتاج؛ يبقى ذلك على المالك: `gh secret set SUPABASE_DB_URL -R uxxxug/wasla-market` و`gh secret set BACKUP_PASSPHRASE -R uxxxug/wasla-market` ثمَّ §4 من الدليل.
