@@ -118,6 +118,7 @@ export class PostgresResourceStore {
         .values({
           storeId: sql`gen_random_uuid()`,
           ownerPublicId: draft.ownerPublicId,
+          coreOwnerIdentityId: draft.coreOwnerIdentityId ?? null,
           slug: draft.slug,
           titleAr: draft.titleAr,
           titleEn: draft.titleEn ?? null,
@@ -150,6 +151,41 @@ export class PostgresResourceStore {
    * لرابطٍ نُسخ من رسالةٍ بحرفٍ كبير — أي 404 على متجرٍ قائم. والدالّةُ تُطابق **الفهرسَ**
    * فيبقى مسارُ القراءةِ على فهرسٍ لا على مسحٍ كامل.
    */
+  /**
+   * Re-links a store to a CORE identity (or clears the link with `null`).
+   *
+   * A store is a Market entity; the identity is CORE's. This writes the
+   * reference only — Market never copies a name, an address or a role from CORE.
+   */
+  /**
+   * Row-locks the store and returns its current CORE owner link.
+   *
+   * Called inside the write transaction that changes the link, so two concurrent
+   * transfers serialise on the row: the second reads the first one's result as
+   * its `previous`, and the outbox records a chain that matches the column.
+   */
+  async lockStoreCoreOwner(storeId: string): Promise<string | null> {
+    const rows = await this.db
+      .select({ coreOwnerIdentityId: stores.coreOwnerIdentityId })
+      .from(stores)
+      .where(eq(stores.storeId, storeId))
+      .for("update");
+    const row = rows[0];
+    if (!row) throw validationFailed("store", "an existing store row");
+    return row.coreOwnerIdentityId;
+  }
+
+  async setStoreCoreOwner(storeId: string, coreOwnerIdentityId: string | null): Promise<StoreRecord> {
+    const rows = await this.db
+      .update(stores)
+      .set({ coreOwnerIdentityId, updatedAt: sql`now()` })
+      .where(sql`${stores.storeId} = ${storeId}`)
+      .returning();
+    const row = rows[0];
+    if (!row) throw validationFailed("store", "one updated row");
+    return toStore(row);
+  }
+
   async findStoreBySlug(slug: string): Promise<StoreRecord | undefined> {
     const rows = await this.db
       .select()

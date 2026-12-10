@@ -43,7 +43,7 @@ import {
   type StoredIdempotentResponse,
 } from "../app/index.js";
 import { canonicalJson } from "../app/idempotency.js";
-import { marketplaceUnavailable, productNotFound, storeNotFound } from "../domain/errors.js";
+import { marketplaceUnavailable, productNotFound, storeNotFound, validationFailed } from "../domain/errors.js";
 import { sendMarketplaceError } from "./errors.js";
 import {
   MARKETPLACE_SCOPES,
@@ -67,6 +67,7 @@ import {
   parseAddStaff,
   parseAdjustInventory,
   parseCategoryQuery,
+  parseCoreOwner,
   parseCreateProduct,
   parseInventoryQuery,
   parsePageQuery,
@@ -173,6 +174,23 @@ function assertStoreOwner(request: FastifyRequest, ownerPublicId: string, storeS
   if (endUser === undefined) return;
   // CLM-0448: rejects only in `enforce`; `observe` logs `would_reject` and passes.
   if (endUserOwnershipDenied(request, ownerPublicId === endUser.publicId, "store_owner")) throw storeNotFound(storeSlug);
+}
+
+/**
+ * D-STORE-IDENTITY: an act on a store's CORE owner link (first link at
+ * registration, transfer, revocation) needs a **verified** end user who is the
+ * store's commercial owner — in every assertion mode. A bare service token, or
+ * an `off`/`observe` deployment without an assertion, is refused (400 naming the
+ * header); a verified user who is not the owner gets 404, as everywhere on this
+ * boundary. Returns the actor recorded in the outbox event.
+ */
+function requireOwnershipActor(request: FastifyRequest, ownerPublicId: string, storeSlug: string): string {
+  const endUser = request.endUser;
+  if (endUser === undefined) {
+    throw validationFailed("x-wasla-user-assertion", "a verified end-user assertion (ADR-060) for a CORE owner change");
+  }
+  if (endUser.publicId !== ownerPublicId) throw storeNotFound(storeSlug);
+  return endUser.publicId;
 }
 
 /**
@@ -398,6 +416,7 @@ export function createMarketplaceApp(options: MarketplaceAppOptions): FastifyIns
   app.post("/stores", { config: assertedStaff(MARKETPLACE_SCOPES.storeWrite) }, async (request, reply): Promise<FastifyReply> => {
     const input = parseRegisterStore(request.body);
     assertStoreOwner(request, input.ownerPublicId, input.storeSlug);
+    if (input.coreOwnerIdentityId !== undefined) requireOwnershipActor(request, input.ownerPublicId, input.storeSlug);
     const { stores, catalog } = deps();
     const index = await catalog.categorySlugIndex();
     const store = await stores.registerStore(
@@ -420,6 +439,35 @@ export function createMarketplaceApp(options: MarketplaceAppOptions): FastifyIns
       stores: page.items.map((store) => toStoreResource(store, index)),
       next_cursor: page.nextCursor ?? null,
     });
+  });
+
+  /**
+   * Link / transfer / clear the CORE owner (D-STORE-IDENTITY).
+   *
+   * `put` and not `post`: the same request twice has the same result, and the
+   * resource that changes is the store's link, not a new record. The guard is
+   * the same as every other store write (staff assertion plus the end-user
+   * ownership check), and `storeSlug` names the store while the current owner
+   * is read from the stored row — a caller cannot name someone else's store.
+   */
+  app.put("/stores/:storeSlug/core-owner", { config: assertedStaff(MARKETPLACE_SCOPES.storeWrite) }, async (request, reply): Promise<FastifyReply> => {
+    const storeSlug = pathParam(request.params, "storeSlug");
+    const input = parseCoreOwner(request.body);
+    const { stores, catalog } = deps();
+    // Stricter than `assertStoreOwner`, on purpose: linking, transferring or
+    // revoking the CORE owner is an ownership act, so it is refused outright
+    // without a verified end user (a bare service token, or an `off`/`observe`
+    // deployment with no assertion) and refused in every mode on mismatch —
+    // `observe` only logs for ordinary writes, never for this one.
+    const current = await stores.getStore(storeSlug);
+    const actorPublicId = requireOwnershipActor(request, current.ownerPublicId, storeSlug);
+    const store = await stores.linkCoreOwner({
+      storeSlug,
+      coreOwnerIdentityId: input.coreOwnerIdentityId,
+      actorPublicId,
+    });
+    const index = await catalog.categorySlugIndex();
+    return reply.status(200).send(toStoreResource(store, index));
   });
 
   app.get("/stores/:storeSlug", { config: scoped(MARKETPLACE_SCOPES.storeRead) }, async (request, reply): Promise<FastifyReply> => {

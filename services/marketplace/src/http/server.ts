@@ -31,6 +31,9 @@ import { MarketplaceCatalogService } from "../app/catalog.js";
 import { MarketplaceProductService } from "../app/products.js";
 import { systemClock } from "../app/runtime.js";
 import { MarketplaceStoreService } from "../app/stores.js";
+import { CoreHttpIdentityDirectory } from "./core-identity-directory.js";
+import { coreClientFromEnv } from "@wasla/core-client";
+import type { MarketplaceServiceDeps } from "../app/context.js";
 import { createMarketplaceDb } from "../db/client.js";
 import { MarketplaceUnitOfWork } from "../db/unit-of-work.js";
 import { createMarketplaceApp, type MarketplaceServices } from "./app.js";
@@ -117,7 +120,16 @@ export async function startMarketplaceServer(): Promise<void> {
   const uow = new MarketplaceUnitOfWork(db);
   // ساعةٌ واحدةٌ تُحقن في الخدماتِ الثلاث: زمنُ القرارِ في الدفترِ وزمنُ فرقِ المخزونِ
   // يُقاسان بنفسِ المصدر، وساعتان مستقلّتان كانتا ستُنتجان فرقاً لا يُفسَّر في سجلّ.
-  const deps = { uow, clock: systemClock };
+  // D-STORE-IDENTITY: linking a store to its CORE owner requires CORE. Without
+  // the Core client the service still runs and still serves stores; it simply
+  // refuses to write an owner link it cannot verify (fail closed, never guess).
+  const identityDirectory =
+    databaseUrl && process.env.WASLA_CORE_URL && process.env.WASLA_CORE_SERVICE_TOKEN
+      ? new CoreHttpIdentityDirectory(coreClientFromEnv())
+      : undefined;
+  const baseDeps = { uow, clock: systemClock };
+  const deps: MarketplaceServiceDeps =
+    identityDirectory === undefined ? baseDeps : { ...baseDeps, coreIdentities: identityDirectory };
   const services: MarketplaceServices = {
     stores: new MarketplaceStoreService(deps),
     products: new MarketplaceProductService(deps),

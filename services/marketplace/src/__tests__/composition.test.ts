@@ -150,7 +150,11 @@ describe("تركيبُ الجذر — مصدرُ اللاحَتميّةِ محق
 
   it("وحزمةُ الاعتماديّاتِ تحمل وحدةَ العملِ والساعةَ المحقونةَ بالاسم", () => {
     const code = readCode(SERVER);
-    expect(code).toMatch(/const\s+deps\s*=\s*\{\s*uow\s*,\s*clock:\s*systemClock\s*\}/);
+    // D-STORE-IDENTITY added an optional CORE directory to the deps bundle; the
+    // invariant the test guards is still one clock and one unit of work, named
+    // in one object that every service receives.
+    expect(code).toMatch(/const\s+baseDeps\s*=\s*\{\s*uow\s*,\s*clock:\s*systemClock\s*\}/);
+    expect(code).toMatch(/const\s+deps:\s*MarketplaceServiceDeps\s*=/);
     expect(constructorArguments(code, "MarketplaceUnitOfWork")).toHaveLength(1);
   });
 

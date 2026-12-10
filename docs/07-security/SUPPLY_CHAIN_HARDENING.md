@@ -264,3 +264,12 @@ statements below **override** the ones they name.
 3. **§6 "M6-19C Deliverables" / §7 "Exit Criteria — all met" / "Ready for Gate" are withdrawn.** The exit criterion is
    "provenance/SBOM attestations"; none is produced. What exists and is measured in CI is the M2-01 pipeline (SBOM ×2, purl
    comparison, scan, image contract). Gate verdict: **BLOCKED**; the implementation path is in `M6-19C_GATE.md` §2.
+
+
+## إضافةُ اعتمادٍ داخليٍّ: `@wasla/core-client` في marketplace (CLM-0731)
+
+`services/marketplace/package.json` صارَ يعتمدُ على الحزمةِ الداخليةِ `@wasla/core-client` (`workspace:*`).
+هذه ليست حزمةً خارجيةً جديدةً ولا تزيدُ سطحَ التوريد: تُبنى من الشجرةِ نفسِها، ولا تجلبُ أيَّ حزمةٍ من السجلِّ
+العامِّ لم تكن في `pnpm-lock.yaml` أصلًا (فرقُ القفلِ ثلاثةُ أسطرٍ: `link:` واحد). الحزمةُ كانت مراجَعةً في
+CLM-0703 وتُستخدمُ اليومَ في `services/customers` و`services/delivery`، فالمخاطرُ تُقاس بنفسِ ضوابطِها:
+لا `postinstall`، ولا اتصالَ شبكيًّا في زمنِ البناءِ، والعميلُ يُصادِقُ CORE برمزِ خدمةٍ لا يُسجَّل.

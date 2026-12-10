@@ -21,10 +21,25 @@ import type { ProductRecord, StoreRecord } from "../db/rows.js";
 import { productNotFound, storeCategoryNotFound, storeNotFound } from "../domain/errors.js";
 import type { Clock } from "../domain/time.js";
 
+/**
+ * CORE is the only source of identities (D-STORE-IDENTITY, 2026-12-09).
+ *
+ * A store is a Market entity owned by a CORE identity. Market stores the
+ * identity id as a reference and asks this port to confirm the identity exists
+ * and is active before the link is written. The port is narrow on purpose: a
+ * store does not need CORE's roles, sessions or profile — only "is this a live
+ * identity". When it is absent, linking is refused (fail closed); an unlinked
+ * store remains valid during migration.
+ */
+export interface CoreIdentityDirectory {
+  verify(identityId: string): Promise<"active" | "suspended" | "unknown">;
+}
+
 /** حاجاتُ كلّ خدمةٍ في هذه الطبقة — محقونةٌ لا مبنيّةٌ داخلَها. */
 export interface MarketplaceServiceDeps {
   readonly uow: MarketplaceUnitOfWork;
   readonly clock: Clock;
+  readonly coreIdentities?: CoreIdentityDirectory;
 }
 
 /**

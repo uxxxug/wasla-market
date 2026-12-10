@@ -37,6 +37,8 @@ import {
   storeRegisteredEvent,
   storeStaffAddedEvent,
   storeStaffRemovedEvent,
+  storeCoreOwnerChangedEvent,
+  storeCoreOwnerChangeOf,
   type MarketplaceEventDraft,
   type MarketplaceEventType,
 } from "../domain/events.js";
@@ -244,7 +246,7 @@ const productShared = {
 } as const;
 
 /**
- * حدثٌ واحدٌ لكلِّ نوعٍ من الأنواعِ الثلاثةَ عشرَ، **بكلِّ الحقولِ الاختياريّةِ مملوءةً**.
+ * حدثٌ واحدٌ لكلِّ نوعٍ من الأنواعِ الأربعةَ عشرَ، **بكلِّ الحقولِ الاختياريّةِ مملوءةً**.
  *
  * وملؤها مقصودٌ: العقدُ يقول `additionalProperties:false`، فحمولةٌ تُغفِل حقلاً اختياريّاً
  * تمرّ الفحصَ ولا تُثبت أنّ البانيَ يعرفه. والحالةُ التي تُغفِله مفحوصةٌ وحدَها أدناه.
@@ -299,6 +301,15 @@ const SAMPLES: Readonly<Record<MarketplaceEventType, MarketplaceEventDraft>> = {
   }),
   "marketplace.store_staff_added": storeStaffAddedEvent({ ...staffShared, role: "manager" }),
   "marketplace.store_staff_removed": storeStaffRemovedEvent({ ...staffShared, role: "staff" }),
+  "marketplace.store_core_owner_changed": storeCoreOwnerChangedEvent({
+    storeId: STORE_ID,
+    storeSlug: "atlas-market",
+    previousCoreOwnerIdentityId: "11111111-1111-4111-8111-111111111111",
+    coreOwnerIdentityId: "22222222-2222-4222-8222-222222222222",
+    actorPublicId: OWNER,
+    occurredFor: FOR,
+    occurredAt: AT,
+  }),
   "marketplace.product_created": productCreatedEvent({
     ...productShared,
     sku: "SKU-0001",
@@ -341,9 +352,9 @@ const SAMPLES: Readonly<Record<MarketplaceEventType, MarketplaceEventDraft>> = {
   }),
 };
 
-describe("العقدُ مقروءٌ وأنواعُه ثلاثةَ عشرَ", () => {
+describe("العقدُ مقروءٌ وأنواعُه أربعةَ عشرَ", () => {
   it("كلُّ نوعٍ مُعلَنٍ في الكودِ له تعريفٌ في العقدِ باسمٍ مُشتَقّ", () => {
-    expect(MARKETPLACE_EVENT_TYPES).toHaveLength(13);
+    expect(MARKETPLACE_EVENT_TYPES).toHaveLength(14);
     expect(
       MARKETPLACE_EVENT_TYPES.filter((type) => CONTRACT.$defs[defNameOf(type)] === undefined),
     ).toEqual([]);
@@ -418,7 +429,7 @@ describe("جذرُ الحدثِ ومُعرِّفُه", () => {
       type,
       aggregate: `${SAMPLES[type].aggregateType}:${SAMPLES[type].aggregateId}`,
     }));
-    expect(roots.filter((row) => row.type.startsWith("marketplace.store"))).toHaveLength(8);
+    expect(roots.filter((row) => row.type.startsWith("marketplace.store"))).toHaveLength(9);
     for (const row of roots) {
       const expected = row.type.startsWith("marketplace.store")
         ? `store:${STORE_ID}`
@@ -536,7 +547,7 @@ describe("لا مالَ ولا نصَّ حرٍّ ولا ظهورَ في أيِّ
     "channel_id",
   ] as const;
 
-  it("الحمولاتُ الثلاثةَ عشرَ خاليةٌ من مفاتيحِ المالِ والنصِّ والظهورِ والخصوصيّة", () => {
+  it("الحمولاتُ الأربعةَ عشرَ خاليةٌ من مفاتيحِ المالِ والنصِّ والظهورِ والخصوصيّة", () => {
     const hits = MARKETPLACE_EVENT_TYPES.flatMap((type) =>
       Object.keys(SAMPLES[type].payload)
         .filter((key) => (BANNED as readonly string[]).includes(key))
@@ -572,5 +583,24 @@ describe("المُدقّقُ نفسُه يسقط حين يجب", () => {
     expect(violations(1, { multipleOf: 2 }, "x")).toEqual([
       "x: unsupported keyword in contract: multipleOf",
     ]);
+  });
+});
+
+describe("D-STORE-IDENTITY · marketplace.store_core_owner_changed", () => {
+  const A = "11111111-1111-4111-8111-111111111111";
+  const B = "22222222-2222-4222-8222-222222222222";
+  it("names the change from the two links: linked, transferred, revoked", () => {
+    expect(storeCoreOwnerChangeOf(null, A)).toBe("linked");
+    expect(storeCoreOwnerChangeOf(A, B)).toBe("transferred");
+    expect(storeCoreOwnerChangeOf(A, null)).toBe("revoked");
+  });
+  it("refuses a non-change: an event for an unchanged link would be a false trace", () => {
+    expect(() => storeCoreOwnerChangeOf(A, A)).toThrow();
+    expect(() => storeCoreOwnerChangeOf(null, null)).toThrow();
+  });
+  it("refuses a malformed identity id and a malformed actor", () => {
+    const base = { storeId: STORE_ID, storeSlug: "atlas-market", previousCoreOwnerIdentityId: null, occurredFor: FOR, occurredAt: AT };
+    expect(() => storeCoreOwnerChangedEvent({ ...base, coreOwnerIdentityId: "not-a-uuid", actorPublicId: OWNER })).toThrow();
+    expect(() => storeCoreOwnerChangedEvent({ ...base, coreOwnerIdentityId: A, actorPublicId: "alice" })).toThrow();
   });
 });

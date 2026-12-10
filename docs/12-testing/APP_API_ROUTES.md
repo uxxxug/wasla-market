@@ -60,12 +60,20 @@
 |---|---|---|---|---|
 <!-- app-api-gaps:end -->
 
+## 4-أ. المسارُ الجديدُ `PUT /stores/{storeSlug}/core-owner`
+
+هذا المسارُ يربطُ متجرًا بهويّةِ مالكٍ في CORE أو يفكُّ الربطَ (`null`)، ولذلك زادَ عدّادُ `SERVICE_ROUTES`
+من 175 إلى 176. وهو **مساراتُ خدمةٍ لا نداءُ تطبيق**: لا تطبيقَ من التطبيقاتِ الثلاثةِ يناديه اليومَ، فلا
+يدخلُ `DISTINCT_APP_CALLS` ولا يُسجَّلُ فرقًا في `REGISTERED_GAPS`. واختبارُ التكاملِ الخاصُّ به
+(`services/marketplace/src/__tests__/core-owner.integration.test.ts`) مُقيَّدٌ بقاعدةِ بياناتٍ ويُشغَّلُ في
+مهمّةِ `db-integration (marketplace)` ضمنَ CI، لا في تمريرِ الوحداتِ.
+
 ## 5. الأرقامُ المقيسة — تُقاس ولا تُكتب
 
 <!-- app-api-counts:start -->
 ```
 APPS_SCANNED = 3
-SERVICE_ROUTES = 175
+SERVICE_ROUTES = 176
 APP_CALL_SITES = 82
 DISTINCT_APP_CALLS = 72
 MATCHED_CALL_SITES = 82

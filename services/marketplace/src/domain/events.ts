@@ -80,6 +80,7 @@ export const MARKETPLACE_EVENT_TYPES = Object.freeze([
   "marketplace.store_archived",
   "marketplace.store_staff_added",
   "marketplace.store_staff_removed",
+  "marketplace.store_core_owner_changed",
   "marketplace.product_created",
   "marketplace.product_moderated",
   "marketplace.product_published",
@@ -367,6 +368,61 @@ export function storeStaffRemovedEvent(input: StoreStaffEventInput): Marketplace
   const payload = staffPayload(input, "removed_by_public_id", REMOVABLE_STAFF_ROLES);
   return {
     eventType: "marketplace.store_staff_removed",
+    eventVersion: MARKETPLACE_EVENT_VERSION,
+    aggregateType: "store",
+    aggregateId: payload.store_id as string,
+    occurredAt: assertTimestamp(input.occurredAt, "occurred_at"),
+    payload: Object.freeze(payload),
+  };
+}
+
+/**
+ * D-STORE-IDENTITY: the store's CORE owner link changed (linked, transferred or
+ * revoked). Written in the same transaction as the column update, so a link that
+ * is visible in `stores` always has its trace in `marketplace_outbox` — and a
+ * rolled-back update leaves neither. Identity ids are CORE references (UUIDs),
+ * never names or addresses; the actor is the verified end user (`WS-…`).
+ */
+export const STORE_CORE_OWNER_CHANGES = Object.freeze(["linked", "transferred", "revoked"] as const);
+export type StoreCoreOwnerChange = (typeof STORE_CORE_OWNER_CHANGES)[number];
+
+export interface StoreCoreOwnerChangedEventInput {
+  readonly storeId: string;
+  readonly storeSlug: string;
+  readonly previousCoreOwnerIdentityId: string | null;
+  readonly coreOwnerIdentityId: string | null;
+  readonly actorPublicId: string;
+  readonly occurredFor: string;
+  readonly occurredAt: string;
+}
+
+export function storeCoreOwnerChangeOf(
+  previous: string | null,
+  next: string | null,
+): StoreCoreOwnerChange {
+  if (previous === next) throw validationFailed("core_owner_identity_id", "a value different from the current link");
+  if (next === null) return "revoked";
+  return previous === null ? "linked" : "transferred";
+}
+
+export function storeCoreOwnerChangedEvent(input: StoreCoreOwnerChangedEventInput): MarketplaceEventDraft {
+  const previous =
+    input.previousCoreOwnerIdentityId === null
+      ? null
+      : assertUuid(input.previousCoreOwnerIdentityId, "previous_core_owner_identity_id");
+  const next =
+    input.coreOwnerIdentityId === null ? null : assertUuid(input.coreOwnerIdentityId, "core_owner_identity_id");
+  const payload: Record<string, MarketplaceEventValue> = {
+    store_id: assertUuid(input.storeId, "store_id"),
+    store_slug: assertStoreSlug(input.storeSlug, "store_slug"),
+    previous_core_owner_identity_id: previous,
+    core_owner_identity_id: next,
+    change: storeCoreOwnerChangeOf(previous, next),
+    actor_public_id: assertWaslaPublicId(input.actorPublicId, "actor_public_id"),
+    occurred_for: assertTimestamp(input.occurredFor, "occurred_for"),
+  };
+  return {
+    eventType: "marketplace.store_core_owner_changed",
     eventVersion: MARKETPLACE_EVENT_VERSION,
     aggregateType: "store",
     aggregateId: payload.store_id as string,

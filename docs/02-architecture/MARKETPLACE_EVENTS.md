@@ -54,6 +54,7 @@
 | `marketplace.store_archived` | أرشفةُ متجر | `store` |
 | `marketplace.store_staff_added` | إضافةُ عضوٍ بدورِه | `store` |
 | `marketplace.store_staff_removed` | إزالةُ عضوٍ (`removed_at` لا حذف) | `store` |
+| `marketplace.store_core_owner_changed` | ربطُ المتجرِ بمالكِه في CORE أو نقلُه أو إلغاؤه (`linked`/`transferred`/`revoked`) — في معاملةِ العمودِ نفسِها، ولا حدثَ لقيمةٍ مكرّرة (D-STORE-IDENTITY) | `store` |
 | `marketplace.product_created` | إنشاءُ منتجٍ في `draft` | `product` |
 | `marketplace.product_moderated` | قرارُ اعتدال | `product` |
 | `marketplace.product_published` | نشرٌ (يحمل `quantity_on_hand` و`store_state`) | `product` |

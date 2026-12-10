@@ -43,7 +43,7 @@ describe("جردُ العملياتِ المفروضةِ", () => {
     // CLM-0645 (G-S9.3): +1 — `GET /geo/zones/search` (scope `geography:zone:read`
     // already enforced, so the scope count below is unchanged). Total: 170.
     // CLM-0649 (G-S9.7): +1 — `GET /search/stores` (new scope `search:stores:read`). Total: 171.
-    expect(ENFORCED_OPERATIONS).toHaveLength(171);
+    expect(ENFORCED_OPERATIONS).toHaveLength(172);
     expect(new Set(ENFORCED_OPERATIONS.map((o) => o.audience)).size).toBe(18);
   });
 
@@ -593,7 +593,7 @@ describe("حدُّ الدعوى في هذهِ الدفعةِ", () => {
     // المسارُ الوحيدُ لـ`asserted` في الإنتاجِ مُعطَّلٌ حتّى P3، ولا منحةَ خدمةٍ لصلاحيّتَيهِ.
     expect(OPERATION_BINDINGS.filter((b) => b.audience === "dispatch" && b.strength === "none")).toHaveLength(6);
     // المجموعُ المُشتَقُّ — يطابقُ `ASSERTED_OPERATION_COUNT` في المصفوفةِ.
-    expect(OPERATION_BINDINGS.filter((b) => b.strength === "asserted")).toHaveLength(35);
+    expect(OPERATION_BINDINGS.filter((b) => b.strength === "asserted")).toHaveLength(36);
   });
 
   it("CLM-0443 (ADR-060 P2): 3 عمليّات سوقٍ `asserted` — كلٌّ بدليلٍ ومِرساتَينِ وسببٍ", () => {
@@ -604,6 +604,7 @@ describe("حدُّ الدعوى في هذهِ الدفعةِ", () => {
       "GET /products/:productId/inventory",
       "GET /stores",
       "POST /stores",
+      "PUT /stores/:storeSlug/core-owner",
     ]);
     for (const binding of asserted) {
       expect(binding.evidence).toMatch(/^services\/marketplace\/src\/http\/app\.ts:assertedStaff/);

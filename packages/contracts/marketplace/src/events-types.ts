@@ -107,7 +107,7 @@ export interface MarketplaceEventEnvelope {
 }
 
 /**
- * أنواعُ الأحداثِ الثلاثةَ عشرَ. القائمةُ **مُقفلةٌ في العقد** لا مُستنتَجةٌ من الكود، وحارسُ
+ * أنواعُ الأحداثِ الأربعةَ عشرَ. القائمةُ **مُقفلةٌ في العقد** لا مُستنتَجةٌ من الكود، وحارسُ
  * `events.test.ts` يقارنها بالتعريفات في `events.json` حرفاً بحرف.
  */
 export const MARKETPLACE_EVENT_TYPES = [
@@ -119,6 +119,7 @@ export const MARKETPLACE_EVENT_TYPES = [
   "marketplace.store_archived",
   "marketplace.store_staff_added",
   "marketplace.store_staff_removed",
+  "marketplace.store_core_owner_changed",
   "marketplace.product_created",
   "marketplace.product_moderated",
   "marketplace.product_published",

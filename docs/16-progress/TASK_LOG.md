@@ -1918,6 +1918,16 @@
 - **Statuses unchanged:** RISK-0067 `mitigating` · M6-18B `Blocked` · NO-GO · R-02 · R-07 · P-03 · P-04 · P-05 كما هي.
 - **Next:** (1) حجزٌ هندسيٌّ مستقلٌّ لإخضاعِ مجمعِ الإعادةِ لميزانيةِ الأسطولِ واستبدالِ اختبارِ `17 × 2 ≤ 40` بفحصٍ بنيويّ؛ (2) حجزُ تصحيحِ الخطة §9.
 
+# 2026-12-09 — CLM-0731 — M8-01: ربطُ المتجرِ بهويةِ مالكٍ في CORE (D-STORE-IDENTITY)
+
+- **Work Item(s):** M8-01 (CLM-0731) · M8-01 (CLM-0732 · ملفُّ القفل) · M8-01 (CLM-0733 · سجلُّ المتغيّرات)
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمجِ
+- **Risk(s):** none — لا تغييرَ في مصفوفةِ المخاطر؛ الربطُ اختياريٌّ وفشلُهُ مغلقٌ (بلا عميلٍ لا يُكتبُ مالك)
+- **Changed (units):** `services/marketplace/contracts/schema.sql` · `services/marketplace/drizzle/0004_store_core_owner.sql` (+`.down.sql` · `meta/_journal.json`) · `services/marketplace/src/app/{context,stores}.ts` · `services/marketplace/src/http/{app,core-identity-directory}.ts` · `services/marketplace/contracts/api.openapi.yml` · `packages/contracts/marketplace/` · `packages/core-client/src/client.ts` · `packages/authz-policy/` · `packages/config/env-registry.json` (+أرتفاكتاه) · `docs/07-security/AUTHORIZATION_POLICY_MATRIX.md` · `docs/12-testing/APP_API_ROUTES.md` (+الأساس) · `.env.example` · `pnpm-lock.yaml` · `ROADMAP.md`
+- **Local proof (advisory — CI is the verdict):** marketplace `406 passed` (21 ملفاً) · contracts `47` · authz-policy `52` · `pnpm -r typecheck` نظيف · اختبارُ التكاملِ `core-owner.integration.test.ts` مُقيَّدٌ بقاعدةِ بياناتٍ ويُشغَّلُ في CI.
+- **What this does NOT prove:** سلوكَ الربطِ على قاعدةِ بياناتٍ حيّة؛ ولا مُرسِلَ إشعاراتِ Market (البندُ التالي)؛ ولا نقلَ ملكيةٍ بين أعضاء (يبقى مفتوحاً).
+- **Next:** مُرسِلُ أحداثِ Market إلى Core على عقدِ `market.notification.requested` v1 (Core #94).
+
 # 2026-10-14 — CLM-0552 — M0-25: السياقُ المطلوبُ `db-integration (bot-runtime, …)` بلا مُنتِج — إضافةُ الـleg واختباراتِ تكاملٍ حقيقية
 
 - **Work Item(s):** M0-25 (CLM-0552) · M2-04 (CLM-0553 — حجزٌ ثانٍ على الفرعِ نفسِه لتسجيلِ قارئَيِ `DATABASE_URL` في سجلِّ الإعداد؛ WORK_CLAIM_RULE §6)
@@ -12093,4 +12103,27 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
   - `docs/12-testing/DB_INTEGRATION_CI.md`: قسمُ «A filter that matches nothing is a failure» يوثّقُ الحارسَ وحدودَه.
 - **الاختبار:** `--self-test` 9/9 · `--static` 48/48 · طفرةٌ يدويّةٌ (`@wasla/search-service` ← `@wasla/search-svc` في ci.yml) تُسقِطُ `--static` · `--runtime @wasla/nope` يُخفِقُ و`@wasla/search-service` يمرّ · `bash scripts/checks/verify-governance.sh` محلّيّاً.
 - **ما لم يُثبتْ:** لا يحرسُ مُرشِّحاتٍ تُبنى ديناميّاً خارجَ هذه المواضع (تحرسُها `run-tests.sh --verify-filters`)؛ ولا يُثبِتُ أنّ الحزمةَ المطابِقةَ تحوي اختباراتٍ (ذاكَ عملُ حرّاسِ `EXIT_GATE_REQUIRE_DB` وM0-42).
+
+
+# 2026-12-09 — CLM-0734 — M8-01: إغلاقُ فشلِ بوابةِ `Roadmap freshness` وتصليبُ اختبارِ تكاملِ مالكِ المتجرِ
+
+- **Work Item(s):** M8-01 (CLM-0734 — حجزٌ رابعٌ لـCLM-0731؛ WORK_CLAIM_RULE §6)
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمجِ
+- **Risk(s):** none — لا تغييرَ في مصفوفةِ المخاطر؛ الفشلُ كان في البوابةِ لا في السلوك.
+- **Problem (evidence):** تشغيلُ `Roadmap freshness` على `d8a57d4` (`48239106107`) رفضَ الدفعَ: «ROADMAP.md was not updated alongside implementation changes: services/marketplace/src/__tests__/core-owner.integration.test.ts». السكربتُ `scripts/check-roadmap.mjs` يقارنُ مدى الدفعِ، والدورةُ الأخيرةُ حرّكت شيفرةً بلا وثيقة.
+- **Fix (at the source):** لا تعطيلَ للبوابةِ ولا `skip`؛ أُضيفَ سطرُ CLM-0734 إلى `ROADMAP.md` وصفُّ حجزٍ في `WORK_CLAIMS.md` وهذا السجلُّ في الدورةِ نفسِها، بما يصفُ فعلاً ما تغيّرَ في الدفعاتِ الثلاثِ السابقة (`ix_stores_core_owner`، استيرادُ `createHash`، تعليقُ المسار).
+- **Local proof (advisory — CI is the verdict):** `node scripts/check-roadmap.mjs d8a57d4 HEAD` يُمرِّرُ لأنّ المدى وثائقيٌّ فقط؛ و`verify`/`db-integration` على الفرعِ خضراءُ قبلَ هذه الدفعة.
+- **What this does NOT prove:** لا يُثبتُ سلوكَ الربطِ على قاعدةِ بياناتٍ حيّةً (يُغطّيه `db-integration` في CI)، ولا مُرسِلَ إشعاراتِ Market (البندُ التالي).
+- **Next:** مُرسِلُ أحداثِ Market إلى Core على `market.notification.requested` v1 — Core #94.
+
+
+# 2026-12-10 — CLM-0735 + CLM-0736 — M8-01: مراجعةُ PR #34 المعماريّةُ ومعالجةُ نتائجِها قبلَ الدمج
+
+- **Work Item(s):** M8-01 (CLM-0735، وCLM-0736 حجزٌ ثانٍ لـ`scripts/checks/` و`services/search` بدلَ توسيعِ الأوّلِ — WORK_CLAIM_RULE §6)
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمجِ
+- **Risk(s):** none — لا تغييرَ في مصفوفةِ المخاطر؛ يُغلِقُ قبلَ الدمجِ ثغرةَ تفويضٍ غيرَ مسجَّلةٍ وُجدت في المراجعة: في الوضعِ الإنتاجيِّ الافتراضيّ (`ownership=off`) كان أيُّ رمزِ خدمةٍ يحملُ `store.write` قادراً على ربطِ مالكِ أيِّ متجرٍ أو نقلِه.
+- **Findings (evidence in code at 03201c74):** (1) `registerStore` يستدعي CORE عبرَ الشبكةِ داخلَ `uow.write` — معاملةٌ مفتوحةٌ أثناءَ مهلةِ HTTP؛ (2) `linkCoreOwner` يَعِدُ بحدثٍ ولا يكتبُ شيئاً في Outbox؛ (3) لا قفلَ صفٍّ: نقلانِ متزامنانِ يتسابقان؛ (4) `assertStoreOwner` يعودُ مبكّراً بلا مستخدمٍ نهائيّ؛ (5) لا اختباراتِ HTTP للمسار؛ (6) core-e2e مثبَّتٌ على CORE be5c8e0 بينما HEAD CORE d663a90 بعقودِ هويّةٍ وإشعاراتٍ جديدة.
+- **Fix:** التحقّقُ من CORE قبلَ المعاملة؛ `lockStoreCoreOwner` (`FOR UPDATE`) ثمّ مقارنةٌ ثمّ تحديثٌ + `marketplace.store_core_owner_changed` في المعاملةِ نفسِها (لا حدثَ عند عدمِ التغيّر)؛ `requireOwnershipActor` في `http/app.ts` يُلزِمُ بـ`x-wasla-user-assertion` موقَّعٍ في كلِّ الأوضاعِ ويُعيدُ 404 لغيرِ المالك؛ عقدُ الحدثِ في `contracts/events.json` و`packages/contracts/marketplace` و`MARKETPLACE_EVENTS.md`؛ رفعُ `WASLA_CORE_SHA` إلى d663a90 في `.github/workflows/ci.yml` مع `pin-fresh.sh` وسيرِ العملِ اليوميِّ `.github/workflows/core-pin-freshness.yml` المُعلَنِ في `scripts/checks/validate-workflow-supply-chain.sh`؛ و`services/search` (`consumed-events.ts`) يصنّفُ الحدثَ الجديدَ «مُتجاهَلاً» — حارسُ الشموليّةِ `satisfies never` أسقطَ `typecheck` في CI قبلَ ذلك، وsearch 187/187.
+- **Local proof (advisory — CI is the verdict):** marketplace وحدةً 412/412، تكاملاً 183/183 (16 ملفاً على PostgreSQL 18)، contracts-marketplace 47/47، authz-policy 52/52، `tsc` نظيف؛ core-e2e ضدّ CORE d663a90 حقيقيّ: core-client 16/16 (منها S23–S25 الجديدة) و`core-cross-system` 6/6؛ `pin-fresh.sh` يمرُّ على d663a90 ويُخفِقُ على be5c8e0 مُعدِّداً ملفاتِ العقودِ المتغيّرة.
+- **What this does NOT prove:** لا ناشرَ لـ`marketplace_outbox` بعد (دَينُ المرحلة 09) — الحدثُ يُكتبُ ذرّيّاً ولا يُرحَّلُ إلى CORE حتى يُبنى الناشر؛ قراءةُ CORE للهويّةِ ليست محصورةً بالمنظّمة (ملاحظةٌ مسجّلةٌ في CORE_INTEGRATION.md §5-أ).
 

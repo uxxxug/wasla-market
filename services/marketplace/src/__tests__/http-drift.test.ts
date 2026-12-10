@@ -418,7 +418,7 @@ describe("حارسُ التباعد: ما لا يجوز أن يسكن في طب�
   });
 
   it("والمعالجاتُ في الملفِّ تسعةَ عشرَ — ترقيمٌ يقابله المُوجّه", () => {
-    const handlers = app.match(/^ {2}app\.(get|post|delete)\(/gm) ?? [];
+    const handlers = app.match(/^ {2}app\.(get|post|put|delete)\(/gm) ?? [];
     expect(handlers).toHaveLength(MARKETPLACE_API_OPERATION_COUNT);
   });
 

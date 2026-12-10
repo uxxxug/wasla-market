@@ -1,0 +1,40 @@
+# Daily: is MARKET's core-e2e pin still CORE's current contract?
+#
+# core-e2e (ci.yml) fails a PR when CORE's contract surface moved past the pin,
+# but MARKET's CI only runs when MARKET changes. This scheduled run catches a
+# CORE merge on a quiet MARKET day, so drift is visible the day it happens and
+# not on the next unrelated MARKET PR. Read-only; no secrets; public CORE.
+name: CORE pin freshness
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core-pin-freshness:
+    name: core-pin-freshness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+      - name: read the pin from ci.yml
+        run: |
+          sha="$(sed -n 's/^ *WASLA_CORE_SHA: *\([0-9a-f]\{40\}\) *$/\1/p' .github/workflows/ci.yml | head -n1)"
+          test -n "$sha" || { echo "::error::WASLA_CORE_SHA not found in ci.yml"; exit 1; }
+          echo "WASLA_CORE_SHA=$sha" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: uxxxug/wasla-core
+          path: .wasla-core
+          fetch-depth: 0
+          persist-credentials: false
+      - name: pin is fresh
+        env:
+          CORE_DIR: ${{ github.workspace }}/.wasla-core
+        run: bash scripts/ci/core-e2e/pin-fresh.sh

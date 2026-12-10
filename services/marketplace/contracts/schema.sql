@@ -104,6 +104,13 @@ CREATE TABLE IF NOT EXISTS stores (
     -- المرجعَ ولا تملكه، ومَن أراد ملفَّ المالكِ سأل خدمةَ الهويّة.
     owner_public_id         TEXT        NOT NULL CHECK (owner_public_id ~ '^WS-[0-9]{10}$'),
 
+    -- هويّةُ المالك في CORE (D-STORE-IDENTITY، 2026-12-09): المتجرُ كيانٌ تجاريٌّ يملكه
+    -- Market، لكنّ **الهويّةَ ملكُ CORE** ولا هويّةَ موازيةً للمتجر. العمودُ مرجعٌ لا نسخة:
+    -- لا اسمَ ولا بريدَ ولا رمزَ هنا، والقيمةُ تُتحقَّق من CORE عند الربط (وجوداً وحالةً)
+    -- قبل أن تُكتب. `NULL` تعني «متجرٌ لم يُربط بعد» — وهي حالةٌ مشروعةٌ أثناء الترحيل لا
+    -- خطأ؛ ويُمنع الإطلاقُ العلنيُّ لمتجرٍ بلا مالكٍ في CORE بقرار المالك لا بقيدِ جدول.
+    core_owner_identity_id  UUID,
+
     -- العنوانُ اللطيف: مفتاحُ الرابطِ العميقِ ومُعرِّفُ المتجرِ في كلِّ مسارٍ علنيّ.
     -- محفوظٌ **بحرفِه** ومُقيَّدٌ بحروفٍ صغيرةٍ كي لا يوجد `Wasla-Store` و`wasla-store` معاً:
     -- رابطان يُقرآن سواءً في رسالةٍ صوتيّةٍ ويؤدّيان إلى متجرَين مختلفَين هو بابُ انتحال.
@@ -146,6 +153,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_stores_slug_lower ON stores (LOWER(slug));
 CREATE UNIQUE INDEX IF NOT EXISTS ux_stores_owner_active
     ON stores (owner_public_id) WHERE state <> 'archived';
 CREATE INDEX IF NOT EXISTS ix_stores_state_category ON stores (state, category_id);
+-- D-STORE-IDENTITY: قراءةُ المتاجرِ بمالكِها في CORE (سؤالُ «ما متاجرُ هذا المالك؟»).
+CREATE INDEX IF NOT EXISTS ix_stores_core_owner ON stores (core_owner_identity_id);
 
 -- ─────────────────────────────────────────────────────────────────────
 -- 3) store_reviews — دفترُ قراراتِ المتجر، لا يُعدَّل ولا يُحذف
