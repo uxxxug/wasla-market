@@ -1,3 +1,14 @@
+# 2026-12-10 — CLM-0750 — قراراتُ الإصداراتِ الكبرى غيرِ المتوافقة: تجاهلٌ مقيَّدٌ بشرطِ رفع
+
+- **Work Item(s):** M0-06
+- **Status:** Active — يُقرأُ الإفراجُ مع الدمج.
+- **النطاق:** `.github/dependabot.yml` · `docs/12-testing/DEPENDABOT.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/TASK_LOG.md` · `ROADMAP.md`.
+- **ما يتغيّر:** ثلاثةُ أسطرِ `ignore` لكلٍّ منها قرارٌ في DEPENDABOT.md §٤: `@vitejs/plugin-react >=6` (تشترطُ vite 8؛ 5.x تبقى مسموحة) · `@testing-library/jest-dom >=7` (Node >=22، و8 تشترطُ vitest 5) · `@types/node` الكبرى (الأنواعُ تتبعُ وقتَ التشغيل Node 20).
+- **Evidence:** `npm view` للأقرانِ والمحرّكاتِ يومَ القرار (الجدولُ في §٤)؛ YAML صالح.
+- **Risk(s):** منخفض — `ignore` يسري أيضًا على تحديثاتِ الأمانِ لهذه الحزمِ الثلاث؛ وكلُّها `devDependencies` فقط (لا أحدَ منها في `dependencies` لأيِّ حزمة، قيسَ على كلِّ `package.json`)، و`pnpm audit` في CI حارسٌ مستقلٌّ لا يقرأُ هذا الملف، فثغرةٌ فيها تُسقِطُ CI ولا تمرُّ صامتة.
+- **Deployment:** لا نشر.
+- **Next:** إغلاقُ #18 و#19 و#21 بإحالةٍ إلى هذا الطلب؛ i18next 27 (#20) في طلبٍ مستقلّ.
+
 # 2026-12-10 — CLM-0747 — تحقُّقُ الإثباتِ لم يكن يجري: إصلاحُه من جذرِه وترقيةُ أفعالِ الأثر
 
 - **Work Item(s):** M6-19C · M0-06

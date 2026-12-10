@@ -23,6 +23,17 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(deps)
+    # قراراتٌ مكتوبةٌ في docs/12-testing/DEPENDABOT.md §٤ (CLM-0750): كلُّ تجاهلٍ مُقيَّدٌ بشرطِ رفعِه.
+    ignore:
+      # 6.x تشترطُ vite ^8 والتطبيقاتُ على vite 6؛ 5.x مسموحةٌ (تقبلُ vite 6). يُرفَعُ مع ترحيلِ vite 8.
+      - dependency-name: "@vitejs/plugin-react"
+        versions: [">=6.0.0"]
+      # 7.x و8.x تشترطانِ Node >=22 (CI على Node 20)، و8.x تشترطُ vitest >=5 <6 (التطبيقاتُ على vitest 4).
+      - dependency-name: "@testing-library/jest-dom"
+        versions: [">=7.0.0"]
+      # الأنواعُ تتبعُ وقتَ التشغيل: Node 20 (NODE_VERSION في ci.yml). يُرفَعُ مع ترقيةِ وقتِ التشغيل.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-security:
         applies-to: security-updates
