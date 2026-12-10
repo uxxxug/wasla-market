@@ -1,13 +1,13 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-10T14:13:56Z",
+  "generated_at": "2026-12-10T16:27:04Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "c4bcad97feb981edea0b9c70a5549cddf2fef49f",
-    "branch": "feat/core-notification-producer",
+    "commit": "0c4dabdf82c5bd1a85a7e6bd2a6c553fdacbd850",
+    "branch": "deps/npm-minor-patch-2026-12",
     "dirty": false,
     "dirty_files": 0,
-    "dirty_reason": "أساسٌ بعد مُنتِجِ طلباتِ الإشعارِ إلى CORE: ملفُّ اختبارٍ جديد core-notification.integration.test.ts (CLM-0741)؛ العدّادات الحركيّة من مصدرها المُلتزَم",
+    "dirty_reason": "أساسٌ بعد ترقياتِ الفرعيِّ والترقيعِ (CLM-0749): تغيّرت بصمةُ pnpm-lock.yaml وحدَها؛ العدّاداتُ الحركيّةُ من مصدرِها المُلتزَم، والاختباراتُ أُعيدَ تشغيلُها كاملةً محلّيًّا (run-tests.sh: 59+16 خضراء)",
     "tracked_files": 3930
   },
   "env": {
@@ -19,8 +19,8 @@
   },
   "lock": {
     "path": "pnpm-lock.yaml",
-    "sha256": "25696b78ac4449fdac6a991b80876054f9a536f531bf1f05c433fa9630a67d51",
-    "lines": 5137
+    "sha256": "78a5c6c41c8c56be6a5239c4c4d3c13d028850e4adfb50db32362eb821f835d9",
+    "lines": 5121
   },
   "static": {
     "packages": 76,
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:9c064c14df1bedf72cf94a56fec8582675dd0042d99a35b67c83711672d286a8",
+  "fingerprint": "sha256:fedfa65efb48426f780212971d7122789f8c916c1edf90a5dc2d8a60f375622a",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
