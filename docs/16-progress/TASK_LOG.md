@@ -1,3 +1,15 @@
+# 2026-12-10 — CLM-0753 — فشلٌ متقطّعٌ في مسبارِ «لا معاملةَ أثناءَ سؤالِ CORE»: عاملُ autovacuum
+
+- **Work Item(s):** M8-01
+- **Status:** Active — يُقرأُ الإفراجُ مع الدمج.
+- **النطاق:** `services/marketplace/src/__tests__/core-owner.integration.test.ts` · `docs/00-rules/TESTING_RULES.md` · `docs/12-testing/DB_INTEGRATION_CI.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/TASK_LOG.md` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` · `ROADMAP.md`.
+- **السببُ الجذريّ:** على #42 (تغييرُ إعدادٍ ووثائقَ فقط) فشلَ `asks CORE before the transaction opens` بـ«expected 1 to be 0» (الوظيفة 149323588281). المسبارُ يعدُّ كلَّ صفٍّ في `pg_stat_activity` بـ`xact_start` غيرِ فارغٍ و`state <> 'idle'`؛ وقِيسَ محلّيًّا أنّ عاملَ autovacuum يمرُّ من هذا المرشِّح (11 رصدًا «autovacuum worker|active» أثناءَ حذفٍ وإدراجٍ متكرّرَين).
+- **ما يتغيّر:** قيدٌ واحد: `AND backend_type = 'client backend'`، وقاعدةٌ مكتوبةٌ في TESTING_RULES §1.
+- **Evidence:** الملفُّ 11/11 على PostgreSQL محلّيّ؛ وطفرةٌ تفتحُ معاملةً حقيقيّةً من عميلٍ آخرَ داخلَ `verify()` تُسقِطُ الاختبار (1 فاشل) — فلم يضعف.
+- **Risk(s):** none — اختبارٌ فقط؛ لا تتغيّرُ شيفرةُ الخدمة.
+- **Deployment:** لا نشر.
+- **Next:** —
+
 # 2026-12-10 — CLM-0749 · CLM-0751 · CLM-0752 — ترقياتُ الإصدارِ الفرعيِّ والترقيعِ (بدلَ Dependabot #17)
 
 - **Work Item(s):** M0-06 · M0-08 (CLM-0751: `docs/12-testing/BASELINE.json` · `docs/12-testing/BASELINE.txt` مُعادا التوليدِ لأنّ بصمةَ القفلِ تغيّرت؛ CLM-0752: `docs/08-infrastructure/MIGRATION_OWNERS.md` · `docs/12-testing/M3-01_CUSTOMER_MINI_APP_E2E_ACCESSIBILITY.md`)
@@ -8,6 +20,7 @@
 - **Risk(s):** none — ترقيعاتٌ داخلَ الإصداراتِ الرئيسةِ نفسِها ولا ثغرةَ معروفةً قبلَها ولا بعدَها (`pnpm audit` نظيف)؛ لا يُفتَحُ خطرٌ ولا يُغلَق.
 - **Deployment:** لا نشر. تُنشَرُ الخدماتُ بالترقيعاتِ مع النشرِ الاعتياديِّ التالي.
 - **Next:** الإصداراتُ الكبرى (#18 jest-dom 8 · #19 plugin-react 6 · #20 i18next 27 · #21 @types/node 26) تُقيَّمُ كلٌّ على حدة.
+
 # 2026-12-10 — CLM-0747 — تحقُّقُ الإثباتِ لم يكن يجري: إصلاحُه من جذرِه وترقيةُ أفعالِ الأثر
 
 - **Work Item(s):** M6-19C · M0-06
