@@ -8,7 +8,11 @@
 #      `platform_admin`) — no token exists before this script runs;
 #   3. a local CA and a leaf for 127.0.0.1 (CORE delivers only to https);
 #   4. CORE's API (`node dist/server.js`) and relay (`node dist/relay.js`),
-#      NODE_ENV=production so CORE refuses the in-memory backend;
+#      NODE_ENV=production so CORE refuses the in-memory backend. The relay runs
+#      CORE's real Telegram adapter (CLM-0741) against a Bot API SIMULATOR that
+#      the cross-system test serves on https://127.0.0.1:$TELEGRAM_PORT: the token
+#      is a throw-away string of the Bot API's shape minted here, and nothing
+#      leaves the runner — a real bot token is never used by CI;
 #   5. MARKET's two delivery databases (one for the in-process suites, one for
 #      the long-running processes), each created from `contracts/schema.sql`.
 #
@@ -27,6 +31,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 WORK="${CORE_E2E_WORK:-$ROOT/.core-e2e}"
 CORE_PORT="${CORE_E2E_CORE_PORT:-18080}"
+TELEGRAM_PORT="${CORE_E2E_TELEGRAM_PORT:-19445}"
 mkdir -p "$WORK/logs" "$WORK/tls" "$WORK/pids"
 
 host="$(printf '%s' "$PG_ADMIN_URL" | sed -E 's#^[a-z]+://([^@]*@)?([^:/]+).*#\2#')"
@@ -61,6 +66,8 @@ MOVE_TOKEN="$(credential wasla-move service)"
 OPERATOR_TOKEN="$(credential core-e2e-operator platform_admin)"
 MARKET_SECRET="$(openssl rand -hex 32)"
 MOVE_SECRET="$(openssl rand -hex 32)"
+# Shape only (`<digits>:<20+ url-safe>`), for the simulator: not a Telegram credential.
+TELEGRAM_SIM_TOKEN="1$(openssl rand -hex 4 | tr -dc 0-9 | head -c 8):$(openssl rand -hex 20)"
 
 log "local CA and 127.0.0.1 leaf"
 (
@@ -89,7 +96,8 @@ wait_http() { # url, name
 start core-api env -C "$CORE_DIR" NODE_ENV=production DATABASE_URL="$CORE_DB" PORT="$CORE_PORT" node dist/server.js
 wait_http "http://127.0.0.1:$CORE_PORT/health" core-api
 start core-relay env -C "$CORE_DIR" NODE_ENV=production DATABASE_URL="$CORE_DB" NODE_EXTRA_CA_CERTS="$WORK/tls/ca.pem" \
-  OUTBOX_RELAY_INTERVAL_MS=200 node dist/relay.js
+  OUTBOX_RELAY_INTERVAL_MS=200 NOTIFICATION_DISPATCH_INTERVAL_MS=200 \
+  TELEGRAM_BOT_TOKEN="$TELEGRAM_SIM_TOKEN" TELEGRAM_API_BASE="https://127.0.0.1:$TELEGRAM_PORT" node dist/relay.js
 
 log "MARKET delivery schema (contracts/schema.sql)"
 for url in "$DELIVERY_IT_DB" "$DELIVERY_E2E_DB"; do
@@ -109,6 +117,7 @@ ENV_FILE="$WORK/env"
   echo "WASLA_CORE_E2E_TLS_CERT=$WORK/tls/leaf.pem"
   echo "WASLA_CORE_E2E_TLS_KEY=$WORK/tls/leaf.key"
   echo "WASLA_CORE_E2E_CA=$WORK/tls/ca.pem"
+  echo "WASLA_CORE_E2E_TELEGRAM_PORT=$TELEGRAM_PORT"
   echo "WASLA_CORE_E2E_DELIVERY_IT_DATABASE_URL=$DELIVERY_IT_DB"
   echo "WASLA_CORE_E2E_DELIVERY_DATABASE_URL=$DELIVERY_E2E_DB"
   echo "WASLA_CORE_IT_URL=http://127.0.0.1:$CORE_PORT"
@@ -120,7 +129,7 @@ ENV_FILE="$WORK/env"
 chmod 600 "$ENV_FILE"
 
 if [ -n "${GITHUB_ENV:-}" ]; then
-  for v in "$MARKET_TOKEN" "$MOVE_TOKEN" "$OPERATOR_TOKEN" "$MARKET_SECRET" "$MOVE_SECRET"; do echo "::add-mask::$v"; done
+  for v in "$MARKET_TOKEN" "$MOVE_TOKEN" "$OPERATOR_TOKEN" "$MARKET_SECRET" "$MOVE_SECRET" "$TELEGRAM_SIM_TOKEN"; do echo "::add-mask::$v"; done
   cat "$ENV_FILE" >>"$GITHUB_ENV"
 fi
 log "ready · CORE $(git -C "$CORE_DIR" rev-parse --short HEAD) on :$CORE_PORT · org $ORG · env in $ENV_FILE"

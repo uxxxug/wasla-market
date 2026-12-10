@@ -105,6 +105,80 @@ export function marketReviewRated(payload: MarketReviewRatedV1, meta: EnvelopeMe
   return envelope("market.review.rated", "review", payload.review_reference, payload, meta);
 }
 
+export const NOTIFICATION_CHANNELS = ["telegram", "email", "phone"] as const;
+export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
+export const NOTIFICATION_TEMPLATES = ["order_confirmed", "order_ready"] as const;
+export type NotificationTemplateKey = (typeof NOTIFICATION_TEMPLATES)[number];
+
+export interface MarketNotificationRequestedV1 {
+  readonly request_id: string;
+  readonly organization_id: string;
+  readonly recipient_identity_id: string;
+  readonly channel: NotificationChannel;
+  readonly template_key: NotificationTemplateKey;
+  readonly data: Readonly<Record<string, string | number | boolean>>;
+  readonly requested_at: string;
+}
+
+const DATA_KEY_RE = /^[a-z][a-z0-9_]{0,31}$/;
+
+/**
+ * Ask CORE to deliver one CORE-templated message to one CORE identity
+ * (wasla-core ADR 0026, contracts/events/market.notification.requested.v1).
+ *
+ * Market sends a template key and named facts, never a subject, body or
+ * address: the words a person reads are CORE's. The rules below mirror CORE's
+ * edge normaliser, so a request CORE would refuse fails here, before it is
+ * written to the outbox. `request_id` is Market's idempotency key; CORE
+ * de-duplicates on `wasla-market:<request_id>`.
+ */
+export function marketNotificationRequested(
+  payload: MarketNotificationRequestedV1,
+  entity: { readonly type: string; readonly id: string },
+  meta: EnvelopeMeta = {},
+): CoreEventEnvelope<MarketNotificationRequestedV1> {
+  const requestId = requireString("request_id", payload.request_id);
+  if (requestId.length > 128) throw new EnvelopeValidationError("request_id must be at most 128 characters");
+  requireUuid("organization_id", payload.organization_id);
+  requireUuid("recipient_identity_id", payload.recipient_identity_id);
+  if (!(NOTIFICATION_CHANNELS as readonly string[]).includes(payload.channel)) {
+    throw new EnvelopeValidationError(`channel must be one of ${NOTIFICATION_CHANNELS.join(", ")}`);
+  }
+  if (!(NOTIFICATION_TEMPLATES as readonly string[]).includes(payload.template_key)) {
+    throw new EnvelopeValidationError(`template_key must be one of ${NOTIFICATION_TEMPLATES.join(", ")}`);
+  }
+  const data = payload.data;
+  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+    throw new EnvelopeValidationError("data must be an object of scalar facts");
+  }
+  for (const [key, value] of Object.entries(data)) {
+    if (!DATA_KEY_RE.test(key)) throw new EnvelopeValidationError("data keys must be lower-case identifiers");
+    if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
+      throw new EnvelopeValidationError("data values must be strings, numbers or booleans");
+    }
+    if (typeof value === "string" && value.length > 500) throw new EnvelopeValidationError("data string values are too long");
+  }
+  const reference = typeof data.order_reference === "string" ? data.order_reference.trim() : "";
+  if (reference === "") throw new EnvelopeValidationError("data.order_reference is required by every template");
+  if (payload.template_key === "order_confirmed") {
+    const store = typeof data.store_name === "string" ? data.store_name.trim() : "";
+    if (store === "") throw new EnvelopeValidationError("data.store_name is required by order_confirmed");
+  }
+  iso("requested_at", payload.requested_at);
+  requireString("entity.type", entity.type);
+  requireString("entity.id", entity.id);
+  const exact: MarketNotificationRequestedV1 = {
+    request_id: payload.request_id,
+    organization_id: payload.organization_id,
+    recipient_identity_id: payload.recipient_identity_id,
+    channel: payload.channel,
+    template_key: payload.template_key,
+    data: { ...data },
+    requested_at: payload.requested_at,
+  };
+  return envelope("market.notification.requested", entity.type, entity.id, exact, meta);
+}
+
 function envelope<P>(eventType: string, entityType: string, entityId: string, payload: P, meta: EnvelopeMeta): CoreEventEnvelope<P> {
   const eventId = meta.event_id ?? randomUUID();
   requireUuid("event_id", eventId);

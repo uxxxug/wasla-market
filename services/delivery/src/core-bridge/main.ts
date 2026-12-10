@@ -3,11 +3,14 @@
  *
  * One process, two directions, one database (Market's delivery DB only):
  *  - outbound: drains `delivery_core_fulfillment_requests` to CORE `POST /v1/events`
- *    (`market.order.created` v1) every WASLA_CORE_RELAY_INTERVAL_MS;
+ *    (`market.order.created` v1) every WASLA_CORE_RELAY_INTERVAL_MS, and in the same
+ *    tick `delivery_core_notification_requests` (`market.notification.requested` v1,
+ *    CLM-0741 · wasla-core ADR 0026);
  *  - inbound: `POST /core/events` receives CORE's signed `core.fulfillment.*`
  *    webhooks (HMAC-SHA256 over the raw body) into `delivery_core_inbox`.
  *  - `GET /health` (liveness), `GET /ready` (DB reachable), `GET /metrics-lite`
- *    (request backlog by status — the relay/DLQ monitor).
+ *    (request backlog by status — the relay/DLQ monitor; the notification
+ *    backlog is under `notifications`, additive to the original shape).
  *
  * Environment (no secret has a default; missing → refuse to start):
  *   DATABASE_URL, WASLA_CORE_URL, WASLA_CORE_SERVICE_TOKEN, WASLA_CORE_WEBHOOK_SECRET,
@@ -23,12 +26,14 @@ import { guardPgPool, withPgPoolDefaults } from "@wasla/resilience";
 import { CoreWebhookReceiver, coreClientFromEnv, coreWebhookSecretFromEnv } from "@wasla/core-client";
 
 import { CoreFulfillmentRelay } from "./relay.js";
+import { CoreNotificationRelay } from "./notification-relay.js";
 import { PgCoreInbox } from "./inbox.js";
 import { coreFulfillmentHandlers } from "./handlers.js";
 
 export interface CoreBridgeHandle {
   readonly port: number;
   readonly relay: CoreFulfillmentRelay;
+  readonly notifications: CoreNotificationRelay;
   close(): Promise<void>;
 }
 
@@ -42,6 +47,7 @@ export async function startCoreBridge(env: NodeJS.ProcessEnv = process.env): Pro
   // TLS, connect/query timeouts and a circuit breaker like every production pool (RISK-0060).
   const pool = guardPgPool(new pg.Pool(withPgPoolDefaults({ connectionString, max: 4 }, env)), { name: "delivery-core-bridge" });
   const relay = new CoreFulfillmentRelay(pool, core);
+  const notifications = new CoreNotificationRelay(pool, core);
   const receiver = new CoreWebhookReceiver({ secret, inbox: new PgCoreInbox(pool), handlers: coreFulfillmentHandlers });
   const log = (line: Record<string, unknown>) => process.stdout.write(`${JSON.stringify({ svc: "delivery-core-bridge", ...line })}\n`);
 
@@ -63,7 +69,7 @@ export async function startCoreBridge(env: NodeJS.ProcessEnv = process.env): Pro
         return send(res, 503, { status: "database_unavailable" });
       }
     }
-    if (req.method === "GET" && url === "/metrics-lite") return send(res, 200, await relay.stats());
+    if (req.method === "GET" && url === "/metrics-lite") return send(res, 200, { ...(await relay.stats()), notifications: await notifications.stats() });
     if (req.method === "POST" && url === "/core/events") {
       const raw = await readBody(req);
       if (raw === null) return send(res, 413, { error: "body_too_large" });
@@ -89,6 +95,8 @@ export async function startCoreBridge(env: NodeJS.ProcessEnv = process.env): Pro
   let running: Promise<void> | null = null;
   const timer = setInterval(() => {
     if (stopped || running) return;
+    // Sequential on purpose: one pool of four, and neither queue may starve the
+    // other — a failing fulfillment drain still lets notifications drain.
     running = relay
       .drainOnce()
       .then((r): void => {
@@ -96,6 +104,13 @@ export async function startCoreBridge(env: NodeJS.ProcessEnv = process.env): Pro
       })
       .catch((e: unknown): void => {
         log({ msg: "relay_drain_failed", error: e instanceof Error ? e.message : String(e) });
+      })
+      .then(() => notifications.drainOnce())
+      .then((r): void => {
+        if (r.submitted + r.retried + r.deadLettered > 0) log({ msg: "notification_relay_drain", ...r });
+      })
+      .catch((e: unknown): void => {
+        log({ msg: "notification_relay_drain_failed", error: e instanceof Error ? e.message : String(e) });
       })
       .finally(() => {
         running = null;
@@ -106,6 +121,7 @@ export async function startCoreBridge(env: NodeJS.ProcessEnv = process.env): Pro
   return {
     port: boundPort,
     relay,
+    notifications,
     async close() {
       stopped = true;
       clearInterval(timer);
