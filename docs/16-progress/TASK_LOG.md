@@ -8,6 +8,16 @@
 - **Risk(s):** none — ترقيعاتٌ داخلَ الإصداراتِ الرئيسةِ نفسِها ولا ثغرةَ معروفةً قبلَها ولا بعدَها (`pnpm audit` نظيف)؛ لا يُفتَحُ خطرٌ ولا يُغلَق.
 - **Deployment:** لا نشر. تُنشَرُ الخدماتُ بالترقيعاتِ مع النشرِ الاعتياديِّ التالي.
 - **Next:** الإصداراتُ الكبرى (#18 jest-dom 8 · #19 plugin-react 6 · #20 i18next 27 · #21 @types/node 26) تُقيَّمُ كلٌّ على حدة.
+# 2026-12-10 — CLM-0747 — تحقُّقُ الإثباتِ لم يكن يجري: إصلاحُه من جذرِه وترقيةُ أفعالِ الأثر
+
+- **Work Item(s):** M6-19C · M0-06
+- **Status:** Active — يُقرأُ الإفراجُ مع الدمج.
+- **النطاق:** 14 سيرًا: `.github/workflows/ci.yml` · `.github/workflows/db-backup.yml` · `.github/workflows/dr-isolated-restore-proof.yml` · `.github/workflows/dr-render-cutover.yml` · `.github/workflows/dr-replacement-restore.yml` · `.github/workflows/dr-restore-drill.yml` · `.github/workflows/render-deploy.yml` · `.github/workflows/risk-0056-apply.yml` · `.github/workflows/risk-0056-cutover.yml` · `.github/workflows/risk-0060-plaintext-probe.yml` · `.github/workflows/risk-0060-render-tls.yml` · `.github/workflows/risk-0067-dr-calibration.yml` · `.github/workflows/risk-0067-l1-isolated-load.yml` · `.github/workflows/service-health.yml` · `scripts/checks/validate-workflow-supply-chain.sh` · `scripts/checks/test-governance.sh` · `docs/12-testing/M6-19C_GATE.md` · `docs/08-infrastructure/CI_ACTION_PINNING.md` (CLM-0748) · سجلّاتُ التقدّم.
+- **السببُ الجذريّ:** على `main` (التشغيل 48577197844، الوظيفة 149260863226) طبعَ `gh` «set the GH_TOKEN environment variable» لأنّ الخطوةَ بلا رمز، ثمّ أخفى `|| echo "WARN: attestation verify requires gh CLI 2.50+"` الفشل؛ فلم يجرِ التحقّقُ قطّ منذ CLM-0395، والبابُ 7 كانَ يفحصُ **وجودَ** السطرِ لا جريانَه، و`M6-19C_GATE.md` وصفَه بـ«Present».
+- **ما يتغيّر:** (1) خطوةُ التحقّقِ تأخذُ `GH_TOKEN: ${{ github.token }}` وتتحقّقُ من pass1 وpass2 بـ`--repo` و`--signer-workflow` بلا تقنيع؛ (2) البابُ 7 يقرأُ الخطوةَ كاملةً ويرفضُ `||` و`continue-on-error: true` و`; true` وغيابَ `GH_TOKEN`؛ (3) ثلاثُ حالاتِ طفرةٍ جديدةٍ في `test-governance.sh` (17–19)؛ (4) upload-artifact v4→v7.0.2 `cf430e03…` · download-artifact v4→v8.0.2 `9000827c…` (أثرٌ مضغوطٌ من التشغيلِ نفسِه في `dr-render-cutover.yml`، فلا يمسّه تغييرُ v5+ في الأثرِ غيرِ المضغوط) · attest-build-provenance v2→v4.2.2 `4d101475…`، في 14 سيرًا. يحلُّ محلَّ Dependabot #14 و#15 و#16.
+- **Evidence:** الحارسُ يمرُّ على الشجرة (21 سيرًا، 98 فعلًا مثبَّتًا)؛ ويرفضُ `ci.yml` من `origin/main` بالعلّتين (تقنيعٌ وغيابُ رمز)؛ ويرفضُ كلَّ طفرةٍ بعلّتِها. الحكمُ الفعليُّ: وظيفةُ `image-supply-chain` على رأسِ الطلبِ تُثبِتُ أنّ `gh attestation verify` يجري وينجح.
+- **Deployment:** لا نشر؛ تغييرُ CI. سيرُ النسخِ الاحتياطيِّ والاستعادةِ يتغيّرُ فيه سطرُ `uses:` فقط.
+- **Next:** دمجٌ ثمّ إغلاقُ #14/#15/#16 بإحالة؛ ثمّ طلبُ تنظيفٍ لبصماتِ v4 في `WORKFLOW_PINS.json` إن وُجِدَت.
 
 # 2026-12-10 — CLM-0745 — نسخُ الفاحصِ 1.2.2 وسيرَي البوابةِ v7 (الخطوة 2)
 
