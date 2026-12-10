@@ -1,3 +1,14 @@
+# 2026-12-10 — CLM-0739 — اعتمادُ بصماتِ الفاحصِ 1.2.1 والإجراءاتِ v7 (الخطوة 1)
+
+- **Work Item(s):** M0-06
+- **Status:** Active — يُقرأُ الإفراجُ مع الدمج
+- **النطاق:** `tools/doc-gate/WORKFLOW_PINS.json` + `docs/16-progress/` + `docs/12-testing/` + `ROADMAP.md`؛ وحجزٌ ثانٍ `CLM-0740` لـ`docs/00-rules/GIT_RULES.md` (سطرُ الحالةِ في §9.1) لأنّ بوّابةَ التوثيقِ تطلبُ قاعدةَ حوكمةٍ لتغييرِ البوابات، ولا يُوسَّعُ نطاقُ حجزٍ قائم.
+- **العطبُ المقيس:** فحصُ `doc-gate-integrity` على `main` (`dfa0e216`) انتهى بخروجٍ 2 بلا حكم: `Command failed: git merge-base origin/main …`. السبب أنّ الفاحصَ 1.2.0 يجلبُ `refs/pull/N/head` وحدَه، فبعدَ إعادةِ تأسيسِ الطلبِ لا يُجلَبُ الرأسُ القديم. أُصلِحَ في Core بالفاحصِ 1.2.1 (#99 ثمّ #100).
+- **ما يتغيّر هنا:** بصماتٌ تُضافُ بجوارِ القديمةِ ولا يتغيّرُ ملفٌّ آخر: `integrity.mjs` `b6c89f35…`، `integrity.test.mjs` `f775f02e…`، `INTEGRITY.sha256` `a12f1eb6…`، و`doc-gate.yml` `e15af311…` و`doc-gate-integrity.yml` `80842907…` (`actions/checkout` v7.0.1 `3d3c42e5…` و`actions/setup-node` v7.2.0 `8fccf151…`). سيرا البوابةِ في Market مطابقانِ بايتًا لنظيرَيهما في Core قبلَ الترقية (`7709994a…` و`1e1c4a39…`)، فبصمتاهما بعدَها هما بصمتا Core نفسُهما.
+- **Evidence:** `sha256sum` على ملفّاتِ Core في `main`؛ `node --test tools/doc-gate/` يمرّ على الفاحصِ الحاليّ؛ `bash scripts/checks/verify-governance.sh origin/main HEAD`.
+- **Deployment:** لا نشر؛ تغييرُ بوابةِ CI وحدَها.
+- **Next:** الخطوة 2 تنسخُ بايتاتِ Core للفاحصِ ولسيرَي البوابة، ثمّ طلبٌ لاحقٌ يحذفُ البصماتِ القديمة، ثمّ تُغلَقُ طلباتُ Dependabot المقابلةُ بالإحالة.
+
 # 2026-12-08 — CLM-0728 — مرساةُ الثقةِ على مصدرِ الفاحصِ (الخطوة 2/2)
 
 - **Work Item(s):** M0-06
