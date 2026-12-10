@@ -183,10 +183,13 @@ describe.runIf(PG_ENABLED)("CORE store ownership (D-STORE-IDENTITY)", () => {
     let openDuringVerify = -1;
     const probingDirectory: CoreIdentityDirectory = {
       async verify() {
+        // Only client backends: an autovacuum worker also shows `state = 'active'` with
+        // `xact_start` set (measured: "autovacuum: VACUUM ANALYZE …" after resetData's
+        // delete/insert churn), and it is not a transaction the service opened.
         const { rows } = await pg.pool.query<{ n: number }>(
           `SELECT count(*)::int AS n FROM pg_stat_activity
             WHERE datname = current_database() AND pid <> pg_backend_pid() AND xact_start IS NOT NULL
-              AND state <> 'idle'`,
+              AND state <> 'idle' AND backend_type = 'client backend'`,
         );
         openDuringVerify = rows[0]?.n ?? -1;
         return "active";
