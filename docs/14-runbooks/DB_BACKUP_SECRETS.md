@@ -8,7 +8,7 @@
 > لا يقرأُ أيُّ وكيلٍ هذه القيمَ ولا يضعُها؛ المالكُ وحدَه يضعُها من طرفيّةٍ محلّيّةٍ أو من واجهةِ GitHub.
 
 - **Scope:** every GitHub Actions secret the backup / restore / DR workflows of this repository read, its exact format, the least privilege it needs, how the owner adds and rotates it, and how to verify the result without ever displaying a value.
-- **Work item:** M6-18B · `CLM-0720` · RISK-0055 (no proven automatic backup) · **Last Updated:** 2026-12-06 · **Status:** Active · **Owner:** @uxxxug
+- **Work item:** M6-18B · `CLM-0720` · RISK-0055 (no proven automatic backup) · **Last Updated:** 2026-12-10 · **Status:** Active · **Owner:** @uxxxug
 - **Agents never read, set, create or print these values.** The procedure below is for the owner only.
 
 ---
@@ -72,6 +72,20 @@ Without a password-manager CLI, run `gh secret set SUPABASE_DB_URL -R uxxxug/was
 Option B — GitHub UI: repository **Settings → Secrets and variables → Actions → New repository secret**, name exactly as in §1, paste the value.
 
 Environment or repository secret? `db-backup.yml` runs unattended every 6 h, so a required reviewer would block every scheduled backup; it is therefore a **repository** secret (the read-only role in §2 limits the blast radius). Write-capable production credentials (`PRODUCTION_MIGRATION_DB_URL`) belong in Environment `production-migration` with a required reviewer and deployment branch `main` only.
+
+## 3a. Check the shape before the first run (CLM-0737)
+
+Since CLM-0737 the backup job runs `scripts/ops/db-backup/check-secret-shape.py` right after the presence check and before any connection. It reports **every** shape problem in one run (scheme, port 5432 vs 6543, Supavisor user `<role>.<ref>`, production ref only, retired/DR/TEST ref refused, `sslmode` not weakened, database name, password present, passphrase one line and ≥ 32 characters). It prints only rule names, the port, the host class and the public project ref; it never prints the URL, user, host, password or passphrase, and it masks the password in the Actions log.
+
+The owner can run the same check locally before setting the secret, without the value touching shell history:
+
+```bash
+SUPABASE_DB_URL="$(op read 'op://Wasla/wasla-market SUPABASE_DB_URL/url')" \
+BACKUP_PASSPHRASE="$(op read 'op://Wasla/wasla-market BACKUP_PASSPHRASE/password')" \
+python3 scripts/ops/db-backup/check-secret-shape.py
+```
+
+A valid shape is not a proof that the credentials work; only a green backup (§4) is. Proof suite: `bash scripts/checks/test-backup-secret-shape.sh` (governance check 30).
 
 ## 4. Verify without revealing anything
 

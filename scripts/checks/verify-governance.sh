@@ -568,6 +568,16 @@ else
   FAILED+=("29) edge-wiring-guard — السكربت غير موجود (fail-closed)")
 fi
 
+# ── 30) backup-secret-shape: فحصُ شكلِ سرَّي النسخِ الاحتياطيِّ يرفضُ كلَّ عيبٍ موثَّقٍ ولا يطبعُ قيمةً (CLM-0737)
+# حزمةٌ بقيمٍ اصطناعيّةٍ بلا شبكةٍ ولا قاعدة: الشكلُ الموثَّقُ يُقبَل، وكلُّ قاعدةٍ في
+# docs/14-runbooks/DB_BACKUP_SECRETS.md §1.1 تُرفَض، ولا يظهرُ في المخرجاتِ كلمةُ مرورٍ ولا مستخدمٌ ولا مضيفٌ ولا عبارة.
+if [[ -f scripts/checks/test-backup-secret-shape.sh ]]; then
+  run_check "30) backup-secret-shape — سرّا النسخِ الاحتياطيِّ: كلُّ العيوبِ دفعةً واحدةً بلا كشفِ قيمة (CLM-0737)" \
+    bash scripts/checks/test-backup-secret-shape.sh
+else
+  FAILED+=("30) backup-secret-shape — السكربت غير موجود (fail-closed)")
+fi
+
 # ── الخلاصة ──────────────────────────────────────────────────
 printf '\n%s╔══════════════════════════════════════════════════════════╗%s\n' "$BOLD" "$RST"
 printf '%s║  الخلاصة                                                  ║%s\n' "$BOLD" "$RST"
