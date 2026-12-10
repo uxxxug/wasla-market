@@ -43,9 +43,9 @@
     "@wasla/contracts-subscription": "workspace:*",
     "@wasla/observability": "workspace:*",
     "@wasla/service-auth": "workspace:*",
-    "drizzle-orm": "^0.45.2",
-    "fastify": "^5.12.7",
-    "pg": "^8.23.0",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
     "@wasla/resilience": "workspace:*",
     "@wasla/ownership": "workspace:*"
   },
@@ -53,7 +53,7 @@
     "@types/node": "^20.0.0",
     "vitest": "^4.1.12",
     "@types/pg": "^8.23.1",
-    "tsx": "^4.23.12",
-    "drizzle-kit": "^0.31.10"
+    "tsx": "^4.23.15",
+    "drizzle-kit": "^0.31.11"
   }
 }

@@ -22,7 +22,7 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@wasla/authz-policy": "workspace:*",
-    "tsx": "^4.23.12",
+    "tsx": "^4.23.15",
     "vitest": "^4.1.12"
   }
 }

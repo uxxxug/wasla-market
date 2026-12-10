@@ -14,7 +14,7 @@ pnpm --filter @wasla/customer-mini-app exec playwright test
 
 ## Test Architecture
 
-- **Runner:** Playwright 1.49+
+- **Runner:** Playwright 1.49+ (lock: `@playwright/test` 1.65.2 and `@axe-core/playwright` 4.14.1 since CLM-0749/CLM-0752, 2026-12-10; `scripts/run-tests.sh` green after the bump)
 - **Browser:** Chromium (headless shell)
 - **Viewport:** Pixel 5 (393x851) — mobile-first, per ADR-044
 - **Locale:** ar-SA, timezone Asia/Riyadh
