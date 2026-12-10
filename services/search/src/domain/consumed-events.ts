@@ -186,6 +186,11 @@ export function classifyEvent(row: MarketplaceOutboxRow): EventClassification {
         kind: "ignored",
         reason: "staff lifecycle does not affect product visibility (ADR-016 decision 3)",
       };
+    case "marketplace.store_core_owner_changed":
+      return {
+        kind: "ignored",
+        reason: "the CORE owner link is identity metadata, not catalog visibility (D-STORE-IDENTITY)",
+      };
     case "marketplace.product_created":
       return { kind: "projectable", event: { type: "product_created", data: row.data as unknown as ProductCreatedData } };
     case "marketplace.product_moderated":
