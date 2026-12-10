@@ -880,6 +880,73 @@ export const deliveryCoreInbox = pgTable(
   ],
 );
 
+// ---------------------------------------------------------------------------
+// 17) delivery_core_notification_requests — طلبُ إشعارٍ إلى WASLA CORE (CLM-0741 · ADR 0026 في wasla-core)
+// ---------------------------------------------------------------------------
+
+export const deliveryCoreNotificationRequests = pgTable(
+  "delivery_core_notification_requests",
+  {
+    requestId: text("request_id").primaryKey(),
+    eventId: uuid("event_id").notNull().unique("delivery_core_notification_requests_event_id_key"),
+    organizationId: uuid("organization_id").notNull(),
+    recipientIdentityId: uuid("recipient_identity_id").notNull(),
+    channel: text("channel").notNull(),
+    templateKey: text("template_key").notNull(),
+    data: jsonb("data").notNull(),
+    requestedAt: instant("requested_at").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    correlationId: text("correlation_id").notNull(),
+    status: text("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    nextAttemptAt: instant("next_attempt_at").notNull().defaultNow(),
+    submittedAt: instant("submitted_at"),
+    createdAt: instant("created_at").notNull().defaultNow(),
+    updatedAt: instant("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      "delivery_core_notification_requests_request_id_check",
+      sql`char_length(${table.requestId}) BETWEEN 1 AND 128`,
+    ),
+    check(
+      "delivery_core_notification_requests_channel_check",
+      sql`char_length(${table.channel}) BETWEEN 1 AND 32`,
+    ),
+    check(
+      "delivery_core_notification_requests_template_key_check",
+      sql`${table.templateKey} IN ('order_confirmed','order_ready')`,
+    ),
+    check("delivery_core_notification_requests_data_check", sql`jsonb_typeof(${table.data}) = 'object'`),
+    check(
+      "delivery_core_notification_requests_entity_type_check",
+      sql`char_length(${table.entityType}) BETWEEN 1 AND 64`,
+    ),
+    check(
+      "delivery_core_notification_requests_entity_id_check",
+      sql`char_length(${table.entityId}) BETWEEN 1 AND 128`,
+    ),
+    check(
+      "delivery_core_notification_requests_correlation_id_check",
+      sql`char_length(${table.correlationId}) BETWEEN 1 AND 128`,
+    ),
+    check(
+      "delivery_core_notification_requests_status_check",
+      sql`${table.status} IN ('pending','submitted','dead_lettered')`,
+    ),
+    check("delivery_core_notification_requests_attempts_check", sql`${table.attempts} >= 0`),
+    check(
+      "delivery_core_notification_requests_last_error_check",
+      sql`${table.lastError} IS NULL OR char_length(${table.lastError}) <= 512`,
+    ),
+    index("ix_delivery_core_notification_requests_due")
+      .on(table.nextAttemptAt)
+      .where(sql`${table.status} = 'pending'`),
+  ],
+);
+
 /**
  * جداولُ العقدِ بلا مرآةٍ — **فارغةٌ** لا محذوفةٌ: حارسُ الانحرافِ يُقابلُها بفرقِ
  * (جداولِ العقدِ − جداولِ المرآةِ) بالضبطِ، فبقاؤها فارغةً هو ما يُسقِطُ أوّلَ جدولٍ يُضافُ

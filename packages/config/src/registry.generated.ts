@@ -32,7 +32,7 @@ export interface EnvVarSpec {
   readonly ownerItem: string;
 }
 
-/** كلُّ متغيّرٍ مقروءٍ في الشجرةِ: 124 متغيّراً. */
+/** كلُّ متغيّرٍ مقروءٍ في الشجرةِ: 125 متغيّراً. */
 export const ENV_REGISTRY: readonly EnvVarSpec[] = [
   {
     name: "BILLING_DATABASE_URL",
@@ -905,6 +905,16 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     ownerItem: "M8-04",
   },
   {
+    name: "WASLA_CORE_E2E_TELEGRAM_PORT",
+    type: "port",
+    required: "optional",
+    secret: false,
+    default: null,
+    scopes: ["test"],
+    readerCount: 1,
+    ownerItem: "M8-04",
+  },
+  {
     name: "WASLA_CORE_E2E_TLS_CERT",
     type: "string",
     required: "optional",
@@ -1365,6 +1375,7 @@ export const ENV_VAR_NAMES = [
   "WASLA_CORE_E2E_OPERATOR_TOKEN",
   "WASLA_CORE_E2E_ORG",
   "WASLA_CORE_E2E_REQUIRED",
+  "WASLA_CORE_E2E_TELEGRAM_PORT",
   "WASLA_CORE_E2E_TLS_CERT",
   "WASLA_CORE_E2E_TLS_KEY",
   "WASLA_CORE_E2E_URL",

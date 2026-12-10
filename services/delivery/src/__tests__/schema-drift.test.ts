@@ -48,6 +48,7 @@ import {
   NOT_MIRRORED_TABLES,
   deliveryCoreFulfillmentRequests,
   deliveryCoreInbox,
+  deliveryCoreNotificationRequests,
   deliveryIdempotencyKeys,
   deliveryInventoryConflicts,
   deliveryInventoryObservations,
@@ -83,6 +84,7 @@ const MIRRORED = [
   deliveryInventoryConflicts,
   deliveryCoreFulfillmentRequests,
   deliveryCoreInbox,
+  deliveryCoreNotificationRequests,
 ];
 
 const NAMEDATALEN = 64;
@@ -302,16 +304,17 @@ function mirrorConstraintNames(table: (typeof MIRRORED)[number]): ReadonlyArray<
 }
 
 describe("حارسُ الانحرافِ يقرأُ العقدَ فعلاً", () => {
-  it("العقدُ مقروءٌ وفيهِ ستّةَ عشرَ جدولاً ومتتالٌ واحدٌ", () => {
+  it("العقدُ مقروءٌ وفيهِ سبعةَ عشرَ جدولاً ومتتالٌ واحدٌ", () => {
     expect(DDL).toContain("CREATE TABLE IF NOT EXISTS store_orders");
-    expect([...DDL.matchAll(/CREATE TABLE IF NOT EXISTS/gu)]).toHaveLength(16);
+    expect([...DDL.matchAll(/CREATE TABLE IF NOT EXISTS/gu)]).toHaveLength(17);
     expect(DDL).toContain("CREATE SEQUENCE IF NOT EXISTS store_order_public_id_seq");
   });
 
-  it("والمرآةُ ستّةَ عشرَ جدولاً بأسمائِها", () => {
+  it("والمرآةُ سبعةَ عشرَ جدولاً بأسمائِها", () => {
     expect(MIRRORED.map((table) => getTableConfig(table).name).sort()).toEqual([
       "delivery_core_fulfillment_requests",
       "delivery_core_inbox",
+      "delivery_core_notification_requests",
       "delivery_idempotency_keys",
       "delivery_inventory_conflicts",
       "delivery_inventory_observations",

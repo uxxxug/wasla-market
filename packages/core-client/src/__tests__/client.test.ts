@@ -13,6 +13,7 @@ import {
   UnmappedOutboxEventError,
   coreClientFromEnv,
   extractBearer,
+  marketNotificationRequested,
   marketOrderCreated,
   marketReviewRated,
   signBody,
@@ -123,6 +124,50 @@ describe("envelopes", () => {
     expect(() => marketOrderCreated({ order_id: "", organization_id: ORG, requested_service: "x" })).toThrow(EnvelopeValidationError);
     expect(() => marketOrderCreated({ order_id: "o", organization_id: "not-uuid", requested_service: "x" })).toThrow(/uuid/);
     expect(() => marketReviewRated({ review_reference: "r", organization_id: ORG, subject_type: "organization", subject_id: ORG, rating: 6, rated_at: new Date().toISOString() })).toThrow(/1..5/);
+  });
+});
+
+describe("market.notification.requested v1", () => {
+  const RECIPIENT = "44444444-4444-4444-8444-444444444444";
+  const base = {
+    request_id: "order_confirmed:WSL-ORD-1",
+    organization_id: ORG,
+    recipient_identity_id: RECIPIENT,
+    channel: "telegram" as const,
+    template_key: "order_confirmed" as const,
+    data: { order_reference: "WSL-ORD-1", store_name: "Noura Coffee" },
+    requested_at: "2026-12-10T09:00:00.000Z",
+  };
+  const entity = { type: "commercial_order", id: "WSL-ORD-1" };
+
+  it("carries exactly the seven contract fields under a stable event id", () => {
+    const id = "55555555-5555-4555-8555-555555555555";
+    const e = marketNotificationRequested({ ...base, extra: "x" } as never, entity, { event_id: id });
+    expect(e).toMatchObject({ event_id: id, event_type: "market.notification.requested", version: 1, producer: "wasla-market", entity_type: "commercial_order", entity_id: "WSL-ORD-1" });
+    expect(Object.keys(e.payload).sort()).toEqual(["channel", "data", "organization_id", "recipient_identity_id", "request_id", "requested_at", "template_key"]);
+  });
+
+  it("refuses what CORE's edge would refuse, before the outbox", () => {
+    const bad: Array<[Record<string, unknown>, RegExp]> = [
+      [{ template_key: "free_text" }, /template_key/],
+      [{ channel: "sms" }, /channel/],
+      [{ recipient_identity_id: "WS-0000000001" }, /uuid/],
+      [{ data: { "Order Ref": "x", order_reference: "r", store_name: "s" } }, /lower-case/],
+      [{ data: { order_reference: "r", store_name: "s", nested: { a: 1 } } }, /scalar|strings/],
+      [{ data: { order_reference: "r", store_name: "x".repeat(501) } }, /too long/],
+      [{ data: { store_name: "s" } }, /order_reference/],
+      [{ data: { order_reference: "r" } }, /store_name/],
+      [{ requested_at: "yesterday" }, /ISO/],
+      [{ request_id: "r".repeat(129) }, /128/],
+    ];
+    for (const [patch, re] of bad) {
+      expect(() => marketNotificationRequested({ ...base, ...patch } as never, entity)).toThrow(re);
+    }
+  });
+
+  it("order_ready needs only the reference", () => {
+    const e = marketNotificationRequested({ ...base, template_key: "order_ready", data: { order_reference: "WSL-ORD-1" } }, entity);
+    expect(e.payload.template_key).toBe("order_ready");
   });
 });
 
