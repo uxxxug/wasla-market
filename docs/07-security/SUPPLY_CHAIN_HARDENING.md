@@ -284,7 +284,7 @@ CLM-0703 وتُستخدمُ اليومَ في `services/customers` و`services/d
 | `fastify` | 5.12.7 | 5.12.8 | ترقيع |
 | `tsx` | 4.23.12 | 4.23.15 | ترقيع، أداةُ تطوير |
 | `drizzle-orm` | 0.45.2 | 0.45.4 | ترقيع |
-| `drizzle-kit` | 0.28.1 | 0.31.11 | **0.x: الفرعيُّ قد يكسر** — قيسَ: `drizzle-kit check` = «Everything's fine» و`drizzle-kit generate` = «No schema changes» في `services/reputation` (المستهلكُ الوحيد)، فلا انجرافَ في الترحيلات |
+| `drizzle-kit` | 0.28.1 (بعضُ الخدمات) | 0.31.11 | **0.x: الفرعيُّ قد يكسر** — قيسَ في الخدماتِ الخمسَ عشرةَ ذاتِ `drizzle.config.ts`: `check` = «Everything's fine» فيها كلِّها؛ و`generate` يكتبُ هجرةً في 13 منها **على `main` قبلَ الترقيةِ بالمحتوى نفسِه** (انجرافٌ سابقٌ في اللقطاتِ لا تُحدِثُه الترقية، ولا يمسُّ مسارَ التشغيلِ الذي يطبّقُ `schema.sql`؛ مسجَّلٌ في `MIGRATION_OWNERS.md`، CLM-0752) |
 | `@axe-core/playwright` | 4.13.0 | 4.14.1 | اختباراتُ الوصوليّة |
 | `@playwright/test` | 1.63.0 | 1.65.2 | اختباراتٌ طرفيّة |
 
