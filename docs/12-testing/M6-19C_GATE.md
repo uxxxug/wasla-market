@@ -40,6 +40,19 @@ available. The implementation needs:
 | Mutation cases | 0 for attestation | **2** (removal of attestation step, removal of verification step) |
 | Remaining blockers | — | M6-19A (external), owner gate decision |
 
+### Correction (CLM-0747, 2026-12-10)
+
+The row "Attestation verification — **Present**" above was **wrong in effect**. The step existed but never verified anything: it ran without `GH_TOKEN`, so `gh` exited with "set the GH_TOKEN environment variable", and `|| echo "WARN: attestation verify requires gh CLI 2.50+"` masked the failure (measured on `main`, run 48577197844, job 149260863226). Gate 7 only grepped for the line, so it passed.
+
+| Dimension | Before (CLM-0395 → main 2026-12-10) | After (CLM-0747) |
+|-----------|-------------------------------------|------------------|
+| Attestation verification | Line present, **never ran** (no token, masked) | Runs on pass1 + pass2 with `--repo` and `--signer-workflow …/ci.yml`; a failure fails the job |
+| Gate 7 | Presence of `gh attestation verify` | Presence **and** whole-step check: rejects `\|\|`, `continue-on-error: true`, `; true`, missing `GH_TOKEN` |
+| Mutation cases | 2 | **5** (adds: masked by `\|\|`, no `GH_TOKEN`, `continue-on-error`) |
+| Action | `attest-build-provenance@v2` | `attest-build-provenance` v4.2.2 `4d101475…` |
+
+The SLSA Build L1 row remains a statement about provenance **generation**; verification evidence is the `image-supply-chain` job on the PR head and on `main` after merge. Gate status is unchanged (depends on M6-19A).
+
 ## 3. Not claimed
 
 No SLSA level above Build L0 is claimed. No image signing, SBOM signing or binary authorization exists.

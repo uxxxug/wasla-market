@@ -1629,6 +1629,14 @@ t "حذفُ خطوةِ إثباتِ أصلِ البناءِ يُرفَض" fail \
   _wf_sed '/actions\/attest-build-provenance/d' ci.yml
 t "حذفُ خطوةِ تحقُّقِ الإثباتِ يُرفَض" fail \
   _wf_sed '/gh attestation verify/d' ci.yml
+# (17)–(19) التحقّقُ المُقنَّعُ (بـ|| أو continue-on-error) والتحقّقُ بلا رمزٍ (قِيسا على main 2026-12-10، التشغيل
+# 48577197844): السطرُ موجودٌ والتحقّقُ لا يجري. تُرفَضُ كالحذفِ تماماً.
+t "تحقُّقُ الإثباتِ المُقنَّعُ بـ|| يُرفَض" fail \
+  _wf_sed 's|--signer-workflow "${{ github.repository }}/.github/workflows/ci.yml"|--signer-workflow "${{ github.repository }}/.github/workflows/ci.yml" \|\| echo WARN|' ci.yml
+t "تحقُّقُ الإثباتِ بلا GH_TOKEN يُرفَض" fail \
+  _wf_sed '/GH_TOKEN: ${{ github.token }}/d' ci.yml
+t "تحقُّقُ الإثباتِ بـcontinue-on-error يُرفَض" fail \
+  _wf_sed 's|      - name: "تحقُّقٌ من الإثباتِ"|      - name: "تحقُّقٌ من الإثباتِ"\n        continue-on-error: true|' ci.yml
 
 printf '\n\033[1m[ي] تدقيقُ الاعتمادياتِ والثغرات (M0-06)\033[0m\n'
 # الحارسُ يسأل مُسجَّلَ npm عبرَ الشبكةِ، ويقرأ `package.json` و`SECURITY_RULES.md`.
