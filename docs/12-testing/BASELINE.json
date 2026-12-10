@@ -1,21 +1,21 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-09T05:35:13Z",
+  "generated_at": "2026-12-10T12:48:09Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "bf1d29764c94fbdc1ae240f33def26f17242dd8e",
+    "commit": "932b0e0eea2b8b277f8127633d68a45e38f9b787",
     "branch": "d-store-identity",
     "dirty": false,
     "dirty_files": 0,
-    "dirty_reason": "أساسٌ بعد مطابقة فهرس المالك في المرآة (CLM-0731)",
-    "tracked_files": 3921
+    "dirty_reason": "أساسٌ بعد مراجعة #34: اختبار HTTP لمسار مالك المتجر (CLM-0735)؛ العدّادات الحركيّة موروثة من أساس e27465ab",
+    "tracked_files": 3924
   },
   "env": {
-    "node": "v22.23.5",
+    "node": "v20.20.2",
     "pnpm": "9.15.9",
     "os": "Linux",
     "arch": "x86_64",
-    "python": "3.12.3"
+    "python": "3.14.8"
   },
   "lock": {
     "path": "pnpm-lock.yaml",
@@ -26,7 +26,7 @@
     "packages": 76,
     "packages_with_typecheck": 72,
     "packages_with_test": 76,
-    "test_files_tracked": 598,
+    "test_files_tracked": 599,
     "ci_jobs": 14,
     "ci_allow_failure": 0,
     "governance_checks": 29,
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:33c61d96b4e4b8dc7be20f77300bd1a7417ee2956ac2f5277db617088afbb249",
+  "fingerprint": "sha256:e552af1d68e2386005adaab3a006c4d963c7d6ee674d4063bb274614a6417885",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
