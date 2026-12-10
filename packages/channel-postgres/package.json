@@ -23,14 +23,14 @@
     "@wasla/channel-core": "workspace:*",
     "@wasla/contracts-channel": "workspace:*",
     "@wasla/outbox": "workspace:*",
-    "drizzle-orm": "^0.45.2",
-    "pg": "^8.23.0",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
     "@wasla/resilience": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/pg": "^8.23.1",
-    "drizzle-kit": "^0.31.10",
+    "drizzle-kit": "^0.31.11",
     "vitest": "^4.1.12"
   }
 }

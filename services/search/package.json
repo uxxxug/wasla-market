@@ -29,17 +29,17 @@
     "@wasla/observability": "workspace:*",
     "@wasla/outbox": "workspace:*",
     "@wasla/service-auth": "workspace:*",
-    "drizzle-orm": "^0.45.2",
-    "fastify": "^5.12.7",
-    "pg": "^8.13.0",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
     "@wasla/resilience": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/pg": "^8.11.0",
     "@wasla/channel-edge": "workspace:*",
-    "drizzle-kit": "^0.31.10",
-    "tsx": "^4.23.12",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
     "vitest": "^4.1.12"
   }
 }

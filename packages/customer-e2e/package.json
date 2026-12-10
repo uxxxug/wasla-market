@@ -20,7 +20,7 @@
     "@wasla/geography-service": "workspace:*",
     "@wasla/identity-service": "workspace:*",
     "@wasla/service-auth": "workspace:*",
-    "pg": "^8.23.0",
+    "pg": "^8.23.1",
     "vitest": "^4.1.12"
   }
 }

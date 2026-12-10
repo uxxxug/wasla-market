@@ -19,7 +19,7 @@
     "@wasla/identity-service": "workspace:*",
     "@wasla/matching-service": "workspace:*",
     "@wasla/orders-service": "workspace:*",
-    "pg": "^8.23.0",
+    "pg": "^8.23.1",
     "vitest": "^4.1.12"
   }
 }
