@@ -1,3 +1,13 @@
+# 2026-12-10 — CLM-0745 — نسخُ الفاحصِ 1.2.2 وسيرَي البوابةِ v7 (الخطوة 2)
+
+- **Work Item(s):** M0-06
+- **Status:** Active — يُقرأُ الإفراجُ مع الدمج.
+- **النطاق:** `tools/doc-gate/integrity.mjs` · `tools/doc-gate/integrity.test.mjs` · `tools/doc-gate/INTEGRITY.sha256` · `.github/workflows/doc-gate.yml` · `.github/workflows/doc-gate-integrity.yml` + `docs/00-rules/GIT_RULES.md` (CLM-0746) + سجلّاتُ التقدّم.
+- **ما يتغيّر:** بايتاتُ wasla-core `e6eda876` للملفّاتِ الخمسة؛ في السيرَين يتغيّرُ سطرا `uses:` فقط (checkout `3d3c42e5…` v7.0.1 · setup-node `8fccf151…` v7.2.0). كلُّ بصمةٍ معتمدةٌ في فرعِ الأساسِ قبلَ الطلب (CLM-0739 · CLM-0743).
+- **Evidence:** `sha256sum -c INTEGRITY.sha256` = OK؛ `node --test tools/doc-gate/*.test.mjs` = 69/69 على Node 26.15.0؛ والحكمُ الفعليُّ `doc-gate-integrity` على رأسِ الطلب. في الإنتاجِ على wasla-core#77 نشرَ 1.2.2 أوّلًا «pending: nothing published» (التشغيل 48576671677) ثمّ فحصًا واحدًا مكتملًا ناجحًا (48576921633) — السيناريو نفسُه الذي منعَ wasla-trust#52.
+- **Deployment:** لا نشر؛ تغييرُ بوابةِ CI.
+- **Next:** طلبُ تنظيفٍ يُزيلُ بصماتِ 1.2.0 والسيرِ v4 من `WORKFLOW_PINS.json`.
+
 # 2026-12-10 — CLM-0743 — اعتمادُ بصماتِ الفاحصِ 1.2.2 (الخطوة 1)
 
 - **Work Item(s):** M0-06
