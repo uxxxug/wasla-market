@@ -12127,3 +12127,14 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
 - **Local proof (advisory — CI is the verdict):** marketplace وحدةً 412/412، تكاملاً 183/183 (16 ملفاً على PostgreSQL 18)، contracts-marketplace 47/47، authz-policy 52/52، `tsc` نظيف؛ core-e2e ضدّ CORE d663a90 حقيقيّ: core-client 16/16 (منها S23–S25 الجديدة) و`core-cross-system` 6/6؛ `pin-fresh.sh` يمرُّ على d663a90 ويُخفِقُ على be5c8e0 مُعدِّداً ملفاتِ العقودِ المتغيّرة.
 - **What this does NOT prove:** لا ناشرَ لـ`marketplace_outbox` بعد (دَينُ المرحلة 09) — الحدثُ يُكتبُ ذرّيّاً ولا يُرحَّلُ إلى CORE حتى يُبنى الناشر؛ قراءةُ CORE للهويّةِ ليست محصورةً بالمنظّمة (ملاحظةٌ مسجّلةٌ في CORE_INTEGRATION.md §5-أ).
 
+# 2026-12-10 — CLM-0737 — M6-18B: تشخيصُ شكلِ سرَّي النسخِ الاحتياطيِّ بلا كشفِ قيمة
+
+- **Work Item(s):** M6-18B (CLM-0737، وCLM-0738 حجزٌ ثانٍ لـ`docs/00-rules/` و`docs/12-testing/` — WORK_CLAIM_RULE §6)
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمجِ
+- **Risk(s):** RISK-0055 — لا يُغلَق؛ يقصّرُ طريقَ المالكِ إلى أوّلِ نسخةٍ ناجحة
+- **Root cause:** خطوةُ «Require secrets» تتحقّقُ من الوجودِ وحدَه؛ سرٌّ موجودٌ بشكلٍ خاطئٍ (منفذ 6543، مستخدمٌ بلا `.ref`، مرجعُ DR، عبارةٌ قصيرة) كان يظهرُ عيبًا واحدًا في كلِّ تشغيلٍ متأخّرٍ داخلَ pg_dump أو guard-target.py أو gpg.
+- **Fix:** `scripts/ops/db-backup/check-secret-shape.py` + خطوةُ «Validate secret shape» في `db-backup.yml` بعدَ فحصِ الوجودِ وقبلَ أيِّ اتّصال؛ قسمُ §3a في `docs/14-runbooks/DB_BACKUP_SECRETS.md`؛ الفحص 30 في `verify-governance.sh`.
+- **Local proof (advisory — CI is the verdict):** `test-backup-secret-shape.sh` 19/19؛ طفرتان مُلتقَطتان: تعطيلُ قاعدةِ 6543 (18/19) وطباعةُ المستخدم (4/19 — فحصُ التسريبِ يعملُ في كلِّ حالة).
+- **Evidence:** `bash scripts/checks/test-backup-secret-shape.sh` محلّيًّا 19/19 على الفرع `ops/clm-0737-backup-secret-shape`؛ الحكمُ لتشغيلِ CI على طلبِ الدمج (governance-guard، الفحص 30).
+- **Deployment:** none — تغييرُ سيرِ عملٍ وفحصٍ فقط؛ أوّلُ أثرٍ حيٍّ هو التشغيلُ المجدولُ التالي لـ`db-backup.yml`، وسيفشلُ مغلقًا عند «Require secrets» ما دامَ السرّانِ غائبَين.
+- **What this does NOT prove:** أنَّ بيانات الاعتمادِ تعمل، ولا وجودَ نسخةٍ للإنتاج؛ يبقى ذلك على المالك: `gh secret set SUPABASE_DB_URL -R uxxxug/wasla-market` و`gh secret set BACKUP_PASSPHRASE -R uxxxug/wasla-market` ثمَّ §4 من الدليل.

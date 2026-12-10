@@ -119,6 +119,12 @@ jobs:
           fi
           echo "Secrets present (values not printed)."
 
+      # CLM-0737: a present but malformed secret used to surface only later (pg_dump,
+      # guard-target.py or gpg), one defect per run. This reports every shape problem
+      # at once against docs/14-runbooks/DB_BACKUP_SECRETS.md §1.1 and prints no value.
+      - name: Validate secret shape (fail-closed, values not printed)
+        run: python3 scripts/ops/db-backup/check-secret-shape.py
+
       - name: Expected project ref (workflow_call only; fail-closed)
         if: ${{ inputs.expect_project_ref != '' && inputs.expect_project_ref != null }}
         env:

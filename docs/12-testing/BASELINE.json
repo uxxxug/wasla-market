@@ -1,14 +1,14 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-10T12:48:09Z",
+  "generated_at": "2026-12-10T13:28:43Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "932b0e0eea2b8b277f8127633d68a45e38f9b787",
-    "branch": "d-store-identity",
+    "commit": "977768616320de781c9d8d74e2bade1d3912637e",
+    "branch": "ops/clm-0737-backup-secret-shape",
     "dirty": false,
     "dirty_files": 0,
-    "dirty_reason": "أساسٌ بعد مراجعة #34: اختبار HTTP لمسار مالك المتجر (CLM-0735)؛ العدّادات الحركيّة موروثة من أساس e27465ab",
-    "tracked_files": 3924
+    "dirty_reason": "أساسٌ بعد CLM-0737: الفحص 30 (شكل سرَّي النسخ الاحتياطي)؛ العدّادات الحركيّة من مصدر الأساس السابق",
+    "tracked_files": 3926
   },
   "env": {
     "node": "v20.20.2",
@@ -29,7 +29,7 @@
     "test_files_tracked": 599,
     "ci_jobs": 14,
     "ci_allow_failure": 0,
-    "governance_checks": 29,
+    "governance_checks": 30,
     "risks_not_closed": 29
   },
   "dynamic": {
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:e552af1d68e2386005adaab3a006c4d963c7d6ee674d4063bb274614a6417885",
+  "fingerprint": "sha256:b391ff0561f39376d5830d9ed1df8d69e80fc7850b7f21f33951be203d072917",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }

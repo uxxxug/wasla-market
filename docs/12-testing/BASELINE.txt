@@ -1,7 +1,7 @@
 أساسُ البيئةِ والاختبارات — WASLA
 الصيغةُ: wasla.baseline/v1
-التاريخ (UTC): 2026-12-10T12:48:09Z
-الالتزام: 932b0e0eea2b8b277f8127633d68a45e38f9b787  الفرع: d-store-identity  شجرةٌ نظيفةٌ
+التاريخ (UTC): 2026-12-10T13:28:43Z
+الالتزام: 977768616320de781c9d8d74e2bade1d3912637e  الفرع: ops/clm-0737-backup-secret-shape  شجرةٌ نظيفةٌ
 البيئة: node v20.20.2 · pnpm 9.15.9 · Linux/x86_64 · python 3.14.8
 القفل: pnpm-lock.yaml · 5137 سطراً · sha256 25696b78ac4449fd…
 
@@ -12,15 +12,15 @@
   test_files_tracked         599
   ci_jobs                    14
   ci_allow_failure           0
-  governance_checks          29
+  governance_checks          30
   risks_not_closed           29
 
-العدَّاداتُ الحركيّةُ (غيرُ مقيسةٍ — لم يُمرَّر سجلُّ تحقّقٍ):
-  tests_passed               —
-  test_files_executed        —
-  governance_suite_cases     —
-  governance_suite_failed    —
-  verify_overall             —
+العدَّاداتُ الحركيّةُ (مقيسةٌ من docs/12-testing/baseline-sources/2026-12-09T0400Z-verify.txt):
+  tests_passed               6358
+  test_files_executed        449
+  governance_suite_cases     811
+  governance_suite_failed    16
+  verify_overall             failed
 
-البصمة: sha256:e552af1d68e2386005adaab3a006c4d963c7d6ee674d4063bb274614a6417885
+البصمة: sha256:b391ff0561f39376d5830d9ed1df8d69e80fc7850b7f21f33951be203d072917
 المرجع: docs/12-testing/BASELINE_FORMAT.md
