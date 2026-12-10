@@ -1019,9 +1019,15 @@ jobs:
         run: |
           gh --version | head -1
           for subject in artifacts/sbom/pass1.cdx.json artifacts/sbom/pass2.cdx.json; do
-            gh attestation verify "$subject" \
+            # gh صامتٌ عندَ النجاحِ بلا طرفيّة؛ فيُطبَعُ عددُ الإثباتاتِ المُتحقَّقِ منها دليلًا
+            # مقروءًا في السجلّ. فشلُ gh يُسقِطُ الإسنادَ فتسقطُ الخطوةُ (bash -e).
+            result="$(gh attestation verify "$subject" \
               --repo "${{ github.repository }}" \
-              --signer-workflow "${{ github.repository }}/.github/workflows/ci.yml"
+              --signer-workflow "${{ github.repository }}/.github/workflows/ci.yml" \
+              --format json)"
+            count="$(jq 'length' <<< "$result")"
+            [[ "$count" -ge 1 ]]
+            echo "verified: $subject — $count attestation(s), signer ci.yml"
           done
 
   # ───────────────────────────────────────────────────────────────────
