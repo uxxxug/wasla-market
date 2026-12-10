@@ -21,6 +21,17 @@
 - **Deployment:** لا نشر. تُنشَرُ الخدماتُ بالترقيعاتِ مع النشرِ الاعتياديِّ التالي.
 - **Next:** الإصداراتُ الكبرى (#18 jest-dom 8 · #19 plugin-react 6 · #20 i18next 27 · #21 @types/node 26) تُقيَّمُ كلٌّ على حدة.
 
+# 2026-12-10 — CLM-0750 — قراراتُ الإصداراتِ الكبرى غيرِ المتوافقة: تجاهلٌ مقيَّدٌ بشرطِ رفع
+
+- **Work Item(s):** M0-06
+- **Status:** Active — يُقرأُ الإفراجُ مع الدمج.
+- **النطاق:** `.github/dependabot.yml` · `docs/12-testing/DEPENDABOT.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/TASK_LOG.md` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` · `ROADMAP.md`.
+- **ما يتغيّر:** أربعةُ أسطرِ `ignore` لكلٍّ منها قرارٌ في DEPENDABOT.md §٤: `@vitejs/plugin-react >=6` (تشترطُ vite 8؛ 5.x تبقى مسموحة) · `@testing-library/jest-dom >=7` (Node >=22، و8 تشترطُ vitest 5) · `@types/node` الكبرى (الأنواعُ تتبعُ وقتَ التشغيل Node 20) · `i18next >=27` (تُعلِنُ engines node >=22؛ قيسَت على Node 20: tsc 0، الاختباراتُ 101/133/159، البناءُ ينجح — والتأجيلُ بمعيارِ jest-dom 7 نفسِه).
+- **Evidence:** `npm view` للأقرانِ والمحرّكاتِ يومَ القرار (الجدولُ في §٤)؛ YAML صالح.
+- **Risk(s):** منخفض — `ignore` يسري أيضًا على تحديثاتِ الأمانِ لهذه الحزم؛ الثلاثُ الأولى `devDependencies` فقط (قيسَ على كلِّ `package.json`)، أمّا `i18next` فاعتماديّةُ تشغيلٍ في التطبيقاتِ الثلاثة: التجاهلُ يقتصرُ على `>=27` فتبقى تحديثاتُ 26.x (ومنها الأمنية) تصلُ آليًّا، وإصلاحُ الأمانِ في 27.1.2 (نموُّ الذاكرةِ من رموزِ لغةٍ تأتي من الطلبات) يخصُّ الخوادمَ مع i18next-http-middleware ولا يستعملُه أيُّ `package.json` هنا، و`pnpm audit` في CI حارسٌ مستقلٌّ لا يقرأُ هذا الملف، فثغرةٌ فيها تُسقِطُ CI ولا تمرُّ صامتة.
+- **Deployment:** لا نشر.
+- **Next:** —؛ أُغلِقَت #18 و#19 و#20 و#21 بتعليقٍ يُحيلُ إلى هذا الطلبِ وسببِه المقيس (2026-12-10).
+
 # 2026-12-10 — CLM-0747 — تحقُّقُ الإثباتِ لم يكن يجري: إصلاحُه من جذرِه وترقيةُ أفعالِ الأثر
 
 - **Work Item(s):** M6-19C · M0-06
@@ -417,7 +428,7 @@
 - **Owner decision:** 2026-10-25 06:37 (+03) «اعتمادُ العقدِ ومعه D4» — #797 (issuecomment-6393032052).
 - **Kind:** decision record — توثيقٌ وحدَه؛ لا شيفرةَ.
 - **Risk(s):** none — لا يتغيّرُ خطرٌ؛ المدخلُ مغلقٌ (`production_open=false`).
-- **Changed units:** `docs/15-decisions/ADR-025-marketplace-search-read-model.md` (§6.9 بالإضافةِ) · `docs/12-testing/ci-evidence/2026-10-25T060000Z-clm-0688-search-stores-contract-d4/README.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/TASK_LOG.md` · `ROADMAP.md` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md`.
+- **Changed units:** `docs/15-decisions/ADR-025-marketplace-search-read-model.md` (§6.9 بالإضافةِ) · `docs/12-testing/ci-evidence/2026-10-25T060000Z-clm-0688-search-stores-contract-d4/README.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/TASK_LOG.md` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` · `ROADMAP.md`.· `docs/16-progress/LAUNCH_EXECUTION_BOARD.md`.
 - **Declared gap:** دليلُ CLM-0684 لا يبذرُ متجرًا مؤرشَفًا (المؤرشَفُ منتجٌ)؛ القبولُ على الدليلِ كما هو.
 - **Not done:** D4.2 (نوعُ برهانِ `E-20:store-eligible` وطفراتُه) · D4.3 (T1، إذنٌ منفصلٌ).
 - **Not changed:** قائمةُ السماحِ · `blocked_until` · لا نشرَ · Render مجمَّدٌ · NO-GO · M0-53 In Progress.
