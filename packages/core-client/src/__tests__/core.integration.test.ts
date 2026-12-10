@@ -121,6 +121,30 @@ describe.skipIf(!enabled)("Market ⇄ real WASLA CORE", () => {
     await expect(dead.whoAmI()).rejects.toBeInstanceOf(CoreUnavailableError);
   });
 
+  // D-STORE-IDENTITY (Market #34): the store-owner link is verified with this read.
+  it("S23: the Market service reads a live CORE identity by id (identity.read on role `service`)", async () => {
+    const { id } = await login(tg());
+    const identity = await market.getIdentity(id.identity_id);
+    expect(identity).not.toBeNull();
+    expect(identity!.identity_id).toBe(id.identity_id);
+    expect(identity!.status).toBe("active");
+    // No channel address crosses this read: the external id stays in CORE's link table.
+    expect(JSON.stringify(identity)).not.toMatch(/external_id|telegram/);
+  });
+
+  it("S24: an unknown identity is null; a malformed id and a bad credential throw — never null", async () => {
+    expect(await market.getIdentity(randomUUID())).toBeNull();
+    await expect(market.getIdentity("not-a-uuid")).rejects.toBeTruthy();
+    const forged = mk("z".repeat(48));
+    const { id } = await login(tg());
+    await expect(forged.getIdentity(id.identity_id)).rejects.toBeTruthy();
+  });
+
+  it("S25: CORE unreachable on an identity read throws CoreUnavailableError (fail closed)", async () => {
+    const dead = new CoreClient({ baseUrl: "http://127.0.0.1:1", serviceToken: "t", allowInsecureHttp: true, retries: 1, retryBaseDelayMs: 1 });
+    await expect(dead.getIdentity(randomUUID())).rejects.toBeInstanceOf(CoreUnavailableError);
+  });
+
   it("S18: concurrent first contact for the same identity yields one principal", async () => {
     const ext = tg();
     const results = await Promise.all(Array.from({ length: 8 }, () => market.resolveIdentity({ channel_type: "telegram", external_id: ext })));

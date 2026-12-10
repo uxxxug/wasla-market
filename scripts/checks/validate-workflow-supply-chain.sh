@@ -46,6 +46,7 @@ WF_DIR="$ROOT/.github/workflows"
 # (صلاحيّةٌ مُعلَنةٌ بلا حاجةٍ تُطبِّعُ التوسيعَ).
 DECLARED=(
   "ci.yml|no|yes|خطُّ CI المانعُ — الوظائفُ الواحدةُ والثلاثونَ المُلزِمةُ (MERGE_BLOCKING.json · ADR-023). وظيفةُ image-supply-chain تملكُ id-token: write و attestations: write لإثباتِ أصلِ البناءِ (M6-19C · ADR-056)."
+  "core-pin-freshness.yml|no|no|CLM-0735: تشغيلٌ يوميٌّ (+يدويّ) يقرأُ WASLA_CORE_SHA من ci.yml ويُفشِلُ إن تغيّرَ سطحُ عقودِ CORE العامِّ بعدَ التثبيت (scripts/ci/core-e2e/pin-fresh.sh) — يكشفُ الانجرافَ يومَ دمجِه في CORE لا في طلبِ دمجٍ لاحقٍ لـMarket. بلا سرّ؛ contents: read."
   "roadmap.yml|no|no|طرافةُ ROADMAP.md مع كلِّ دفعةٍ — مستقلٌّ عن خطِّ CI بقصدٍ."
   "render-deploy.yml|yes|no|نشرُ الالتزامِ المدفوعِ إلى main على خدماتِ Render والتحقّقُ من الالتزامِ الحيِّ لكلِّ خدمةٍ (M6-18B · CLM-0401). سرٌّ واحدٌ: RENDER_API_KEY. صلاحيّةُ المستودعِ contents: read فقط. لا يجري على طلباتِ الدمجِ ولا على push — workflow_dispatch يدويٌّ فقط لبيئةِ اختبارٍ (CLM-0632)."
   "db-backup.yml|yes|yes|نسخٌ احتياطيٌّ مجدولٌ لقاعدةِ بياناتِ Supabase — كلَّ 6 ساعاتٍ + تشغيلٌ يدويٌّ. تخفيفُ RISK-0055 (CLM-0405 · M6-18B). سرّانِ: SUPABASE_DB_URL وBACKUP_PASSPHRASE. صلاحيّةُ المستودعِ contents: read فقط. لا يجري على طلباتِ الدمجِ — schedule وworkflow_dispatch. CLM-0415: كتابةٌ واحدةٌ فقط — issues: write في وظيفةِ التنبيهِ عندَ الفشلِ (§24-E)، بلا سرٍّ فيها؛ ويُستدعى بـworkflow_call من سيرِ ترحيلِ RISK-0056."

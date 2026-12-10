@@ -244,6 +244,30 @@
         }
       }
     },
+    "MarketplaceStoreCoreOwnerChangedV1": {
+      "type": "object",
+      "description": "D-STORE-IDENTITY: تغيّرَ ربطُ المتجرِ بمالكِه في CORE — ربطٌ أوّلُ (`linked`) أو نقلٌ (`transferred`) أو إلغاءٌ (`revoked`). يُكتب في معاملةِ تحديثِ العمودِ نفسِها، فلا ربطَ مرئيٌّ بلا أثرٍ في الصندوقِ الصادر، ولا أثرَ لربطٍ تراجعت معاملتُه. والمُعرّفانِ مرجعانِ إلى هويّاتِ CORE (UUID) لا اسمٌ ولا عنوانٌ ولا دور؛ والفاعلُ هو المستخدمُ النهائيُّ المُتحقَّقُ منه بالتوكيدِ لا بجسمِ الطلب.",
+      "allOf": [{ "$ref": "#/$defs/EventEnvelope" }],
+      "required": ["event_id", "event_type", "event_version", "occurred_at", "producer", "aggregate", "data"],
+      "properties": {
+        "event_type": { "const": "marketplace.store_core_owner_changed" },
+        "event_version": { "const": "v1" },
+        "data": {
+          "type": "object",
+          "required": ["store_id", "store_slug", "previous_core_owner_identity_id", "core_owner_identity_id", "change", "actor_public_id", "occurred_for"],
+          "additionalProperties": false,
+          "properties": {
+            "store_id": { "type": "string", "format": "uuid" },
+            "store_slug": { "$ref": "#/$defs/StoreSlug" },
+            "previous_core_owner_identity_id": { "oneOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }] },
+            "core_owner_identity_id": { "oneOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }] },
+            "change": { "type": "string", "enum": ["linked", "transferred", "revoked"] },
+            "actor_public_id": { "$ref": "#/$defs/WaslaPublicId" },
+            "occurred_for": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    },
     "MarketplaceProductCreatedV1": {
       "type": "object",
       "description": "أُنشئ منتجٌ في متجر: `draft` واعتدالُه `pending`. **ولا سعرَ في الحمولة** (القرار 4): السعرُ بيانُ كتالوجٍ يُقرأ من المورد، ومستهلكٌ يحفظه من حدثٍ يحسب على رقمٍ قديمٍ ثمّ يعرض للمشتري سعراً لا يوجد. و`sku` حاضرٌ لأنّه مفتاحُ صاحبِ المتجرِ في نظامِه هو، وربطُه بمُعرِّفنا هو ما يجعل مطابقةَ المخزونِ ممكنةً بلا تخمين.",

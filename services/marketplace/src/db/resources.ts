@@ -157,6 +157,24 @@ export class PostgresResourceStore {
    * A store is a Market entity; the identity is CORE's. This writes the
    * reference only — Market never copies a name, an address or a role from CORE.
    */
+  /**
+   * Row-locks the store and returns its current CORE owner link.
+   *
+   * Called inside the write transaction that changes the link, so two concurrent
+   * transfers serialise on the row: the second reads the first one's result as
+   * its `previous`, and the outbox records a chain that matches the column.
+   */
+  async lockStoreCoreOwner(storeId: string): Promise<string | null> {
+    const rows = await this.db
+      .select({ coreOwnerIdentityId: stores.coreOwnerIdentityId })
+      .from(stores)
+      .where(eq(stores.storeId, storeId))
+      .for("update");
+    const row = rows[0];
+    if (!row) throw validationFailed("store", "an existing store row");
+    return row.coreOwnerIdentityId;
+  }
+
   async setStoreCoreOwner(storeId: string, coreOwnerIdentityId: string | null): Promise<StoreRecord> {
     const rows = await this.db
       .update(stores)

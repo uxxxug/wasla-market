@@ -12115,3 +12115,15 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
 - **Local proof (advisory — CI is the verdict):** `node scripts/check-roadmap.mjs d8a57d4 HEAD` يُمرِّرُ لأنّ المدى وثائقيٌّ فقط؛ و`verify`/`db-integration` على الفرعِ خضراءُ قبلَ هذه الدفعة.
 - **What this does NOT prove:** لا يُثبتُ سلوكَ الربطِ على قاعدةِ بياناتٍ حيّةً (يُغطّيه `db-integration` في CI)، ولا مُرسِلَ إشعاراتِ Market (البندُ التالي).
 - **Next:** مُرسِلُ أحداثِ Market إلى Core على `market.notification.requested` v1 — Core #94.
+
+
+# 2026-12-10 — CLM-0735 — M8-01: مراجعةُ PR #34 المعماريّةُ ومعالجةُ نتائجِها قبلَ الدمج
+
+- **Work Item(s):** M8-01 (CLM-0735)
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمجِ
+- **Risk(s):** يُغلِقُ ثغرةَ تفويضٍ: في الوضعِ الإنتاجيِّ الافتراضيّ (`ownership=off`) كان أيُّ رمزِ خدمةٍ يحملُ `store.write` قادراً على ربطِ مالكِ أيِّ متجرٍ أو نقلِه.
+- **Findings (evidence in code at 03201c74):** (1) `registerStore` يستدعي CORE عبرَ الشبكةِ داخلَ `uow.write` — معاملةٌ مفتوحةٌ أثناءَ مهلةِ HTTP؛ (2) `linkCoreOwner` يَعِدُ بحدثٍ ولا يكتبُ شيئاً في Outbox؛ (3) لا قفلَ صفٍّ: نقلانِ متزامنانِ يتسابقان؛ (4) `assertStoreOwner` يعودُ مبكّراً بلا مستخدمٍ نهائيّ؛ (5) لا اختباراتِ HTTP للمسار؛ (6) core-e2e مثبَّتٌ على CORE be5c8e0 بينما HEAD CORE d663a90 بعقودِ هويّةٍ وإشعاراتٍ جديدة.
+- **Fix:** التحقّقُ من CORE قبلَ المعاملة؛ `lockStoreCoreOwner` (`FOR UPDATE`) ثمّ مقارنةٌ ثمّ تحديثٌ + `marketplace.store_core_owner_changed` في المعاملةِ نفسِها (لا حدثَ عند عدمِ التغيّر)؛ `requireOwnershipActor` في `http/app.ts` يُلزِمُ بـ`x-wasla-user-assertion` موقَّعٍ في كلِّ الأوضاعِ ويُعيدُ 404 لغيرِ المالك؛ عقدُ الحدثِ في `contracts/events.json` و`packages/contracts/marketplace` و`MARKETPLACE_EVENTS.md`؛ رفعُ `WASLA_CORE_SHA` إلى d663a90 مع `pin-fresh.sh` وسيرِ عملٍ يوميّ.
+- **Local proof (advisory — CI is the verdict):** marketplace وحدةً 412/412، تكاملاً 183/183 (16 ملفاً على PostgreSQL 18)، contracts-marketplace 47/47، authz-policy 52/52، `tsc` نظيف؛ core-e2e ضدّ CORE d663a90 حقيقيّ: core-client 16/16 (منها S23–S25 الجديدة) و`core-cross-system` 6/6؛ `pin-fresh.sh` يمرُّ على d663a90 ويُخفِقُ على be5c8e0 مُعدِّداً ملفاتِ العقودِ المتغيّرة.
+- **What this does NOT prove:** لا ناشرَ لـ`marketplace_outbox` بعد (دَينُ المرحلة 09) — الحدثُ يُكتبُ ذرّيّاً ولا يُرحَّلُ إلى CORE حتى يُبنى الناشر؛ قراءةُ CORE للهويّةِ ليست محصورةً بالمنظّمة (ملاحظةٌ مسجّلةٌ في CORE_INTEGRATION.md §5-أ).
+

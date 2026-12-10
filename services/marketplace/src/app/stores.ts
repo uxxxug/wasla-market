@@ -57,6 +57,7 @@ import {
 } from "../domain/errors.js";
 import {
   storeApprovedEvent,
+  storeCoreOwnerChangedEvent,
   storeDecisionEvent,
   storeRegisteredEvent,
   storeStaffAddedEvent,
@@ -166,22 +167,47 @@ export class MarketplaceStoreService {
   /**
    * Links (or re-links, or clears) a store's CORE owner.
    *
-   * A transfer is a re-link, and a revocation is a clear; both are recorded as
-   * an outbox event so the change is visible to every consumer, and neither
-   * touches the identity itself — CORE owns that. Clearing the link leaves the
-   * store valid but unowned in CORE terms; a deployment may refuse to launch
-   * such a store (owner policy, not a database constraint).
+   * Order of operations is deliberate:
+   *  1. CORE is asked **before** the transaction opens — a network call inside a
+   *     database transaction holds a row lock for as long as CORE takes to answer
+   *     (or to time out), and an outage would pile up blocked writers.
+   *  2. Inside one transaction: the store row is locked (`FOR UPDATE`), the
+   *     previous link is read under that lock, the column is updated, and a
+   *     `marketplace.store_core_owner_changed` event is appended to the outbox.
+   *     Either both the column and its event exist, or neither does.
+   *  3. Re-sending the current value is a no-op: no update and no event, so a
+   *     retried `PUT` never produces a second trace.
+   *
+   * The identity is CORE's; this writes the reference only.
    */
   async linkCoreOwner(input: {
     readonly storeSlug: string;
     readonly coreOwnerIdentityId: string | null;
+    readonly actorPublicId: string;
   }): Promise<StoreRecord> {
     if (input.coreOwnerIdentityId !== null) {
       await this.requireCoreIdentity(input.coreOwnerIdentityId);
     }
     const { value } = await this.deps.uow.write(async ({ stores }) => {
       const store = await loadStoreBySlug(stores, input.storeSlug);
-      return await stores.resources.setStoreCoreOwner(store.storeId, input.coreOwnerIdentityId);
+      const previous = await stores.resources.lockStoreCoreOwner(store.storeId);
+      if (previous === input.coreOwnerIdentityId) {
+        return (await stores.resources.findStoreById(store.storeId)) ?? store;
+      }
+      const updated = await stores.resources.setStoreCoreOwner(store.storeId, input.coreOwnerIdentityId);
+      const now = this.deps.clock.now();
+      await stores.outbox.appendEvent(
+        storeCoreOwnerChangedEvent({
+          storeId: updated.storeId,
+          storeSlug: updated.slug,
+          previousCoreOwnerIdentityId: previous,
+          coreOwnerIdentityId: input.coreOwnerIdentityId,
+          actorPublicId: input.actorPublicId,
+          occurredFor: now,
+          occurredAt: now,
+        }),
+      );
+      return updated;
     });
     return value;
   }
@@ -190,6 +216,11 @@ export class MarketplaceStoreService {
     input: RegisterStoreInput,
     envelope: IdempotencyEnvelope<StoreRecord>,
   ): Promise<StoreRecord> {
+    // CORE is asked before the transaction opens (see `linkCoreOwner`): no row
+    // lock and no pooled connection is held while a remote service answers.
+    if (input.coreOwnerIdentityId !== undefined) {
+      await this.requireCoreIdentity(input.coreOwnerIdentityId);
+    }
     const { value } = await this.deps.uow.write(async ({ stores }) => {
       await replayGuard(stores.idempotency, envelope);
 
@@ -199,10 +230,6 @@ export class MarketplaceStoreService {
         input.ownerPublicId,
       );
       assertOwnerStoreLimit(activeStoreCount);
-
-      if (input.coreOwnerIdentityId !== undefined) {
-        await this.requireCoreIdentity(input.coreOwnerIdentityId);
-      }
 
       const draft = draftStore({
         ownerPublicId: input.ownerPublicId,
@@ -230,6 +257,20 @@ export class MarketplaceStoreService {
           occurredAt: this.deps.clock.now(),
         }),
       );
+      if (store.coreOwnerIdentityId !== undefined) {
+        // The first link is a link like any other: same event, same transaction.
+        await stores.outbox.appendEvent(
+          storeCoreOwnerChangedEvent({
+            storeId: store.storeId,
+            storeSlug: store.slug,
+            previousCoreOwnerIdentityId: null,
+            coreOwnerIdentityId: store.coreOwnerIdentityId,
+            actorPublicId: store.ownerPublicId,
+            occurredFor: store.createdAt,
+            occurredAt: this.deps.clock.now(),
+          }),
+        );
+      }
       return await rememberOutcome(stores.idempotency, envelope, store);
     });
     return value;

@@ -1019,7 +1019,9 @@ jobs:
   #
   # wasla-core is public (github.com/uxxxug/wasla-core) and is checked out at
   # the pinned SHA below — never a moving branch, so a CORE change reaches
-  # MARKET's CI only by a reviewed bump of this line. scripts/ci/core-e2e/up.sh
+  # MARKET's CI only by a reviewed bump of this line — and the job FAILS when
+  # CORE's default branch has changed its contract surface after the pin
+  # (scripts/ci/core-e2e/pin-fresh.sh), so a stale pin cannot stay green. scripts/ci/core-e2e/up.sh
   # migrates CORE's own database with CORE's own runner, mints throw-away
   # credentials with CORE's own bootstrap commands (no secret exists in the
   # repository or in Actions secrets), starts CORE's API and relay, and
@@ -1035,7 +1037,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      WASLA_CORE_SHA: be5c8e0ebf3872e51779cea7b45ac6e8194d7377
+      WASLA_CORE_SHA: d663a90243cfe35b23bda2b61f3f15ae05519c3e
     services:
       postgres:
         image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
@@ -1059,8 +1061,12 @@ jobs:
           repository: uxxxug/wasla-core
           ref: ${{ env.WASLA_CORE_SHA }}
           path: .wasla-core
-          fetch-depth: 1
+          fetch-depth: 0
           persist-credentials: false
+      - name: CORE pin is CORE's current contract (no silent drift)
+        env:
+          CORE_DIR: ${{ github.workspace }}/.wasla-core
+        run: bash scripts/ci/core-e2e/pin-fresh.sh
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
