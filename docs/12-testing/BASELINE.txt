@@ -1,7 +1,7 @@
 أساسُ البيئةِ والاختبارات — WASLA
 الصيغةُ: wasla.baseline/v1
-التاريخ (UTC): 2026-12-10T13:28:43Z
-الالتزام: 977768616320de781c9d8d74e2bade1d3912637e  الفرع: ops/clm-0737-backup-secret-shape  شجرةٌ نظيفةٌ
+التاريخ (UTC): 2026-12-10T14:13:56Z
+الالتزام: c4bcad97feb981edea0b9c70a5549cddf2fef49f  الفرع: feat/core-notification-producer  شجرةٌ نظيفةٌ
 البيئة: node v20.20.2 · pnpm 9.15.9 · Linux/x86_64 · python 3.14.8
 القفل: pnpm-lock.yaml · 5137 سطراً · sha256 25696b78ac4449fd…
 
@@ -9,7 +9,7 @@
   packages                   76
   packages_with_typecheck    72
   packages_with_test         76
-  test_files_tracked         599
+  test_files_tracked         600
   ci_jobs                    14
   ci_allow_failure           0
   governance_checks          30
@@ -22,5 +22,5 @@
   governance_suite_failed    16
   verify_overall             failed
 
-البصمة: sha256:b391ff0561f39376d5830d9ed1df8d69e80fc7850b7f21f33951be203d072917
+البصمة: sha256:9c064c14df1bedf72cf94a56fec8582675dd0042d99a35b67c83711672d286a8
 المرجع: docs/12-testing/BASELINE_FORMAT.md
