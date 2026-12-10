@@ -90,7 +90,7 @@ jobs:
           set -euo pipefail
           RISK0056_DB_URL="$PRODUCTION_MIGRATION_DB_URL" python3 scripts/ops/risk-0056/guard-target.py production
           RISK0056_DB_URL="$SUPABASE_DB_URL" python3 scripts/ops/risk-0056/guard-target.py production
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Enable pinned pnpm and install

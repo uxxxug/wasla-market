@@ -157,7 +157,7 @@ jobs:
       # التي يقيسُ عليها الفحصُ يجبُ أن تكونَ حاضرةً حينَ يقيسُ — وهوَ عينُ
       # القرارِ المُوثَّقِ في الوظيفةِ `verify` أدناهُ (ADR-023 §6):
       # إعطاءُ الفحصِ بيئتَهُ لا تعطيلُهُ.
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -191,7 +191,7 @@ jobs:
       # `bash git python3 coreutils findutils grep sed` — **بلا pnpm**.
       # فالعيبُ كان قائماً في GitLab هنا أيضاً ولم يُكتشَف لأنّ الوظيفةَ
       # لم تبدأ قطُّ. إعطاءُ الفحصِ بيئتَه لا تعطيلُه.
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -239,7 +239,7 @@ jobs:
       # بالسببِ نفسِه لو بدأت يوماً. لم تبدأ، فلم يُكتشَف. هذا أوّلُ تشغيلٍ
       # يكشفُه (INC/ADR-023 §6). وتوفيرُ السلسلةِ ليس تخفيفَ فحصٍ بل
       # إعطاءُ الفحصِ البيئةَ التي يقيسُها.
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -290,7 +290,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -332,7 +332,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
@@ -826,7 +826,7 @@ jobs:
         with:
           fetch-depth: 1
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20.20.1"
       - name: تفعيل pnpm المثبَّت
@@ -872,7 +872,7 @@ jobs:
         with:
           fetch-depth: 1
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20.20.1"
       - name: تفعيل pnpm المثبَّت
@@ -918,7 +918,7 @@ jobs:
         with:
           fetch-depth: 1
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20.20.1"
       - name: تفعيل pnpm المثبَّت
@@ -1084,7 +1084,7 @@ jobs:
           CORE_DIR: ${{ github.workspace }}/.wasla-core
         run: bash scripts/ci/core-e2e/pin-fresh.sh
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: pnpm (pinned)
