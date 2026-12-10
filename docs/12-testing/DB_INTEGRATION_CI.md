@@ -133,3 +133,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/wasla_drivers_test \
   - `--runtime <name>...` (each `db-integration` and `exit-gate-e2e` leg, and `run-shared-db-integration.sh` before its loop): the name must be in `pnpm -r list --depth -1 --json`. An empty or unreadable list fails closed.
   - `--self-test` (job `repo-structure`): negative cases — a vanished matrix package, a literal `--filter` with no package, a `./path` filter with no package, a vanished shared-script leg, an empty and an unreadable pnpm list — must all be rejected; the control passes.
 - **Not proven by this guard:** that the matched package contains tests. That remains the job of `EXIT_GATE_REQUIRE_DB` and the M0-42 invocation guard.
+
+## Probes of `pg_stat_activity` (CLM-0753, 2026-12-10)
+
+A `db-integration` test that asserts "no transaction is open" by counting `pg_stat_activity` must filter on `backend_type = 'client backend'`. An autovacuum worker shows `state = 'active'` with `xact_start` set. The repeated delete/insert in `resetData` triggers it, and it failed the `marketplace` leg intermittently on #42 (job 149323588281). The rule is recorded in `docs/00-rules/TESTING_RULES.md` §1. A mutation that holds a real client transaction still fails the probe.

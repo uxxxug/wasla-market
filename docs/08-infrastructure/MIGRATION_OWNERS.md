@@ -45,6 +45,8 @@ Both are additive, with tested down migrations (`migration-upgrade-with-data.int
 
 **Measured drift, not reconciled here (2026-12-10):** this inventory dates from 2026-09-18. Today 16 services have a Drizzle journal (`audit`, `billing` and `support` are missing from the table above), and the journal counts of most rows have changed since then. Only the `delivery` row is corrected in this change; the rest needs a separate inventory refresh with the guard.
 
+**Drizzle snapshots lag the schema (measured 2026-12-10, CLM-0752):** with `drizzle-kit` 0.31.11, `drizzle-kit check` passes in all 15 services that have a `drizzle.config.ts`. But `drizzle-kit generate` writes a new migration in 13 of them; only `customers` and `reputation` report "No schema changes". The same run on `origin/main` with the old versions (`billing` on 0.28.1, `audit` on 0.31.10) generates the same SQL. For `audit`, `delivery` and `identity` the output is byte-identical. For `billing` the only difference is 0.28's `CREATE TABLE IF NOT EXISTS` versus 0.31's `CREATE TABLE`. So the upgrade in CLM-0749 does not cause this drift; it already existed. It does not reach the runtime path: `src/db/migrate.ts` applies `contracts/schema.sql` with `pg` directly, not the `drizzle/` folder (see "What is proven" below). The generated files were not committed. Reconciling the snapshots, or retiring `drizzle-kit generate`, is part of the inventory refresh.
+
 ## What is proven
 
 - Every `services/*/contracts/schema.sql` has an assigned schema owner and migration owner

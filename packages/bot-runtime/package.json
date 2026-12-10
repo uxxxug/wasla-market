@@ -23,11 +23,11 @@
     "@wasla/resilience": "workspace:*",
     "@wasla/service-auth": "workspace:*",
     "@wasla/telegram-adapter": "workspace:*",
-    "fastify": "^5.12.7"
+    "fastify": "^5.12.8"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "tsx": "^4.23.12",
+    "tsx": "^4.23.15",
     "vitest": "^4.1.12"
   }
 }
