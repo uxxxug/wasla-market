@@ -2,7 +2,7 @@
 
 - **Work Item(s):** M0-06
 - **Status:** Active — يُقرأُ الإفراجُ مع الدمج.
-- **النطاق:** `.github/dependabot.yml` · `docs/12-testing/DEPENDABOT.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/TASK_LOG.md` · `ROADMAP.md`.
+- **النطاق:** `.github/dependabot.yml` · `docs/12-testing/DEPENDABOT.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/TASK_LOG.md` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` · `ROADMAP.md`.
 - **ما يتغيّر:** ثلاثةُ أسطرِ `ignore` لكلٍّ منها قرارٌ في DEPENDABOT.md §٤: `@vitejs/plugin-react >=6` (تشترطُ vite 8؛ 5.x تبقى مسموحة) · `@testing-library/jest-dom >=7` (Node >=22، و8 تشترطُ vitest 5) · `@types/node` الكبرى (الأنواعُ تتبعُ وقتَ التشغيل Node 20).
 - **Evidence:** `npm view` للأقرانِ والمحرّكاتِ يومَ القرار (الجدولُ في §٤)؛ YAML صالح.
 - **Risk(s):** منخفض — `ignore` يسري أيضًا على تحديثاتِ الأمانِ لهذه الحزمِ الثلاث؛ وكلُّها `devDependencies` فقط (لا أحدَ منها في `dependencies` لأيِّ حزمة، قيسَ على كلِّ `package.json`)، و`pnpm audit` في CI حارسٌ مستقلٌّ لا يقرأُ هذا الملف، فثغرةٌ فيها تُسقِطُ CI ولا تمرُّ صامتة.
@@ -405,7 +405,7 @@
 - **Owner decision:** 2026-10-25 06:37 (+03) «اعتمادُ العقدِ ومعه D4» — #797 (issuecomment-6393032052).
 - **Kind:** decision record — توثيقٌ وحدَه؛ لا شيفرةَ.
 - **Risk(s):** none — لا يتغيّرُ خطرٌ؛ المدخلُ مغلقٌ (`production_open=false`).
-- **Changed units:** `docs/15-decisions/ADR-025-marketplace-search-read-model.md` (§6.9 بالإضافةِ) · `docs/12-testing/ci-evidence/2026-10-25T060000Z-clm-0688-search-stores-contract-d4/README.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/TASK_LOG.md` · `ROADMAP.md` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md`.
+- **Changed units:** `docs/15-decisions/ADR-025-marketplace-search-read-model.md` (§6.9 بالإضافةِ) · `docs/12-testing/ci-evidence/2026-10-25T060000Z-clm-0688-search-stores-contract-d4/README.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/TASK_LOG.md` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` · `ROADMAP.md`.· `docs/16-progress/LAUNCH_EXECUTION_BOARD.md`.
 - **Declared gap:** دليلُ CLM-0684 لا يبذرُ متجرًا مؤرشَفًا (المؤرشَفُ منتجٌ)؛ القبولُ على الدليلِ كما هو.
 - **Not done:** D4.2 (نوعُ برهانِ `E-20:store-eligible` وطفراتُه) · D4.3 (T1، إذنٌ منفصلٌ).
 - **Not changed:** قائمةُ السماحِ · `blocked_until` · لا نشرَ · Render مجمَّدٌ · NO-GO · M0-53 In Progress.
