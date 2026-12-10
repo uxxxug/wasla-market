@@ -12129,7 +12129,7 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
 
 # 2026-12-10 — CLM-0737 — M6-18B: تشخيصُ شكلِ سرَّي النسخِ الاحتياطيِّ بلا كشفِ قيمة
 
-- **Work Item(s):** M6-18B (CLM-0737)
+- **Work Item(s):** M6-18B (CLM-0737، وCLM-0738 حجزٌ ثانٍ لـ`docs/00-rules/` و`docs/12-testing/` — WORK_CLAIM_RULE §6)
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمجِ
 - **Risk(s):** RISK-0055 — لا يُغلَق؛ يقصّرُ طريقَ المالكِ إلى أوّلِ نسخةٍ ناجحة
 - **Root cause:** خطوةُ «Require secrets» تتحقّقُ من الوجودِ وحدَه؛ سرٌّ موجودٌ بشكلٍ خاطئٍ (منفذ 6543، مستخدمٌ بلا `.ref`، مرجعُ DR، عبارةٌ قصيرة) كان يظهرُ عيبًا واحدًا في كلِّ تشغيلٍ متأخّرٍ داخلَ pg_dump أو guard-target.py أو gpg.
