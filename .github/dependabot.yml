@@ -34,6 +34,9 @@ updates:
       # الأنواعُ تتبعُ وقتَ التشغيل: Node 20 (NODE_VERSION في ci.yml). يُرفَعُ مع ترقيةِ وقتِ التشغيل.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # 27.x تُعلِنُ engines node >=22 (CI على Node 20). يُرفَعُ مع ترقيةِ NODE_VERSION إلى 22.
+      - dependency-name: "i18next"
+        versions: [">=27.0.0"]
     groups:
       npm-security:
         applies-to: security-updates
