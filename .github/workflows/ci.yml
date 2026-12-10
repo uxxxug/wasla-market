@@ -269,7 +269,7 @@ jobs:
           fi
       - name: رفع أرتفاكت التحقق
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verify-report
           path: artifacts/verify/
@@ -310,7 +310,7 @@ jobs:
           pnpm -r run typecheck 2>&1 | tee typecheck.log
       - name: رفع سجل الأنواع
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: typecheck-log
           path: typecheck.log
@@ -353,7 +353,7 @@ jobs:
           bash scripts/run-tests.sh 2>&1 | tee test.log
       - name: رفع سجل الاختبارات
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-log
           path: test.log
@@ -847,7 +847,7 @@ jobs:
         run: pnpm --filter @wasla/customer-mini-app exec playwright test
       - name: Upload E2E report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: customer-mini-app-e2e-report
           path: apps/customer-mini-app/playwright-report/
@@ -893,7 +893,7 @@ jobs:
         run: pnpm --filter @wasla/driver-mini-app exec playwright test
       - name: Upload E2E report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: driver-mini-app-e2e-report
           path: apps/driver-mini-app/playwright-report/
@@ -939,7 +939,7 @@ jobs:
         run: pnpm --filter @wasla/admin-portal exec playwright test
       - name: Upload E2E report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: admin-portal-e2e-report
           path: apps/admin-portal/playwright-report/
@@ -992,7 +992,7 @@ jobs:
         run: bash scripts/container/scan-image.sh wasla:ci-pass1
       - name: "رفعُ أدلّةِ سلسلةِ التوريدِ"
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: image-supply-chain-evidence
           path: |
@@ -1004,15 +1004,25 @@ jobs:
       # فعلٌ من طرفٍ أوّلٍ (actions) — لا يحتاجُ تثبيتاً ببصمةٍ. ويُثبِتُ أنَّ
       # ما فُحِصَ هو ما بُنِيَ، لا بيانٌ يُكتَبُ بعدَ البناءِ.
       - name: "إثباتُ أصلِ قوائمِ الموادِ (M6-19C)"
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             artifacts/sbom/pass1.cdx.json
             artifacts/sbom/pass2.cdx.json
+      # التحقّقُ كانَ مُقنَّعاً بـ`|| echo "WARN…"` ولم يجرِ قطّ: `gh` يرفضُ بلا
+      # GH_TOKEN، والرسالةُ تنسبُ الفشلَ إلى نسخةِ gh (قِيسَ على main 2026-12-10،
+      # التشغيل 48577197844). الآن يتحقّقُ من الملفّين معاً ويفشلُ إن لم يتحقّق،
+      # ويشترطُ أنّ الموقِّعَ سيرُ العملِ هذا في هذا المستودع.
       - name: "تحقُّقٌ من الإثباتِ"
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh attestation verify artifacts/sbom/pass1.cdx.json \
-            --repo ${{ github.repository }} || echo "WARN: attestation verify requires gh CLI 2.50+"
+          gh --version | head -1
+          for subject in artifacts/sbom/pass1.cdx.json artifacts/sbom/pass2.cdx.json; do
+            gh attestation verify "$subject" \
+              --repo "${{ github.repository }}" \
+              --signer-workflow "${{ github.repository }}/.github/workflows/ci.yml"
+          done
 
   # ───────────────────────────────────────────────────────────────────
   # M8-04 · CLM-0709 — core-e2e: MARKET ⇄ a REAL WASLA CORE on one runner.
@@ -1105,7 +1115,7 @@ jobs:
           done
       - name: upload core-e2e logs
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: core-e2e-logs
           path: .core-e2e/logs/

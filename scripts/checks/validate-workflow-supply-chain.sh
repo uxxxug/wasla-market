@@ -185,6 +185,19 @@ for f in "${ON_DISK[@]}"; do
       || fail "$f: خطوةُ إثباتِ أصلِ البناءِ (actions/attest-build-provenance) مفقودةٌ — M6-19C يتطلّبُ توقيعَ قوائمِ الموادِ."
     grep -Eq 'gh attestation verify' <<< "$LIVE" \
       || fail "$f: خطوةُ تحقُّقِ الإثباتِ (gh attestation verify) مفقودةٌ — الإثباتُ بلا تحقُّقٍ بيانٌ لا ضمانٌ."
+    # وجودُ السطرِ لا يكفي: على main حتّى 2026-12-10 كانَ التحقّقُ يفشلُ بلا GH_TOKEN
+    # ويُقنَّعُ بـ`|| echo "WARN…"`، فمرّ الحارسُ والتحقّقُ لم يجرِ قطّ. الخطوةُ تُقرأُ
+    # كاملةً (من بدايتِها إلى الخطوةِ التالية) وتُرفَضُ إن قُنِّعَت أو خلَت من الرمز.
+    VERIFY_STEP="$(awk '
+      /^[[:space:]]+- (name|uses|run|id|if|env|with):/ { if (cur ~ /gh attestation verify/) printf "%s", cur; cur = "" }
+      { cur = cur $0 "\n" }
+      END { if (cur ~ /gh attestation verify/) printf "%s", cur }' <<< "$LIVE")"
+    if [[ -n "$VERIFY_STEP" ]]; then
+      grep -Eq '\|\||continue-on-error:[[:space:]]*true|;[[:space:]]*(true|:)([[:space:]]|$)' <<< "$VERIFY_STEP" \
+        && fail "$f: خطوةُ تحقُّقِ الإثباتِ مُقنَّعةٌ (|| أو continue-on-error أو ; true) — فشلُ التحقّقِ يجبُ أن يُسقِطَ الوظيفة."
+      grep -Eq 'GH_TOKEN:' <<< "$VERIFY_STEP" \
+        || fail "$f: خطوةُ تحقُّقِ الإثباتِ بلا GH_TOKEN — gh يرفضُ بلا رمزٍ فلا يجري التحقّقُ أصلاً."
+    fi
   fi
 done
 
