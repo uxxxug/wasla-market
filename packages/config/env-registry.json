@@ -2262,6 +2262,24 @@
       ]
     },
     {
+      "name": "WASLA_CORE_E2E_TELEGRAM_PORT",
+      "type": "port",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "test"
+      ],
+      "description_ar": "منفذُ محاكي واجهةِ Telegram Bot عبرَ TLS الذي يُرسِلُ إليه مُكيِّفُ Telegram الحقيقيُّ في CORE (الافتراضُ 19445 · CLM-0741).",
+      "owner_item": "M8-04",
+      "readers": [
+        {
+          "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        }
+      ]
+    },
+    {
       "name": "WASLA_CORE_E2E_TLS_CERT",
       "type": "string",
       "required": "optional",

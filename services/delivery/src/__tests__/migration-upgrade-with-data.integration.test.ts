@@ -430,6 +430,17 @@ describe.skipIf(!PG_ENABLED)("برهانُ الترقيةِ على قاعدةٍ 
   it("الترجعُ طريقُ خروجٍ لا مِحرقةُ بياناتٍ: الصفوفُ تنجو بعدَ التراجعِ خطوةً", async () => {
     // CLM-0704 (ADR-077): the newest step is the additive Core bridge. Rolling it back
     // drops only its own two tables; every seeded row survives. Then 0006 as before.
+    // CLM-0741: the newest step is the additive notification ledger. Its rollback
+    // drops only that table; then 0007 and 0006 as before.
+    const notifications = upgrades.find((m) => m.tag === "0008_core_notification_requests");
+    expect(notifications).toBeDefined();
+    await applySqlFile(db, notifications!.down);
+    const notificationTables = await db.query(
+      `SELECT table_name FROM information_schema.tables WHERE table_name = 'delivery_core_notification_requests'`,
+    );
+    expect(notificationTables.rowCount).toBe(0);
+    expect((await db.query(`SELECT count(*)::int AS n FROM delivery_outbox`)).rows[0].n).toBe(2);
+
     const bridge = upgrades.find((m) => m.tag === "0007_core_fulfillment_bridge");
     expect(bridge).toBeDefined();
     await applySqlFile(db, bridge!.down);
@@ -474,6 +485,11 @@ describe.skipIf(!PG_ENABLED)("برهانُ الترقيةِ على قاعدةٍ 
     // وإعادةُ التطبيقِ بعدَ التراجعِ تمرُّ أيضاً على القاعدةِ المأهولةِ.
     await applySqlFile(db, last.up);
     await applySqlFile(db, bridge!.up);
+    await applySqlFile(db, notifications!.up);
+    const notificationsRestored = await db.query(
+      `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_name = 'delivery_core_notification_requests'`,
+    );
+    expect(notificationsRestored.rows[0].n).toBe(1);
     const restored = await db.query(
       `SELECT count(*)::int AS n FROM information_schema.tables
         WHERE table_name IN ('delivery_core_fulfillment_requests','delivery_core_inbox')`,

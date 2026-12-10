@@ -36,6 +36,7 @@ import { placeStoreOrder } from "../use-cases/place-store-order.js";
 import { mirrorPayment } from "../use-cases/mirror-payment.js";
 import { confirmStoreOrder } from "../use-cases/confirm-store-order.js";
 import { startCoreBridge, type CoreBridgeHandle } from "../core-bridge/main.js";
+import { enqueueCoreNotification } from "../core-bridge/notification-relay.js";
 
 const E = process.env;
 const CORE_URL = E.WASLA_CORE_E2E_URL;
@@ -49,6 +50,8 @@ const TLS_CERT = E.WASLA_CORE_E2E_TLS_CERT;
 const TLS_KEY = E.WASLA_CORE_E2E_TLS_KEY;
 const MARKET_PORT = readPortEnv(E, "WASLA_CORE_E2E_MARKET_PORT", 19443);
 const MOVE_PORT = readPortEnv(E, "WASLA_CORE_E2E_MOVE_PORT", 19444);
+/** CORE's relay is started with TELEGRAM_API_BASE=https://127.0.0.1:<this> (up.sh, CLM-0741). */
+const TELEGRAM_PORT = readPortEnv(E, "WASLA_CORE_E2E_TELEGRAM_PORT", 19445);
 /** An unused loopback port (CORE_BRIDGE_PORT must be a real TCP port, 1–65535). */
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -92,6 +95,18 @@ const MARKET_TYPES = [
   "core.fulfillment.cancelled",
   "core.fulfillment.executed_after_cancellation",
 ];
+
+/**
+ * A Telegram Bot API simulator for CORE's real Telegram adapter (CLM-0741).
+ * It answers `sendMessage` the way the Bot API does, records every call, and
+ * fails the first call for a chat when told to — so CORE's retry is measured,
+ * not assumed. It is reachable only by CORE; MARKET never addresses it.
+ */
+interface TelegramSim {
+  server: Server;
+  calls: { chatId: string; text: string; status: number }[];
+  failFirst: Set<string>;
+}
 
 interface MoveSim {
   server: Server;
@@ -178,6 +193,7 @@ describe.skipIf(!ENABLED)("MARKET ⇄ CORE ⇄ MOVE simulator — separate datab
   let bridge: CoreBridgeHandle;
   let marketTls: Server;
   let move: MoveSim;
+  let telegram: TelegramSim;
   const marketDeliveries: { eventType: string; status: number }[] = [];
   const coreForMove = () => new CoreClient({ baseUrl: CORE_URL!, serviceToken: MOVE_TOKEN!, allowInsecureHttp: true });
 
@@ -186,7 +202,7 @@ describe.skipIf(!ENABLED)("MARKET ⇄ CORE ⇄ MOVE simulator — separate datab
     pool = fixture.pool;
     close = fixture.close;
     store = new StoreOrderStore(pool);
-    await pool.query(`TRUNCATE delivery_core_fulfillment_requests, delivery_core_inbox`);
+    await pool.query(`TRUNCATE delivery_core_fulfillment_requests, delivery_core_inbox, delivery_core_notification_requests`);
 
     bridge = await startCoreBridge({
       NODE_ENV: "test",
@@ -240,6 +256,27 @@ describe.skipIf(!ENABLED)("MARKET ⇄ CORE ⇄ MOVE simulator — separate datab
     });
     await new Promise<void>((r) => move.server.listen(MOVE_PORT, "127.0.0.1", r));
 
+    telegram = { server: null as never, calls: [], failFirst: new Set() };
+    telegram.server = createHttpsServer(tls, async (req, res) => {
+      const raw = (await readAll(req)).toString("utf8");
+      if (req.method !== "POST" || !/^\/bot[0-9]+:[A-Za-z0-9_-]{20,}\/sendMessage$/.test(req.url ?? "")) {
+        res.writeHead(404, { "content-type": "application/json" }).end(JSON.stringify({ ok: false, description: "Not Found" }));
+        return;
+      }
+      const body = JSON.parse(raw) as { chat_id: string; text: string };
+      const chatId = String(body.chat_id);
+      if (telegram.failFirst.delete(chatId)) {
+        telegram.calls.push({ chatId, text: body.text, status: 502 });
+        res.writeHead(502, { "content-type": "application/json" }).end(JSON.stringify({ ok: false, description: "Bad Gateway" }));
+        return;
+      }
+      telegram.calls.push({ chatId, text: body.text, status: 200 });
+      res
+        .writeHead(200, { "content-type": "application/json" })
+        .end(JSON.stringify({ ok: true, result: { message_id: telegram.calls.length, chat: { id: chatId }, text: body.text } }));
+    });
+    await new Promise<void>((r) => telegram.server.listen(TELEGRAM_PORT, "127.0.0.1", r));
+
     for (const type of MARKET_TYPES) await subscribe("wasla-market", type, `https://127.0.0.1:${MARKET_PORT}/core/events`, MARKET_SECRET!);
     for (const type of ["core.fulfillment.created", "core.fulfillment.cancelled"]) {
       await subscribe("wasla-move", type, `https://127.0.0.1:${MOVE_PORT}/move/core-events`, MOVE_SECRET!);
@@ -250,6 +287,7 @@ describe.skipIf(!ENABLED)("MARKET ⇄ CORE ⇄ MOVE simulator — separate datab
     await bridge?.close();
     if (marketTls) await new Promise((r) => marketTls.close(r));
     if (move?.server) await new Promise((r) => move.server.close(r));
+    if (telegram?.server) await new Promise((r) => telegram.server.close(r));
     await close?.();
   });
 
@@ -371,6 +409,131 @@ describe.skipIf(!ENABLED)("MARKET ⇄ CORE ⇄ MOVE simulator — separate datab
       asMove.submitEvent({ ...fakeMove, event_type: "market.order.created", producer: "wasla-move", payload: {} }),
     ).rejects.toMatchObject({ status: 403 });
   });
+
+  // ── Notification journey (CLM-0741 · wasla-core ADR 0026) ─────────────────
+  // MARKET request → MARKET outbox → CORE /v1/events → contract validation →
+  // eligibility (identity, verified link, preference) → CORE template → one
+  // notification row → CORE's real Telegram adapter → provider (simulated) →
+  // retry on a provider failure → de-duplicated repeat → CORE's delivery log.
+
+  async function coreIdentity(): Promise<{ identityId: string; chatId: string }> {
+    const chatId = `${Math.floor(Math.random() * 9e9) + 1e9}`;
+    const res = await fetch(`${CORE_URL}/v1/identities`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-correlation-id": `e2e-${randomUUID()}` },
+      body: JSON.stringify({ channel_type: "telegram", external_id: chatId, display_name: "E2E recipient" }),
+    });
+    const body = (await res.json()) as { identity_id: string };
+    if (res.status !== 201) throw new Error(`identity: ${res.status} ${JSON.stringify(body)}`);
+    return { identityId: body.identity_id, chatId };
+  }
+
+  async function notificationsFor(requestId: string): Promise<any[]> {
+    const r = await coreJson("GET", `/v1/notifications?organization_id=${ORG}&limit=500`, OPERATOR_TOKEN!);
+    if (r.status !== 200) throw new Error(`notifications: ${r.status} ${JSON.stringify(r.body)}`);
+    return (r.body.items as any[]).filter((n) => n.idempotency_key === `wasla-market:${requestId}`);
+  }
+
+  function notificationRequest(identityId: string, ref: string) {
+    return {
+      request_id: `order_confirmed:${ref}`,
+      organization_id: ORG!,
+      recipient_identity_id: identityId,
+      channel: "telegram" as const,
+      template_key: "order_confirmed" as const,
+      data: { order_reference: ref, store_name: "Noura Coffee" },
+      requested_at: new Date().toISOString(),
+      entity_type: "commercial_order",
+      entity_id: ref,
+      correlation_id: `e2e-notify-${ref}`,
+    };
+  }
+
+  async function marketNotificationRow(requestId: string) {
+    const { rows } = await pool.query(`SELECT * FROM delivery_core_notification_requests WHERE request_id = $1`, [requestId]);
+    return rows[0] as Record<string, any> | undefined;
+  }
+
+  it("notification request → CORE checks, renders and sends through its Telegram adapter, retries a provider failure, and sends once", async () => {
+    const { identityId, chatId } = await coreIdentity();
+    const pref = await coreJson("POST", "/v1/notification-recipients", OPERATOR_TOKEN!, {
+      organization_id: null,
+      event_type: "core.notification.requested",
+      identity_id: identityId,
+      channel: "telegram",
+      correlation_id: `e2e-${randomUUID()}`,
+    });
+    expect([200, 201]).toContain(pref.status);
+    telegram.failFirst.add(chatId);
+
+    const ref = `WS-${Date.now()}`;
+    const req = notificationRequest(identityId, ref);
+    expect(await enqueueCoreNotification(pool, req)).toBe(true);
+    expect(await enqueueCoreNotification(pool, req)).toBe(false); // the same business step twice
+
+    const submitted = await waitFor("MARKET row submitted", async () => {
+      const r = await marketNotificationRow(req.request_id);
+      return r?.status === "submitted" ? r : undefined;
+    });
+    expect(submitted.attempts).toBe(1);
+
+    const accepted = await waitFor("CORE notification accepted by the provider", async () => {
+      const rows = await notificationsFor(req.request_id);
+      return rows.length === 1 && rows[0].status === "accepted" ? rows[0] : undefined;
+    }, 45_000);
+    // CORE's record: its own template, the address from the verified link (the
+    // request carried none), a provider id, and the retry it took to get there.
+    expect(accepted).toMatchObject({ template: "order_confirmed", channel: "telegram", address: chatId });
+    expect(accepted.attempts).toBe(2);
+    expect(accepted.provider_message_id).toBeTruthy();
+    expect(accepted.body).toContain(ref);
+    expect(accepted.body).toContain("Noura Coffee");
+
+    const toChat = () => telegram.calls.filter((c) => c.chatId === chatId);
+    expect(toChat().map((c) => c.status)).toEqual([502, 200]);
+    expect(toChat()[1]!.text).toContain(ref);
+
+    // A retried submit with a NEW event id (what a producer crash-and-retry
+    // looks like): CORE de-duplicates on wasla-market:<request_id>.
+    const again = await new CoreClient({ baseUrl: CORE_URL!, serviceToken: MARKET_TOKEN!, allowInsecureHttp: true }).submitEvent({
+      event_id: randomUUID(),
+      event_type: "market.notification.requested",
+      version: 1,
+      producer: "wasla-market",
+      occurred_at: new Date().toISOString(),
+      correlation_id: req.correlation_id,
+      causation_id: null,
+      entity_type: req.entity_type,
+      entity_id: req.entity_id,
+      payload: {
+        request_id: req.request_id,
+        organization_id: req.organization_id,
+        recipient_identity_id: req.recipient_identity_id,
+        channel: req.channel,
+        template_key: req.template_key,
+        data: req.data,
+        requested_at: req.requested_at,
+      },
+    });
+    expect(again.accepted).toBe(true);
+    await new Promise((r) => setTimeout(r, 2_000)); // several CORE inbound + dispatch passes at 200 ms
+    expect(await notificationsFor(req.request_id)).toHaveLength(1);
+    expect(toChat()).toHaveLength(2);
+  }, 90_000);
+
+  it("a recipient with no preference is accepted at the edge and never messaged", async () => {
+    const { identityId, chatId } = await coreIdentity(); // verified link, but no preference row
+    const ref = `WS-${Date.now()}-np`;
+    const req = notificationRequest(identityId, ref);
+    await enqueueCoreNotification(pool, req);
+    await waitFor("MARKET row submitted", async () => {
+      const r = await marketNotificationRow(req.request_id);
+      return r?.status === "submitted" ? r : undefined;
+    });
+    await new Promise((r) => setTimeout(r, 2_000));
+    expect(await notificationsFor(req.request_id)).toHaveLength(0);
+    expect(telegram.calls.filter((c) => c.chatId === chatId)).toHaveLength(0);
+  }, 60_000);
 
   it("CORE outage: the request waits in MARKET's outbox and is delivered after reconnect", async () => {
     await bridge.close();

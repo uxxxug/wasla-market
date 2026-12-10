@@ -8,6 +8,19 @@
 - **Deployment:** لا نشر؛ تغييرُ بوابةِ CI.
 - **Next:** طلبُ تنظيفٍ يُزيلُ بصماتِ 1.2.0 والسيرِ v4 من `WORKFLOW_PINS.json`.
 
+# 2026-12-10 — CLM-0741 — مُنتِجُ طلباتِ الإشعارِ إلى CORE ورحلتُها عابرةً للأنظمة
+
+- **Work Item(s):** M8-04
+- **Status:** Active — يُقرأُ الإفراجُ مع الدمج
+- **النطاق:** `packages/core-client/` (مُنشئ `marketNotificationRequested`) + `services/delivery/` (هجرة `0008_core_notification_requests` صاعدةٌ وهابطة، `contracts/schema.sql` §17، مرآةُ Drizzle، `CoreNotificationRelay` و`enqueueCoreNotification`، تشغيلُه في `startCoreBridge`) + `scripts/ci/core-e2e/up.sh` (مُكيِّفُ Telegram الحقيقيُّ في CORE أمامَ محاكٍ) + `packages/config/` و`.env.example` (`WASLA_CORE_E2E_TELEGRAM_PORT`) + `docs/02-architecture/CORE_INTEGRATION.md` §5-ب + `docs/12-testing/CROSS_SYSTEM_E2E.md` (السيناريو 13) + الأساس.؛ وحجزٌ ثانٍ `CLM-0742` لجردِ الهجرات (`docs/08-infrastructure/MIGRATION_OWNERS.md` و`infra/migrations/migration-owners.json`) لأنّ بوّابةَ التوثيقِ تطلبُ ملكيّةَ البياناتِ لتغييرِ الهجرات: صُحِّحَ صفُّ delivery إلى 9 قيود، وسُجِّلَ انجرافُ الجردِ الباقي مقيسًا (16 خدمةً بسجلٍّ مقابلَ 13 في الجدول) دونَ إصلاحِه هنا.
+- **العطبُ المقيس:** عقدُ CORE `market.notification.requested` v1 قائمٌ (ADR 0026، uxxxug/wasla-core #94) ولا مُنتِجَ له في MARKET؛ السيناريو 13 في المصفوفةِ كان «✗ لم يُربَط».
+- **ما يتغيّر:** المُنشئُ يطبّقُ قواعدَ مُطبِّعِ حافّةِ CORE فيُرفَضُ ما سيرفضُه CORE قبلَ الصندوق؛ الصندوقُ متساوي الأثرِ على `request_id` ويكتبُ في معاملةِ المُستدعي؛ المُرحِّلُ بضماناتِ مُرحِّلِ التنفيذِ نفسِها (قفلٌ بلا انتظار، معرّفُ حدثٍ ثابت، تراجعٌ أُسّيّ، رسائلُ ميّتةٌ وإعادة) وسجلُّه بلا مستلِمٍ ولا حقائق؛ `/metrics-lite` يُضيفُ `notifications` بلا كسرِ شكلِه.
+- **Evidence:** `core-client` 26/26؛ `delivery` وحدةً 608/608؛ تكاملُ `delivery` على PostgreSQL حقيقيّ 22 ملفًّا 175/175 (منها `core-notification.integration.test.ts` 7/7 وبرهانُ الترقيةِ بالتراجعِ وإعادةِ التطبيقِ لـ0008)؛ حارسُ الانحرافِ 40/40 بسبعةَ عشرَ جدولًا في الاتّجاهَين؛ عابرٌ للأنظمةِ أمامَ CORE حقيقيٍّ (`aa3941c`) 8/8 ومعه `core.integration` 16/16: طلبٌ ← صندوقٌ ← `/v1/events` ← تحقّقُ العقد ← الأهليّة ← قالبُ CORE ← مُكيِّفُ Telegram الحقيقيُّ ← محاكٍ (502 ثمّ قبول، `attempts` = 2) ← تكرارٌ بمعرّفِ حدثٍ جديدٍ بلا رسالةٍ ثانية؛ ومستلِمٌ بلا تفضيلٍ لا يُراسَل.
+- **ما لا يُدَّعى:** لا تسليمَ إلى Telegram حقيقيٍّ (رمزُ بوتٍ لدى المالك)؛ ولا يستدعي تأكيدُ الطلبِ المُنتِجَ بعد لأنّ عميلَ MARKET بلا هويّةٍ في CORE — قرارُ مالكٍ **D-CUSTOMER-IDENTITY** (`CORE_INTEGRATION.md` §5-ب).
+- **تصحيحاتٌ بعدَ أوّلِ CI (أسبابٌ لا أعراض):** (١) `WASLA_CORE_E2E_TELEGRAM_PORT` أُدرِجَ في `env-registry.json` خارجَ الترتيبِ فأسقطَ `registry.test.ts`؛ نُقِلَ إلى موضعِه. (٢) قيدُ `CHECK (channel IN (…))` كتبَ أسماءَ القنواتِ في شيفرةِ المخطَّط، وثابتُ ADR-001 §2.6 في `packages/contracts/delivery` يمنعُها لفظيًّا؛ لم يُضعَفِ الثابت، بل صارَ القيدُ طولًا فقط، والمجموعةُ تُفرَضُ في الشيفرةِ مرّتين (عندَ الإدراجِ، وفي المُرحِّلِ قبلَ الإرسالِ: اختبارٌ جديدٌ لصفٍّ كُتِبَ مباشرةً بقناةٍ مجهولةٍ يُرسَلُ إلى الرسائلِ الميّتةِ ولا يغادرُ Market). (٣) سجلُّ ملكيّةِ المكوّناتِ (`packages/ownership/component-ownership.json` و`COMPONENT_OWNERSHIP_REGISTER.md`) لم يكن يذكرُ الجدولَ الجديد. بعدَها `scripts/run-tests.sh` كاملًا ناجح، وتكاملُ delivery ‏176/176، وcore-e2e محلّيًّا 8/8 على CORE `0347b00c`.
+- **Deployment:** لا نشر. الهجرةُ 0008 إضافيّةٌ وهابطتُها مختبَرة.
+- **Next:** قرارُ D-CUSTOMER-IDENTITY ثمّ ربطُ `confirmStoreOrder` بـ`enqueueCoreNotification` في معاملتِه؛ ورمزُ البوتِ في بيئةِ مُرحِّلِ CORE.
+
 # 2026-12-10 — CLM-0743 — اعتمادُ بصماتِ الفاحصِ 1.2.2 (الخطوة 1)
 
 - **Work Item(s):** M0-06

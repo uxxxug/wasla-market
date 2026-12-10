@@ -83,6 +83,8 @@ export const DELIVERY_TABLES = [
   // store_orders; the inbox has no FK (it outlives orders) — both named.
   "delivery_core_fulfillment_requests",
   "delivery_core_inbox",
+  // CLM-0741: the notification request ledger (no FK; it names its own entity).
+  "delivery_core_notification_requests",
 ] as const;
 
 export interface PgFixture {

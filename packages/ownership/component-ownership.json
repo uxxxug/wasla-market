@@ -88,7 +88,8 @@
         "delivery_inventory_reservations",
         "delivery_inventory_conflicts",
         "delivery_core_fulfillment_requests",
-        "delivery_core_inbox"
+        "delivery_core_inbox",
+        "delivery_core_notification_requests"
       ],
       "reason": "store orders and inventory reservations are commercial (Market); delivery tasks, delegation to dispatch and the dispatch mirror are field execution (Move)",
       "replacement": "the commercial order stays here; field execution is requested from Core as `market.order.created.v1` and its status comes back as `core.fulfillment.*` (docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md · docs/15-decisions/ADR-077-store-order-fulfillment-through-wasla-core.md)",
@@ -120,7 +121,8 @@
         "store_order_transitions",
         "delivery_inventory_*",
         "payment mirror (until Core payments replace it)",
-        "Core fulfillment bridge (src/core-bridge/: outbox relay of `market.order.created.v1` to Core, signed `core.fulfillment.*` inbox; tables delivery_core_fulfillment_requests, delivery_core_inbox — ADR-077)"
+        "Core fulfillment bridge (src/core-bridge/: outbox relay of `market.order.created.v1` to Core, signed `core.fulfillment.*` inbox; tables delivery_core_fulfillment_requests, delivery_core_inbox — ADR-077)",
+        "Core notification requests (src/core-bridge/notification-relay.ts: outbox relay of `market.notification.requested` v1 to Core — a Core identity id, a template key and named facts, never a message or an address; table delivery_core_notification_requests — wasla-core ADR 0026, CLM-0741)"
       ]
     },
     {
