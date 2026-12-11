@@ -27,7 +27,7 @@
     "@wasla/ownership": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@wasla/channel-core": "workspace:*",
     "@wasla/contracts-driver": "workspace:*",

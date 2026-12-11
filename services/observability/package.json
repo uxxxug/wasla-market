@@ -15,7 +15,7 @@
     "@wasla/observability": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
+    "@types/node": "^26.6.12",
     "tsx": "^4.23.15",
     "vitest": "^4.1.12"
   }

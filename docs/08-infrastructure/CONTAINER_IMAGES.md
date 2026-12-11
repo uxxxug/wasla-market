@@ -39,10 +39,10 @@ docker run --rm -e DATABASE_URL=… -p 8080:8080 wasla:local @wasla/orders-servi
 
 | البندُ | القيمةُ | مصدرُ الحقيقةِ |
 | --- | --- | --- |
-| الأساسُ | `node:20.20.1-alpine` | [`Dockerfile`](../../Dockerfile) سطرُ `FROM` |
-| البصمةُ | `sha256:b88333c42c23fbd91596ebd7fd10de239cedab9617de04142dde7315e3bc0afa` | المُعلَنُ هنا **يجبُ** أن يُطابقَ Dockerfile (البابُ 1) |
-| نسخةُ العقدةِ | `20.20.1` = `NODE_VERSION` في `ci.yml` | ما يُختبَرُ هوَ ما يُشحَنُ (البابُ 2) |
-| مديرُ الحِزَمِ | `packageManager` في `package.json` عبرَ `corepack` — **في طبقةِ البناءِ وحدَها** | لا نسخةَ pnpm مكتوبةٌ في Dockerfile (البابُ 4) |
+| الأساسُ | `node:26.15.0-alpine` | [`Dockerfile`](../../Dockerfile) سطرُ `FROM` |
+| البصمةُ | `sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e` | المُعلَنُ هنا **يجبُ** أن يُطابقَ Dockerfile (البابُ 1) |
+| نسخةُ العقدةِ | `26.15.0` (LTS «Lithium»؛ CLM-0754، بعدَ `20.20.1` الخارجةِ عن الدعم) = `NODE_VERSION` في `ci.yml` | ما يُختبَرُ هوَ ما يُشحَنُ (البابُ 2) |
+| مديرُ الحِزَمِ | `packageManager` في `package.json` عبرَ `corepack` — **في طبقةِ البناءِ وحدَها**. Node ≥25 لا يُرفِقُ corepack، فيُثبَّتُ `corepack@0.37.0` بـ`npm install -g` في طبقةِ البناءِ (CLM-0754) | لا نسخةَ pnpm مكتوبةٌ في Dockerfile (البابُ 4) |
 | حِزَمُ النظامِ | `apk upgrade --no-cache` فوقَ الأساسِ المُثبَّتِ | ترقيعُ ثغراتٍ نُشِرَ بعدَ خَتمِ الأساسِ (§6.1) |
 | اختيارُ الحزمةِ وقتَ التشغيلِ | `scripts/container/resolve-package.mjs` بـ`node` وحدَهُ | لا مديرَ حِزَمٍ في طبقةِ التشغيلِ (§6.1) |
 | المستخدمُ | `node` (غيرُ جِذرٍ) | يُقاسُ داخلَ الصورةِ بـ`id -u` لا بقراءةِ سطرٍ |

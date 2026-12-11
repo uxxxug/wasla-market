@@ -12,6 +12,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
+    // Node >=25 defines its own `localStorage` global (undefined without
+    // --localstorage-file) and it shadows jsdom's Storage. Tests must see the
+    // browser API the app ships against, so Node's experimental one is off.
+    execArgv: ["--no-experimental-webstorage"],
     setupFiles: ["src/__tests__/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
   },

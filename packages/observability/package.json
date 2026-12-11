@@ -12,7 +12,7 @@
     "prom-client": "^15.1.0"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
+    "@types/node": "^26.6.12",
     "fastify": "^5.12.8",
     "vitest": "^4.1.12"
   },

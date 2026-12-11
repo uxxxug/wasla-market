@@ -53,7 +53,7 @@ concurrency:
 
 env:
   # مثبَّتانِ تثبيتاً تامّاً على بصمةِ الأساسِ docs/12-testing/BASELINE.json
-  NODE_VERSION: "20.20.1"
+  NODE_VERSION: "26.15.0"
   PNPM_VERSION: "9.15.9"
 
 jobs:
@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: validate-repo-structure
@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # نظيرُ سلوكِ GitLab: المُشغِّلُ هناك يخرجُ على **فرعٍ مُسمّى**
           # (`CI_COMMIT_REF_NAME`). و`actions/checkout` على حدثِ
@@ -139,7 +139,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # نظيرُ سلوكِ GitLab: المُشغِّلُ هناك يخرجُ على **فرعٍ مُسمّى**
           # (`CI_COMMIT_REF_NAME`). و`actions/checkout` على حدثِ
@@ -157,11 +157,13 @@ jobs:
       # التي يقيسُ عليها الفحصُ يجبُ أن تكونَ حاضرةً حينَ يقيسُ — وهوَ عينُ
       # القرارِ المُوثَّقِ في الوظيفةِ `verify` أدناهُ (ADR-023 §6):
       # إعطاءُ الفحصِ بيئتَهُ لا تعطيلُهُ.
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
           echo "node   $(node --version)"
@@ -191,11 +193,13 @@ jobs:
       # `bash git python3 coreutils findutils grep sed` — **بلا pnpm**.
       # فالعيبُ كان قائماً في GitLab هنا أيضاً ولم يُكتشَف لأنّ الوظيفةَ
       # لم تبدأ قطُّ. إعطاءُ الفحصِ بيئتَه لا تعطيلُه.
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
           echo "node   $(node --version)"
@@ -222,7 +226,7 @@ jobs:
       VERIFY_SKIP_NODE: "1"
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # نظيرُ سلوكِ GitLab: المُشغِّلُ هناك يخرجُ على **فرعٍ مُسمّى**
           # (`CI_COMMIT_REF_NAME`). و`actions/checkout` على حدثِ
@@ -239,11 +243,13 @@ jobs:
       # بالسببِ نفسِه لو بدأت يوماً. لم تبدأ، فلم يُكتشَف. هذا أوّلُ تشغيلٍ
       # يكشفُه (INC/ADR-023 §6). وتوفيرُ السلسلةِ ليس تخفيفَ فحصٍ بل
       # إعطاءُ الفحصِ البيئةَ التي يقيسُها.
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
           echo "node   $(node --version)"
@@ -287,14 +293,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
           echo "node   $(node --version)"
@@ -329,14 +337,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
           echo "node   $(node --version)"
@@ -364,7 +374,7 @@ jobs:
   # M0-22B — الوظائفُ العشرون الباقيةُ من `.gitlab-ci.yml`.
   #
   # كلُّ وظيفةٍ من العشرين في GitLab كانت `extends: .db-integration-base`
-  # بالبنيةِ نفسِها حرفاً: `node:20-alpine` · corepack · خدمةُ `postgres:17` (كانت `postgres:15` حتى CLM-0414)
+  # بالبنيةِ نفسِها حرفاً: `node:26.15.0-alpine` · corepack · خدمةُ `postgres:17` (كانت `postgres:15` حتى CLM-0414)
   # واحدةٌ باسمِ قاعدةٍ مستقلٍّ · متغيّرُ وصلٍ واحدٌ · ثمّ أمرانِ:
   #   pnpm install --frozen-lockfile
   #   pnpm --filter <pkg> <script>
@@ -373,7 +383,7 @@ jobs:
   # الإخفاقُ منسوباً إلى وظيفةٍ واحدةٍ كما نصَّ تعليقُ `.gitlab-ci.yml`.
   #
   # وثلاثةُ فروقٍ عن GitLab تُعلَن ولا تُطوى (ADR-023 §7):
-  #   1. الصورةُ `node:20-alpine` مُبقاةٌ عبرَ `container:` لا عبرَ `runs-on`،
+  #   1. الصورةُ `node:26.15.0-alpine` مُبقاةٌ عبرَ `container:` لا عبرَ `runs-on`،
   #      فتبقى خدمةُ `postgres` مُخاطَبةً بالاسمِ `postgres` كما في GitLab
   #      لا بـ`localhost` — وهذا يُبقي سلاسلَ الوصلِ **حرفاً كما هي**.
   #   2. alpine بلا `git`، وactions/checkout يحتاجه — فيُضاف `apk add git`.
@@ -392,7 +402,7 @@ jobs:
     name: db-integration
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    container: node:20-alpine
+    container: node:26.15.0-alpine
     strategy:
       fail-fast: false
       matrix:
@@ -513,11 +523,13 @@ jobs:
           done
           echo "apk add: أخفقت ثلاث محاولات متتالية — الإخفاق يبقى إخفاقاً" >&2
           exit 1
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
           echo "node   $(node --version)"
@@ -560,7 +572,7 @@ jobs:
     name: db-integration-shared
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    container: node:20-alpine
+    container: node:26.15.0-alpine
     services:
       postgres:
         image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
@@ -599,11 +611,13 @@ jobs:
           done
           echo "apk add: أخفقت ثلاث محاولات متتالية — الإخفاق يبقى إخفاقاً" >&2
           exit 1
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
           echo "node   $(node --version)"
@@ -619,7 +633,7 @@ jobs:
     name: exit-gate-e2e
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    container: node:20-alpine
+    container: node:26.15.0-alpine
     strategy:
       fail-fast: false
       matrix:
@@ -720,11 +734,13 @@ jobs:
           done
           echo "apk add: أخفقت ثلاث محاولات متتالية — الإخفاق يبقى إخفاقاً" >&2
           exit 1
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
       - name: install
@@ -822,15 +838,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20.20.1"
+          node-version: "26.15.0"
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare pnpm@9.15.9 --activate
       - name: install
@@ -868,15 +886,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20.20.1"
+          node-version: "26.15.0"
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare pnpm@9.15.9 --activate
       - name: install
@@ -914,15 +934,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20.20.1"
+          node-version: "26.15.0"
       - name: تفعيل pnpm المثبَّت
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare pnpm@9.15.9 --activate
       - name: install
@@ -969,7 +991,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: "بيئةُ القياسِ"
@@ -1053,7 +1075,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      WASLA_CORE_SHA: d663a90243cfe35b23bda2b61f3f15ae05519c3e
+      WASLA_CORE_SHA: a7ae4da18a74aba788d6cefe38c712d935d8ad02
     services:
       postgres:
         image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
@@ -1068,11 +1090,11 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: wasla-core at the pinned SHA
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: uxxxug/wasla-core
           ref: ${{ env.WASLA_CORE_SHA }}
@@ -1084,11 +1106,13 @@ jobs:
           CORE_DIR: ${{ github.workspace }}/.wasla-core
         run: bash scripts/ci/core-e2e/pin-fresh.sh
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: pnpm (pinned)
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
       - name: install (MARKET)

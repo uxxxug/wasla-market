@@ -58,3 +58,7 @@ Both are additive, with tested down migrations (`migration-upgrade-with-data.int
 
 - **Upgrade/repair drill:** requires PostgreSQL test database to verify migration apply + rollback
 - **Common entrypoint evaluation:** all services now follow the same pattern, but no shared runner exists yet
+
+## Runtime note (CLM-0754)
+
+- `packages/channel-postgres` and every service migration runner now execute on Node 26.15.0 (CI container `node:26.15.0-alpine` and the production image). Only `@types/node` 26 changed in `packages/channel-postgres/package.json`; the `pg` driver (8.23.1) and drizzle-kit (0.31.11) versions, schemas and migration files are unchanged, and the `db-integration` job re-applies all migrations on Node 26 against real PostgreSQL.

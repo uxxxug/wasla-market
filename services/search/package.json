@@ -35,7 +35,7 @@
     "@wasla/resilience": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.11.0",
     "@wasla/channel-edge": "workspace:*",
     "drizzle-kit": "^0.31.11",

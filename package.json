@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "packageManager": "pnpm@9.15.9",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "build": "pnpm -r run build",
@@ -23,15 +23,15 @@
     "board:validate": "bash scripts/checks/validate-launch-board.sh"
   },
   "devDependencies": {
-    "@types/node": "^20.19.0",
-    "json-schema-to-typescript": "^15.0.4",
+    "@types/node": "^26.6.12",
+    "json-schema-to-typescript": "^16.0.0",
     "openapi-typescript": "^7.13.0",
     "typescript": "^5.6.0",
     "vitest": "^4.1.12"
   },
   "pnpm": {
     "overrides": {
-      "vite": "^6.4.4",
+      "vite": "^8.4.2",
       "esbuild": "^0.25.12",
       "fast-uri@3": "^3.1.9",
       "fast-uri@4": "~4.2.3",
