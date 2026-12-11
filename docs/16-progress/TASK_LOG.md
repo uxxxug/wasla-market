@@ -1,3 +1,15 @@
+# 2026-12-11 — CLM-0757 — vitest 5 · zustand 5 · jest-dom 8 (بدلَ Dependabot #52 و#53)
+
+- **Work Item(s):** M0-06 (وM0-08 لإعادةِ توليدِ الأساسِ لأنّ بصمةَ القفلِ تتغيّر)
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **النطاق:** `package.json` و`package.json` في كلِّ حزمةٍ تعتمدُ vitest · `pnpm-lock.yaml` · `apps/*/package.json` (zustand وjest-dom) · `apps/admin-portal/src/__tests__/setup.ts` · `.github/dependabot.yml` · `docs/12-testing/DEPENDABOT.md` · الأساس.
+- **السببُ (مقيسٌ):** طلبُ #52 (vitest 4.1.12→5.1.2) أسقطَ `typecheck` بـ64 خطأَ TS2339 (`toBeInTheDocument`/`toHaveTextContent`/`toBeDisabled`) كلُّها في `apps/admin-portal`: إعدادُه يستوردُ `@testing-library/jest-dom` الذي يُوسِّعُ أنواعَ Jest العامّة، والتطبيقانِ الآخرانِ يستوردانِ `@testing-library/jest-dom/vitest`. وفي vitest 5 لم تعدْ أنواعُ Jest العامّةُ تُطابِقُ `Assertion` فظهرَ الفرق. طلبُ #53 (zustand 4.5.7→5.1.0) لم يُسقِطْ إلّا بوّاباتِ التوثيق.
+- **ما يتغيّر:** (1) الاستيرادُ في إعدادِ لوحةِ الإدارةِ صارَ `/vitest` كالتطبيقينِ الآخرين؛ (2) zustand 5: الشيفرةُ تستعملُ `create` المُسمّى ولا مُحدِّداتٍ تُعيدُ كائناتٍ جديدةً ولا `zustand/shallow` أو `createWithEqualityFn`، فلا تغييرَ شيفرة؛ (3) شرطُ رفعِ تجاهلِ jest-dom ≥8 (vitest ≥5 <6 و`@testing-library/dom` ≥10) تحقّقَ فطُبِّقَت 8.0.0 وحُذِفَ التجاهل.
+- **Evidence:** Node 26.15.0 محلّيّاً: `pnpm -r run typecheck` = 0 أخطاء؛ `pnpm test` = 376 ناجحاً · 107 متخطّى · 0 فاشلاً، والعددُ نفسُه على `main` 88a498d6 (لم يُخفَ اختبار)؛ التطبيقات 101/133/159 ناجحةٌ و`build` ينجحُ في الثلاثة.
+- **Risk(s):** none — أدواتُ اختبارٍ وحالةُ واجهةٍ؛ لا خطرَ يُفتَحُ ولا يُغلَق.
+- **Deployment:** لا شيءَ — بيئةُ Render مُجمَّدة (CLM-0632).
+- **Next:** —
+
 # 2026-12-11 — CLM-0756 — طفراتُ حزمةِ الحوكمةِ صارتْ صامتةً بعدَ CLM-0754
 
 - **Work Item(s):** M0-06 (تابعٌ لـCLM-0754 على الفرعِ نفسِه `deps/node26-majors`)
