@@ -1075,7 +1075,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      WASLA_CORE_SHA: d329b7d76b8ebb3ec13e3bc2d9c29596d65fd1b2
+      WASLA_CORE_SHA: 818f35b1466d89cb86a299a57947e0946dbce6de
     services:
       postgres:
         image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
