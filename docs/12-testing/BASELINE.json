@@ -1,17 +1,17 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-10T16:27:04Z",
+  "generated_at": "2026-12-11T12:44:59Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "0c4dabdf82c5bd1a85a7e6bd2a6c553fdacbd850",
-    "branch": "deps/npm-minor-patch-2026-12",
+    "commit": "1c26db24a4e522a9aadf8d5251d73dc2001511a6",
+    "branch": "deps/node26-majors",
     "dirty": false,
     "dirty_files": 0,
-    "dirty_reason": "أساسٌ بعد ترقياتِ الفرعيِّ والترقيعِ (CLM-0749): تغيّرت بصمةُ pnpm-lock.yaml وحدَها؛ العدّاداتُ الحركيّةُ من مصدرِها المُلتزَم، والاختباراتُ أُعيدَ تشغيلُها كاملةً محلّيًّا (run-tests.sh: 59+16 خضراء)",
+    "dirty_reason": "أساسٌ بعد ترحيلِ Node 26 والإصداراتِ الكبرى (CLM-0754): تغيّرت بصمةُ pnpm-lock.yaml وحدَها؛ العدّاداتُ الحركيّةُ من مصدرِها المُلتزَم، والاختباراتُ أُعيدَ تشغيلُها كاملةً محلّيًّا على Node 26.15.0 (run-tests.sh: 59+16 خضراء)",
     "tracked_files": 3930
   },
   "env": {
-    "node": "v20.20.2",
+    "node": "v26.15.0",
     "pnpm": "9.15.9",
     "os": "Linux",
     "arch": "x86_64",
@@ -19,8 +19,8 @@
   },
   "lock": {
     "path": "pnpm-lock.yaml",
-    "sha256": "78a5c6c41c8c56be6a5239c4c4d3c13d028850e4adfb50db32362eb821f835d9",
-    "lines": 5121
+    "sha256": "5149d27621809f5f3e3c5f3c81f7270ea8b9f1b01de93bf44f03807b4835bb9f",
+    "lines": 4597
   },
   "static": {
     "packages": 76,
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:fedfa65efb48426f780212971d7122789f8c916c1edf90a5dc2d8a60f375622a",
+  "fingerprint": "sha256:1bd1d2a37131a4dfce0e2adced7ff9dc1ff22591addecbe80d9d6930b0ebc655",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
