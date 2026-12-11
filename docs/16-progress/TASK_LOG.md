@@ -1,6 +1,6 @@
 # 2026-12-11 — CLM-0757 — vitest 5 · zustand 5 · jest-dom 8 (بدلَ Dependabot #52 و#53)
 
-- **Work Item(s):** M0-06 (وM0-08 لإعادةِ توليدِ الأساسِ لأنّ بصمةَ القفلِ تتغيّر)
+- **Work Item(s):** M0-06 (وM0-08 لإعادةِ توليدِ الأساسِ لأنّ بصمةَ القفلِ تتغيّر) · M8-01 (CLM-0758: رفعُ `WASLA_CORE_SHA` من `a7ae4da1` إلى `7dcd07fe` في `.github/workflows/ci.yml` و`docs/12-testing/CROSS_SYSTEM_E2E.md`، لأنّ حارسَ `pin-fresh.sh` رصدَ في الشوطِ 48824950597 تغيّرَ `contracts/registry.json` في CORE #107؛ لا عقدَ ولا مخطّطَ تغيّر)
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
 - **النطاق:** `package.json` و`package.json` في كلِّ حزمةٍ تعتمدُ vitest · `pnpm-lock.yaml` · `apps/*/package.json` (zustand وjest-dom) · `apps/admin-portal/src/__tests__/setup.ts` · `.github/dependabot.yml` · `docs/12-testing/DEPENDABOT.md` · الأساس.
 - **السببُ (مقيسٌ):** طلبُ #52 (vitest 4.1.12→5.1.2) أسقطَ `typecheck` بـ64 خطأَ TS2339 (`toBeInTheDocument`/`toHaveTextContent`/`toBeDisabled`) كلُّها في `apps/admin-portal`: إعدادُه يستوردُ `@testing-library/jest-dom` الذي يُوسِّعُ أنواعَ Jest العامّة، والتطبيقانِ الآخرانِ يستوردانِ `@testing-library/jest-dom/vitest`. وفي vitest 5 لم تعدْ أنواعُ Jest العامّةُ تُطابِقُ `Assertion` فظهرَ الفرق. طلبُ #53 (zustand 4.5.7→5.1.0) لم يُسقِطْ إلّا بوّاباتِ التوثيق.
