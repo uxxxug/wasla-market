@@ -16,7 +16,7 @@
 
 ## في CI: وظيفةُ `core-e2e` (CLM-0709)
 
-- تسحبُ `uxxxug/wasla-core` عندَ البصمةِ المثبَّتةِ `WASLA_CORE_SHA` في `.github/workflows/ci.yml` (حاليًّا `be5c8e0ebf3872e51779cea7b45ac6e8194d7377`) وتتحقّقُ منها قبلَ البناء. لا فرعَ متحرّكًا: تغييرُ CORE يصلُ هنا بتعديلِ هذا السطرِ في PR مراجَعٍ فقط.
+- تسحبُ `uxxxug/wasla-core` عندَ البصمةِ المثبَّتةِ `WASLA_CORE_SHA` في `.github/workflows/ci.yml` (حاليًّا `d329b7d76b8ebb3ec13e3bc2d9c29596d65fd1b2`؛ رُفِعَت في CLM-0755 بعدَ أن غيّرَ CORE `contracts/registry.json` وحدَه) وتتحقّقُ منها قبلَ البناء. لا فرعَ متحرّكًا: تغييرُ CORE يصلُ هنا بتعديلِ هذا السطرِ في PR مراجَعٍ فقط.
 - خدمةُ `postgres:17` واحدةٌ على `127.0.0.1:5432`، وعليها ثلاثُ قواعدَ منفصلة: `core_e2e` (CORE) و`market_delivery_it` و`market_delivery_e2e` (MARKET). لا جدولَ مشترك.
 - [`scripts/ci/core-e2e/up.sh`](../../scripts/ci/core-e2e/up.sh): يرحِّلُ قاعدةَ CORE بمرحِّلِ CORE (`scripts/db-migrate.mjs up`)، ويُنشئُ منظّمةً واعتماداتِ `wasla-market` و`wasla-move` (`service`) ومشغِّلًا (`platform_admin`) **بأوامرِ إقلاعِ CORE نفسِها** فلا رمزَ قبلَ تشغيلِه، ويُصدِرُ CA وشهادةَ `127.0.0.1`، ويشغّلُ `dist/server.js` و`dist/relay.js` بـ`NODE_ENV=production` (CORE يرفضُ الذاكرةَ المؤقّتةَ في الإنتاج)، ثمّ يرحِّلُ قاعدتَي MARKET بـ`db:migrate`. يرفضُ أيَّ مضيفِ قاعدةٍ غيرِ loopback.
 - يكتبُ المتغيّراتِ إلى `$GITHUB_ENV` بعدَ إخفاءِ كلِّ رمزٍ وسرٍّ (`::add-mask::`)، ومنها `WASLA_CORE_IT_REQUIRED=1` و`WASLA_CORE_E2E_REQUIRED=1`.
