@@ -1563,7 +1563,36 @@ _wf_root() { # نسخةُ جذرٍ معزولةٌ: لا تُلمَسُ شجرة�
   local R; R="$(mktemp -d)"; mkdir -p "$R/.github/workflows"
   cp "$T"/.github/workflows/*.yml "$R/.github/workflows/"; printf '%s' "$R"
 }
-_wf_sed()    { local R; R="$(_wf_root)"; sed -i "$1" "$R/.github/workflows/$2"; bash "$WFG" "$R" >/dev/null 2>&1; }
+# طفرةٌ لا تُغيّرُ بايتاً ليست طفرةً (CLM-0756): رفعُ CLM-0754 لـ`actions/checkout`
+# من v4 إلى v7.0.1 جعلَ خمسَ طفراتٍ مُثبَّتةً على بصمةِ v4 حرفيّاً لا تُطابِقُ شيئاً،
+# فجرى الحارسُ على شجرةٍ سليمةٍ. `t` يجري في قشرةٍ فرعيّةٍ، فلا يصلُ عدّادُها إلى هنا؛
+# لذا تُسجَّلُ كلُّ طفرةٍ صامتةٍ في ملفٍّ يُحاسَبُ عليهِ بعدَ القسمِ — وأيُّ طفرةٍ
+# صامتةٍ إخفاقٌ للحزمةِ مهما كانت نتيجةُ الحالةِ نفسِها.
+WF_SILENT_LOG="$(mktemp)"
+_wf_sed()    {
+  local R; R="$(_wf_root)"
+  cp "$R/.github/workflows/$2" "$R/.orig"
+  sed -i "$1" "$R/.github/workflows/$2"
+  if cmp -s "$R/.github/workflows/$2" "$R/.orig"; then
+    printf '%s :: %s\n' "$2" "$1" >> "$WF_SILENT_LOG"
+    return 97
+  fi
+  rm -f "$R/.orig"
+  bash "$WFG" "$R" >/dev/null 2>&1
+}
+# المرساةُ: أوّلُ فعلٍ مُثبَّتٍ ببصمةٍ ووسمٍ في roadmap.yml، أيّاً كانت نسختُه —
+# لا بصمةٌ حرفيّةٌ تتقادمُ مع كلِّ رفعٍ لـDependabot.
+_WF_PIN='      - uses: actions/checkout@[0-9a-f]\{40\} # v[0-9.]*'
+_wf_silent_check() {
+  if [[ -s "$WF_SILENT_LOG" ]]; then
+    while IFS= read -r l; do
+      printf '  \033[31m✗\033[0m طفرةٌ صامتةٌ (سيرُ العملِ): %s\n' "$l"; ((FAIL++))
+    done < "$WF_SILENT_LOG"
+  else
+    printf '  \033[32m✓\033[0m %-58s (كما هو متوقع: pass)\n' "كلُّ طفراتِ سيرِ العملِ غيّرتْ بايتاتٍ فعلاً"; ((PASS++))
+  fi
+  : > "$WF_SILENT_LOG"
+}
 _wf_append() { local R; R="$(_wf_root)"; printf '%s' "$2" >> "$R/.github/workflows/$1"; bash "$WFG" "$R" >/dev/null 2>&1; }
 _wf_rm()     { local R; R="$(_wf_root)"; rm -f "$R/.github/workflows/$1"; bash "$WFG" "$R" >/dev/null 2>&1; }
 _wf_new()    { local R; R="$(_wf_root)"; printf 'name: sneak\non: [push]\npermissions:\n  contents: read\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: "true"\n' > "$R/.github/workflows/$1"; bash "$WFG" "$R" >/dev/null 2>&1; }
@@ -1582,18 +1611,18 @@ t "إعلانٌ يتيمٌ بلا ملفٍّ يُرفَض" fail _wf_rm roadmap.y
 #  بل حُوِّلَ الحقنُ إلى سيرٍ **قائمٍ** — والمقيسُ هو المقيسُ نفسُه: أيُّ فعلٍ
 #  خارجيٍّ يدخلُ أيَّ سيرٍ بلا بصمةٍ يُرَدُّ.)
 t "فعلُ طرفٍ ثالثٍ بوسمٍ متحرِّكٍ يُرفَض" fail \
-  _wf_sed 's|      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4|      - uses: sshnaidm/gemini-code-review-action@v2|' roadmap.yml
+  _wf_sed "s|$_WF_PIN|"'      - uses: sshnaidm/gemini-code-review-action@v2|' roadmap.yml
 # (5) وبصمةٌ بلا وسمٍ مقروءٍ تُرفَض: أربعونَ خانةً لا يُراجِعُها بشرٌ بلا اسمٍ.
 t "بصمةٌ بلا وسمٍ مقروءٍ تُرفَض" fail \
-  _wf_sed 's|      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4|      - uses: sshnaidm/gemini-code-review-action@ecc2434351ef76b0084b788a3d61ec7d3acf44f9|' roadmap.yml
+  _wf_sed "s|$_WF_PIN|"'      - uses: sshnaidm/gemini-code-review-action@ecc2434351ef76b0084b788a3d61ec7d3acf44f9|' roadmap.yml
 # (5ب) والحالةُ الموجبةُ المقابلةُ: بصمةٌ + وسمٌ مقروءٌ تمرُّ — وإلّا كانَ الحارسُ مانعاً للعملِ لا للخطرِ.
 t "بصمةٌ بوسمٍ مقروءٍ تمرُّ" pass \
-  _wf_sed 's|      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4|      - uses: sshnaidm/gemini-code-review-action@ecc2434351ef76b0084b788a3d61ec7d3acf44f9 # v2|' roadmap.yml
+  _wf_sed "s|$_WF_PIN|"'      - uses: sshnaidm/gemini-code-review-action@ecc2434351ef76b0084b788a3d61ec7d3acf44f9 # v2|' roadmap.yml
 # (6) ومرجعُ فرعٍ في فعلِ طرفٍ أوّلٍ أسوأُ من الوسمِ — يتغيَّرُ بكلِّ دفعةٍ.
-t "فعلُ طرفٍ أوّلٍ بمرجعِ فرعٍ يُرفَض" fail _wf_sed 's|actions/checkout@11d5960a326750d5838078e36cf38b85af677262|actions/checkout@main|' roadmap.yml
+t "فعلُ طرفٍ أوّلٍ بمرجعِ فرعٍ يُرفَض" fail _wf_sed 's|actions/checkout@[0-9a-f]\{40\}|actions/checkout@main|' roadmap.yml
 # (7) وصورةُ حاوٍ بوسمٍ لا ببصمةٍ.
 t "صورةُ حاوٍ بلا بصمةٍ تُرفَض" fail \
-  _wf_sed 's|      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4|      - uses: docker://alpine:3.20|' roadmap.yml
+  _wf_sed "s|$_WF_PIN|"'      - uses: docker://alpine:3.20|' roadmap.yml
 
 # (8) و(9) `pull_request_target` بالصياغتَينِ. والثانيةُ ليست ترفاً:
 # أوّلُ صياغةِ الحارسِ أَلزمت بدايةَ السطرِ فمرَّت `on: [pull_request_target]` بـrc=0
@@ -1637,6 +1666,7 @@ t "تحقُّقُ الإثباتِ بلا GH_TOKEN يُرفَض" fail \
   _wf_sed '/GH_TOKEN: ${{ github.token }}/d' ci.yml
 t "تحقُّقُ الإثباتِ بـcontinue-on-error يُرفَض" fail \
   _wf_sed 's|      - name: "تحقُّقٌ من الإثباتِ"|      - name: "تحقُّقٌ من الإثباتِ"\n        continue-on-error: true|' ci.yml
+_wf_silent_check
 
 printf '\n\033[1m[ي] تدقيقُ الاعتمادياتِ والثغرات (M0-06)\033[0m\n'
 # الحارسُ يسأل مُسجَّلَ npm عبرَ الشبكةِ، ويقرأ `package.json` و`SECURITY_RULES.md`.
