@@ -1,5 +1,7 @@
 # WASLA MARKET — Roadmap
 
+CLM-0755 (2026-12-11): M8-01 — **رفعُ تثبيتِ CORE:** `WASLA_CORE_SHA` من `d663a902` إلى `d329b7d7` لأنّ حارسَ `pin-fresh.sh` رصدَ تغيّرَ `contracts/registry.json` (CORE #103) وحدَه؛ `core-e2e` يحكمُ أمامَ الرأسِ الجديدِ على Node 26.
+
 CLM-0754 (2026-12-11): M0-06 — **Node 26 والإصداراتُ الكبرى:** CI والصورةُ على Node 26.15.0 (Node 20 خارجَ الدعم)، React 19 · jsdom 31 · vite 8 · plugin-react 6 · i18next 27 · react-i18next 18 · jest-dom 7 · json-schema-to-typescript 16 · @types/node 26 · الإجراءاتُ v7؛ الأنواعُ والبناءُ والاختباراتُ كاملةً نظيفة (بدلَ #44–#50).
 CLM-0753 (2026-12-10): M8-01 — **مسبارُ المعاملةِ يعدُّ عملاءَ فقط:** عاملُ autovacuum كانَ يُحسَبُ معاملةً مفتوحةً فيُسقِطُ `core-owner.integration` متقطّعًا؛ القيدُ `backend_type = 'client backend'` والطفرةُ الحقيقيّةُ ما زالت تُكشَف.
 CLM-0749 (2026-12-10): M0-06 — **ترقياتُ الفرعيِّ والترقيع:** pg 8.23.1 · fastify 5.12.8 · tsx 4.23.15 · drizzle-orm 0.45.4 · drizzle-kit 0.31.11 (check سليمٌ في 15 خدمة؛ انجرافُ لقطاتٍ سابقٌ للترقيةِ مسجَّلٌ، CLM-0752) · axe-playwright 4.14.1 · playwright 1.65.2؛ الاختباراتُ كاملةً والأنواعُ والتدقيقُ نظيفة (بدلَ #17).
