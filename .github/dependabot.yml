@@ -25,9 +25,6 @@ updates:
       prefix: chore(deps)
     # قراراتٌ مكتوبةٌ في docs/12-testing/DEPENDABOT.md §٤ (CLM-0750): كلُّ تجاهلٍ مُقيَّدٌ بشرطِ رفعِه.
     ignore:
-      # 8.x تشترطُ vitest >=5 <6 والتطبيقاتُ على vitest 4 (CLM-0754 رفعَ القيدَ عن 7.x مع Node 26).
-      - dependency-name: "@testing-library/jest-dom"
-        versions: [">=8.0.0"]
       # الأنواعُ تتبعُ وقتَ التشغيل: Node 26 (NODE_VERSION في ci.yml، CLM-0754). يُرفَعُ مع ترقيةِ وقتِ التشغيل.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]

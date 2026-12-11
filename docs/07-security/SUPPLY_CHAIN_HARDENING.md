@@ -290,6 +290,13 @@ CLM-0703 وتُستخدمُ اليومَ في `services/customers` و`services/d
 
 **الدليل:** `pnpm audit` = لا ثغراتٍ معروفة؛ `pnpm -r typecheck` خرجَ 0؛ `bash scripts/run-tests.sh` = «الشِّقّانِ نجحا (59 متوازيةً · 16 مُسلسَلةً)» خرجَ 0. لا حزمةَ جديدةً في الشجرة، ولا `postinstall` جديد.
 
+## vitest 5 · zustand 5 · jest-dom 8 — 2026-12-11 (CLM-0757)
+
+- `vitest` 5.1.2 (devDependency في كلِّ الحزم، ومنها `packages/authz-policy` و`packages/service-auth` و`services/identity`): أداةُ اختبارٍ لا تدخلُ صورةَ الإنتاج؛ لا تتغيّرُ شيفرةُ الصلاحياتِ ولا سياساتُها.
+- `zustand` 5.1.0 (اعتماديّةُ تشغيلٍ في التطبيقاتِ الثلاثة): لا اعتماديّاتٍ تشغيليّةً عابرةً جديدة؛ الإصدارُ منشورٌ من المستودعِ الرسميّ `pmndrs/zustand`.
+- `@testing-library/jest-dom` 8.0.0 (devDependency): يشترطُ `vitest >=5 <6` و`@testing-library/dom >=10` (10.4.2 مُثبَّتة).
+- القفلُ يُثبِّتُ السلامةَ (`integrity`) لكلِّ حزمةٍ، و`pnpm install --frozen-lockfile` في CI يرفضُ أيَّ انحراف.
+
 ## وقتُ التشغيلِ Node 26 والإصداراتُ الكبرى — 2026-12-11 (CLM-0754)
 
 **السبب:** Node 20 خارجَ الدعمِ منذ 2026-04-30 ولا يتلقّى إصداراتِ أمان، وكانَ القيدَ الوحيدَ المقيسَ وراءَ تجاهلاتِ CLM-0750 ووراءَ إخفاقِ Dependabot #46/#48/#49/#50. Core انتقلَ إلى Node 26 في wasla-core#72.

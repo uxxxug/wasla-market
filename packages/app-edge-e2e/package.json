@@ -26,6 +26,6 @@
     "@wasla/telegram-adapter": "workspace:*",
     "pg": "^8.23.1",
     "@types/pg": "^8.23.1",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }
