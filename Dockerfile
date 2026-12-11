@@ -27,7 +27,7 @@
 #
 # المرجع: docs/08-infrastructure/CONTAINER_IMAGES.md · ADR-033 · docs/12-testing/M2-01_GATE.md
 
-FROM node:20.20.1-alpine@sha256:b88333c42c23fbd91596ebd7fd10de239cedab9617de04142dde7315e3bc0afa AS base
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS base
 
 # يُمرِّرُهُ `build-image.sh` من زمنِ الالتزامِ لا من ساعةِ الجدارِ. ويُعلَنُ هنا
 # لأنَّ وسيطَ بناءٍ غيرَ مُعلَنٍ **يُتجاهَلُ بتحذيرٍ** — فيُقرأُ «مُثبَّتٌ» وهوَ مُهمَلٌ.
@@ -56,6 +56,9 @@ ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     COREPACK_HOME=/corepack
+# Node >=25 no longer bundles corepack: the pinned release is installed in the
+# build layer only (the runtime layer never sees npm or corepack). CLM-0754.
+RUN npm install -g corepack@0.37.0
 RUN corepack enable
 COPY . .
 RUN corepack install \

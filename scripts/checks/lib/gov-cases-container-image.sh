@@ -66,7 +66,7 @@ t "الحالةُ الأصليّةُ تمرُّ (خطُّ الأساسِ)" pass 
 
 # ── البابُ 1: الأساسُ مُثبَّتٌ بالبصمةِ ────────────────────────────────────
 # وسمٌ متحرّكٌ يجعلُ «نفسَ البناءِ» نواتَينِ مختلفتَينِ بينَ يومَينِ.
-sed -i '0,/^FROM node:/s|^FROM node:[^ ]*|FROM node:20.20.1-alpine|' "$CI_DF"
+sed -i '0,/^FROM node:/s|^FROM node:[^ ]*|FROM node:26.15.0-alpine|' "$CI_DF"
 if _ci_mutated "$CI_DF" "$CI_BK/dockerfile"; then
   t "أساسٌ بوسمٍ بلا بصمةٍ يُسقِطُ الفحصَ" fail bash "$CI_G"
 fi

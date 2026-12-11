@@ -59,7 +59,7 @@ locals {
   routes = concat(local.api_rewrites, [local.spa_fallback])
 
   # بيئةُ البناءِ — NODE_VERSION مطابقٌ لـci.yml (توازي الإصدارات بين CI والإنتاج).
-  build_env = { NODE_VERSION = { value = "20.20.1" } }
+  build_env = { NODE_VERSION = { value = "26.15.0" } }
 
   docker_source_repo = "https://github.com/skyosv10-art/wasla"
 }

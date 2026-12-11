@@ -289,3 +289,21 @@ CLM-0703 وتُستخدمُ اليومَ في `services/customers` و`services/d
 | `@playwright/test` | 1.63.0 | 1.65.2 | اختباراتٌ طرفيّة |
 
 **الدليل:** `pnpm audit` = لا ثغراتٍ معروفة؛ `pnpm -r typecheck` خرجَ 0؛ `bash scripts/run-tests.sh` = «الشِّقّانِ نجحا (59 متوازيةً · 16 مُسلسَلةً)» خرجَ 0. لا حزمةَ جديدةً في الشجرة، ولا `postinstall` جديد.
+
+## وقتُ التشغيلِ Node 26 والإصداراتُ الكبرى — 2026-12-11 (CLM-0754)
+
+**السبب:** Node 20 خارجَ الدعمِ منذ 2026-04-30 ولا يتلقّى إصداراتِ أمان، وكانَ القيدَ الوحيدَ المقيسَ وراءَ تجاهلاتِ CLM-0750 ووراءَ إخفاقِ Dependabot #46/#48/#49/#50. Core انتقلَ إلى Node 26 في wasla-core#72.
+
+| البند | من | إلى | ملاحظة |
+|---|---|---|---|
+| Node (CI `NODE_VERSION` في 11 سيرَ عمل، حاوياتُ `db-integration`، `Dockerfile`، Terraform `build_env`) | 20.20.1 | 26.15.0 (LTS «Lithium») | `node:26.15.0-alpine@sha256:86e5f875…424e`؛ `engines.node` = `>=26.0.0`. سيرا البوابةِ المثبَّتانِ بالبصمة (`doc-gate.yml` · `doc-gate-integrity.yml`) يبقيانِ على Node 20 لأنّهما يشغّلانِ `node --test` وحدَه، كما في Core |
+| `corepack` | مُرفَقٌ بـNode | `corepack@0.37.0` عبرَ `npm install -g` قبلَ `corepack enable` | Node ≥25 لا يُرفِقُه. في الصورةِ: طبقةُ البناءِ وحدَها؛ طبقةُ التشغيلِ تبقى بلا npm ولا corepack |
+| `react` · `react-dom` | 18.3.1 | 19.3.1 | #46 رفعَ `react` دونَ `react-dom` فانكسرَ؛ هنا الاثنانِ و`@types/react` 19.3.3 · `@types/react-dom` 19.3.0. تعديلان: `import type { JSX }` في `Earnings.tsx`، و`act()` حولَ تقديمِ المؤقّتاتِ الوهميّةِ في `MyOrders.test.tsx` (React 19 يُثبِّتُ التحديثَ عبرَ مُجدوِلِه) |
+| `jsdom` | 25.0.1 | 31.2.0 | `engines` ‎`^22.22.2 \|\| ^24.15.0 \|\| >=26`؛ و`execArgv: ["--no-experimental-webstorage"]` في إعدادِ vitest للتطبيقاتِ الثلاثة لأنّ `localStorage` الخاصَّ بـNode ≥25 يحجبُ Storage الخاصَّ بـjsdom (قِيسَ: `session.test.ts` يفشلُ بدونِه) |
+| `vite` (+ `pnpm.overrides.vite`) · `@vitejs/plugin-react` | 6.4.5 · 4.7.0 | 8.4.2 · 6.3.1 | التثبيتُ القسريُّ يتبعُ البيانَ (`^8.4.2`) كي لا يُعلِنَ البيانُ مدىً والقفلُ آخر؛ مبرِّرُه الأصليُّ (أقلُّ إصدارٍ مُصلَحٍ لثغراتِ vite) قائمٌ |
+| `i18next` · `react-i18next` | 26.7.2 · 15.7.4 | 27.2.12 · 18.0.3 | `react-i18next` 18 تشترطُ `i18next >=27.0.1` و`node >=22` |
+| `@testing-library/jest-dom` | 6.10.0 | 7.0.1 | 8.x تبقى متجاهَلةً (تشترطُ vitest 5) |
+| `json-schema-to-typescript` | 15.0.4 | 16.0.0 | أداةُ توليد، `engines >=16` |
+| `@types/node` | ^20 | ^26.6.12 | يتبعُ وقتَ التشغيلِ الجديد (61 بياناً) |
+
+**الدليل (Node 26.15.0 محلّيّاً):** `pnpm audit` = لا ثغراتٍ معروفة؛ `validate-dependency-audit.sh` نظيف (7 تثبيتاتٍ قسريّةٍ مبرَّرة)؛ `pnpm -r typecheck` = 0؛ `pnpm -r build` = 0؛ `bash scripts/run-tests.sh` = «الشِّقّانِ نجحا (59 متوازيةً · 16 مُسلسَلةً)». الحكمُ لـCI على الطلب (بما فيه e2e المتصفّحِ وصورةُ الحاوية).

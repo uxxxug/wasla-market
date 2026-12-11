@@ -1,8 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MyOrders, STATUS_POLL_INTERVAL_MS } from "../screens/MyOrders";
 import { useSessionStore } from "../store/session";
 import "../i18n";
+
+// React 19 flushes state updates through its scheduler; under fake timers an
+// update that a resolved promise schedules is only committed inside act().
+// Advancing time inside act() keeps the assertions about the same instant.
+const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 vi.mock("../api/client", () => ({
   apiClient: {
@@ -239,14 +244,14 @@ describe("MyOrders screen", () => {
     try {
       mockedGet.mockResolvedValue({ items: [], limit: 5 });
       render(<MyOrders />);
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       expect(mockedGet).toHaveBeenCalledTimes(1);
 
-      await vi.advanceTimersByTimeAsync(STATUS_POLL_INTERVAL_MS);
+      await advance(STATUS_POLL_INTERVAL_MS);
       expect(mockedGet).toHaveBeenCalledTimes(2);
       expect(mockedGet).toHaveBeenLastCalledWith("/customers/WS-1234567890/order-requests?limit=5");
 
-      await vi.advanceTimersByTimeAsync(STATUS_POLL_INTERVAL_MS);
+      await advance(STATUS_POLL_INTERVAL_MS);
       expect(mockedGet).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();
@@ -259,10 +264,10 @@ describe("MyOrders screen", () => {
     try {
       mockedGet.mockResolvedValue({ items: [], limit: 5 });
       render(<MyOrders />);
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       expect(mockedGet).toHaveBeenCalledTimes(1);
 
-      await vi.advanceTimersByTimeAsync(STATUS_POLL_INTERVAL_MS * 2);
+      await advance(STATUS_POLL_INTERVAL_MS * 2);
       expect(mockedGet).toHaveBeenCalledTimes(1); // لا نداءَ في الخلفيةِ
     } finally {
       visibility.mockRestore();
@@ -293,9 +298,9 @@ describe("MyOrders screen", () => {
         ],
       });
       render(<MyOrders />);
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       fireEvent.click(screen.getByTestId("order-detail-open-req-1"));
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       expect(mockedGet).toHaveBeenCalledTimes(2);
 
       // نداءا الدورةِ: القائمةُ (نداءٌ 3) ثمّ التفاصيلُ المفتوحةُ (نداءٌ 4) بحالةٍ محدَّثةٍ.
@@ -318,12 +323,12 @@ describe("MyOrders screen", () => {
           { kind: "dropoff", sequence: 2, zone_id: "zone-b" },
         ],
       });
-      await vi.advanceTimersByTimeAsync(STATUS_POLL_INTERVAL_MS);
+      await advance(STATUS_POLL_INTERVAL_MS);
       // نداءانِ في الدورةِ: القائمةُ + التفاصيلُ المفتوحةُ.
       expect(mockedGet).toHaveBeenCalledTimes(4);
       expect(mockedGet).toHaveBeenNthCalledWith(3, "/customers/WS-1234567890/order-requests?limit=5");
       expect(mockedGet).toHaveBeenNthCalledWith(4, "/customers/WS-1234567890/order-requests/req-1");
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       expect(screen.getByTestId("order-detail-status").textContent).toContain("مقبول");
     } finally {
       vi.useRealTimers();
@@ -340,12 +345,12 @@ describe("MyOrders screen", () => {
         limit: 5,
       });
       render(<MyOrders />);
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       expect(screen.getByTestId("order-req-1")).toBeInTheDocument();
 
       mockedGet.mockRejectedValueOnce(new ApiError(500, "تعذر الاتصال"));
-      await vi.advanceTimersByTimeAsync(STATUS_POLL_INTERVAL_MS);
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(STATUS_POLL_INTERVAL_MS);
+      await advance(0);
       // القائمةُ السابقةُ باقيةٌ ولا خطأَ ظاهرًا.
       expect(screen.getByTestId("order-req-1")).toBeInTheDocument();
       expect(screen.queryByTestId("orders-error")).toBeNull();
@@ -524,20 +529,20 @@ describe("MyOrders detail — stale responses", () => {
         return Promise.reject(new Error(`unexpected ${url}`));
       });
       render(<MyOrders />);
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       fireEvent.click(screen.getByTestId("order-detail-open-req-a"));
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       expect(screen.getByTestId("order-detail-req-a")).toBeInTheDocument();
 
-      await vi.advanceTimersByTimeAsync(STATUS_POLL_INTERVAL_MS); // poll for A in flight
+      await advance(STATUS_POLL_INTERVAL_MS); // poll for A in flight
       expect(aCalls).toBe(2);
       fireEvent.click(screen.getByTestId("order-detail-back"));
       fireEvent.click(screen.getByTestId("order-detail-open-req-b"));
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       expect(screen.getByTestId("order-detail-req-b")).toBeInTheDocument();
 
       poll.resolve(detailBody("req-a", "accepted"));
-      await vi.advanceTimersByTimeAsync(0);
+      await advance(0);
       expect(screen.queryByTestId("order-detail-req-a")).toBeNull();
       expect(screen.getByTestId("order-detail-req-b")).toBeInTheDocument();
     } finally {

@@ -39,7 +39,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: "20.20.1"
+  NODE_VERSION: "26.15.0"
   PNPM_VERSION: "9.15.9"
 
 jobs:
@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: Refuse anything but the typed commit on main
@@ -95,7 +95,7 @@ jobs:
       RISK0056_OUT: out
       RISK0056_LOCK_TIMEOUT: 5s
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: Require the environment secret (fail-closed)
@@ -103,11 +103,13 @@ jobs:
           [ -n "$RISK0056_DB_URL" ] || { echo "::error::PRODUCTION_MIGRATION_DB_URL is not set in Environment production-migration"; exit 1; }
           [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ] || exit 1
           echo "secret present (value not printed) · backup job: ${{ needs.backup.result }}"
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Enable pinned pnpm and install
         run: |
+          # Node >=25 no longer bundles corepack: install the pinned release first (CLM-0754).
+          npm install -g corepack@0.37.0
           corepack enable
           corepack prepare "pnpm@${PNPM_VERSION}" --activate
           pnpm install --frozen-lockfile
