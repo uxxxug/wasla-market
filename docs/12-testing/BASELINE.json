@@ -1,14 +1,14 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-11T16:25:10Z",
+  "generated_at": "2026-12-12T06:29:35Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "b0c7c5cc2104a88db3ac15b21f402b0e1ce45fad",
-    "branch": "deps/vitest5-zustand5",
+    "commit": "f48bcf43f2769502f2f047aa864b0710c96e69aa",
+    "branch": "marketplace/customer-reviews",
     "dirty": false,
     "dirty_files": 0,
     "dirty_reason": "",
-    "tracked_files": 3930
+    "tracked_files": 3942
   },
   "env": {
     "node": "v26.15.0",
@@ -26,7 +26,7 @@
     "packages": 76,
     "packages_with_typecheck": 72,
     "packages_with_test": 76,
-    "test_files_tracked": 600,
+    "test_files_tracked": 602,
     "ci_jobs": 14,
     "ci_allow_failure": 0,
     "governance_checks": 30,
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:14f443b31b0feafa81711a2694713f930eb119338b1aac178dbf749d5b8ecc7f",
+  "fingerprint": "sha256:98697bd400139b7cb25af749af81064721a85ec032e2ca9236aa1e3210dde9bf",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
