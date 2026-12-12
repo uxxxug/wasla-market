@@ -68,6 +68,7 @@
 | C-08 | البحث | `Search.tsx` | `store/search` | `GET /search/products` | `search_product_index` | محجوب | `search-e2e` (خلفية) | — | **PARTIAL** |
 | C-09 | السمعة | `Reputation.tsx` | `store/reputation` | `GET /reputation/scores/...` | `reputation_*` | محجوب | — | — | **PARTIAL** |
 | C-10 | تقييم السائق من التطبيق | — | — | `POST /reputation/ratings` (بلا مستدعٍ) | `reputation_*` | — | وحدات | المواصفة §7 «مرحلة لاحقة» | **DEFERRED** |
+| C-10a | تعديلُ التقييمِ وسحبُه ومراجعتُه إداريًّا (CLM-0759 · ADR-078) | — | — | `POST /reputation/ratings/:id/{amend,retract,admin-revisions}` · `GET …/revisions` (بلا مستدعٍ من التطبيقات بعد) | `reputation_ratings` · `reputation_rating_revisions` | — | وحدات 330 · تكاملُ PostgreSQL 68 | نافذةُ الخدمةِ الذاتيّةِ بانتظارِ قرارِ المالك؛ واجهاتُ العميلِ ولوحةُ الإدارةِ لم تُبنَ | **PARTIAL** |
 | C-11 | محادثة داخل التطبيق | — | — | `services/chat` فارغ | — | — | — | المواصفة §7 خارج النطاق | **DEFERRED** |
 | C-12 | الدفع الإلكتروني / المحفظة | — | — | — | — | — | — | المواصفة §7 + مبدأ 7 | **NOT APPLICABLE** |
 
