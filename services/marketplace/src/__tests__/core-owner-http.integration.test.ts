@@ -28,6 +28,7 @@ import {
 import { mintUserAssertion, userAssertionSigningKey, type UserAssertionSigningKey } from "@wasla/service-auth/user-assertion";
 
 import { MarketplaceCatalogService } from "../app/catalog.js";
+import { MarketplaceCustomerReviewService } from "../app/customer-reviews.js";
 import type { CoreIdentityDirectory } from "../app/context.js";
 import { MarketplaceProductService } from "../app/products.js";
 import { MarketplaceStoreService } from "../app/stores.js";
@@ -90,6 +91,7 @@ describe.skipIf(!PG_ENABLED)("D-STORE-IDENTITY · PUT /stores/:storeSlug/core-ow
         stores: new MarketplaceStoreService(deps),
         products: new MarketplaceProductService(deps),
         catalog: new MarketplaceCatalogService(deps),
+        customerReviews: new MarketplaceCustomerReviewService(deps),
       },
       serviceIdentity: { keys, replayGuard: new InMemoryServiceTokenReplayGuard(), userAssertion: { mode, publicKeys } },
     });

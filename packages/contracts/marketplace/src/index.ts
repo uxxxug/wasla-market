@@ -49,6 +49,9 @@ export type StoreResource = components["schemas"]["StoreResource"];
 export type StoreDecisionRequest = components["schemas"]["StoreDecisionRequest"];
 export type StoreReviewResource = components["schemas"]["StoreReviewResource"];
 export type StoreStaffResource = components["schemas"]["StoreStaffResource"];
+/** ADR-078 (CLM-0760). */
+export type CustomerReviewResource = components["schemas"]["CustomerReviewResource"];
+export type CustomerReviewRevisionResource = components["schemas"]["CustomerReviewRevisionResource"];
 export type CreateProductRequest = components["schemas"]["CreateProductRequest"];
 export type ProductResource = components["schemas"]["ProductResource"];
 export type ProductDecisionRequest = components["schemas"]["ProductDecisionRequest"];
@@ -77,7 +80,7 @@ import type {
   StoreState,
 } from "./events-types.js";
 
-/** خمسةٌ وعشرون رمزاً في خمسةِ أصناف؛ مُقفلةٌ ومطابقةٌ لجدولِ `errors.md` سطراً بسطر. */
+/** اثنان وثلاثون رمزاً في خمسةِ أصناف (25 + 7 لتقييماتِ العملاء، ADR-078)؛ مُقفلةٌ ومطابقةٌ لجدولِ `errors.md` سطراً بسطر. */
 export const MARKETPLACE_ERROR_CODES = [
   "MARKETPLACE_VALIDATION_FAILED",
   "MARKETPLACE_IDEMPOTENCY_KEY_REQUIRED",
@@ -103,6 +106,13 @@ export const MARKETPLACE_ERROR_CODES = [
   "INVENTORY_INSUFFICIENT_QUANTITY",
   "INVENTORY_RESERVATION_CONFLICT",
   "STORE_REJECTION_REASON_REQUIRED",
+  "CUSTOMER_REVIEW_NOT_FOUND",
+  "CUSTOMER_REVIEW_ALREADY_EXISTS",
+  "CUSTOMER_REVIEW_RETRACTED",
+  "CUSTOMER_REVIEW_REVISION_STALE",
+  "CUSTOMER_REVIEW_REVISION_DISABLED",
+  "CUSTOMER_REVIEW_REVISION_WINDOW_CLOSED",
+  "CUSTOMER_REVIEW_SELF_REVIEW",
   "MARKETPLACE_UNAVAILABLE",
 ] as const;
 export type MarketplaceErrorCode = (typeof MARKETPLACE_ERROR_CODES)[number];
@@ -158,6 +168,13 @@ export const MARKETPLACE_ERROR_CODE_CLASS: Record<MarketplaceErrorCode, Marketpl
   INVENTORY_INSUFFICIENT_QUANTITY: "unprocessable",
   INVENTORY_RESERVATION_CONFLICT: "conflict",
   STORE_REJECTION_REASON_REQUIRED: "unprocessable",
+  CUSTOMER_REVIEW_NOT_FOUND: "not_found",
+  CUSTOMER_REVIEW_ALREADY_EXISTS: "conflict",
+  CUSTOMER_REVIEW_RETRACTED: "conflict",
+  CUSTOMER_REVIEW_REVISION_STALE: "conflict",
+  CUSTOMER_REVIEW_REVISION_DISABLED: "unprocessable",
+  CUSTOMER_REVIEW_REVISION_WINDOW_CLOSED: "unprocessable",
+  CUSTOMER_REVIEW_SELF_REVIEW: "unprocessable",
   MARKETPLACE_UNAVAILABLE: "service_unavailable",
 };
 
@@ -237,6 +254,41 @@ export const INVENTORY_REASON_CODES: readonly InventoryReasonCode[] = [
   "reservation",
   "reservation_release",
 ] as const;
+
+// --- تقييماتُ العملاء (ADR-078 · CLM-0760) ------------------------------------
+
+/** مطابقة لقيد `status` في `customer_reviews`. السحبُ نهائيّ. */
+export const CUSTOMER_REVIEW_STATUSES = ["active", "retracted"] as const;
+export type CustomerReviewStatus = (typeof CUSTOMER_REVIEW_STATUSES)[number];
+
+/** مطابقة لقيد `action` في `customer_review_revisions`. */
+export const CUSTOMER_REVIEW_REVISION_ACTIONS = ["amended", "retracted"] as const;
+export type CustomerReviewRevisionAction = (typeof CUSTOMER_REVIEW_REVISION_ACTIONS)[number];
+
+/** مطابقة لقيد `actor_type` في `customer_review_revisions`. */
+export const CUSTOMER_REVIEW_ACTOR_TYPES = ["reviewer", "admin"] as const;
+export type CustomerReviewActorType = (typeof CUSTOMER_REVIEW_ACTOR_TYPES)[number];
+
+/**
+ * أسبابُ المراجعةِ الإداريّةِ — قائمةٌ مُقفلةٌ مطابقةٌ لقيدِ `admin_reason_code`.
+ * مقترحةٌ هندسيّاً وتنتظر تأكيدَ المالك (ADR-078 §قرارات المالك).
+ */
+export const CUSTOMER_REVIEW_ADMIN_REASON_CODES = [
+  "reviewer_request_after_window",
+  "policy_violation",
+  "abusive_content",
+  "data_correction",
+] as const;
+export type CustomerReviewAdminReasonCode = (typeof CUSTOMER_REVIEW_ADMIN_REASON_CODES)[number];
+
+export const CUSTOMER_REVIEW_RATING_MIN = 1;
+export const CUSTOMER_REVIEW_RATING_MAX = 5;
+export const CUSTOMER_REVIEW_BODY_MAX_LENGTH = 2000;
+/**
+ * الحدُّ الأعلى المقبولُ لمدّةِ التعديلِ الذاتيّ (سنة). **لا قيمةَ افتراضيّة**: غيابُ
+ * `MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS` يعطّل التعديلَ الذاتيَّ ويُبقي المسارَ الإداريّ.
+ */
+export const CUSTOMER_REVIEW_REVISION_WINDOW_HOURS_MAX = 8760;
 
 /** مطابقة لقيد `role` في `store_staff`. */
 export const STORE_STAFF_ROLES: readonly StoreStaffRole[] = ["owner", "manager", "staff"] as const;
@@ -357,6 +409,11 @@ export const MARKETPLACE_API_PATHS = [
   "/stores",
   "/stores/{storeSlug}",
   "/stores/{storeSlug}/core-owner",
+  "/stores/{storeSlug}/customer-reviews",
+  "/stores/{storeSlug}/customer-reviews/{reviewId}/admin-revisions",
+  "/stores/{storeSlug}/customer-reviews/{reviewId}/amend",
+  "/stores/{storeSlug}/customer-reviews/{reviewId}/retract",
+  "/stores/{storeSlug}/customer-reviews/{reviewId}/revisions",
   "/stores/{storeSlug}/decisions",
   "/stores/{storeSlug}/inventory/reserve",
   "/stores/{storeSlug}/inventory/release",
@@ -372,8 +429,12 @@ export const MARKETPLACE_API_PATHS = [
  * و`/stores/{storeSlug}/products` و`/products/{productId}/inventory` يحمل كلٌّ منها
  * `GET` و`POST`، و`/stores/{storeSlug}/staff/{memberPublicId}` يحمل `DELETE`،
  * و`/stores/{storeSlug}/core-owner` يحمل `PUT` (D-STORE-IDENTITY).
+ *
+ * وأضاف ADR-078 خمسةَ مساراتٍ بستِّ عمليّات (تقييماتُ العملاء): `/customer-reviews` يحمل
+ * `GET` و`POST`، و`amend` و`retract` و`admin-revisions` `POST`، و`revisions` `GET` —
+ * فصارت ثلاثةً وعشرين مساراً بثمانٍ وعشرين عمليّة.
  */
-export const MARKETPLACE_API_OPERATION_COUNT = 22;
+export const MARKETPLACE_API_OPERATION_COUNT = 28;
 
 /** لا `502`: انظر §القاعدة في `services/marketplace/contracts/errors.md`. */
 export const MARKETPLACE_HTTP_STATUS_CODES = [200, 201, 400, 401, 403, 404, 409, 422, 503] as const;

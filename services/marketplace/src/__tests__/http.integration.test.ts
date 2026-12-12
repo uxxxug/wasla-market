@@ -29,6 +29,7 @@ import type { FastifyInstance, LightMyRequestResponse } from "fastify";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { MarketplaceCatalogService } from "../app/catalog.js";
+import { MarketplaceCustomerReviewService } from "../app/customer-reviews.js";
 import { MarketplaceProductService } from "../app/products.js";
 import { MarketplaceStoreService } from "../app/stores.js";
 import { MarketplaceUnitOfWork } from "../db/unit-of-work.js";
@@ -98,6 +99,7 @@ describe.skipIf(!PG_ENABLED)("التسعَ عشرةَ عمليّةً فوق Post
         stores: new MarketplaceStoreService(deps),
         products: new MarketplaceProductService(deps),
         catalog: new MarketplaceCatalogService(deps),
+        customerReviews: new MarketplaceCustomerReviewService(deps),
       },
     });
     app = harness.app;

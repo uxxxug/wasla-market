@@ -55,6 +55,8 @@ tags:
     description: قرارات الاعتدال على المتاجر والمنتجات
   - name: inventory
     description: دفتر فروق المخزون وإسقاط الرصيد
+  - name: customer-reviews
+    description: تقييماتُ العملاءِ للمتاجر وتعديلُها وسحبُها وسجلُّ مراجعاتِها (ADR-078)
   - name: ops
     description: التشغيل والصحة
 
@@ -937,6 +939,240 @@ paths:
         '422': {$ref: '#/components/responses/Unprocessable'}
         '503': {$ref: '#/components/responses/ServiceUnavailable'}
 
+  /stores/{storeSlug}/customer-reviews:
+    get:
+      tags: [customer-reviews]
+      summary: تقييماتُ العملاءِ لمتجر
+      operationId: listCustomerReviews
+      description: |
+        تقييماتُ متجرٍ الأحدثُ تقديماً أوّلاً (ADR-078). عامّةٌ كالكتالوج؛ والنصُّ السابقُ لكلِّ تعديلٍ
+        لا يظهر هنا بل في سجلِّ المراجعاتِ بنطاقِ الاعتدال.
+      security:
+        - ServiceAuth:
+            - marketplace:customer-review:read
+      parameters:
+        - $ref: '#/components/parameters/StoreSlug'
+        - name: status
+          in: query
+          required: false
+          description: مُرشِّحُ الحالة؛ غيابُه يعيد النشطَ والمسحوب.
+          schema: {type: string, enum: [active, retracted]}
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: صفحةُ تقييمات
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reviews, next_cursor]
+                additionalProperties: false
+                properties:
+                  reviews:
+                    type: array
+                    items: {$ref: '#/components/schemas/CustomerReviewResource'}
+                  next_cursor:
+                    type: [string, 'null']
+                    description: '`null` تعني نهايةَ النتيجةِ لا خطأً.'
+        '401':
+          $ref: '#/components/responses/AuthUnauthorized'
+        '403':
+          $ref: '#/components/responses/AuthForbidden'
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+    post:
+      tags: [customer-reviews]
+      summary: تقييمُ عميلٍ لمتجرٍ معتمَد
+      operationId: submitCustomerReview
+      description: |
+        المُقيِّمُ من الرمزِ (`obo`) لا من الجسم. تقييمٌ نشطٌ واحدٌ لكلِّ عميلٍ في كلِّ متجر
+        (`CUSTOMER_REVIEW_ALREADY_EXISTS`)، ولا يقيّم المتجرَ مالكُه ولا طاقمُه النشط
+        (`CUSTOMER_REVIEW_SELF_REVIEW`)، ولا تقييمَ لمتجرٍ غيرِ معتمَد (`STORE_NOT_APPROVED`).
+        وإن كان للمتجرِ مالكٌ مربوطٌ في CORE وضُبط مستأجرُ CORE كُتبت إشارةُ
+        `market.review.rated` في صندوقِ الصادرِ في المعاملةِ نفسِها.
+      security:
+        - ServiceAuth:
+            - marketplace:customer-review:write
+      parameters:
+        - $ref: '#/components/parameters/StoreSlug'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SubmitCustomerReviewRequest'}
+      responses:
+        '201':
+          description: سُجّل التقييم
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerReviewResource'}
+        '200':
+          description: إعادةُ محاولةٍ بنفس مفتاح التفرّد؛ يُعاد الجوابُ المحفوظ.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerReviewResource'}
+        '401':
+          $ref: '#/components/responses/AuthUnauthorized'
+        '403':
+          $ref: '#/components/responses/AuthForbidden'
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+
+  /stores/{storeSlug}/customer-reviews/{reviewId}/amend:
+    post:
+      tags: [customer-reviews]
+      summary: تعديلُ المُقيِّمِ تقييمَه داخلَ المدّة
+      operationId: amendCustomerReview
+      description: |
+        داخلَ `MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS` من `submitted_at` وحدَها؛ وغيابُ الإعدادِ
+        يُعطّل المسارَ (`CUSTOMER_REVIEW_REVISION_DISABLED`) وانقضاؤه يُحيل إلى المسارِ الإداريّ
+        (`CUSTOMER_REVIEW_REVISION_WINDOW_CLOSED`). مشروطٌ بـ`expected_revision`
+        (`CUSTOMER_REVIEW_REVISION_STALE`)، وتعديلٌ لا يُغيّر شيئاً مرفوض.
+      security:
+        - ServiceAuth:
+            - marketplace:customer-review:write
+      parameters:
+        - $ref: '#/components/parameters/StoreSlug'
+        - $ref: '#/components/parameters/ReviewId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AmendCustomerReviewRequest'}
+      responses:
+        '200':
+          description: عُدّل التقييم
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerReviewResource'}
+        '401':
+          $ref: '#/components/responses/AuthUnauthorized'
+        '403':
+          $ref: '#/components/responses/AuthForbidden'
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+
+  /stores/{storeSlug}/customer-reviews/{reviewId}/retract:
+    post:
+      tags: [customer-reviews]
+      summary: سحبُ المُقيِّمِ تقييمَه داخلَ المدّة
+      operationId: retractCustomerReview
+      description: |
+        السحبُ نهائيّ (`CUSTOMER_REVIEW_RETRACTED` لكلِّ فعلٍ بعده)، ويُرسَل إلى CORE
+        `market.review.retracted` تحت مرجعِ المراجعةِ النافذة.
+      security:
+        - ServiceAuth:
+            - marketplace:customer-review:write
+      parameters:
+        - $ref: '#/components/parameters/StoreSlug'
+        - $ref: '#/components/parameters/ReviewId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RetractCustomerReviewRequest'}
+      responses:
+        '200':
+          description: سُحب التقييم
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerReviewResource'}
+        '401':
+          $ref: '#/components/responses/AuthUnauthorized'
+        '403':
+          $ref: '#/components/responses/AuthForbidden'
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+
+  /stores/{storeSlug}/customer-reviews/{reviewId}/admin-revisions:
+    post:
+      tags: [customer-reviews, moderation]
+      summary: مراجعةٌ إداريّةٌ لتقييمٍ في أيِّ وقت
+      operationId: reviseCustomerReviewAsAdmin
+      description: |
+        تعديلٌ أو سحبٌ بيدِ مُشرِفٍ مُثبَتٍ بالرمز، بسببٍ من قائمةٍ مُقفلة، ويُكتب في السجلِّ الإلحاقيّ
+        بـ`actor_type = admin`. وهو المسارُ الوحيدُ بعد انقضاءِ مدّةِ التعديلِ الذاتيّ.
+      security:
+        - ServiceAuth:
+            - marketplace:customer-review:moderate
+      parameters:
+        - $ref: '#/components/parameters/StoreSlug'
+        - $ref: '#/components/parameters/ReviewId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AdminReviseCustomerReviewRequest'}
+      responses:
+        '200':
+          description: طُبّقت المراجعةُ الإداريّة
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerReviewResource'}
+        '401':
+          $ref: '#/components/responses/AuthUnauthorized'
+        '403':
+          $ref: '#/components/responses/AuthForbidden'
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+
+  /stores/{storeSlug}/customer-reviews/{reviewId}/revisions:
+    get:
+      tags: [customer-reviews, moderation]
+      summary: سجلُّ مراجعاتِ تقييم
+      operationId: listCustomerReviewRevisions
+      description: السجلُّ الإلحاقيُّ كاملاً بترتيبِ المراجعة، بما فيه النصُّ السابقُ لكلِّ تعديل.
+      security:
+        - ServiceAuth:
+            - marketplace:customer-review:moderate
+      parameters:
+        - $ref: '#/components/parameters/StoreSlug'
+        - $ref: '#/components/parameters/ReviewId'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: سجلُّ المراجعات
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revisions]
+                additionalProperties: false
+                properties:
+                  revisions:
+                    type: array
+                    items: {$ref: '#/components/schemas/CustomerReviewRevisionResource'}
+        '401':
+          $ref: '#/components/responses/AuthUnauthorized'
+        '403':
+          $ref: '#/components/responses/AuthForbidden'
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+
 components:
   securitySchemes:
     ServiceAuth:
@@ -962,6 +1198,12 @@ components:
       required: true
       description: مُعرّف العضو العام opaque؛ لا يربط هذا العقد مباشرة بقاعدة هوية أخرى.
       schema: {$ref: '#/components/schemas/WaslaPublicId'}
+    ReviewId:
+      name: reviewId
+      in: path
+      required: true
+      description: مُعرّفُ تقييمِ العميل (ADR-078).
+      schema: {type: string, format: uuid}
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -1186,6 +1428,89 @@ components:
           oneOf:
             - {$ref: '#/components/schemas/WaslaPublicId'}
             - {type: 'null'}
+
+    CustomerReviewResource:
+      type: object
+      required: [review_id, store_id, reviewer_public_id, rating, body, status, revision, submitted_at, revised_at, retracted_at]
+      additionalProperties: false
+      properties:
+        review_id: {type: string, format: uuid}
+        store_id: {type: string, format: uuid}
+        reviewer_public_id: {$ref: '#/components/schemas/WaslaPublicId'}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        body:
+          type: [string, 'null']
+          maxLength: 2000
+        status: {type: string, enum: [active, retracted]}
+        revision: {type: integer, minimum: 1}
+        submitted_at: {type: string, format: date-time}
+        revised_at: {type: [string, 'null'], format: date-time}
+        retracted_at: {type: [string, 'null'], format: date-time}
+
+    CustomerReviewRevisionResource:
+      type: object
+      required: [revision_id, review_id, revision, action, actor_type, actor_public_id, admin_reason_code, previous_rating, new_rating, previous_body, new_body, revised_at]
+      additionalProperties: false
+      properties:
+        revision_id: {type: string, format: uuid}
+        review_id: {type: string, format: uuid}
+        revision: {type: integer, minimum: 2}
+        action: {type: string, enum: [amended, retracted]}
+        actor_type: {type: string, enum: [reviewer, admin]}
+        actor_public_id: {$ref: '#/components/schemas/WaslaPublicId'}
+        admin_reason_code:
+          oneOf:
+            - {$ref: '#/components/schemas/CustomerReviewAdminReasonCode'}
+            - {type: 'null'}
+        previous_rating: {type: integer, minimum: 1, maximum: 5}
+        new_rating: {type: [integer, 'null'], minimum: 1, maximum: 5}
+        previous_body: {type: [string, 'null']}
+        new_body: {type: [string, 'null']}
+        revised_at: {type: string, format: date-time}
+
+    CustomerReviewAdminReasonCode:
+      type: string
+      enum: [reviewer_request_after_window, policy_violation, abusive_content, data_correction]
+      description: قائمةٌ مُقفلةٌ مقترحةٌ هندسيّاً تنتظر تأكيدَ المالك (ADR-078).
+
+    SubmitCustomerReviewRequest:
+      type: object
+      required: [rating]
+      additionalProperties: false
+      properties:
+        rating: {type: integer, minimum: 1, maximum: 5}
+        body: {type: string, minLength: 1, maxLength: 2000}
+
+    AmendCustomerReviewRequest:
+      type: object
+      required: [expected_revision, rating]
+      additionalProperties: false
+      properties:
+        expected_revision: {type: integer, minimum: 1}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        body: {type: string, minLength: 1, maxLength: 2000}
+
+    RetractCustomerReviewRequest:
+      type: object
+      required: [expected_revision]
+      additionalProperties: false
+      properties:
+        expected_revision: {type: integer, minimum: 1}
+
+    AdminReviseCustomerReviewRequest:
+      type: object
+      required: [action, expected_revision, reason_code]
+      additionalProperties: false
+      properties:
+        action: {type: string, enum: [amended, retracted]}
+        expected_revision: {type: integer, minimum: 1}
+        reason_code: {$ref: '#/components/schemas/CustomerReviewAdminReasonCode'}
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: إلزاميٌّ مع `amended` وممنوعٌ مع `retracted`.
+        body: {type: string, minLength: 1, maxLength: 2000}
 
     CreateProductRequest:
       type: object
@@ -1446,6 +1771,13 @@ components:
                 - INVENTORY_INSUFFICIENT_QUANTITY
                 - INVENTORY_RESERVATION_CONFLICT
                 - STORE_REJECTION_REASON_REQUIRED
+                - CUSTOMER_REVIEW_NOT_FOUND
+                - CUSTOMER_REVIEW_ALREADY_EXISTS
+                - CUSTOMER_REVIEW_RETRACTED
+                - CUSTOMER_REVIEW_REVISION_STALE
+                - CUSTOMER_REVIEW_REVISION_DISABLED
+                - CUSTOMER_REVIEW_REVISION_WINDOW_CLOSED
+                - CUSTOMER_REVIEW_SELF_REVIEW
                 - MARKETPLACE_UNAVAILABLE
             message: {type: string}
             details:
@@ -1464,6 +1796,10 @@ components:
                 from_state: {type: string}
                 to_state: {type: string}
                 quantity_on_hand: {type: integer, minimum: 0}
+                review_id: {type: string, format: uuid, description: تقييمُ عميلٍ (ADR-078).}
+                current_revision: {type: integer, minimum: 1, description: المراجعةُ الحاضرةُ عند رفضِ `expected_revision`.}
+                window_hours: {type: integer, minimum: 1, maximum: 8760, description: مدّةُ التعديلِ الذاتيِّ المضبوطة.}
+                window_closed_at: {type: string, format: date-time, description: لحظةُ انقضاءِ مدّةِ التعديلِ الذاتيّ.}
                 constraint:
                   type: string
                   description: اسم القيد الذي يحمي الحقيقة نفسها عند تزامن الكتابة.

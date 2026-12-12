@@ -1,0 +1,276 @@
+/**
+ * تقييماتُ العملاءِ للمتاجر — قواعدُ المجالِ النقيّة (ADR-078 · CLM-0760 · M5-16).
+ *
+ * ## ما يملكه السوقُ وما يملكه CORE
+ * السوقُ يملك **نصَّ** التقييمِ ونجومَه وسجلَّ مراجعاتِه؛ و CORE يملك السمعةَ المشتقّة
+ * (ADR-076). فلا متوسّطَ يُحسب هنا ولا درجةَ تُخزَّن: كلُّ ما يخرج إلى CORE إشارةٌ
+ * `market.review.rated` أو `market.review.retracted` تحت مرجعٍ ثابت.
+ *
+ * ## مدّةُ التعديلِ الذاتيّ قرارُ مالكٍ لا قيمةٌ مخترَعة
+ * `MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS` بلا قيمةٍ افتراضيّة: غيابُها يعطّل التعديلَ
+ * والسحبَ الذاتيَّين (`CUSTOMER_REVIEW_REVISION_DISABLED`) ويُبقي المسارَ الإداريَّ وحدَه،
+ * وقيمةٌ فاسدةٌ تُسقط الإقلاعَ. وبعد انقضاءِ المدّةِ من `submitted_at` يلزم المسارُ الإداريُّ
+ * بسببٍ من قائمةٍ مُقفلة — والقيمةُ المقترحةُ هندسيّاً مرفوعةٌ للمالكِ في ADR-078.
+ *
+ * ## لماذا مرجعٌ لكلِّ مراجعة
+ * CORE لا يُعدّل إشارةً سجّلها ويُعامل تكرارَ المرجعِ تكراراً لا تحديثاً. فالتعديلُ يُرسَل
+ * سحباً للمرجعِ القديمِ ثمّ تقييماً تحت مرجعٍ جديدٍ `<review_id>:<revision>`، والمتوسّطُ في
+ * CORE لا يرى إلّا الأخيرَ النافذ.
+ */
+
+import {
+  CUSTOMER_REVIEW_ADMIN_REASON_CODES,
+  CUSTOMER_REVIEW_BODY_MAX_LENGTH,
+  CUSTOMER_REVIEW_RATING_MAX,
+  CUSTOMER_REVIEW_RATING_MIN,
+  CUSTOMER_REVIEW_REVISION_WINDOW_HOURS_MAX,
+  type CustomerReviewActorType,
+  type CustomerReviewAdminReasonCode,
+  type CustomerReviewRevisionAction,
+  type CustomerReviewStatus,
+  type StoreState,
+} from "./contract-sets.js";
+import { MarketplaceError, storeNotApproved, validationFailed } from "./errors.js";
+import { toEpochMillis } from "./time.js";
+
+export const REVIEW_REVISION_WINDOW_ENV = "MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS";
+
+export interface CustomerReviewRecord {
+  readonly reviewId: string;
+  readonly storeId: string;
+  readonly reviewerPublicId: string;
+  readonly rating: number;
+  readonly body?: string;
+  readonly status: CustomerReviewStatus;
+  readonly revision: number;
+  /** هويّةُ مالكِ المتجرِ في CORE لحظةَ التقييم — موضوعُ الإشارة؛ غيابُها يعني «لا إشارة». */
+  readonly coreSubjectIdentityId?: string;
+  readonly submittedAt: string;
+  readonly revisedAt?: string;
+  readonly retractedAt?: string;
+  readonly createdAt: string;
+}
+
+export interface CustomerReviewRevisionRecord {
+  readonly revisionId: string;
+  readonly reviewId: string;
+  readonly revision: number;
+  readonly action: CustomerReviewRevisionAction;
+  readonly actorType: CustomerReviewActorType;
+  readonly actorPublicId: string;
+  readonly adminReasonCode?: CustomerReviewAdminReasonCode;
+  readonly previousRating: number;
+  readonly newRating?: number;
+  readonly previousBody?: string;
+  readonly newBody?: string;
+  readonly revisedAt: string;
+}
+
+// --- الإعداد ------------------------------------------------------------------
+
+/**
+ * يقرأ مدّةَ التعديلِ الذاتيِّ بالساعات. `undefined` = غيرُ مضبوطةٍ (التعديلُ الذاتيُّ مُعطَّل).
+ * قيمةٌ حاضرةٌ غيرُ صالحةٍ تُلقي `RangeError` — يُسقط الإقلاعَ ولا يُخمّن.
+ */
+export function parseReviewRevisionWindowHours(raw: string | undefined): number | undefined {
+  if (raw === undefined || raw.trim() === "") return undefined;
+  const text = raw.trim();
+  if (!/^[1-9][0-9]{0,3}$/u.test(text)) {
+    throw new RangeError(
+      `${REVIEW_REVISION_WINDOW_ENV} must be a whole number of hours between 1 and ${CUSTOMER_REVIEW_REVISION_WINDOW_HOURS_MAX}`,
+    );
+  }
+  const hours = Number(text);
+  if (hours > CUSTOMER_REVIEW_REVISION_WINDOW_HOURS_MAX) {
+    throw new RangeError(
+      `${REVIEW_REVISION_WINDOW_ENV} must not exceed ${CUSTOMER_REVIEW_REVISION_WINDOW_HOURS_MAX} hours`,
+    );
+  }
+  return hours;
+}
+
+// --- بانياتُ الأخطاء ----------------------------------------------------------
+
+export function customerReviewNotFound(reviewId: string): MarketplaceError {
+  return new MarketplaceError("CUSTOMER_REVIEW_NOT_FOUND", "لا تقييمَ بهذا المُعرّف في هذا المتجر.", {
+    review_id: reviewId,
+  });
+}
+
+export function customerReviewAlreadyExists(): MarketplaceError {
+  return new MarketplaceError(
+    "CUSTOMER_REVIEW_ALREADY_EXISTS",
+    "للعميلِ تقييمٌ نشطٌ لهذا المتجر؛ التغييرُ مسارُه التعديل.",
+    { constraint: "ux_customer_reviews_active_reviewer" },
+  );
+}
+
+export function customerReviewRetracted(reviewId: string): MarketplaceError {
+  return new MarketplaceError("CUSTOMER_REVIEW_RETRACTED", "التقييمُ مسحوبٌ والسحبُ نهائيّ.", {
+    review_id: reviewId,
+    from_state: "retracted",
+  });
+}
+
+export function customerReviewRevisionStale(reviewId: string, currentRevision: number): MarketplaceError {
+  return new MarketplaceError(
+    "CUSTOMER_REVIEW_REVISION_STALE",
+    "المراجعةُ المتوقَّعةُ لا تطابق الحاضرة؛ أعِد القراءة.",
+    { review_id: reviewId, field: "expected_revision", current_revision: currentRevision },
+  );
+}
+
+export function customerReviewRevisionDisabled(): MarketplaceError {
+  return new MarketplaceError(
+    "CUSTOMER_REVIEW_REVISION_DISABLED",
+    "التعديلُ والسحبُ الذاتيّان غيرُ مُفعَّلَين: مدّتُهما لم تُضبط بعد.",
+    { expected: `${REVIEW_REVISION_WINDOW_ENV} configured by the owner` },
+  );
+}
+
+export function customerReviewRevisionWindowClosed(
+  windowHours: number,
+  windowClosedAt: string,
+): MarketplaceError {
+  return new MarketplaceError(
+    "CUSTOMER_REVIEW_REVISION_WINDOW_CLOSED",
+    "انقضت مدّةُ التعديلِ الذاتيّ؛ يلزم مسارُ المراجعةِ الإداريّة.",
+    { window_hours: windowHours, window_closed_at: windowClosedAt },
+  );
+}
+
+export function customerReviewSelfReview(): MarketplaceError {
+  return new MarketplaceError(
+    "CUSTOMER_REVIEW_SELF_REVIEW",
+    "لا يقيّم المتجرَ مالكُه ولا عضوٌ نشطٌ في طاقمِه.",
+    { expected: "a reviewer outside the store's owner and active staff" },
+  );
+}
+
+// --- التحقّقُ من المدخل -------------------------------------------------------
+
+export function assertReviewRating(value: unknown, field = "rating"): number {
+  if (
+    typeof value !== "number" ||
+    !Number.isInteger(value) ||
+    value < CUSTOMER_REVIEW_RATING_MIN ||
+    value > CUSTOMER_REVIEW_RATING_MAX
+  ) {
+    throw validationFailed(field, `integer ${CUSTOMER_REVIEW_RATING_MIN}..${CUSTOMER_REVIEW_RATING_MAX}`);
+  }
+  return value;
+}
+
+/** نصٌّ اختياريّ: غيابُه مقبولٌ، ونصٌّ فارغٌ أو أطولُ من الحدِّ مرفوض. */
+export function assertReviewBody(value: unknown, field = "body"): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (
+    typeof value !== "string" ||
+    value.trim().length === 0 ||
+    [...value].length > CUSTOMER_REVIEW_BODY_MAX_LENGTH
+  ) {
+    throw validationFailed(field, `non-blank text of at most ${CUSTOMER_REVIEW_BODY_MAX_LENGTH} characters`);
+  }
+  return value;
+}
+
+export function assertExpectedRevisionInput(value: unknown): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1) {
+    throw validationFailed("expected_revision", "integer >= 1");
+  }
+  return value;
+}
+
+export function assertAdminReasonCode(value: unknown): CustomerReviewAdminReasonCode {
+  if (
+    typeof value !== "string" ||
+    !(CUSTOMER_REVIEW_ADMIN_REASON_CODES as readonly string[]).includes(value)
+  ) {
+    throw validationFailed("reason_code", "one of the declared CUSTOMER_REVIEW_ADMIN_REASON_CODES");
+  }
+  return value as CustomerReviewAdminReasonCode;
+}
+
+// --- قواعدُ الأعمال -----------------------------------------------------------
+
+/** لا تقييمَ إلّا لمتجرٍ معتمَد: متجرٌ لم يُعتمَد لا يبيع، فلا عميلَ له يقيّمه. */
+export function assertStoreReviewable(state: StoreState): void {
+  if (state !== "approved") throw storeNotApproved(state);
+}
+
+export function assertNotSelfReview(input: {
+  readonly reviewerPublicId: string;
+  readonly storeOwnerPublicId: string;
+  readonly activeStaffPublicIds: ReadonlyArray<string>;
+}): void {
+  if (
+    input.reviewerPublicId === input.storeOwnerPublicId ||
+    input.activeStaffPublicIds.includes(input.reviewerPublicId)
+  ) {
+    throw customerReviewSelfReview();
+  }
+}
+
+/** المُراجِعُ يرى تقييمَه وحدَه: تقييمُ غيرِه «غيرُ موجودٍ» له، لا «ممنوع» يكشف وجودَه. */
+export function assertReviewAuthor(review: CustomerReviewRecord, actorPublicId: string): void {
+  if (review.reviewerPublicId !== actorPublicId) throw customerReviewNotFound(review.reviewId);
+}
+
+export function assertReviewActive(review: CustomerReviewRecord): void {
+  if (review.status !== "active") throw customerReviewRetracted(review.reviewId);
+}
+
+export function assertExpectedRevision(review: CustomerReviewRecord, expectedRevision: number): void {
+  if (review.revision !== expectedRevision) {
+    throw customerReviewRevisionStale(review.reviewId, review.revision);
+  }
+}
+
+/** نهايةُ المدّة = `submitted_at` + الساعات، بنصِّ ISO. */
+export function revisionWindowClosesAt(submittedAt: string, windowHours: number): string {
+  return new Date(toEpochMillis(submittedAt, "submitted_at") + windowHours * 3_600_000).toISOString();
+}
+
+/**
+ * التعديلُ والسحبُ الذاتيّان داخلَ المدّةِ وحدَها. المدّةُ تُقاس من **أوّلِ** تقديمٍ لا من
+ * آخرِ تعديل: لو قيست من آخرِ تعديلٍ لصار كلُّ تعديلٍ تمديداً، فلا تنقضي المدّةُ أبداً.
+ */
+export function assertSelfServiceWindow(input: {
+  readonly windowHours: number | undefined;
+  readonly submittedAt: string;
+  readonly now: string;
+}): void {
+  if (input.windowHours === undefined) throw customerReviewRevisionDisabled();
+  const closesAt = revisionWindowClosesAt(input.submittedAt, input.windowHours);
+  if (toEpochMillis(input.now, "now") >= toEpochMillis(closesAt, "window_closed_at")) {
+    throw customerReviewRevisionWindowClosed(input.windowHours, closesAt);
+  }
+}
+
+/** تعديلٌ لا يُغيّر شيئاً مرفوض: كان سيُنتج سحباً وتقييماً في CORE بلا معنى. */
+export function assertAmendmentChanges(
+  review: CustomerReviewRecord,
+  next: { readonly rating: number; readonly body: string | undefined },
+): void {
+  if (review.rating === next.rating && (review.body ?? undefined) === next.body) {
+    throw validationFailed("rating", "a change to rating or body");
+  }
+}
+
+// --- إشاراتُ CORE -------------------------------------------------------------
+
+export function coreReviewReference(reviewId: string, revision: number): string {
+  return `${reviewId}:${revision}`;
+}
+
+/** سببُ السحبِ المُرسَلُ إلى CORE — نصٌّ ثابتٌ يُعدّ، لا نثرٌ حرّ. */
+export function coreRetractionReason(input: {
+  readonly action: CustomerReviewRevisionAction;
+  readonly actorType: CustomerReviewActorType;
+  readonly adminReasonCode?: CustomerReviewAdminReasonCode;
+}): string {
+  const verb = input.action === "amended" ? "superseded_by_amendment" : "retracted";
+  return input.actorType === "admin"
+    ? `admin_${verb}:${input.adminReasonCode ?? "unspecified"}`
+    : `reviewer_${verb}`;
+}

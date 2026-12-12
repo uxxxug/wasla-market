@@ -52,6 +52,7 @@
 import { isSequenceRace } from "./constraints.js";
 import type { Db, DbOrTx } from "./client.js";
 import { PostgresCategoryStore } from "./categories.js";
+import { PostgresCustomerReviewStore } from "./customer-reviews.js";
 import { PostgresIdempotencyStore } from "./idempotency.js";
 import { PostgresMarketplaceLedger } from "./ledger.js";
 import { PostgresOutboxStore } from "./outbox.js";
@@ -67,6 +68,8 @@ export interface MarketplaceStores {
   readonly categories: PostgresCategoryStore;
   readonly idempotency: PostgresIdempotencyStore;
   readonly outbox: PostgresOutboxStore;
+  /** ADR-078: تقييماتُ العملاءِ وسجلُّها وصندوقُ إشاراتِها إلى CORE. */
+  readonly customerReviews: PostgresCustomerReviewStore;
 }
 
 /** كلُّ المخازنِ مربوطةً بنفسِ الاتصالِ — فلا يقع نصفُها خارجَ المعاملة. */
@@ -79,6 +82,7 @@ export function bindStores(db: DbOrTx): MarketplaceStores {
     categories: new PostgresCategoryStore(db),
     idempotency: new PostgresIdempotencyStore(db),
     outbox: new PostgresOutboxStore(db),
+    customerReviews: new PostgresCustomerReviewStore(db),
   };
 }
 

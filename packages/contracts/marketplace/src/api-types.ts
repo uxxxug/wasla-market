@@ -422,6 +422,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stores/{storeSlug}/customer-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * تقييماتُ العملاءِ لمتجر
+         * @description تقييماتُ متجرٍ الأحدثُ تقديماً أوّلاً (ADR-078). عامّةٌ كالكتالوج؛ والنصُّ السابقُ لكلِّ تعديلٍ
+         *     لا يظهر هنا بل في سجلِّ المراجعاتِ بنطاقِ الاعتدال.
+         */
+        get: operations["listCustomerReviews"];
+        put?: never;
+        /**
+         * تقييمُ عميلٍ لمتجرٍ معتمَد
+         * @description المُقيِّمُ من الرمزِ (`obo`) لا من الجسم. تقييمٌ نشطٌ واحدٌ لكلِّ عميلٍ في كلِّ متجر
+         *     (`CUSTOMER_REVIEW_ALREADY_EXISTS`)، ولا يقيّم المتجرَ مالكُه ولا طاقمُه النشط
+         *     (`CUSTOMER_REVIEW_SELF_REVIEW`)، ولا تقييمَ لمتجرٍ غيرِ معتمَد (`STORE_NOT_APPROVED`).
+         *     وإن كان للمتجرِ مالكٌ مربوطٌ في CORE وضُبط مستأجرُ CORE كُتبت إشارةُ
+         *     `market.review.rated` في صندوقِ الصادرِ في المعاملةِ نفسِها.
+         */
+        post: operations["submitCustomerReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stores/{storeSlug}/customer-reviews/{reviewId}/amend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * تعديلُ المُقيِّمِ تقييمَه داخلَ المدّة
+         * @description داخلَ `MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS` من `submitted_at` وحدَها؛ وغيابُ الإعدادِ
+         *     يُعطّل المسارَ (`CUSTOMER_REVIEW_REVISION_DISABLED`) وانقضاؤه يُحيل إلى المسارِ الإداريّ
+         *     (`CUSTOMER_REVIEW_REVISION_WINDOW_CLOSED`). مشروطٌ بـ`expected_revision`
+         *     (`CUSTOMER_REVIEW_REVISION_STALE`)، وتعديلٌ لا يُغيّر شيئاً مرفوض.
+         */
+        post: operations["amendCustomerReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stores/{storeSlug}/customer-reviews/{reviewId}/retract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * سحبُ المُقيِّمِ تقييمَه داخلَ المدّة
+         * @description السحبُ نهائيّ (`CUSTOMER_REVIEW_RETRACTED` لكلِّ فعلٍ بعده)، ويُرسَل إلى CORE
+         *     `market.review.retracted` تحت مرجعِ المراجعةِ النافذة.
+         */
+        post: operations["retractCustomerReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stores/{storeSlug}/customer-reviews/{reviewId}/admin-revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * مراجعةٌ إداريّةٌ لتقييمٍ في أيِّ وقت
+         * @description تعديلٌ أو سحبٌ بيدِ مُشرِفٍ مُثبَتٍ بالرمز، بسببٍ من قائمةٍ مُقفلة، ويُكتب في السجلِّ الإلحاقيّ
+         *     بـ`actor_type = admin`. وهو المسارُ الوحيدُ بعد انقضاءِ مدّةِ التعديلِ الذاتيّ.
+         */
+        post: operations["reviseCustomerReviewAsAdmin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stores/{storeSlug}/customer-reviews/{reviewId}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * سجلُّ مراجعاتِ تقييم
+         * @description السجلُّ الإلحاقيُّ كاملاً بترتيبِ المراجعة، بما فيه النصُّ السابقُ لكلِّ تعديل.
+         */
+        get: operations["listCustomerReviewRevisions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -553,6 +667,69 @@ export interface components {
              */
             removed_at: string | null;
             removed_by_public_id?: components["schemas"]["WaslaPublicId"] | null;
+        };
+        CustomerReviewResource: {
+            /** Format: uuid */
+            review_id: string;
+            /** Format: uuid */
+            store_id: string;
+            reviewer_public_id: components["schemas"]["WaslaPublicId"];
+            rating: number;
+            body: string | null;
+            /** @enum {string} */
+            status: "active" | "retracted";
+            revision: number;
+            /** Format: date-time */
+            submitted_at: string;
+            /** Format: date-time */
+            revised_at: string | null;
+            /** Format: date-time */
+            retracted_at: string | null;
+        };
+        CustomerReviewRevisionResource: {
+            /** Format: uuid */
+            revision_id: string;
+            /** Format: uuid */
+            review_id: string;
+            revision: number;
+            /** @enum {string} */
+            action: "amended" | "retracted";
+            /** @enum {string} */
+            actor_type: "reviewer" | "admin";
+            actor_public_id: components["schemas"]["WaslaPublicId"];
+            admin_reason_code: components["schemas"]["CustomerReviewAdminReasonCode"] | null;
+            previous_rating: number;
+            new_rating: number | null;
+            previous_body: string | null;
+            new_body: string | null;
+            /** Format: date-time */
+            revised_at: string;
+        };
+        /**
+         * @description قائمةٌ مُقفلةٌ مقترحةٌ هندسيّاً تنتظر تأكيدَ المالك (ADR-078).
+         * @enum {string}
+         */
+        CustomerReviewAdminReasonCode: "reviewer_request_after_window" | "policy_violation" | "abusive_content" | "data_correction";
+        SubmitCustomerReviewRequest: {
+            rating: number;
+            body?: string;
+        };
+        AmendCustomerReviewRequest: {
+            expected_revision: number;
+            rating: number;
+            body?: string;
+        };
+        RetractCustomerReviewRequest: {
+            expected_revision: number;
+        };
+        AdminReviseCustomerReviewRequest: {
+            /** @enum {string} */
+            action: "amended" | "retracted";
+            expected_revision: number;
+            reason_code: components["schemas"]["CustomerReviewAdminReasonCode"];
+            /** @description إلزاميٌّ مع `amended` وممنوعٌ مع `retracted`. */
+            rating?: number;
+            body?: string;
         };
         CreateProductRequest: {
             sku: string;
@@ -701,7 +878,7 @@ export interface components {
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "MARKETPLACE_VALIDATION_FAILED" | "MARKETPLACE_IDEMPOTENCY_KEY_REQUIRED" | "MARKETPLACE_FILTER_REQUIRED" | "STORE_NOT_FOUND" | "PRODUCT_NOT_FOUND" | "STORE_CATEGORY_NOT_FOUND" | "STORE_STAFF_NOT_FOUND" | "MARKETPLACE_IDEMPOTENCY_KEY_REUSED" | "STORE_SLUG_TAKEN" | "STORE_OWNER_LIMIT_REACHED" | "PRODUCT_SKU_TAKEN" | "STORE_STAFF_ALREADY_MEMBER" | "STORE_REVIEW_ALREADY_PENDING" | "STORE_DECISION_NOT_ALLOWED" | "PRODUCT_TRANSITION_NOT_ALLOWED" | "STORE_SLUG_RESERVED" | "STORE_NOT_APPROVED" | "PRODUCT_NOT_MODERATED" | "STORE_CATEGORY_INACTIVE" | "PRODUCT_CATEGORY_NOT_LEAF" | "STORE_OWNER_ROLE_IMMUTABLE" | "INVENTORY_INSUFFICIENT_QUANTITY" | "INVENTORY_RESERVATION_CONFLICT" | "STORE_REJECTION_REASON_REQUIRED" | "MARKETPLACE_UNAVAILABLE";
+                code: "MARKETPLACE_VALIDATION_FAILED" | "MARKETPLACE_IDEMPOTENCY_KEY_REQUIRED" | "MARKETPLACE_FILTER_REQUIRED" | "STORE_NOT_FOUND" | "PRODUCT_NOT_FOUND" | "STORE_CATEGORY_NOT_FOUND" | "STORE_STAFF_NOT_FOUND" | "MARKETPLACE_IDEMPOTENCY_KEY_REUSED" | "STORE_SLUG_TAKEN" | "STORE_OWNER_LIMIT_REACHED" | "PRODUCT_SKU_TAKEN" | "STORE_STAFF_ALREADY_MEMBER" | "STORE_REVIEW_ALREADY_PENDING" | "STORE_DECISION_NOT_ALLOWED" | "PRODUCT_TRANSITION_NOT_ALLOWED" | "STORE_SLUG_RESERVED" | "STORE_NOT_APPROVED" | "PRODUCT_NOT_MODERATED" | "STORE_CATEGORY_INACTIVE" | "PRODUCT_CATEGORY_NOT_LEAF" | "STORE_OWNER_ROLE_IMMUTABLE" | "INVENTORY_INSUFFICIENT_QUANTITY" | "INVENTORY_RESERVATION_CONFLICT" | "STORE_REJECTION_REASON_REQUIRED" | "CUSTOMER_REVIEW_NOT_FOUND" | "CUSTOMER_REVIEW_ALREADY_EXISTS" | "CUSTOMER_REVIEW_RETRACTED" | "CUSTOMER_REVIEW_REVISION_STALE" | "CUSTOMER_REVIEW_REVISION_DISABLED" | "CUSTOMER_REVIEW_REVISION_WINDOW_CLOSED" | "CUSTOMER_REVIEW_SELF_REVIEW" | "MARKETPLACE_UNAVAILABLE";
                 message: string;
                 /**
                  * @description تفاصيلُ بنيويّةٌ بلا إعادةِ قيمةِ المدخل. الحقولُ معدودةٌ لا حقيبةٌ حرّة؛ فتحُها بلا عقدٍ
@@ -720,6 +897,20 @@ export interface components {
                     from_state?: string;
                     to_state?: string;
                     quantity_on_hand?: number;
+                    /**
+                     * Format: uuid
+                     * @description تقييمُ عميلٍ (ADR-078).
+                     */
+                    review_id?: string;
+                    /** @description المراجعةُ الحاضرةُ عند رفضِ `expected_revision`. */
+                    current_revision?: number;
+                    /** @description مدّةُ التعديلِ الذاتيِّ المضبوطة. */
+                    window_hours?: number;
+                    /**
+                     * Format: date-time
+                     * @description لحظةُ انقضاءِ مدّةِ التعديلِ الذاتيّ.
+                     */
+                    window_closed_at?: string;
                     /** @description اسم القيد الذي يحمي الحقيقة نفسها عند تزامن الكتابة. */
                     constraint?: string;
                 };
@@ -798,6 +989,8 @@ export interface components {
         ProductId: string;
         /** @description مُعرّف العضو العام opaque؛ لا يربط هذا العقد مباشرة بقاعدة هوية أخرى. */
         MemberPublicId: components["schemas"]["WaslaPublicId"];
+        /** @description مُعرّفُ تقييمِ العميل (ADR-078). */
+        ReviewId: string;
         /** @description إلزامي لكل فعل يغير دفتراً أو إسقاطاً؛ إعادةُ المحاولةِ تعيد جواباً محفوظاً ولا تُنشئ قراراً أو فرقاً ثانياً. */
         IdempotencyKey: string;
         /** @description مؤشّرُ ترقيمٍ مُعادٌ من صفحةٍ سابقة؛ لا يُبنى في المستهلك ولا يُفكَّك. */
@@ -1707,6 +1900,254 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listCustomerReviews: {
+        parameters: {
+            query?: {
+                /** @description مُرشِّحُ الحالة؛ غيابُه يعيد النشطَ والمسحوب. */
+                status?: "active" | "retracted";
+                /** @description مؤشّرُ ترقيمٍ مُعادٌ من صفحةٍ سابقة؛ لا يُبنى في المستهلك ولا يُفكَّك. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description سقفُ الصفحة؛ الافتراضُ 50 والأقصى 200 كي لا تصبح قراءةٌ واحدةٌ مسحاً للجدول. */
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /** @description يصبح `trace_id` في الخطأ؛ فصلُ التتبّعِ عن حمولةِ العملِ يمنع خلطَ المُعرّفِ التشغيليِّ ببياناتِ المجال. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                /** @description مُعرّف المتجر في الرابط؛ فريدٌ بلا حساسيةٍ لحالةِ الأحرفِ ومُقفَلٌ بعد أوّلِ اعتماد. */
+                storeSlug: components["parameters"]["StoreSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description صفحةُ تقييمات */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        reviews: components["schemas"]["CustomerReviewResource"][];
+                        /** @description `null` تعني نهايةَ النتيجةِ لا خطأً. */
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    submitCustomerReview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description إلزامي لكل فعل يغير دفتراً أو إسقاطاً؛ إعادةُ المحاولةِ تعيد جواباً محفوظاً ولا تُنشئ قراراً أو فرقاً ثانياً. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description يصبح `trace_id` في الخطأ؛ فصلُ التتبّعِ عن حمولةِ العملِ يمنع خلطَ المُعرّفِ التشغيليِّ ببياناتِ المجال. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                /** @description مُعرّف المتجر في الرابط؛ فريدٌ بلا حساسيةٍ لحالةِ الأحرفِ ومُقفَلٌ بعد أوّلِ اعتماد. */
+                storeSlug: components["parameters"]["StoreSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitCustomerReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description إعادةُ محاولةٍ بنفس مفتاح التفرّد؛ يُعاد الجوابُ المحفوظ. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReviewResource"];
+                };
+            };
+            /** @description سُجّل التقييم */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReviewResource"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    amendCustomerReview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description إلزامي لكل فعل يغير دفتراً أو إسقاطاً؛ إعادةُ المحاولةِ تعيد جواباً محفوظاً ولا تُنشئ قراراً أو فرقاً ثانياً. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description يصبح `trace_id` في الخطأ؛ فصلُ التتبّعِ عن حمولةِ العملِ يمنع خلطَ المُعرّفِ التشغيليِّ ببياناتِ المجال. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                /** @description مُعرّف المتجر في الرابط؛ فريدٌ بلا حساسيةٍ لحالةِ الأحرفِ ومُقفَلٌ بعد أوّلِ اعتماد. */
+                storeSlug: components["parameters"]["StoreSlug"];
+                /** @description مُعرّفُ تقييمِ العميل (ADR-078). */
+                reviewId: components["parameters"]["ReviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AmendCustomerReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description عُدّل التقييم */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReviewResource"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    retractCustomerReview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description إلزامي لكل فعل يغير دفتراً أو إسقاطاً؛ إعادةُ المحاولةِ تعيد جواباً محفوظاً ولا تُنشئ قراراً أو فرقاً ثانياً. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description يصبح `trace_id` في الخطأ؛ فصلُ التتبّعِ عن حمولةِ العملِ يمنع خلطَ المُعرّفِ التشغيليِّ ببياناتِ المجال. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                /** @description مُعرّف المتجر في الرابط؛ فريدٌ بلا حساسيةٍ لحالةِ الأحرفِ ومُقفَلٌ بعد أوّلِ اعتماد. */
+                storeSlug: components["parameters"]["StoreSlug"];
+                /** @description مُعرّفُ تقييمِ العميل (ADR-078). */
+                reviewId: components["parameters"]["ReviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetractCustomerReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description سُحب التقييم */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReviewResource"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    reviseCustomerReviewAsAdmin: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description إلزامي لكل فعل يغير دفتراً أو إسقاطاً؛ إعادةُ المحاولةِ تعيد جواباً محفوظاً ولا تُنشئ قراراً أو فرقاً ثانياً. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description يصبح `trace_id` في الخطأ؛ فصلُ التتبّعِ عن حمولةِ العملِ يمنع خلطَ المُعرّفِ التشغيليِّ ببياناتِ المجال. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                /** @description مُعرّف المتجر في الرابط؛ فريدٌ بلا حساسيةٍ لحالةِ الأحرفِ ومُقفَلٌ بعد أوّلِ اعتماد. */
+                storeSlug: components["parameters"]["StoreSlug"];
+                /** @description مُعرّفُ تقييمِ العميل (ADR-078). */
+                reviewId: components["parameters"]["ReviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminReviseCustomerReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description طُبّقت المراجعةُ الإداريّة */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReviewResource"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listCustomerReviewRevisions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description يصبح `trace_id` في الخطأ؛ فصلُ التتبّعِ عن حمولةِ العملِ يمنع خلطَ المُعرّفِ التشغيليِّ ببياناتِ المجال. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                /** @description مُعرّف المتجر في الرابط؛ فريدٌ بلا حساسيةٍ لحالةِ الأحرفِ ومُقفَلٌ بعد أوّلِ اعتماد. */
+                storeSlug: components["parameters"]["StoreSlug"];
+                /** @description مُعرّفُ تقييمِ العميل (ADR-078). */
+                reviewId: components["parameters"]["ReviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description سجلُّ المراجعات */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        revisions: components["schemas"]["CustomerReviewRevisionResource"][];
+                    };
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
             503: components["responses"]["ServiceUnavailable"];
         };
     };

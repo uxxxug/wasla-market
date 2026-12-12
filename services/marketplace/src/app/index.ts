@@ -56,6 +56,22 @@ export {
   type ReservationRequest,
 } from "./products.js";
 export {
+  MarketplaceCustomerReviewService,
+  type AdminReviseCustomerReviewInput,
+  type AmendCustomerReviewInput,
+  type CustomerReviewServiceDeps,
+  type ListCustomerReviewsQuery,
+  type RetractCustomerReviewInput,
+  type SubmitCustomerReviewInput,
+} from "./customer-reviews.js";
+export {
+  ReviewSignalRelay,
+  reviewRelayBackoffSeconds,
+  type ReviewSignalRelayReport,
+  type ReviewSignalSender,
+  type ReviewSignalSendOutcome,
+} from "./review-signal-relay.js";
+export {
   MarketplaceCatalogService,
   type MarketplaceHealth,
 } from "./catalog.js";

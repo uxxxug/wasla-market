@@ -613,6 +613,145 @@ export const marketplaceOutbox = pgTable(
   ],
 );
 
+// ---------------------------------------------------------------------------
+// 11) customer_reviews — تقييمُ العميلِ للمتجر (ADR-078 · CLM-0760)
+// ---------------------------------------------------------------------------
+
+export const customerReviews = pgTable(
+  "customer_reviews",
+  {
+    reviewId: uuid("review_id").primaryKey(),
+    storeId: uuid("store_id").notNull(),
+    reviewerPublicId: text("reviewer_public_id").notNull(),
+    rating: smallint("rating").notNull(),
+    body: text("body"),
+    status: text("status").notNull().default("active"),
+    revision: integer("revision").notNull().default(1),
+    coreSubjectIdentityId: uuid("core_subject_identity_id"),
+    submittedAt: instant("submitted_at").notNull(),
+    revisedAt: instant("revised_at"),
+    retractedAt: instant("retracted_at"),
+    createdAt: instant("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "fk_customer_reviews_store",
+      columns: [table.storeId],
+      foreignColumns: [stores.storeId],
+    }),
+    check("customer_reviews_reviewer_public_id_check", sql`${table.reviewerPublicId} ~ '^WS-[0-9]{10}$'`),
+    check("customer_reviews_rating_check", sql`${table.rating} BETWEEN 1 AND 5`),
+    check("customer_reviews_body_check", sql`${table.body} IS NULL OR char_length(${table.body}) BETWEEN 1 AND 2000`),
+    check("customer_reviews_status_check", sql`${table.status} IN ('active', 'retracted')`),
+    check("customer_reviews_revision_check", sql`${table.revision} >= 1`),
+    check("ck_customer_reviews_revision_shape", sql`(${table.revision} = 1) = (${table.revisedAt} IS NULL)`),
+    check("ck_customer_reviews_retraction_shape", sql`(${table.status} = 'retracted') = (${table.retractedAt} IS NOT NULL)`),
+    uniqueIndex("ux_customer_reviews_active_reviewer")
+      .on(table.storeId, table.reviewerPublicId)
+      .where(sql`${table.status} = 'active'`),
+    index("ix_customer_reviews_store_submitted").on(table.storeId, table.submittedAt.desc(), table.reviewId.desc()),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// 12) customer_review_revisions — سجلُّ تدقيقٍ إلحاقيّ
+// ---------------------------------------------------------------------------
+
+export const customerReviewRevisions = pgTable(
+  "customer_review_revisions",
+  {
+    revisionId: uuid("revision_id").primaryKey(),
+    reviewId: uuid("review_id").notNull(),
+    revision: integer("revision").notNull(),
+    action: text("action").notNull(),
+    actorType: text("actor_type").notNull(),
+    actorPublicId: text("actor_public_id").notNull(),
+    adminReasonCode: text("admin_reason_code"),
+    previousRating: smallint("previous_rating").notNull(),
+    newRating: smallint("new_rating"),
+    previousBody: text("previous_body"),
+    newBody: text("new_body"),
+    revisedAt: instant("revised_at").notNull(),
+    createdAt: instant("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "fk_customer_review_revisions_review",
+      columns: [table.reviewId],
+      foreignColumns: [customerReviews.reviewId],
+    }),
+    check("customer_review_revisions_revision_check", sql`${table.revision} >= 2`),
+    check("customer_review_revisions_action_check", sql`${table.action} IN ('amended', 'retracted')`),
+    check("customer_review_revisions_actor_type_check", sql`${table.actorType} IN ('reviewer', 'admin')`),
+    check("customer_review_revisions_actor_public_id_check", sql`${table.actorPublicId} ~ '^WS-[0-9]{10}$'`),
+    check(
+      "customer_review_revisions_admin_reason_code_check",
+      sql`${table.adminReasonCode} IN ('reviewer_request_after_window', 'policy_violation', 'abusive_content', 'data_correction')`,
+    ),
+    check("customer_review_revisions_previous_rating_check", sql`${table.previousRating} BETWEEN 1 AND 5`),
+    check("customer_review_revisions_new_rating_check", sql`${table.newRating} BETWEEN 1 AND 5`),
+    check(
+      "ck_customer_review_revisions_admin_reason",
+      sql`(${table.actorType} = 'admin') = (${table.adminReasonCode} IS NOT NULL)`,
+    ),
+    check(
+      "ck_customer_review_revisions_action_shape",
+      sql`(${table.action} = 'amended' AND ${table.newRating} IS NOT NULL) OR (${table.action} = 'retracted' AND ${table.newRating} IS NULL AND ${table.newBody} IS NULL)`,
+    ),
+    uniqueIndex("ux_customer_review_revisions_sequence").on(table.reviewId, table.revision),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// 13) customer_review_core_signals — صندوقُ صادرٍ إلى CORE
+// ---------------------------------------------------------------------------
+
+export const customerReviewCoreSignals = pgTable(
+  "customer_review_core_signals",
+  {
+    signalSequence: bigint("signal_sequence", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    eventId: uuid("event_id").notNull(),
+    reviewId: uuid("review_id").notNull(),
+    eventType: text("event_type").notNull(),
+    reviewReference: text("review_reference").notNull(),
+    organizationId: uuid("organization_id").notNull(),
+    payload: jsonb("payload").notNull(),
+    occurredAt: instant("occurred_at").notNull(),
+    status: text("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: instant("next_attempt_at").notNull().defaultNow(),
+    submittedAt: instant("submitted_at"),
+    lastError: text("last_error"),
+    createdAt: instant("created_at").notNull().defaultNow(),
+    updatedAt: instant("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "fk_customer_review_core_signals_review",
+      columns: [table.reviewId],
+      foreignColumns: [customerReviews.reviewId],
+    }),
+    check(
+      "customer_review_core_signals_event_type_check",
+      sql`${table.eventType} IN ('market.review.rated', 'market.review.retracted')`,
+    ),
+    check(
+      "customer_review_core_signals_status_check",
+      sql`${table.status} IN ('pending', 'submitted', 'dead_lettered')`,
+    ),
+    check("customer_review_core_signals_attempts_check", sql`${table.attempts} >= 0`),
+    check(
+      "ck_customer_review_core_signals_submitted",
+      sql`(${table.status} = 'submitted') = (${table.submittedAt} IS NOT NULL)`,
+    ),
+    uniqueIndex("ux_customer_review_core_signals_event").on(table.eventId),
+    uniqueIndex("ux_customer_review_core_signals_kind_reference").on(table.eventType, table.reviewReference),
+    index("ix_customer_review_core_signals_due")
+      .on(table.nextAttemptAt, table.signalSequence)
+      .where(sql`${table.status} = 'pending'`),
+  ],
+);
+
 /**
  * جداولُ العقدِ التي لا مرآةَ لها — **فارغةٌ منذ المراجعة 5/6**.
  *

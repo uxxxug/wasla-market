@@ -442,6 +442,9 @@
   | `marketplace:inventory:adjust` | `POST /products/:productPublicId/inventory` | الموجةُ 7 (29/N) |
   | `marketplace:inventory:reserve` | `POST /inventory/reserve` | **10/N** (عميلُ الحجزِ) · فُرِضَت في 29/N |
   | `marketplace:inventory:release` | `POST /inventory/release` | **10/N** (عميلُ الحجزِ) · فُرِضَت في 29/N |
+  | `marketplace:customer-review:read` | `GET /stores/:storeSlug/customer-reviews` | ADR-078 · CLM-0760 (2026-12-12) |
+  | `marketplace:customer-review:write` | `POST /stores/:storeSlug/customer-reviews` · `POST …/:reviewId/amend` · `POST …/:reviewId/retract` (المُقيِّمُ من `obo`) | ADR-078 · CLM-0760 (2026-12-12) |
+  | `marketplace:customer-review:moderate` | `POST …/:reviewId/admin-revisions` (المُشرِفُ من `obo`) · `GET …/:reviewId/revisions` | ADR-078 · CLM-0760 (2026-12-12) — حاملُها قرارُ المالك |
 
   <!-- marketplace-scopes:end -->
 

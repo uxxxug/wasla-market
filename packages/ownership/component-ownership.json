@@ -1,7 +1,7 @@
 {
   "$comment": "Market component ownership register. Governing: uxxxug/waslah-move docs/adr/0339-integration-through-core-separate-repositories.md; docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md. Statuses: active | partially-frozen | frozen | empty-placeholder. Nothing listed here is deleted; frozen means the process refuses to start and its data is kept read-only for audit.",
   "version": 1,
-  "updated": "2026-12-04",
+  "updated": "2026-12-12",
   "components": [
     {
       "id": "marketplace",
@@ -21,9 +21,12 @@
         "inventory_adjustments",
         "product_inventory",
         "marketplace_idempotency",
-        "marketplace_outbox"
+        "marketplace_outbox",
+        "customer_reviews",
+        "customer_review_revisions",
+        "customer_review_core_signals"
       ],
-      "reason": "merchants, stores, store staff, products, categories, inventory and review content are Market's",
+      "reason": "merchants, stores, store staff, products, categories, inventory and review content are Market's; customer review content, its revision audit and the outbox of rating signals to Core are Market's too (ADR-078) — the derived reputation stays Core's",
       "replacement": "—"
     },
     {

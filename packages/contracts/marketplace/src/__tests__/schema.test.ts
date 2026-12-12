@@ -7,6 +7,8 @@ import {
   PRODUCT_DECISIONS, PRODUCT_MODERATION_STATES, PRODUCT_REASON_CODES, PRODUCT_STATES,
   STORE_ACTOR_TYPES, STORE_ALLOWED_TRANSITIONS, STORE_DECISIONS, STORE_REASON_CODES,
   STORE_STAFF_ROLES, STORE_STATES,
+  CUSTOMER_REVIEW_ACTOR_TYPES, CUSTOMER_REVIEW_ADMIN_REASON_CODES, CUSTOMER_REVIEW_REVISION_ACTIONS,
+  CUSTOMER_REVIEW_STATUSES, CUSTOMER_REVIEW_BODY_MAX_LENGTH,
 } from "../index.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -45,12 +47,21 @@ function apiEnum(name: string): string[] {
 const TABLES = [
   "store_categories", "stores", "store_reviews", "store_staff", "products", "product_reviews",
   "inventory_adjustments", "product_inventory", "marketplace_idempotency", "marketplace_outbox",
+  // ADR-078 · CLM-0760: تقييماتُ العملاءِ وسجلُّ مراجعاتِها وصندوقُ إشاراتِها إلى CORE.
+  "customer_reviews", "customer_review_revisions", "customer_review_core_signals",
 ];
 
 describe("مخطط السوق ↔ ثوابت الحزمة", () => {
-  it("يمنع غياب واحد من الجداول العشرة أو إضافة جدول خارج الطور", () => {
+  it("يمنع غياب واحد من الجداول الثلاثة عشر أو إضافة جدول خارج الطور", () => {
     expect([...schemaSql.matchAll(/CREATE TABLE IF NOT EXISTS (\w+)/g)].map((m) => m[1]!).sort())
       .toEqual([...TABLES].sort());
+  });
+  it("تعداداتُ تقييماتِ العملاءِ في DDL مطابقةٌ حرفاً لثوابتِ الحزمة (ADR-078)", () => {
+    expect(inList(table("customer_reviews"), "status")).toEqual([...CUSTOMER_REVIEW_STATUSES]);
+    expect(inList(table("customer_review_revisions"), "action")).toEqual([...CUSTOMER_REVIEW_REVISION_ACTIONS]);
+    expect(inList(table("customer_review_revisions"), "actor_type")).toEqual([...CUSTOMER_REVIEW_ACTOR_TYPES]);
+    expect(inList(table("customer_review_revisions"), "admin_reason_code")).toEqual([...CUSTOMER_REVIEW_ADMIN_REASON_CODES]);
+    expect(table("customer_reviews")).toContain(`BETWEEN 1 AND ${CUSTOMER_REVIEW_BODY_MAX_LENGTH}`);
   });
   it("يمنع تعداداً في DDL يختلف حرفياً عن ثوابت المجال", () => {
     expect(inList(table("stores"), "state")).toEqual([...STORE_STATES]);

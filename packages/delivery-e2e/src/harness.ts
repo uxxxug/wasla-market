@@ -79,6 +79,7 @@ import {
 } from "@wasla/delivery-service";
 import {
   MarketplaceCatalogService,
+  MarketplaceCustomerReviewService,
   MarketplaceProductService,
   MarketplaceStoreService,
 } from "@wasla/marketplace-service/app";
@@ -123,11 +124,14 @@ export const UNIT_PRICE_MINOR_UNITS = 249900;
 export const DELIVERY_FEE_MINOR_UNITS = 1500;
 
 /**
- * جداولُ السوقِ العشرةُ بترتيبِ اعتمادٍ عكسيٍّ — نفسُ قائمةِ بوّابةِ الطورِ 11،
+ * جداولُ السوقِ الثلاثةَ عشرَ بترتيبِ اعتمادٍ عكسيٍّ — نفسُ قائمةِ بوّابةِ الطورِ 11،
  * ونسخةٌ ثانيةٌ لا استيرادٌ لأنَّ `pg-harness.ts` أداةُ اختبارٍ داخليّةٌ لا تُصدِّرُها
  * الحزمةُ، وتصديرُها لأجلِ بوّابةٍ كانَ سيفتحُ سطحاً عامّاً لأداةِ اختبارٍ.
  */
 const MARKETPLACE_TABLES = [
+  "customer_review_core_signals",
+  "customer_review_revisions",
+  "customer_reviews",
   "marketplace_outbox",
   "marketplace_idempotency",
   "product_inventory",
@@ -293,6 +297,7 @@ export async function startGate(): Promise<GateContext> {
       stores: new MarketplaceStoreService(marketplaceDeps),
       products: new MarketplaceProductService(marketplaceDeps),
       catalog: new MarketplaceCatalogService(marketplaceDeps),
+      customerReviews: new MarketplaceCustomerReviewService(marketplaceDeps),
     },
     logger: false,
     /*

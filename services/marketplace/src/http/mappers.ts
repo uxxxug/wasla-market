@@ -22,6 +22,8 @@
  */
 
 import type {
+  CustomerReviewResource,
+  CustomerReviewRevisionResource,
   InventoryAdjustmentResource,
   InventoryReadResponse,
   ProductResource,
@@ -45,6 +47,7 @@ import type {
   StoreReviewRecord,
   StoreStaffRecord,
 } from "../db/rows.js";
+import type { CustomerReviewRecord, CustomerReviewRevisionRecord } from "../domain/customer-review.js";
 import { storeCategoryNotFound } from "../domain/errors.js";
 
 /** فهرسُ «مُعرِّفٌ ← لاحقة» كما يُنتجه `MarketplaceCatalogService.categorySlugIndex`. */
@@ -244,5 +247,39 @@ export function toReservationResponse(outcome: ReservationOutcome): ReservationR
       adjustment_sequence: result.adjustmentSequence,
       reason_code: result.reasonCode,
     })),
+  };
+}
+
+/** تقييمُ عميلٍ (ADR-078) — الحقولُ الغائبةُ `null` صريحةً كما يُعلن العقد. */
+export function toCustomerReviewResource(review: CustomerReviewRecord): CustomerReviewResource {
+  return {
+    review_id: review.reviewId,
+    store_id: review.storeId,
+    reviewer_public_id: review.reviewerPublicId,
+    rating: review.rating,
+    body: review.body ?? null,
+    status: review.status,
+    revision: review.revision,
+    submitted_at: review.submittedAt,
+    revised_at: review.revisedAt ?? null,
+    retracted_at: review.retractedAt ?? null,
+  };
+}
+
+/** صفُّ سجلِّ المراجعات — يحمل النصَّ السابقَ، فلا يُعاد إلّا بنطاقِ الاعتدال. */
+export function toCustomerReviewRevisionResource(entry: CustomerReviewRevisionRecord): CustomerReviewRevisionResource {
+  return {
+    revision_id: entry.revisionId,
+    review_id: entry.reviewId,
+    revision: entry.revision,
+    action: entry.action,
+    actor_type: entry.actorType,
+    actor_public_id: entry.actorPublicId,
+    admin_reason_code: entry.adminReasonCode ?? null,
+    previous_rating: entry.previousRating,
+    new_rating: entry.newRating ?? null,
+    previous_body: entry.previousBody ?? null,
+    new_body: entry.newBody ?? null,
+    revised_at: entry.revisedAt,
   };
 }

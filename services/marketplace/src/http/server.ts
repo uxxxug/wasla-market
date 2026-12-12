@@ -28,6 +28,8 @@ import { createServiceTokenReplayGuardFromEnv } from "@wasla/service-auth/replay
 
 import { MARKETPLACE_SERVICE_PORT } from "../domain/contract-sets.js";
 import { MarketplaceCatalogService } from "../app/catalog.js";
+import { MarketplaceCustomerReviewService } from "../app/customer-reviews.js";
+import { parseReviewRevisionWindowHours, REVIEW_REVISION_WINDOW_ENV } from "../domain/customer-review.js";
 import { MarketplaceProductService } from "../app/products.js";
 import { systemClock } from "../app/runtime.js";
 import { MarketplaceStoreService } from "../app/stores.js";
@@ -83,9 +85,32 @@ function serviceIdentityFromEnv(): {
   };
 }
 
+const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * إعدادا تقييماتِ العملاء (ADR-078) — كلاهما اختياريٌّ وكلاهما **يُسقط الإقلاعَ** إن حضر فاسداً:
+ * مدّةٌ مكتوبةٌ خطأً كانت ستُفهَم «معطّلة» بصمت، ومستأجرٌ مكتوبٌ خطأً كان سيُميت كلَّ إشارة.
+ * - `MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS`: غيابُه = التعديلُ الذاتيُّ معطّلٌ حتى يقرّر المالك.
+ * - `WASLA_CORE_ORGANIZATION_ID`: غيابُه = لا إشاراتِ سمعةٍ جديدةً إلى CORE.
+ */
+function customerReviewConfigFromEnv(): { reviewRevisionWindowHours?: number; coreOrganizationId?: string } {
+  const windowHours = parseReviewRevisionWindowHours(process.env[REVIEW_REVISION_WINDOW_ENV]);
+  const rawOrganization = process.env.WASLA_CORE_ORGANIZATION_ID;
+  let coreOrganizationId: string | undefined;
+  if (rawOrganization !== undefined && rawOrganization.trim() !== "") {
+    if (!UUID_TEXT.test(rawOrganization.trim())) throw new Error("WASLA_CORE_ORGANIZATION_ID must be a UUID");
+    coreOrganizationId = rawOrganization.trim().toLowerCase();
+  }
+  return {
+    ...(windowHours === undefined ? {} : { reviewRevisionWindowHours: windowHours }),
+    ...(coreOrganizationId === undefined ? {} : { coreOrganizationId }),
+  };
+}
+
 export async function startMarketplaceServer(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;
   const port = readPort();
+  const customerReviewConfig = customerReviewConfigFromEnv();
   const host = process.env.MARKETPLACE_SERVICE_HOST ?? "0.0.0.0";
 
   // M2-08b: Start observability tracing (no-op without OTEL_EXPORTER_OTLP_ENDPOINT)
@@ -134,6 +159,7 @@ export async function startMarketplaceServer(): Promise<void> {
     stores: new MarketplaceStoreService(deps),
     products: new MarketplaceProductService(deps),
     catalog: new MarketplaceCatalogService(deps),
+    customerReviews: new MarketplaceCustomerReviewService({ ...deps, ...customerReviewConfig }),
   };
   const app = createMarketplaceApp({
     services,

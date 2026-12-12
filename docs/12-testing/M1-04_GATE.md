@@ -387,6 +387,9 @@ merge-base --is-ancestor` ناجحٌ)، فالشجرةُ التي قِيسَت �
 | 14 | `marketplace:inventory:adjust` | **تعديلُ** المخزونِ | الموجةُ 7 (29/N) |
 | 15 | `marketplace:inventory:reserve` | **حجزُ** مخزونٍ حقيقيٍّ | **10/N** · فُرِضَت 29/N |
 | 16 | `marketplace:inventory:release` | **إفراجُ** حجزٍ (تعويضٌ · ADR-026 §2.3) | **10/N** · فُرِضَت 29/N |
+| 17 | `marketplace:customer-review:read` | قراءةُ تقييماتِ العملاءِ العامّة | ADR-078 · CLM-0760 |
+| 18 | `marketplace:customer-review:write` | **كتابةُ** تقييمٍ وتعديلُهُ وسحبُهُ باسمِ `obo` | ADR-078 · CLM-0760 |
+| 19 | `marketplace:customer-review:moderate` | **مراجعةٌ إداريّةٌ** بلا مدّةٍ وقراءةُ النصِّ السابق | ADR-078 · CLM-0760 |
 
 <!-- marketplace-scopes:end -->
 

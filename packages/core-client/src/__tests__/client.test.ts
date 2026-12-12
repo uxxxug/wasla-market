@@ -16,6 +16,7 @@ import {
   marketNotificationRequested,
   marketOrderCreated,
   marketReviewRated,
+  marketReviewRetracted,
   signBody,
   statusFor,
   type FetchLike,
@@ -124,6 +125,22 @@ describe("envelopes", () => {
     expect(() => marketOrderCreated({ order_id: "", organization_id: ORG, requested_service: "x" })).toThrow(EnvelopeValidationError);
     expect(() => marketOrderCreated({ order_id: "o", organization_id: "not-uuid", requested_service: "x" })).toThrow(/uuid/);
     expect(() => marketReviewRated({ review_reference: "r", organization_id: ORG, subject_type: "organization", subject_id: ORG, rating: 6, rated_at: new Date().toISOString() })).toThrow(/1..5/);
+  });
+});
+
+describe("market.review.retracted v1 (ADR-078)", () => {
+  const at = "2026-12-12T10:00:00.000Z";
+  it("builds the envelope under the review reference the rating used", () => {
+    const id = "55555555-5555-4555-8555-555555555555";
+    const e = marketReviewRetracted({ review_reference: "rev:1", organization_id: ORG, reason: "reviewer_amended", retracted_at: at }, { event_id: id });
+    expect(e).toMatchObject({ event_id: id, event_type: "market.review.retracted", version: 1, entity_type: "review", entity_id: "rev:1" });
+    expect(Object.keys(e.payload).sort()).toEqual(["organization_id", "reason", "retracted_at", "review_reference"]);
+  });
+  it("refuses a retraction without a reason, a tenant or a valid instant", () => {
+    expect(() => marketReviewRetracted({ review_reference: "r", organization_id: ORG, reason: "  ", retracted_at: at })).toThrow(/reason/);
+    expect(() => marketReviewRetracted({ review_reference: "r", organization_id: "x", reason: "y", retracted_at: at })).toThrow(/uuid/);
+    expect(() => marketReviewRetracted({ review_reference: "r", organization_id: ORG, reason: "y", retracted_at: "nope" })).toThrow(/ISO/);
+    expect(() => marketReviewRetracted({ review_reference: "", organization_id: ORG, reason: "y", retracted_at: at })).toThrow(/review_reference/);
   });
 });
 

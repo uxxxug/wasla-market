@@ -110,6 +110,11 @@ export const MARKETPLACE_SCOPES = {
   inventoryReserve: "marketplace:inventory:reserve",
   /** مُعلَنةٌ سابقاً — `DELIVERY_RESERVATION_SCOPES`. */
   inventoryRelease: "marketplace:inventory:release",
+  /** ADR-078 (CLM-0760): تقييماتُ العملاءِ للمتاجر. */
+  customerReviewRead: "marketplace:customer-review:read",
+  customerReviewWrite: "marketplace:customer-review:write",
+  /** المسارُ الإداريُّ وسجلُّ المراجعات؛ حاملُه قرارُ المالك. */
+  customerReviewModerate: "marketplace:customer-review:moderate",
 } as const;
 
 export type MarketplaceRouteConfig = ServiceIdentityRouteConfig;
