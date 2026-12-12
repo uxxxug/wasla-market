@@ -105,6 +105,32 @@ export function marketReviewRated(payload: MarketReviewRatedV1, meta: EnvelopeMe
   return envelope("market.review.rated", "review", payload.review_reference, payload, meta);
 }
 
+export interface MarketReviewRetractedV1 {
+  readonly review_reference: string;
+  readonly organization_id: string;
+  readonly reason: string;
+  readonly retracted_at: string;
+}
+
+/**
+ * Withdraws a rating Market reported earlier under the same `review_reference`
+ * (wasla-core contracts/events/market.review.retracted.v1). Core marks the
+ * signal retracted rather than deleting it, so the reason is required: a
+ * withdrawal nobody can explain is a withdrawal nobody can review (ADR-078).
+ */
+export function marketReviewRetracted(
+  payload: MarketReviewRetractedV1,
+  meta: EnvelopeMeta = {},
+): CoreEventEnvelope<MarketReviewRetractedV1> {
+  requireString("review_reference", payload.review_reference);
+  requireUuid("organization_id", payload.organization_id);
+  if (typeof payload.reason !== "string" || payload.reason.trim().length === 0) {
+    throw new EnvelopeValidationError("reason must be a non-empty string");
+  }
+  iso("retracted_at", payload.retracted_at);
+  return envelope("market.review.retracted", "review", payload.review_reference, payload, meta);
+}
+
 export const NOTIFICATION_CHANNELS = ["telegram", "email", "phone"] as const;
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 export const NOTIFICATION_TEMPLATES = ["order_confirmed", "order_ready"] as const;

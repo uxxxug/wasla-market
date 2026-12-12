@@ -22,6 +22,14 @@
 
 export {
   CATEGORY_MAX_DEPTH,
+  CUSTOMER_REVIEW_ACTOR_TYPES,
+  CUSTOMER_REVIEW_ADMIN_REASON_CODES,
+  CUSTOMER_REVIEW_BODY_MAX_LENGTH,
+  CUSTOMER_REVIEW_RATING_MAX,
+  CUSTOMER_REVIEW_RATING_MIN,
+  CUSTOMER_REVIEW_REVISION_ACTIONS,
+  CUSTOMER_REVIEW_REVISION_WINDOW_HOURS_MAX,
+  CUSTOMER_REVIEW_STATUSES,
   CATEGORY_SLUG_PATTERN,
   INVENTORY_DELTA_ABS_MAX,
   INVENTORY_REASON_CODES,
@@ -56,6 +64,10 @@ export {
 } from "@wasla/contracts-marketplace";
 
 export type {
+  CustomerReviewActorType,
+  CustomerReviewAdminReasonCode,
+  CustomerReviewRevisionAction,
+  CustomerReviewStatus,
   ErrorResponse,
   InventoryReasonCode,
   MarketplaceErrorClass,

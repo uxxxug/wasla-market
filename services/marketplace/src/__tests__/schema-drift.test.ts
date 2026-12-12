@@ -52,6 +52,9 @@ import { SCHEMA_CONTRACT_PATH } from "../db/migrate.js";
 import { SEQUENCE_RACE_CONSTRAINTS, TRANSLATED_CONSTRAINTS } from "../db/constraints.js";
 import {
   NOT_MIRRORED_TABLES,
+  customerReviewCoreSignals,
+  customerReviewRevisions,
+  customerReviews,
   inventoryAdjustments,
   marketplaceIdempotency,
   marketplaceOutbox,
@@ -67,6 +70,9 @@ import {
 const DDL = readFileSync(SCHEMA_CONTRACT_PATH, "utf8");
 
 const MIRRORED = [
+  customerReviews,
+  customerReviewRevisions,
+  customerReviewCoreSignals,
   storeCategories,
   marketplaceIdempotency,
   marketplaceOutbox,
@@ -209,13 +215,16 @@ function mirrorConstraintNames(table: (typeof MIRRORED)[number]): ReadonlyArray<
 }
 
 describe("حارسُ الانحراف يقرأ العقدَ فعلاً", () => {
-  it("العقدُ مقروءٌ وفيه عشرةُ جداول", () => {
+  it("العقدُ مقروءٌ وفيه ثلاثةَ عشرَ جدولاً (+3 تقييماتُ العملاء، ADR-078)", () => {
     expect(DDL).toContain("CREATE TABLE IF NOT EXISTS inventory_adjustments");
-    expect([...DDL.matchAll(/CREATE TABLE IF NOT EXISTS/gu)]).toHaveLength(10);
+    expect([...DDL.matchAll(/CREATE TABLE IF NOT EXISTS/gu)]).toHaveLength(13);
   });
 
-  it("والمرآةُ عشرةُ جداولٍ بأسمائها", () => {
+  it("والمرآةُ ثلاثةَ عشرَ جدولاً بأسمائها", () => {
     expect(MIRRORED.map((table) => getTableConfig(table).name).sort()).toEqual([
+      "customer_review_core_signals",
+      "customer_review_revisions",
+      "customer_reviews",
       "inventory_adjustments",
       "marketplace_idempotency",
       "marketplace_outbox",

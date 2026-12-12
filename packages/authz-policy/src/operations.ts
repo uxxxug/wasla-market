@@ -200,6 +200,13 @@ export const ENFORCED_OPERATIONS: readonly EnforcedOperation[] = [
   { audience: "marketplace", method: "POST", path: "/products/:productId/inventory", scopes: ["marketplace:inventory:adjust"] },
   { audience: "marketplace", method: "POST", path: "/stores/:storeSlug/inventory/reserve", scopes: ["marketplace:inventory:reserve"] },
   { audience: "marketplace", method: "POST", path: "/stores/:storeSlug/inventory/release", scopes: ["marketplace:inventory:release"] },
+  // ADR-078 · CLM-0760: تقييماتُ العملاءِ للمتاجر — ستُّ عمليّاتٍ وثلاثةُ نطاقات.
+  { audience: "marketplace", method: "POST", path: "/stores/:storeSlug/customer-reviews", scopes: ["marketplace:customer-review:write"] },
+  { audience: "marketplace", method: "GET", path: "/stores/:storeSlug/customer-reviews", scopes: ["marketplace:customer-review:read"] },
+  { audience: "marketplace", method: "POST", path: "/stores/:storeSlug/customer-reviews/:reviewId/amend", scopes: ["marketplace:customer-review:write"] },
+  { audience: "marketplace", method: "POST", path: "/stores/:storeSlug/customer-reviews/:reviewId/retract", scopes: ["marketplace:customer-review:write"] },
+  { audience: "marketplace", method: "POST", path: "/stores/:storeSlug/customer-reviews/:reviewId/admin-revisions", scopes: ["marketplace:customer-review:moderate"] },
+  { audience: "marketplace", method: "GET", path: "/stores/:storeSlug/customer-reviews/:reviewId/revisions", scopes: ["marketplace:customer-review:moderate"] },
   // ── matching ──────────────────────────────────────────────────
   { audience: "matching", method: "POST", path: "/matching/candidates", scopes: ["matching:candidates:evaluate"] },
   { audience: "matching", method: "PUT", path: "/candidacy/:driverPublicId", scopes: ["matching:candidacy:write"] },

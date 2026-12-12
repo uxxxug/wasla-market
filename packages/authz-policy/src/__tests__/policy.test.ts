@@ -43,7 +43,9 @@ describe("جردُ العملياتِ المفروضةِ", () => {
     // CLM-0645 (G-S9.3): +1 — `GET /geo/zones/search` (scope `geography:zone:read`
     // already enforced, so the scope count below is unchanged). Total: 170.
     // CLM-0649 (G-S9.7): +1 — `GET /search/stores` (new scope `search:stores:read`). Total: 171.
-    expect(ENFORCED_OPERATIONS).toHaveLength(172);
+    // ADR-078 · CLM-0760: +6 — customer reviews of stores (submit · list · amend · retract ·
+    // admin-revisions · revisions). Total: 178.
+    expect(ENFORCED_OPERATIONS).toHaveLength(178);
     expect(new Set(ENFORCED_OPERATIONS.map((o) => o.audience)).size).toBe(18);
   });
 
@@ -52,7 +54,8 @@ describe("جردُ العملياتِ المفروضةِ", () => {
     // CLM-0444: +8 — partners scopes (was 125). Total: 133.
     // CLM-0519: +3 — identity session scopes (issue/exchange/revoke). Total: 136.
     // CLM-0649 (G-S9.7): +1 — `search:stores:read` (independent of products). Total: 137.
-    expect(allEnforcedScopes()).toHaveLength(137);
+    // ADR-078 · CLM-0760: +3 — `marketplace:customer-review:{read,write,moderate}`. Total: 140.
+    expect(allEnforcedScopes()).toHaveLength(140);
     for (const op of ENFORCED_OPERATIONS) {
       expect(op.scopes.length).toBeGreaterThan(0);
     }
@@ -312,10 +315,12 @@ describe("حدُّ الدعوى في هذهِ الدفعةِ", () => {
    * عملياتِ حدِّ العميلِ كلُّها مربوطةٌ بالمالكِ في الدفعةِ نفسِها التي فرضَتْ
    * هويّةَ الخدمةِ عليها — فلم يمرَّ هذا الحدُّ بحالِ «مفروضٌ بلا ربطٍ» أصلاً.
    */
-  it("العملياتُ المربوطةُ بالرمزِ خمسٌ وأربعونَ ومُطابِقةٌ لصفوفِها — لا رقمٌ يُكتَبُ باليدِ (كانت أربعاً وأربعينَ)", () => {
+  it("العملياتُ المربوطةُ بالرمزِ تسعٌ وأربعونَ ومُطابِقةٌ لصفوفِها — لا رقمٌ يُكتَبُ باليدِ (كانت خمساً وأربعينَ)", () => {
     const tokenBound = OPERATION_BINDINGS.filter((b) => b.strength === "token-bound");
     expect(TOKEN_BOUND_OPERATION_COUNT).toBe(tokenBound.length);
-    expect(TOKEN_BOUND_OPERATION_COUNT).toBe(45);
+    // ADR-078 · CLM-0760: +4 — the reviewer (submit · amend · retract) and the moderator
+    // (admin-revisions) come from `obo` (`tenantScoped`). Total: 49.
+    expect(TOKEN_BOUND_OPERATION_COUNT).toBe(49);
     expect(tokenBound.map((b) => `${b.method} ${b.path}`).sort()).toEqual([
       "DELETE /customers/:waslaPublicId/places/:placeId",
       "DELETE /stores/:storeSlug/staff/:memberPublicId",
@@ -353,6 +358,10 @@ describe("حدُّ الدعوى في هذهِ الدفعةِ", () => {
       "POST /products/:productId/publish",
       "POST /referrals",
       "POST /reputation/ratings",
+      "POST /stores/:storeSlug/customer-reviews",
+      "POST /stores/:storeSlug/customer-reviews/:reviewId/admin-revisions",
+      "POST /stores/:storeSlug/customer-reviews/:reviewId/amend",
+      "POST /stores/:storeSlug/customer-reviews/:reviewId/retract",
       "POST /stores/:storeSlug/products",
       "POST /stores/:storeSlug/review-requests",
       "POST /stores/:storeSlug/staff",
@@ -407,7 +416,8 @@ describe("حدُّ الدعوى في هذهِ الدفعةِ", () => {
       OPERATION_BINDINGS.filter(
         (b) => b.dimension === "owner" && b.strength === "token-bound",
       ),
-    ).toHaveLength(37);
+    ).toHaveLength(41);
+    // (`ADR-078` · `CLM-0760`) صارَ **واحداً وأربعينَ** بأربعِ عمليّاتِ تقييماتِ العملاء.
   });
 
   /**
@@ -433,6 +443,9 @@ describe("حدُّ الدعوى في هذهِ الدفعةِ", () => {
       // CLM-0443 (ADR-060 P2): `GET /products/:productId/inventory` ارتقى إلى `asserted` فخرجَ من هذهِ القائمة.
       "GET /products/:productId",
       "GET /stores/:storeSlug",
+      // ADR-078 · CLM-0760: قراءتا التقييماتِ العامّةِ وسجلِّ التدقيقِ — `none` بسببٍ مكتوب.
+      "GET /stores/:storeSlug/customer-reviews",
+      "GET /stores/:storeSlug/customer-reviews/:reviewId/revisions",
       "GET /stores/:storeSlug/products",
       "GET /stores/:storeSlug/reviews",
       "POST /products/:productId/decisions",

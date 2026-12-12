@@ -79,7 +79,8 @@ describe("تمثيل OpenAPI للسوق", () => {
   });
   it("يمنع اختلاف عدد العمليات عن الثابت المعلن", () => {
     expect(apiOperationCount(openApiYml)).toBe(MARKETPLACE_API_OPERATION_COUNT);
-    expect(MARKETPLACE_API_OPERATION_COUNT).toBe(22);
+    // ADR-078 · CLM-0760: +6 عمليّاتٍ لتقييماتِ العملاء (22 → 28).
+    expect(MARKETPLACE_API_OPERATION_COUNT).toBe(28);
   });
   it("يمنع رمز استجابة خارج كتالوج HTTP المعلن", () => {
     for (const status of apiStatuses(openApiYml)) expect([...MARKETPLACE_HTTP_STATUS_CODES]).toContain(status as never);

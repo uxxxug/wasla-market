@@ -28,6 +28,7 @@
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:migrate": "tsx src/db/migrate-cli.ts",
+    "review-relay": "node --import tsx src/http/review-relay-cli.ts",
     "dev": "tsx watch src/http/server.ts",
     "start": "node --import tsx src/http/server.ts",
     "db:generate": "drizzle-kit generate",

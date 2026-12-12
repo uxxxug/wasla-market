@@ -509,6 +509,65 @@ export const OPERATION_BINDINGS: readonly OperationBinding[] = [
     note: "يبقى `none` بسببٍ مكتوبٍ: كنظيرِهِ في الحجزِ — والإفراجُ **تعويضٌ في مسارِ فشلٍ** (`ADR-026 §2.3`)، فربطُهُ بمُنتَفِعٍ إنسانٍ يجعلُ التعويضَ يفشلُ حيثُ يُحتاجُ أكثرَ ما يُحتاجُ.",
   },
 
+  // ── تقييماتُ العملاءِ للمتاجر (ADR-078 · CLM-0760) ──────────────────────────
+  // المُقيِّمُ من **الرمزِ** (`tenantScoped` ⇒ `obo`) لا من الجسم: لا حقلَ فاعلٍ في
+  // العقدِ أصلاً، فلا تناسقَ يُفحَص ولا دعوى تُصدَّق. والبُعدُ «مالكٌ» لأنَّ السؤالَ
+  // «أهذا التقييمُ لهُ؟» يُقارَنُ بصفٍّ واحدٍ (`reviewer_public_id`) لا بعضويّةِ متجر.
+  {
+    audience: "marketplace",
+    method: "POST",
+    path: "/stores/:storeSlug/customer-reviews",
+    dimension: "owner",
+    strength: "token-bound",
+    evidence: "services/marketplace/src/http/app.ts:tenantScoped",
+    note: "ADR-078: `tenantScoped(customerReviewWrite)` يفرضُ `obo`، والمُقيِّمُ المكتوبُ في `customer_reviews.reviewer_public_id` هوَ `obo` نفسُهُ. و`assertNotSelfReview` داخلَ المعاملةِ يرفضُ مالكَ المتجرِ وطاقمَهُ النشِطَ (`CUSTOMER_REVIEW_SELF_REVIEW`).",
+  },
+  {
+    audience: "marketplace",
+    method: "GET",
+    path: "/stores/:storeSlug/customer-reviews",
+    dimension: "tenant",
+    strength: "none",
+    evidence: "services/marketplace/src/http/app.ts:pathParam",
+    note: "يبقى `none` بسببٍ مكتوبٍ (ADR-078): تقييماتُ متجرٍ معتمَدٍ **عامّةٌ** كالكتالوجِ نفسِهِ، تُقرأُ بلا مُنتَفِعٍ إنسانٍ، والسجلُّ الذي يحملُ النصَّ السابقَ ليسَ هنا بل في `/revisions` بنطاقِ الاعتدال.",
+  },
+  {
+    audience: "marketplace",
+    method: "POST",
+    path: "/stores/:storeSlug/customer-reviews/:reviewId/amend",
+    dimension: "owner",
+    strength: "token-bound",
+    evidence: "services/marketplace/src/http/app.ts:tenantScoped",
+    note: "ADR-078: `tenantScoped(customerReviewWrite)` يفرضُ `obo`؛ و`assertReviewAuthor` يقارنُهُ بـ`reviewer_public_id` داخلَ المعاملةِ، والخلافُ `CUSTOMER_REVIEW_NOT_FOUND` (404) لا 403 — فلا يكشفُ الحدُّ وجودَ تقييمِ غيرِهِ. والتحديثُ مشروطٌ بـ`expected_revision`.",
+  },
+  {
+    audience: "marketplace",
+    method: "POST",
+    path: "/stores/:storeSlug/customer-reviews/:reviewId/retract",
+    dimension: "owner",
+    strength: "token-bound",
+    evidence: "services/marketplace/src/http/app.ts:tenantScoped",
+    note: "ADR-078: كالتعديلِ — `obo` يُقارَنُ بالمُقيِّمِ داخلَ المعاملةِ والخلافُ 404؛ والسحبُ نهائيٌّ ويُكتَبُ في السجلِّ الإلحاقيِّ وفي صندوقِ الإشاراتِ إلى CORE في المعاملةِ نفسِها.",
+  },
+  {
+    audience: "marketplace",
+    method: "POST",
+    path: "/stores/:storeSlug/customer-reviews/:reviewId/admin-revisions",
+    dimension: "owner",
+    strength: "token-bound",
+    evidence: "services/marketplace/src/http/app.ts:tenantScoped",
+    note: "ADR-078: المسارُ الإداريُّ بعد المدّةِ. `tenantScoped(customerReviewModerate)` يفرضُ `obo` فيُكتَبُ **المُشرِفُ** المُثبَتُ بالرمزِ في `actor_public_id` لا اسمٌ من الجسم، والسببُ من قائمةٍ مُقفلةٍ (`ck_customer_review_revisions_admin_reason`). والبُعدُ «مالكٌ» بمعنى «فاعلُ الصفِّ مُثبَتٌ» لا عضويّةُ متجر: الاعتدالُ سلطةُ منصّةٍ، وربطُهُ بعضويّةِ المتجرِ عكسُ السياسة.",
+  },
+  {
+    audience: "marketplace",
+    method: "GET",
+    path: "/stores/:storeSlug/customer-reviews/:reviewId/revisions",
+    dimension: "tenant",
+    strength: "none",
+    evidence: "services/marketplace/src/http/app.ts:pathParam",
+    note: "يبقى `none` بسببٍ مكتوبٍ (ADR-078): سجلُّ تدقيقٍ تقرؤهُ الإدارةُ بنطاقِ `marketplace:customer-review:moderate` وحدَهُ، ولا مُنتَفِعَ إنسانَ في قراءتِهِ؛ والنطاقُ هوَ الحدُّ لا عضويّةُ المتجر.",
+  },
+
   // ── دورةُ حياةِ المنتجِ: الفاعلُ من **الرمزِ** لا من الجسمِ (`M1-05B` الموجةُ 4) ──
   // كانَ الوصفُ هنا (قبلَ الموجةِ 4) أنَّ `input.actorPublicId` يُستعملُ كأنَّهُ
   // فاعلٌ مُثبَتٌ ولا يُقارَنُ بشيءٍ — وهوَ وصفٌ صادقٌ **للحالةِ التي انتهتْ**.

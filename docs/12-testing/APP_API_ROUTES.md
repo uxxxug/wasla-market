@@ -68,12 +68,16 @@
 (`services/marketplace/src/__tests__/core-owner.integration.test.ts`) مُقيَّدٌ بقاعدةِ بياناتٍ ويُشغَّلُ في
 مهمّةِ `db-integration (marketplace)` ضمنَ CI، لا في تمريرِ الوحداتِ.
 
+## 4-ب. مساراتُ تقييماتِ العملاءِ الستّة (CLM-0760 · ADR-078)
+
+`GET`/`POST /stores/{storeSlug}/customer-reviews` و`POST …/{reviewId}/amend` و`/retract` و`/admin-revisions` و`GET …/{reviewId}/revisions` رفعت `SERVICE_ROUTES` من 176 إلى 182. وهي مساراتُ خدمةٍ لا نداءاتُ تطبيق: لا يناديها اليومَ أيٌّ من التطبيقاتِ الثلاثة (فجوةُ واجهةٍ مُعلَنةٌ في `ENGINEERING_COMPLETION_MATRIX.md` الصفّ C-07a)، فلا تدخلُ `DISTINCT_APP_CALLS` ولا `REGISTERED_GAPS`. واختبارُ تكاملِها (`services/marketplace/src/__tests__/customer-reviews.integration.test.ts`) يُشغَّلُ في `db-integration (marketplace)`.
+
 ## 5. الأرقامُ المقيسة — تُقاس ولا تُكتب
 
 <!-- app-api-counts:start -->
 ```
 APPS_SCANNED = 3
-SERVICE_ROUTES = 176
+SERVICE_ROUTES = 182
 APP_CALL_SITES = 82
 DISTINCT_APP_CALLS = 72
 MATCHED_CALL_SITES = 82

@@ -37,6 +37,7 @@ import {
   fingerprint,
   type IdempotencyEnvelope,
   type MarketplaceCatalogService,
+  type MarketplaceCustomerReviewService,
   type MarketplaceProductService,
   type MarketplaceStoreService,
   type ReservationOutcome,
@@ -52,6 +53,8 @@ import {
   type MarketplaceServiceIdentityOptions,
 } from "./service-identity.js";
 import {
+  toCustomerReviewResource,
+  toCustomerReviewRevisionResource,
   toInventoryAdjustmentResource,
   toInventoryReadResponse,
   toProductResource,
@@ -66,6 +69,11 @@ import {
   assertRequestIdLength,
   parseAddStaff,
   parseAdjustInventory,
+  parseAdminReviseCustomerReview,
+  parseAmendCustomerReview,
+  parseCustomerReviewQuery,
+  parseRetractCustomerReview,
+  parseSubmitCustomerReview,
   parseCategoryQuery,
   parseCoreOwner,
   parseCreateProduct,
@@ -82,6 +90,7 @@ import {
   parseStoreQuery,
   pathParam,
   requireIdempotencyKey,
+  uuidParam,
 } from "./requests.js";
 
 /** الخدماتُ الثلاثُ التي يحتاجها الحدُّ — تُحقن ولا تُبنى هنا. */
@@ -89,6 +98,8 @@ export interface MarketplaceServices {
   readonly stores: MarketplaceStoreService;
   readonly products: MarketplaceProductService;
   readonly catalog: MarketplaceCatalogService;
+  /** ADR-078 (CLM-0760): تقييماتُ العملاءِ للمتاجر. */
+  readonly customerReviews: MarketplaceCustomerReviewService;
 }
 
 export interface MarketplaceAppOptions {
@@ -521,6 +532,105 @@ export function createMarketplaceApp(options: MarketplaceAppOptions): FastifyIns
       reviews: page.items.map((review) => toStoreReviewResource(review, storeSlug)),
       next_cursor: page.nextCursor ?? null,
     });
+  });
+
+  // --- تقييماتُ العملاء (ADR-078 · CLM-0760) ----------------------------------
+  //
+  // الكتابةُ كلُّها `tenantScoped`: المُقيِّمُ — أو المُشرِفُ في المسارِ الإداريّ — هو `obo`
+  // الرمزِ لا حقلٌ في الجسم، فلا يكتب أحدٌ تقييماً باسمِ غيره. والقراءتان بالصلاحيّةِ وحدَها:
+  // التقييماتُ عامّةٌ كالكتالوج، وسجلُّ المراجعاتِ بنطاقِ الاعتدالِ الذي لا يحمله إلّا مُشرِف.
+
+  app.get("/stores/:storeSlug/customer-reviews", { config: scoped(MARKETPLACE_SCOPES.customerReviewRead) }, async (request, reply): Promise<FastifyReply> => {
+    const storeSlug = pathParam(request.params, "storeSlug");
+    const query = parseCustomerReviewQuery(request.query);
+    const { customerReviews } = deps();
+    const page = await customerReviews.listReviews(storeSlug, query);
+    return reply.status(200).send({
+      reviews: page.items.map(toCustomerReviewResource),
+      next_cursor: page.nextCursor ?? null,
+    });
+  });
+
+  app.post("/stores/:storeSlug/customer-reviews", { config: tenantScoped(MARKETPLACE_SCOPES.customerReviewWrite) }, async (request, reply): Promise<FastifyReply> => {
+    const storeSlug = pathParam(request.params, "storeSlug");
+    const input = parseSubmitCustomerReview(request.body);
+    const reviewerPublicId = tenantActor(request);
+    const { customerReviews } = deps();
+    const review = await customerReviews.submitReview(
+      storeSlug,
+      reviewerPublicId,
+      input,
+      envelope(request.headers, MARKETPLACE_ROUTE_KEYS.customerReviewSubmit, { storeSlug, reviewerPublicId, ...input }, (outcome) => ({
+        responseStatus: 201,
+        responseBody: toCustomerReviewResource(outcome),
+      })),
+    );
+    return reply.status(201).send(toCustomerReviewResource(review));
+  });
+
+  app.post("/stores/:storeSlug/customer-reviews/:reviewId/amend", { config: tenantScoped(MARKETPLACE_SCOPES.customerReviewWrite) }, async (request, reply): Promise<FastifyReply> => {
+    const storeSlug = pathParam(request.params, "storeSlug");
+    const reviewId = uuidParam(request.params, "reviewId");
+    const input = parseAmendCustomerReview(request.body);
+    const reviewerPublicId = tenantActor(request);
+    const { customerReviews } = deps();
+    const review = await customerReviews.amendReview(
+      storeSlug,
+      reviewId,
+      reviewerPublicId,
+      input,
+      envelope(request.headers, MARKETPLACE_ROUTE_KEYS.customerReviewAmend, { storeSlug, reviewId, reviewerPublicId, ...input }, (outcome) => ({
+        responseStatus: 200,
+        responseBody: toCustomerReviewResource(outcome),
+      })),
+    );
+    return reply.status(200).send(toCustomerReviewResource(review));
+  });
+
+  app.post("/stores/:storeSlug/customer-reviews/:reviewId/retract", { config: tenantScoped(MARKETPLACE_SCOPES.customerReviewWrite) }, async (request, reply): Promise<FastifyReply> => {
+    const storeSlug = pathParam(request.params, "storeSlug");
+    const reviewId = uuidParam(request.params, "reviewId");
+    const input = parseRetractCustomerReview(request.body);
+    const reviewerPublicId = tenantActor(request);
+    const { customerReviews } = deps();
+    const review = await customerReviews.retractReview(
+      storeSlug,
+      reviewId,
+      reviewerPublicId,
+      input,
+      envelope(request.headers, MARKETPLACE_ROUTE_KEYS.customerReviewRetract, { storeSlug, reviewId, reviewerPublicId, ...input }, (outcome) => ({
+        responseStatus: 200,
+        responseBody: toCustomerReviewResource(outcome),
+      })),
+    );
+    return reply.status(200).send(toCustomerReviewResource(review));
+  });
+
+  app.post("/stores/:storeSlug/customer-reviews/:reviewId/admin-revisions", { config: tenantScoped(MARKETPLACE_SCOPES.customerReviewModerate) }, async (request, reply): Promise<FastifyReply> => {
+    const storeSlug = pathParam(request.params, "storeSlug");
+    const reviewId = uuidParam(request.params, "reviewId");
+    const input = parseAdminReviseCustomerReview(request.body);
+    const adminPublicId = tenantActor(request);
+    const { customerReviews } = deps();
+    const review = await customerReviews.adminReviseReview(
+      storeSlug,
+      reviewId,
+      adminPublicId,
+      input,
+      envelope(request.headers, MARKETPLACE_ROUTE_KEYS.customerReviewAdminRevise, { storeSlug, reviewId, adminPublicId, ...input }, (outcome) => ({
+        responseStatus: 200,
+        responseBody: toCustomerReviewResource(outcome),
+      })),
+    );
+    return reply.status(200).send(toCustomerReviewResource(review));
+  });
+
+  app.get("/stores/:storeSlug/customer-reviews/:reviewId/revisions", { config: scoped(MARKETPLACE_SCOPES.customerReviewModerate) }, async (request, reply): Promise<FastifyReply> => {
+    const storeSlug = pathParam(request.params, "storeSlug");
+    const reviewId = uuidParam(request.params, "reviewId");
+    const { customerReviews } = deps();
+    const revisions = await customerReviews.listRevisions(storeSlug, reviewId);
+    return reply.status(200).send({ revisions: revisions.map(toCustomerReviewRevisionResource) });
   });
 
   // --- الطاقم ---------------------------------------------------------------

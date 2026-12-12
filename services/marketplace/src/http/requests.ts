@@ -22,6 +22,9 @@
  */
 
 import {
+  CUSTOMER_REVIEW_REVISION_ACTIONS,
+  CUSTOMER_REVIEW_STATUSES,
+  type CustomerReviewAdminReasonCode,
   INVENTORY_REASON_CODES,
   PRODUCT_ACTOR_TYPES,
   PRODUCT_DECISIONS,
@@ -34,6 +37,12 @@ import {
   STORE_STAFF_ROLES,
   STORE_STATES,
 } from "../domain/contract-sets.js";
+import {
+  assertAdminReasonCode,
+  assertExpectedRevisionInput,
+  assertReviewBody,
+  assertReviewRating,
+} from "../domain/customer-review.js";
 import {
   marketplaceFilterRequired,
   marketplaceIdempotencyKeyRequired,
@@ -246,6 +255,18 @@ export const ADJUST_INVENTORY_KEYS = Object.freeze([
   "actor_public_id",
 ]);
 export const RESERVATION_KEYS = Object.freeze(["order_public_id", "items", "idempotency_key"]);
+/** ADR-078 (CLM-0760): أجسامُ تقييماتِ العملاء ومُرشِّحُ قراءتِها. */
+export const SUBMIT_CUSTOMER_REVIEW_KEYS = Object.freeze(["rating", "body"]);
+export const AMEND_CUSTOMER_REVIEW_KEYS = Object.freeze(["expected_revision", "rating", "body"]);
+export const RETRACT_CUSTOMER_REVIEW_KEYS = Object.freeze(["expected_revision"]);
+export const ADMIN_REVISE_CUSTOMER_REVIEW_KEYS = Object.freeze([
+  "action",
+  "expected_revision",
+  "reason_code",
+  "rating",
+  "body",
+]);
+export const CUSTOMER_REVIEW_QUERY_FILTER_KEYS = Object.freeze(["status"]);
 
 export function parseRegisterStore(raw: unknown): {
   ownerPublicId: string;
@@ -446,12 +467,74 @@ export function parseReservation(raw: unknown): {
 }
 
 /** معلَمُ مسارٍ حاضرٌ — غيابُه عيبُ توجيهٍ لا خطأُ مُتَّصل، فيُرفض بوضوح. */
+// --- تقييماتُ العملاء (ADR-078) ----------------------------------------------
+
+export function parseSubmitCustomerReview(raw: unknown): { rating: number; body?: string } {
+  const payload = object(raw);
+  onlyKeys(payload, SUBMIT_CUSTOMER_REVIEW_KEYS);
+  const rating = assertReviewRating(payload["rating"]);
+  const body = assertReviewBody(payload["body"]);
+  return { rating, ...(body === undefined ? {} : { body }) };
+}
+
+export function parseAmendCustomerReview(raw: unknown): { expectedRevision: number; rating: number; body?: string } {
+  const payload = object(raw);
+  onlyKeys(payload, AMEND_CUSTOMER_REVIEW_KEYS);
+  const expectedRevision = assertExpectedRevisionInput(payload["expected_revision"]);
+  const rating = assertReviewRating(payload["rating"]);
+  const body = assertReviewBody(payload["body"]);
+  return { expectedRevision, rating, ...(body === undefined ? {} : { body }) };
+}
+
+export function parseRetractCustomerReview(raw: unknown): { expectedRevision: number } {
+  const payload = object(raw);
+  onlyKeys(payload, RETRACT_CUSTOMER_REVIEW_KEYS);
+  return { expectedRevision: assertExpectedRevisionInput(payload["expected_revision"]) };
+}
+
+/** السحبُ الإداريُّ لا يحمل نجوماً ولا نصّاً: حقلٌ زائدٌ يُرفض بالاسم لا يُهمَل. */
+export function parseAdminReviseCustomerReview(raw: unknown):
+  | { action: "amended"; expectedRevision: number; reasonCode: CustomerReviewAdminReasonCode; rating: number; body?: string }
+  | { action: "retracted"; expectedRevision: number; reasonCode: CustomerReviewAdminReasonCode } {
+  const payload = object(raw);
+  onlyKeys(payload, ADMIN_REVISE_CUSTOMER_REVIEW_KEYS);
+  const action = oneOf(payload["action"], CUSTOMER_REVIEW_REVISION_ACTIONS, "action");
+  const expectedRevision = assertExpectedRevisionInput(payload["expected_revision"]);
+  const reasonCode = assertAdminReasonCode(payload["reason_code"]);
+  if (action === "retracted") {
+    if (payload["rating"] !== undefined) throw validationFailed("rating", "absent when action is retracted");
+    if (payload["body"] !== undefined) throw validationFailed("body", "absent when action is retracted");
+    return { action, expectedRevision, reasonCode };
+  }
+  const rating = assertReviewRating(payload["rating"]);
+  const body = assertReviewBody(payload["body"]);
+  return { action, expectedRevision, reasonCode, rating, ...(body === undefined ? {} : { body }) };
+}
+
+export function parseCustomerReviewQuery(raw: unknown): {
+  status?: (typeof CUSTOMER_REVIEW_STATUSES)[number];
+  cursor?: string;
+  limit?: number;
+} {
+  const query = (raw ?? {}) as Record<string, unknown>;
+  onlyKeys(query, [...CUSTOMER_REVIEW_QUERY_FILTER_KEYS, ...PAGE_QUERY_KEYS]);
+  const status = query["status"] === undefined ? undefined : oneOf(query["status"], CUSTOMER_REVIEW_STATUSES, "status");
+  return { ...(status === undefined ? {} : { status }), ...cursorAndLimit(query) };
+}
+
 export function pathParam(params: unknown, name: string): string {
   const value = (params as Record<string, unknown> | undefined)?.[name];
   if (typeof value !== "string" || value.length === 0) {
     throw validationFailed(name, "a non-empty path parameter");
   }
   return value;
+}
+
+/** مُعامِلُ مسارٍ يجب أن يكون UUID — يُرفض بالاسمِ قبل أن يبلغ القاعدةَ فيصير خطأَ تحويل. */
+export function uuidParam(params: unknown, name: string): string {
+  const value = pathParam(params, name);
+  if (!UUID_TEXT.test(value)) throw validationFailed(name, "UUID");
+  return value.toLowerCase();
 }
 
 /** مُرشِّحاتُ قراءةِ المتاجرِ من سلسلةِ الاستفهام. */

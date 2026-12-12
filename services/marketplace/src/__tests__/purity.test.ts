@@ -120,11 +120,12 @@ function filesMatching(pattern: RegExp): readonly string[] {
 
 /** قوائمُ الاستثناءِ المُعلَنةُ بعد 3/6 — بأسماءِ ملفاتِها، ومحروسةٌ موجَباً. */
 const REAL_CLOCK_FILES: readonly string[] = ["app/runtime.ts"];
-const ENV_READING_FILES: readonly string[] = ["db/migrate-cli.ts", "http/server.ts"];
+const ENV_READING_FILES: readonly string[] = ["db/migrate-cli.ts", "http/review-relay-cli.ts", "http/server.ts"];
 const FS_READING_FILES: readonly string[] = ["db/migrate.ts"];
 const DB_AWARE_FILES: readonly string[] = [
   "db/categories.ts",
   "db/client.ts",
+  "db/customer-reviews.ts",
   "db/idempotency.ts",
   "db/ledger.ts",
   "db/migrate.ts",
@@ -149,6 +150,7 @@ const PERSISTENCE_FILES: readonly string[] = [
   "db/categories.ts",
   "db/client.ts",
   "db/constraints.ts",
+  "db/customer-reviews.ts",
   "db/idempotency.ts",
   "db/index.ts",
   "db/ledger.ts",
@@ -175,18 +177,22 @@ const APPLICATION_FILES: readonly string[] = [
   "app/catalog.ts",
   "app/context.ts",
   "app/cursor.ts",
+  "app/customer-reviews.ts",
   "app/idempotency.ts",
   "app/index.ts",
   "app/products.ts",
+  "app/review-signal-relay.ts",
   "app/runtime.ts",
   "app/stores.ts",
 ];
 const HTTP_FILES: readonly string[] = [
   "http/app.ts",
   "http/core-identity-directory.ts",
+  "http/core-review-signal-sender.ts",
   "http/errors.ts",
   "http/mappers.ts",
   "http/requests.ts",
+  "http/review-relay-cli.ts",
   "http/server.ts",
   "http/service-identity.ts",
 ];

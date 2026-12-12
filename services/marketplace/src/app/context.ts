@@ -61,6 +61,10 @@ export const MARKETPLACE_ROUTE_KEYS = Object.freeze({
   inventoryAdjust: "inventory.adjust",
   inventoryReserve: "inventory.reserve",
   inventoryRelease: "inventory.release",
+  customerReviewSubmit: "customer_review.submit",
+  customerReviewAmend: "customer_review.amend",
+  customerReviewRetract: "customer_review.retract",
+  customerReviewAdminRevise: "customer_review.admin_revise",
 } as const);
 
 /** يُحمِّل متجراً بلاحقته أو يرفع `STORE_NOT_FOUND` — لا `undefined` يسري في الطبقة. */

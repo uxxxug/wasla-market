@@ -48,6 +48,7 @@ import { resolve } from "node:path";
 
 import {
   MarketplaceCatalogService,
+  MarketplaceCustomerReviewService,
   MarketplaceProductService,
   MarketplaceStoreService,
 } from "@wasla/marketplace-service/app";
@@ -96,13 +97,16 @@ export const CATEGORY = "electronics-phones";
 export const STORE_SLUG = "madinah-electronics";
 
 /**
- * الجداولُ العشرةُ بترتيبِ اعتمادٍ عكسيّ — نفسُ قائمةِ مُهيِّئِ التكاملِ في الخدمة.
+ * الجداولُ الثلاثةَ عشرَ بترتيبِ اعتمادٍ عكسيّ — نفسُ قائمةِ مُهيِّئِ التكاملِ في الخدمة.
  *
  * ونسخةٌ ثانيةٌ من القائمةِ هنا لا استيرادٌ لأنّ `pg-harness.ts` أداةُ اختبارٍ داخليّةٌ لا
  * تُصدِّرها الحزمةُ (`exports` فيها أربعةُ مداخلَ محروسةٍ بـ`purity.test.ts`)، وتصديرُها
  * لأجلِ بوّابةٍ كان سيفتح سطحاً عامّاً لأداةِ اختبار.
  */
 const TABLES = [
+  "customer_review_core_signals",
+  "customer_review_revisions",
+  "customer_reviews",
   "marketplace_outbox",
   "marketplace_idempotency",
   "product_inventory",
@@ -184,6 +188,7 @@ export async function startGate(): Promise<GateContext> {
       stores: new MarketplaceStoreService(deps),
       products: new MarketplaceProductService(deps),
       catalog: new MarketplaceCatalogService(deps),
+      customerReviews: new MarketplaceCustomerReviewService(deps),
     },
     logger: false,
     // البوّابةُ تفرضُ الهويّةَ كما يفرضُها حدُّ التشغيلِ — لا استثناءَ للسِند.
