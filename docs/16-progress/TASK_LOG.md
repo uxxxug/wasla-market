@@ -1,6 +1,6 @@
 # 2026-12-12 — CLM-0760 — تقييماتُ العملاءِ للمتاجر (ADR-078)
 
-- **Work Item(s):** M5-16 (Support / Reputation) — والحالةُ لا تتغيّر (سلطةُ المالك).
+- **Work Item(s):** M5-16 (Support / Reputation) — والحالةُ لا تتغيّر (سلطةُ المالك). · M8-01 (CLM-0761: رفعُ `WASLA_CORE_SHA` من `7dcd07fe` إلى `709c6b00` في `.github/workflows/ci.yml` و`docs/12-testing/CROSS_SYSTEM_E2E.md`، لأنّ حارسَ `pin-fresh.sh` رصدَ في الشوطِ 48942032444 تغيّرَ عقدِ CORE في #108؛ محلّيًّا core-client 16/16 وcross-system 8/8 ضدَّ CORE `709c6b0`)
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
 - **التكليف:** «WASLA — MASTER COMPLETION EXECUTION DIRECTIVE» (2026-12-12)، بندُ التقييمات.
 - **النطاق:** `services/marketplace` (ثلاثةُ جداول بترحيلِ `0005_customer_reviews` وعكسِه، خدمةُ `MarketplaceCustomerReviewService`، ستّةُ مسارات، مُرحِّلُ `review-relay`، سبعةُ رموزِ أخطاء)، `contracts/api.openapi.yml` و`errors.md`، `packages/contracts/marketplace` (28 عمليّة)، `packages/core-client` (`marketReviewRetracted`)، `packages/authz-policy` (+6 عمليّات، +3 صلاحيّات، +4 token-bound)، `packages/ownership`، `packages/config` و`.env.example` المُولَّدُ منه (`MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS` جديد، وقارئانِ جديدانِ لـ`DATABASE_URL` و`WASLA_CORE_ORGANIZATION_ID`)، بوّابتا `marketplace-e2e` و`delivery-e2e` (الجداولُ الثلاثةَ عشرَ والخدمةُ الجديدة)، ADR-078 ودليلُ تشغيلِ المُرحِّل.
