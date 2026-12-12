@@ -709,6 +709,10 @@
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/http/review-relay-cli.ts",
+          "mode": "direct"
         }
       ],
       "note_ar": "غيابُها ليسَ إخفاقاً بقصدٍ: الخدمةُ تُقلِعُ بمخازنِ الذاكرةِ وتُعلِنُ `persistence: memory` في صحّتِها. الصيغةُ: postgresql://USER:PASSWORD@HOST:5432/DB"
@@ -1341,6 +1345,25 @@
           "mode": "helper"
         }
       ]
+    },
+    {
+      "name": "MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS",
+      "type": "positive_int",
+      "required": "optional",
+      "default": null,
+      "secret": false,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "مدّةُ تعديلِ العميلِ تقييمَ المتجرِ أو سحبِه بالساعات من أوّلِ تقديم (1..8760). غيابُه = التعديلُ الذاتيُّ معطَّلٌ والمسارُ الإداريُّ وحدَه.",
+      "owner_item": "M5-16",
+      "readers": [
+        {
+          "file": "services/marketplace/src/http/server.ts",
+          "mode": "bag"
+        }
+      ],
+      "note_ar": "لا قيمةَ افتراضيّةَ في الشفرةِ عمداً (ADR-078): القيمةُ قرارُ المالك (خيارات 24/72/168). قيمةٌ مشوّهةٌ تُسقِطُ الإقلاع."
     },
     {
       "name": "MARKETPLACE_SERVICE_HOST",
@@ -2450,9 +2473,13 @@
         {
           "file": "services/delivery/src/core-bridge/config.ts",
           "mode": "bag"
+        },
+        {
+          "file": "services/marketplace/src/http/server.ts",
+          "mode": "bag"
         }
       ],
-      "note_ar": "إلزاميٌّ في الإنتاج؛ بغيابِه يرفضُ الجسرُ الإقلاع."
+      "note_ar": "إلزاميٌّ في الإنتاج؛ بغيابِه يرفضُ الجسرُ الإقلاع. وفي السوقِ (CLM-0760 · ADR-078): منظّمةُ إشاراتِ تقييمِ المتاجرِ إلى CORE؛ بغيابِه لا تُكتَبُ إشارةٌ ويبقى التقييمُ محلّيّاً، وقيمةٌ ليست UUID تُسقِطُ الإقلاع."
     },
     {
       "name": "WASLA_CORE_RELAY_INTERVAL_MS",
@@ -3056,5 +3083,5 @@
     }
   ],
   "numeric_parse_exceptions": [],
-  "total": 122
+  "total": 126
 }

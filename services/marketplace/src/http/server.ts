@@ -29,7 +29,7 @@ import { createServiceTokenReplayGuardFromEnv } from "@wasla/service-auth/replay
 import { MARKETPLACE_SERVICE_PORT } from "../domain/contract-sets.js";
 import { MarketplaceCatalogService } from "../app/catalog.js";
 import { MarketplaceCustomerReviewService } from "../app/customer-reviews.js";
-import { parseReviewRevisionWindowHours, REVIEW_REVISION_WINDOW_ENV } from "../domain/customer-review.js";
+import { parseReviewRevisionWindowHours } from "../domain/customer-review.js";
 import { MarketplaceProductService } from "../app/products.js";
 import { systemClock } from "../app/runtime.js";
 import { MarketplaceStoreService } from "../app/stores.js";
@@ -94,7 +94,7 @@ const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
  * - `WASLA_CORE_ORGANIZATION_ID`: غيابُه = لا إشاراتِ سمعةٍ جديدةً إلى CORE.
  */
 function customerReviewConfigFromEnv(): { reviewRevisionWindowHours?: number; coreOrganizationId?: string } {
-  const windowHours = parseReviewRevisionWindowHours(process.env[REVIEW_REVISION_WINDOW_ENV]);
+  const windowHours = parseReviewRevisionWindowHours(process.env.MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS);
   const rawOrganization = process.env.WASLA_CORE_ORGANIZATION_ID;
   let coreOrganizationId: string | undefined;
   if (rawOrganization !== undefined && rawOrganization.trim() !== "") {

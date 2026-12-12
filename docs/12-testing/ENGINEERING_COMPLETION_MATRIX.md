@@ -65,6 +65,7 @@
 | C-05 | طلب توصيل طرد | `DeliveryOrder.tsx` | `store/orders` | نفس C-04 | نفس C-04 | كما سبق | كما سبق | — | **PARTIAL** |
 | C-06 | طلباتي (قائمة + تفاصيل) | `MyOrders.tsx` | `GET …/order-requests` فقط | `GET …/order-requests/:orderRequestId` **بلا مستدعٍ** | — | محجوب | — | المواصفة §3.6 تطلب التفاصيل | **PARTIAL** |
 | C-07 | تصفح المتاجر والمنتجات | `Marketplace.tsx` | `store/marketplace` | `GET /stores`، `GET /stores/:slug/products` | marketplace | محجوب | — | — | **PARTIAL** |
+| C-07a | تقييمُ العميلِ للمتجرِ وتعديلُه وسحبُه ومراجعتُه إداريًّا (CLM-0760 · ADR-078) | — | — | `GET/POST /stores/:slug/customer-reviews` · `POST …/:id/{amend,retract,admin-revisions}` · `GET …/:id/revisions` (بلا مستدعٍ من التطبيقات بعد) | `customer_reviews` · `customer_review_revisions` · `customer_review_core_signals` | — | وحدات 437 · تكاملُ PostgreSQL 200 | المدّةُ بانتظارِ قرارِ المالك؛ واجهاتُ العميلِ ولوحةُ الإدارةِ لم تُبنَ؛ المُرحِّلُ لم يُجرَّب أمام CORE حيّ | **PARTIAL** |
 | C-08 | البحث | `Search.tsx` | `store/search` | `GET /search/products` | `search_product_index` | محجوب | `search-e2e` (خلفية) | — | **PARTIAL** |
 | C-09 | السمعة | `Reputation.tsx` | `store/reputation` | `GET /reputation/scores/...` | `reputation_*` | محجوب | — | — | **PARTIAL** |
 | C-10 | تقييم السائق من التطبيق | — | — | `POST /reputation/ratings` (بلا مستدعٍ) | `reputation_*` | — | وحدات | المواصفة §7 «مرحلة لاحقة» | **DEFERRED** |

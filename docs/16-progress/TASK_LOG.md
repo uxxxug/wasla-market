@@ -1,3 +1,18 @@
+# 2026-12-12 — CLM-0760 — تقييماتُ العملاءِ للمتاجر (ADR-078)
+
+- **Work Item(s):** M5-16 (Support / Reputation) — والحالةُ لا تتغيّر (سلطةُ المالك).
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **التكليف:** «WASLA — MASTER COMPLETION EXECUTION DIRECTIVE» (2026-12-12)، بندُ التقييمات.
+- **النطاق:** `services/marketplace` (ثلاثةُ جداول بترحيلِ `0005_customer_reviews` وعكسِه، خدمةُ `MarketplaceCustomerReviewService`، ستّةُ مسارات، مُرحِّلُ `review-relay`، سبعةُ رموزِ أخطاء)، `contracts/api.openapi.yml` و`errors.md`، `packages/contracts/marketplace` (28 عمليّة)، `packages/core-client` (`marketReviewRetracted`)، `packages/authz-policy` (+6 عمليّات، +3 صلاحيّات، +4 token-bound)، `packages/ownership`، `packages/config` (`MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS` جديد، وقارئانِ جديدانِ لـ`DATABASE_URL` و`WASLA_CORE_ORGANIZATION_ID`)، بوّابتا `marketplace-e2e` و`delivery-e2e` (الجداولُ الثلاثةَ عشرَ والخدمةُ الجديدة)، ADR-078 ودليلُ تشغيلِ المُرحِّل.
+- **وحداتٌ إضافيّة:** `infra/migrations` (`migration-owners.json`: قيودُ دفترِ `marketplace` صُحِّحت إلى 6 — كانت مكتوبةً 3 والمقيسُ على `main` 5) ومعه `docs/08-infrastructure/MIGRATION_OWNERS.md`؛ `docs/12-testing/APP_API_ROUTES.md` (`SERVICE_ROUTES` 176→182)؛ `docs/07-security/AUTHORIZATION_POLICY_MATRIX.md` (178/140/49)؛ `docs/16-progress/BRANCH_EVIDENCE.md` (الفرعُ `reputation/rating-amend-retract` محفوظٌ مرجعاً لا يُدمج: بُني داخلَ السمعةِ المُجمَّدة).
+- **الأدلّة المحلّيّة (2026-12-12، PostgreSQL 18):** وحدةُ السوق 437/437 (22 ملفّاً) · تكاملُ السوقِ 200/200 (17 ملفّاً؛ منها `customer-reviews.integration` 17/17) · `marketplace-e2e` 12/12 · `delivery-e2e` 20/20 · `authz-policy` 52/52 · عقودُ السوق 48/48 · `core-client` 28 ناجحاً و16 متخطّى (اختباراتٌ حيّةٌ تتطلّبُ CORE مُشغَّلاً — لم تُشغَّل هنا) · `ownership` 18/18 · `pnpm -r typecheck` نظيف.
+- **Risk(s):** none — لا خطرَ مسجَّلٌ يتغيّر؛ الصلاحيّةُ الجديدةُ `marketplace:customer-review:moderate` مربوطةٌ بـ`obo` (token-bound)، ومَن يحملُها قرارٌ مفتوحٌ للمالك (ADR-078). نصُّ التقييمِ لا يُرسَلُ إلى CORE.
+- **Evidence:** التشغيلاتُ المحلّيّةُ أعلاه؛ أدلّةُ CI تُضافُ من شوطِ هذا الطلب.
+- **Deployment:** none — لا نشر. الترحيلُ `0005_customer_reviews` يُطبَّقُ مع نشرِ الخدمةِ القادم؛ المدّةُ غيرُ مضبوطةٍ فالتعديلُ الذاتيُّ معطّلٌ؛ المُرحِّلُ يحتاجُ جدولةً على الخادم ([الدليل](../14-runbooks/MARKETPLACE_REVIEW_SIGNAL_RELAY.md)).
+- **بانتظارِ المالك:** قيمةُ المدّة (24/72/168 ساعة)، رموزُ الأسبابِ الإداريّةِ ومَن يحملُ صلاحيّةَ الاعتدال، اشتراطُ الشراءِ المُتحقَّق، وضبطُ `WASLA_CORE_ORGANIZATION_ID`.
+
+---
+
 # 2026-12-11 — CLM-0757 — vitest 5 · zustand 5 · jest-dom 8 (بدلَ Dependabot #52 و#53)
 
 - **Work Item(s):** M0-06 (وM0-08 لإعادةِ توليدِ الأساسِ لأنّ بصمةَ القفلِ تتغيّر) · M8-01 (CLM-0758: رفعُ `WASLA_CORE_SHA` من `a7ae4da1` إلى `7dcd07fe` في `.github/workflows/ci.yml` و`docs/12-testing/CROSS_SYSTEM_E2E.md`، لأنّ حارسَ `pin-fresh.sh` رصدَ في الشوطِ 48824950597 تغيّرَ `contracts/registry.json` في CORE #107؛ لا عقدَ ولا مخطّطَ تغيّر)
