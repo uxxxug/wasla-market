@@ -76,6 +76,8 @@ export interface ReputationErrorWireDetails {
   readonly ruleset_version?: number;
   readonly recorded_sequence?: number;
   readonly rating_window_hours?: number;
+  readonly revision_window_hours?: number;
+  readonly current_revision?: number;
   readonly constraint?: string;
 }
 
@@ -109,6 +111,10 @@ export function toWireDetails(
   if (details.ratingWindowHours !== undefined) {
     wire.rating_window_hours = details.ratingWindowHours;
   }
+  if (details.revisionWindowHours !== undefined) {
+    wire.revision_window_hours = details.revisionWindowHours;
+  }
+  if (details.currentRevision !== undefined) wire.current_revision = details.currentRevision;
   if (details.constraint !== undefined) wire.constraint = details.constraint;
   // غائبٌ لا `undefined`: `JSON.stringify` يُسقط `undefined`، لكن `details: {}` سيُرسَل،
   // وكائنٌ فارغٌ في جسم خطأٍ يُقرأ «نعرف شيئاً ولن نقوله».

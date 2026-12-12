@@ -1,3 +1,14 @@
+# 2026-12-12 — CLM-0759 — تعديلُ التقييمِ وسحبُه (ADR-078)
+
+- **Work Item(s):** M5-16 (Support / Reputation)
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **التكليف:** «WASLA — MASTER COMPLETION EXECUTION DIRECTIVE» (2026-12-12)، بندُ التقييمات.
+- **النطاق:** `services/reputation` (حالةُ الاستخدامِ `revise-rating.ts`، أربعةُ مسارات، ترحيلُ `drizzle/0003_rating_revisions` وعكسُه)، `contracts/api.openapi.yml` و`errors.md`، `packages/contracts/reputation`، `packages/authz-policy` (+4 عمليّات، +1 صلاحيّة، +3 token-bound)، وثائقُ السمعةِ وADR-078.
+- **الأدلّة المحلّيّة (2026-12-12):** وحدةُ السمعةِ 330/330 (الأساسُ 297) · تكاملُ PostgreSQL 18 الحقيقيّ 68/68 (الأساسُ 60) · عقودُ السمعةِ 82/82 · `authz-policy` 52/52 · `tsc` نظيف · `validate-authz-policy.sh` ناجح · العكسُ يرفضُ متى وُجدَ سجلُّ مراجعةٍ أو حقيقةُ سحب.
+- **بانتظارِ المالك:** قيمةُ النافذة (خيارات 24/72/168 ساعة في ADR-078)، تأكيدُ رموزِ الأسبابِ الإداريّة، ومَن يحملُ `reputation:rating:moderate`.
+
+---
+
 # 2026-12-11 — CLM-0757 — vitest 5 · zustand 5 · jest-dom 8 (بدلَ Dependabot #52 و#53)
 
 - **Work Item(s):** M0-06 (وM0-08 لإعادةِ توليدِ الأساسِ لأنّ بصمةَ القفلِ تتغيّر) · M8-01 (CLM-0758: رفعُ `WASLA_CORE_SHA` من `a7ae4da1` إلى `7dcd07fe` في `.github/workflows/ci.yml` و`docs/12-testing/CROSS_SYSTEM_E2E.md`، لأنّ حارسَ `pin-fresh.sh` رصدَ في الشوطِ 48824950597 تغيّرَ `contracts/registry.json` في CORE #107؛ لا عقدَ ولا مخطّطَ تغيّر)

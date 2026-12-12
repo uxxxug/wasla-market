@@ -43,7 +43,9 @@ describe("جردُ العملياتِ المفروضةِ", () => {
     // CLM-0645 (G-S9.3): +1 — `GET /geo/zones/search` (scope `geography:zone:read`
     // already enforced, so the scope count below is unchanged). Total: 170.
     // CLM-0649 (G-S9.7): +1 — `GET /search/stores` (new scope `search:stores:read`). Total: 171.
-    expect(ENFORCED_OPERATIONS).toHaveLength(172);
+    // Rating revision (owner decision, 12 Dec 2026): +4 — amend, retract,
+    // admin-revisions, revisions. Total: 176.
+    expect(ENFORCED_OPERATIONS).toHaveLength(176);
     expect(new Set(ENFORCED_OPERATIONS.map((o) => o.audience)).size).toBe(18);
   });
 
@@ -52,7 +54,8 @@ describe("جردُ العملياتِ المفروضةِ", () => {
     // CLM-0444: +8 — partners scopes (was 125). Total: 133.
     // CLM-0519: +3 — identity session scopes (issue/exchange/revoke). Total: 136.
     // CLM-0649 (G-S9.7): +1 — `search:stores:read` (independent of products). Total: 137.
-    expect(allEnforcedScopes()).toHaveLength(137);
+    // Rating revision: +1 — `reputation:rating:moderate`. Total: 138.
+    expect(allEnforcedScopes()).toHaveLength(138);
     for (const op of ENFORCED_OPERATIONS) {
       expect(op.scopes.length).toBeGreaterThan(0);
     }
@@ -312,10 +315,10 @@ describe("حدُّ الدعوى في هذهِ الدفعةِ", () => {
    * عملياتِ حدِّ العميلِ كلُّها مربوطةٌ بالمالكِ في الدفعةِ نفسِها التي فرضَتْ
    * هويّةَ الخدمةِ عليها — فلم يمرَّ هذا الحدُّ بحالِ «مفروضٌ بلا ربطٍ» أصلاً.
    */
-  it("العملياتُ المربوطةُ بالرمزِ خمسٌ وأربعونَ ومُطابِقةٌ لصفوفِها — لا رقمٌ يُكتَبُ باليدِ (كانت أربعاً وأربعينَ)", () => {
+  it("العملياتُ المربوطةُ بالرمزِ ثمانٍ وأربعونَ ومُطابِقةٌ لصفوفِها — لا رقمٌ يُكتَبُ باليدِ (كانت خمساً وأربعينَ قبلَ تعديلِ التقييمِ وسحبِهِ)", () => {
     const tokenBound = OPERATION_BINDINGS.filter((b) => b.strength === "token-bound");
     expect(TOKEN_BOUND_OPERATION_COUNT).toBe(tokenBound.length);
-    expect(TOKEN_BOUND_OPERATION_COUNT).toBe(45);
+    expect(TOKEN_BOUND_OPERATION_COUNT).toBe(48);
     expect(tokenBound.map((b) => `${b.method} ${b.path}`).sort()).toEqual([
       "DELETE /customers/:waslaPublicId/places/:placeId",
       "DELETE /stores/:storeSlug/staff/:memberPublicId",
@@ -353,6 +356,9 @@ describe("حدُّ الدعوى في هذهِ الدفعةِ", () => {
       "POST /products/:productId/publish",
       "POST /referrals",
       "POST /reputation/ratings",
+      "POST /reputation/ratings/:ratingId/admin-revisions",
+      "POST /reputation/ratings/:ratingId/amend",
+      "POST /reputation/ratings/:ratingId/retract",
       "POST /stores/:storeSlug/products",
       "POST /stores/:storeSlug/review-requests",
       "POST /stores/:storeSlug/staff",
@@ -403,11 +409,13 @@ describe("حدُّ الدعوى في هذهِ الدفعةِ", () => {
     // (`M1-04` الموجةُ 13 · `CLM-0201`) صارَ **خمسةً وثلاثينَ** بسبعِ عملياتِ
     // حدِّ الاشتراكِ — كلُّها في بُعدِ الملكيّةِ ومربوطةٌ بالرمزِ.
     // (`CLM-0464`) صارَ **ستةً وثلاثينَ** بـ`POST /orders/intake` (حدُّ الطلبات).
+    // Rating revision (12 Dec 2026): +3 — amend and retract bound to the rater,
+    // admin-revisions bound to the administrator. Total: 40.
     expect(
       OPERATION_BINDINGS.filter(
         (b) => b.dimension === "owner" && b.strength === "token-bound",
       ),
-    ).toHaveLength(37);
+    ).toHaveLength(40);
   });
 
   /**

@@ -164,3 +164,17 @@ pnpm --filter @wasla/reputation-service test
    وناشرٌ يُرحّل `reputation_outbox` (دَينُ الأطوار 06 · 07 · 08 نفسُه) · ومُشغّلُ نبضةٍ يُقدّم الزمن
    عبر `POST /reputation/tick` وحده.
 2. **MR 6/6 — بوابةُ الخروج** في `packages/reputation-e2e`.
+
+## 11. Rating revisions (ADR-078 · migration `0003_rating_revisions`)
+
+- **`reputation_ratings`**
+  - Gains `status` (`active` | `retracted`), `revision` (≥ 1), `revised_at`, and `retracted_at`, with defaults, so existing rows read `active`, revision 1.
+  - Two new CHECKs: `ck_reputation_ratings_revision_shape` (revision 1 ⇔ no `revised_at`) and `ck_reputation_ratings_retraction_shape` (retracted ⇔ `retracted_at`).
+- **`reputation_rating_revisions`** (append-only)
+  - Constraints: `ux_reputation_rating_revisions_sequence (rating_id, revision)`, `ck_reputation_rating_revisions_admin_reason` (admin ⇔ reason code), and `ck_reputation_rating_revisions_voiding` (retracted ⇔ voiding fact).
+  - It also has an FK to the rating and an index on `rating_id`.
+- **Other schema changes:** `fact_kind` admits `rating_retracted`, and the idempotency scope admits `revise_rating`.
+- **Concurrency:** `PostgresRatingRepository.replaceRevision` is one conditional `UPDATE … WHERE id AND revision = expected RETURNING`, and it returns `null` to the loser.
+- **Counts:** 10 tables, 20 enforced constraints (each with a memory ↔ PostgreSQL parity case), and 12 indexes.
+- **Rollback:** `0003_rating_revisions.down.sql` refuses when any revision row or `rating_retracted` fact exists. This was verified on a scratch database on 2026-12-12: up → down → clean, and up → fact → down refused.
+- **Tests:** `revise-rating.integration.test.ts` (3) and the parity cases in `port-conformance.integration.test.ts`.

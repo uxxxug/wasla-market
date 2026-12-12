@@ -85,6 +85,10 @@ function ratingRow(index: number, overrides: Partial<ReputationRatingRow> = {}):
     rulesetVersion: 1,
     submittedAt: T0,
     traceId: null,
+    status: "active",
+    revision: 1,
+    revisedAt: null,
+    retractedAt: null,
     ...overrides,
   };
 }

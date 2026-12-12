@@ -15,6 +15,10 @@
  */
 
 import {
+  REPUTATION_ADMIN_REVISION_REASON_CODES,
+  REPUTATION_RATING_REVISION_ACTIONS,
+  REPUTATION_RATING_REVISION_ACTORS,
+  REPUTATION_RATING_STATUSES,
   FRAUD_RULE_CODES,
   FRAUD_SEVERITIES,
   REPUTATION_FACT_KINDS,
@@ -26,6 +30,10 @@ import {
 } from "@wasla/contracts-reputation";
 
 export {
+  REPUTATION_ADMIN_REVISION_REASON_CODES,
+  REPUTATION_RATING_REVISION_ACTIONS,
+  REPUTATION_RATING_REVISION_ACTORS,
+  REPUTATION_RATING_STATUSES,
   FRAUD_RULE_CODES,
   FRAUD_SEVERITIES,
   REPUTATION_FACT_KINDS,
@@ -46,6 +54,10 @@ export type ReputationFactKind = (typeof REPUTATION_FACT_KINDS)[number];
 export type ReputationTier = (typeof REPUTATION_TIERS)[number];
 export type ReputationRecomputeTrigger = (typeof REPUTATION_RECOMPUTE_TRIGGERS)[number];
 export type ReputationRatingReasonCode = (typeof REPUTATION_RATING_REASON_CODES)[number];
+export type ReputationRatingStatus = (typeof REPUTATION_RATING_STATUSES)[number];
+export type RatingRevisionAction = (typeof REPUTATION_RATING_REVISION_ACTIONS)[number];
+export type RatingRevisionActor = (typeof REPUTATION_RATING_REVISION_ACTORS)[number];
+export type AdminRevisionReasonCode = (typeof REPUTATION_ADMIN_REVISION_REASON_CODES)[number];
 export type FraudRuleCode = (typeof FRAUD_RULE_CODES)[number];
 export type FraudSeverity = (typeof FRAUD_SEVERITIES)[number];
 export type ReputationSourceEventType = (typeof REPUTATION_SOURCE_EVENT_TYPES)[number];

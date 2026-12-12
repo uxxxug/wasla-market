@@ -168,3 +168,7 @@ reputation ↛ dispatch     (لا ترتيبَ مرشّحين هنا: المطا
 **ولا عمود ولا حقل ولا مسارٍ معطّل** لأيٍّ منها: عمودٌ يُضاف قبل مالكه يُملأ بقيَم يخترعها من لا
 يملك القرار (سابقة [ADR-012](../15-decisions/ADR-012-driver-core-eligibility-derivation-and-candidacy-publication.md) §7). وحرّاس اختبارٍ سالبة تفحص ذلك في المخطّط وفي سطح الواجهة —
 أخصُّها `boundary.test.ts` الذي يمنع أيَّ مسارٍ أو عمودٍ أو رمزِ خطأٍ عقابيّ من الظهور هنا لاحقاً.
+
+## 10. Retracted ratings (ADR-078 D7)
+
+`rating_extremity_burst` keeps counting a retracted rating, at the stars it carried when it was retracted. The rule observes what the rater did, and retracting a burst of extreme ratings after the fact must not erase the pattern. The retraction voids the rating's effect on the subject's score only.

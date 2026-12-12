@@ -32,6 +32,10 @@
  */
 
 import type {
+  AdminRevisionReasonCode,
+  RatingRevisionAction,
+  RatingRevisionActor,
+  ReputationRatingStatus,
   FraudRuleCode,
   FraudSeverity,
   ReputationFactKind,
@@ -42,6 +46,10 @@ import type {
 } from "./contract-sets.js";
 
 export type {
+  AdminRevisionReasonCode,
+  RatingRevisionAction,
+  RatingRevisionActor,
+  ReputationRatingStatus,
   FraudRuleCode,
   FraudSeverity,
   ReputationFactKind,
@@ -216,6 +224,34 @@ export interface ReputationRatingRow {
   readonly rulesetVersion: number;
   readonly submittedAt: string;
   readonly traceId?: string | null;
+  /**
+   * Revision state (migration 0003). `stars` and `reasonCode` are the current
+   * values; `reputation_rating_revisions` holds every before and after. Required,
+   * not optional: an optional field would let one adapter omit it and the other
+   * return `null`, the exact parity gap review 3/6 found on `traceId`.
+   */
+  readonly status: ReputationRatingStatus;
+  readonly revision: number;
+  readonly revisedAt: string | null;
+  readonly retractedAt: string | null;
+}
+
+/** One amendment or retraction, as the audit stores it. Append-only. */
+export interface ReputationRatingRevisionRow {
+  readonly id: string;
+  readonly ratingId: string;
+  readonly revision: number;
+  readonly action: RatingRevisionAction;
+  readonly actor: RatingRevisionActor;
+  readonly actorReference: string;
+  readonly adminReasonCode: AdminRevisionReasonCode | null;
+  readonly previousStars: number;
+  readonly previousReasonCode: ReputationRatingReasonCode | null;
+  readonly stars: number;
+  readonly reasonCode: ReputationRatingReasonCode | null;
+  readonly voidingFactId: string | null;
+  readonly occurredAt: string;
+  readonly traceId: string | null;
 }
 
 export interface ReputationRatingDraft {

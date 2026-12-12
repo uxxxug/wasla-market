@@ -1114,6 +1114,10 @@ axios-retry، request-promise، isomorphic-fetch، cross-fetch) يجبُ أن ت
 | `POST /reputation/scores/:subjectType/:subjectPublicId/recompute` | `reputation:score:recompute` | — (عمليّةٌ داخليّةٌ) |
 | `POST /reputation/ratings` | `reputation:rating:write` | `obo` = `rater_public_id` (من الجسم) |
 | `GET /reputation/ratings` | `reputation:rating:read` | — (عمليّةٌ داخليّةٌ) |
+| `POST /reputation/ratings/{ratingId}/amend` | `reputation:rating:write` | `obo` = the rating's `rater_public_id` (checked in `reviseRating`; otherwise 404 `REPUTATION_RATING_NOT_FOUND`) |
+| `POST /reputation/ratings/{ratingId}/retract` | `reputation:rating:write` | `obo` = the rating's `rater_public_id` (as amend) |
+| `POST /reputation/ratings/{ratingId}/admin-revisions` | `reputation:rating:moderate` (new) | `obo` = the administrator, recorded as `actor_reference`; not bound to the rater by design |
+| `GET /reputation/ratings/{ratingId}/revisions` | `reputation:rating:read` | — (internal audit read) |
 | `GET /reputation/fraud-signals` | `reputation:fraud-signal:read` | — (عمليّةٌ داخليّةٌ) |
 | `GET /reputation/rulesets` | `reputation:ruleset:read` | — (عمليّةٌ داخليّةٌ) |
 | `GET /reputation/rulesets/:rulesetVersion` | `reputation:ruleset:read` | — (عمليّةٌ داخليّةٌ) |

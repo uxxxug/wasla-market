@@ -40,6 +40,7 @@ import {
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
 
 import { createReputationApp, type ReputationHealthDescriptor } from "./app.js";
+import { parseRevisionWindowHours, REVISION_WINDOW_ENV } from "./revision-window.js";
 import { attachDatabaseHealth } from "@wasla/resilience";
 
 interface Wiring {
@@ -83,6 +84,7 @@ async function main(): Promise<void> {
     health,
     logger: true,
     serviceIdentity: { keys, replayGuard },
+    ratingRevisionWindowHours: parseRevisionWindowHours(process.env[REVISION_WINDOW_ENV]),
   });
 
   // M2-08b: Wire observability — metrics middleware + /metrics endpoint

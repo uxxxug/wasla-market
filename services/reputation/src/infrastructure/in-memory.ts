@@ -25,6 +25,7 @@ import type {
   FraudSignalRow,
   ReputationFactRow,
   ReputationIdempotencyRow,
+  ReputationRatingRevisionRow,
   ReputationRatingRow,
   ReputationRulesetRow,
   ReputationScoreRow,
@@ -35,11 +36,14 @@ import {
   enforceFactSourceUnique,
   enforceFraudSignalConstraints,
   enforceRatingConstraints,
+  enforceRatingRevisionConstraints,
+  enforceRatingRevisionState,
   enforceRulesetConstraints,
   enforceScoreConstraints,
   factSourceUniqueKey,
   fraudSignalRuleWindowKey,
   ratingOrderPairKey,
+  ratingRevisionSequenceKey,
   scorePrimaryKey,
 } from "./constraints.js";
 import type {
@@ -54,6 +58,7 @@ import type {
   OutboxPort,
   RatingFilter,
   RatingRepository,
+  RatingRevisionRepository,
   ReputationDependencies,
   RulesetRepository,
   ScoreRepository,
@@ -302,6 +307,34 @@ export class InMemoryRatingRepository implements RatingRepository {
     return frozen;
   }
 
+  async findById(id: string): Promise<ReputationRatingRow | null> {
+    return this.rows.find((row) => row.id === id) ?? null;
+  }
+
+  async replaceRevision(
+    next: ReputationRatingRow,
+    expectedRevision: number,
+  ): Promise<ReputationRatingRow | null> {
+    const index = this.rows.findIndex((row) => row.id === next.id);
+    if (index === -1) return null;
+    const current = this.rows[index]!;
+    if (current.revision !== expectedRevision) return null;
+    enforceRatingRevisionState(next);
+    // Only the revisable columns move; identity, parties and submission stay as stored.
+    const frozen = Object.freeze({
+      ...current,
+      stars: next.stars,
+      reasonCode: next.reasonCode,
+      status: next.status,
+      revision: next.revision,
+      revisedAt: next.revisedAt,
+      retractedAt: next.retractedAt,
+    });
+    this.rows[index] = frozen;
+    this.orderPairs.set(ratingOrderPairKey(frozen), frozen);
+    return frozen;
+  }
+
   async list(filter: RatingFilter): Promise<readonly ReputationRatingRow[]> {
     return this.rows
       .filter(
@@ -315,6 +348,34 @@ export class InMemoryRatingRepository implements RatingRepository {
 
   async listByRater(raterPublicId: string): Promise<readonly ReputationRatingRow[]> {
     return this.rows.filter((row) => row.raterPublicId === raterPublicId).sort(bySubmittedAtThenId);
+  }
+}
+
+export class InMemoryRatingRevisionRepository implements RatingRevisionRepository {
+  private readonly rows: ReputationRatingRevisionRow[] = [];
+  private readonly sequences = new Map<string, ReputationRatingRevisionRow>();
+
+  constructor(private readonly ratings: InMemoryRatingRepository) {}
+
+  async insert(row: ReputationRatingRevisionRow): Promise<ReputationRatingRevisionRow> {
+    const key = ratingRevisionSequenceKey(row);
+    enforceRatingRevisionConstraints(row, this.sequences.get(key) ?? null);
+    // `reputation_rating_revisions_rating_id_fkey`: a revision of no rating is refused.
+    // Not a named domain constraint (PostgreSQL's error is not translated either):
+    // the use case reads the rating first, so reaching this is a programming error.
+    if ((await this.ratings.findById(row.ratingId)) === null) {
+      throw new Error("reputation_rating_revisions_rating_id_fkey: rating does not exist");
+    }
+    const frozen = Object.freeze({ ...row });
+    this.rows.push(frozen);
+    this.sequences.set(key, frozen);
+    return frozen;
+  }
+
+  async listForRating(ratingId: string): Promise<readonly ReputationRatingRevisionRow[]> {
+    return this.rows
+      .filter((row) => row.ratingId === ratingId)
+      .sort((left, right) => left.revision - right.revision);
   }
 }
 
@@ -586,6 +647,7 @@ export interface InMemoryReputationDependencies extends ReputationDependencies {
   readonly facts: InMemoryFactRepository;
   readonly scores: InMemoryScoreRepository;
   readonly ratings: InMemoryRatingRepository;
+  readonly ratingRevisions: InMemoryRatingRevisionRepository;
   readonly fraudSignals: InMemoryFraudSignalRepository;
   readonly idempotency: InMemoryIdempotencyRepository;
   readonly outbox: InMemoryOutbox;
@@ -602,13 +664,15 @@ export function createInMemoryReputationDependencies(options: {
   readonly startAt?: string;
   readonly rulesets?: readonly ReputationRulesetRow[];
 } = {}): InMemoryReputationDependencies {
+  const ratings = new InMemoryRatingRepository();
   return {
     clock: new ManualClock(options.startAt ?? "2026-03-01T09:00:00.000Z"),
     ids: new SequentialIdGenerator(),
     rulesets: new InMemoryRulesetRepository(options.rulesets ?? SEEDED_RULESETS),
     facts: new InMemoryFactRepository(),
     scores: new InMemoryScoreRepository(),
-    ratings: new InMemoryRatingRepository(),
+    ratings,
+    ratingRevisions: new InMemoryRatingRevisionRepository(ratings),
     fraudSignals: new InMemoryFraudSignalRepository(),
     idempotency: new InMemoryIdempotencyRepository(),
     outbox: new InMemoryOutbox(),

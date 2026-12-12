@@ -179,6 +179,10 @@ describe("قيودُ التقييم", () => {
       rulesetVersion: 1,
       submittedAt: "2026-03-01T12:00:00.000Z",
       traceId: null,
+      status: "active",
+      revision: 1,
+      revisedAt: null,
+      retractedAt: null,
       ...overrides,
     };
   }

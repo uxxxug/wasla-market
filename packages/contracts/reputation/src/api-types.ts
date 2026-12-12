@@ -114,6 +114,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reputation/ratings/{ratingId}/amend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Amend a rating (the rater, inside the configured window)
+         * @description The token beneficiary must be the rating's rater; any other caller gets 404, as
+         *     for a rating that does not exist. Allowed only inside the self-service window
+         *     (`REPUTATION_RATING_REVISION_WINDOW_HOURS`, measured from `submitted_at`). With no
+         *     window configured the service answers `REPUTATION_RATING_REVISION_DISABLED`;
+         *     after the window, `REPUTATION_RATING_REVISION_WINDOW_CLOSED` — the
+         *     administrative path then applies. `expected_revision` is the revision the caller
+         *     read; a stale one is refused with `REPUTATION_RATING_REVISION_STALE`. An
+         *     amendment does not change the score (ruleset v1 weighs a rating flatly).
+         */
+        post: operations["amendReputationRating"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reputation/ratings/{ratingId}/retract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retract a rating (the rater, inside the configured window)
+         * @description Same window, ownership and concurrency rules as amend. A retraction is final
+         *     (`REPUTATION_RATING_RETRACTED` afterwards). It writes a compensating
+         *     `rating_retracted` fact; the score drops the rating's fact exactly, as if the
+         *     rating had never been submitted.
+         */
+        post: operations["retractReputationRating"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reputation/ratings/{ratingId}/admin-revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Administrative amendment or retraction (any time, with a locked reason code)
+         * @description The path after the self-service window (or when none is configured). The
+         *     administrator is the token beneficiary — recorded as `actor_reference` — and
+         *     `admin_reason_code` comes from a locked list. Every revision is an append-only
+         *     audit row and one `reputation.rating_revised` event.
+         */
+        post: operations["adminReviseReputationRating"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reputation/ratings/{ratingId}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The audit trail of one rating, oldest first */
+        get: operations["listReputationRatingRevisions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reputation/fraud-signals": {
         parameters: {
             query?: never;
@@ -238,7 +328,7 @@ export interface components {
          * @description قائمة مُقفلة، كل نوعٍ فيها له حدثٌ منشور يُنتجه اليوم. نوعٌ لا مصدر له لا يُضاف.
          * @enum {string}
          */
-        FactKind: "order_completed" | "order_cancelled_by_customer" | "order_cancelled_by_driver" | "assignment_accepted" | "assignment_rejected" | "assignment_timed_out" | "rating_received";
+        FactKind: "order_completed" | "order_cancelled_by_customer" | "order_cancelled_by_driver" | "assignment_accepted" | "assignment_rejected" | "assignment_timed_out" | "rating_received" | "rating_retracted";
         /**
          * @description بمفردات محرّك الطلب كما وصلت في الحدث. مرجعٌ لا حُكم.
          * @enum {string}
@@ -342,6 +432,66 @@ export interface components {
             ruleset_version: number;
             /** Format: date-time */
             submitted_at: string;
+            status: components["schemas"]["RatingStatus"];
+            revision: number;
+            revised_at: string | null;
+            retracted_at: string | null;
+        };
+        /**
+         * @description A retracted rating stays as a row; it is voided, not deleted.
+         * @enum {string}
+         */
+        RatingStatus: "active" | "retracted";
+        /**
+         * @description Locked list for the administrative path; the list itself awaits owner confirmation.
+         * @enum {string}
+         */
+        AdminRevisionReasonCode: "rater_request_after_window" | "policy_violation" | "abusive_rating" | "data_correction";
+        RatingAmendRequest: {
+            expected_revision: number;
+            stars: number;
+            reason_code?: components["schemas"]["RatingReasonCode"] | null;
+        };
+        RatingRetractRequest: {
+            expected_revision: number;
+        };
+        RatingAdminRevisionRequest: {
+            /** @enum {string} */
+            action: "amended" | "retracted";
+            expected_revision: number;
+            admin_reason_code: components["schemas"]["AdminRevisionReasonCode"];
+            /** @description Required when `action` is `amended`; absent on a retraction. */
+            stars?: number;
+            reason_code?: components["schemas"]["RatingReasonCode"] | null;
+        };
+        ReputationRatingRevision: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            rating_id: string;
+            revision: number;
+            /** @enum {string} */
+            action: "amended" | "retracted";
+            /** @enum {string} */
+            actor: "rater" | "admin";
+            actor_reference: string;
+            admin_reason_code: components["schemas"]["AdminRevisionReasonCode"] | null;
+            previous_stars: number;
+            previous_reason_code: components["schemas"]["RatingReasonCode"] | null;
+            stars: number;
+            reason_code: components["schemas"]["RatingReasonCode"] | null;
+            voiding_fact_id: string | null;
+            /** Format: date-time */
+            occurred_at: string;
+        };
+        RatingRevisionResult: {
+            rating: components["schemas"]["ReputationRating"];
+            revision: components["schemas"]["ReputationRatingRevision"];
+            fact: components["schemas"]["ReputationFact"] | null;
+            score: components["schemas"]["ReputationScore"];
+        };
+        RatingRevisionList: {
+            revisions: components["schemas"]["ReputationRatingRevision"][];
         };
         ReputationRatingList: {
             ratings: components["schemas"]["ReputationRating"][];
@@ -462,6 +612,8 @@ export interface components {
                     /** @description أحدثُ ترتيبٍ مسجَّل لهذا الطلب؛ يُعاد كي يعرف المُرسل أن حدثه متأخّر لا مرفوض. */
                     recorded_sequence?: number;
                     rating_window_hours?: number;
+                    revision_window_hours?: number;
+                    current_revision?: number;
                     /**
                      * @description اسم قيد القاعدة الذي كان سيرفض الكتابة نفسها؛ يجعل خطّ الدفاع الثاني قابلاً
                      *     للعثور بدلاً من افتراض أن القاعدة تعيش في TypeScript وحدها.
@@ -541,6 +693,7 @@ export interface components {
         /** @description العميل والسائق كلاهما تُقاس سمعته؛ المسار يُصرّح بالجانب كي لا يُخمَّن من شكل المُعرّف. */
         SubjectType: components["schemas"]["SubjectType"];
         SubjectPublicId: components["schemas"]["WaslaPublicId"];
+        RatingId: string;
         RulesetVersion: number;
         /** @description إلزامي على كل فعل يُغيّر حالة، لأن إعادة المحاولة بعد انقطاع الشبكة لا يجوز أن تُنتج واقعةً ثانية ولا نقطةً مضاعفة. */
         IdempotencyKey: string;
@@ -768,6 +921,150 @@ export interface operations {
             403: components["responses"]["AuthForbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    amendReputationRating: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description إلزامي على كل فعل يُغيّر حالة، لأن إعادة المحاولة بعد انقطاع الشبكة لا يجوز أن تُنتج واقعةً ثانية ولا نقطةً مضاعفة. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description يصبح `trace_id` في الخطأ؛ فصل التتبّع عن حمولة العمل يمنع أن يصير المُعرّف دليلاً تجارياً. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                ratingId: components["parameters"]["RatingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingAmendRequest"];
+            };
+        };
+        responses: {
+            /** @description The amended rating, its audit row and the current score (also on a replay) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingRevisionResult"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    retractReputationRating: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description إلزامي على كل فعل يُغيّر حالة، لأن إعادة المحاولة بعد انقطاع الشبكة لا يجوز أن تُنتج واقعةً ثانية ولا نقطةً مضاعفة. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description يصبح `trace_id` في الخطأ؛ فصل التتبّع عن حمولة العمل يمنع أن يصير المُعرّف دليلاً تجارياً. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                ratingId: components["parameters"]["RatingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingRetractRequest"];
+            };
+        };
+        responses: {
+            /** @description The retracted rating, its audit row, the compensating fact and the new score */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingRevisionResult"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    adminReviseReputationRating: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description إلزامي على كل فعل يُغيّر حالة، لأن إعادة المحاولة بعد انقطاع الشبكة لا يجوز أن تُنتج واقعةً ثانية ولا نقطةً مضاعفة. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description يصبح `trace_id` في الخطأ؛ فصل التتبّع عن حمولة العمل يمنع أن يصير المُعرّف دليلاً تجارياً. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                ratingId: components["parameters"]["RatingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingAdminRevisionRequest"];
+            };
+        };
+        responses: {
+            /** @description The revised rating, its audit row, the compensating fact on a retraction, and the score */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingRevisionResult"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listReputationRatingRevisions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description يصبح `trace_id` في الخطأ؛ فصل التتبّع عن حمولة العمل يمنع أن يصير المُعرّف دليلاً تجارياً. */
+                "x-request-id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                ratingId: components["parameters"]["RatingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every amendment and retraction of the rating */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingRevisionList"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["AuthUnauthorized"];
+            403: components["responses"]["AuthForbidden"];
+            404: components["responses"]["NotFound"];
             503: components["responses"]["ServiceUnavailable"];
         };
     };

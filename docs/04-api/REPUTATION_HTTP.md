@@ -231,3 +231,18 @@ curl -s localhost:8092/health
 3. ثمّ **6/6**: بوابةُ الخروج في `packages/reputation-e2e`.
 
 الشرطُ الملزم في [HANDOFF §16](../16-progress/HANDOFF_NEXT_STEPS.md).
+
+## 10. Rating amendment and retraction (ADR-078 · 12 Dec 2026)
+
+| Route | Scope | Binding | Success |
+|---|---|---|---|
+| `POST /reputation/ratings/{ratingId}/amend` | `reputation:rating:write` | `obo` = the rater (otherwise 404 `REPUTATION_RATING_NOT_FOUND`) | 200 `RatingRevisionResult` |
+| `POST /reputation/ratings/{ratingId}/retract` | `reputation:rating:write` | `obo` = the rater | 200 `RatingRevisionResult` (with the compensating `rating_retracted` fact) |
+| `POST /reputation/ratings/{ratingId}/admin-revisions` | `reputation:rating:moderate` | `obo` = the administrator → `actor_reference` | 200 `RatingRevisionResult` |
+| `GET /reputation/ratings/{ratingId}/revisions` | `reputation:rating:read` | internal | 200 `RatingRevisionList` |
+
+- Every write route requires `Idempotency-Key` and `expected_revision`. A replay returns the stored body with 200.
+- The self-service window comes from `REPUTATION_RATING_REVISION_WINDOW_HOURS`. When it is unset, self-service gets 422 `REPUTATION_RATING_REVISION_DISABLED`. After the window it gets 422 `REPUTATION_RATING_REVISION_WINDOW_CLOSED`.
+- New error codes: `REPUTATION_RATING_NOT_FOUND` (404), `REPUTATION_RATING_RETRACTED` (409), `REPUTATION_RATING_REVISION_STALE` (409, `details.current_revision`), `REPUTATION_RATING_REVISION_DISABLED` (422), `REPUTATION_RATING_REVISION_WINDOW_CLOSED` (422, `details.revision_window_hours`).
+- The rating wire shape gains `status`, `revision`, `revised_at`, and `retracted_at`. These are additive.
+- Tests: `src/__tests__/revise-rating.http.test.ts` (14).

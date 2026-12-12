@@ -151,16 +151,17 @@ export function computeScore(input: {
   readonly at: string;
 }): ScoreComputation {
   const ordered = orderFactsForComputation(input.facts);
+  const counted = withoutVoidedRatings(ordered);
 
   let raw = input.ruleset.startingScore;
-  for (const fact of ordered) {
+  for (const fact of counted) {
     const weight = weightFor(input.ruleset, input.subjectType, fact.factKind);
     const ageDays = daysBetween(fact.occurredAt, input.at);
     raw += weight * decayFactor(ageDays, input.ruleset.decayHalfLifeDays);
   }
 
   const scorePoints = clampToRulesetBounds(roundHalfUp(raw), input.ruleset);
-  const factCount = ordered.length;
+  const factCount = counted.length;
   const tier = deriveTier(scorePoints, factCount, input.ruleset);
   const last = ordered.at(-1);
 
@@ -172,6 +173,33 @@ export function computeScore(input: {
     nextRecomputeAt: addHours(input.at, input.ruleset.recomputeIntervalHours),
     rawPoints: raw,
   };
+}
+
+/**
+ * A retracted rating's fact, and the compensating fact that retracted it, both
+ * leave the computation.
+ *
+ * The ledger is append-only, so a retraction cannot delete the `rating_received`
+ * fact. It records a `rating_retracted` fact with the same `sourceEventId` (the
+ * rating's id) instead, and the pair cancels here: the score is exactly what it
+ * would have been had the rating never been submitted — weight, decay and fact
+ * count alike. A negative weight would not do that: it decays from a different
+ * instant and adds to the fact count, so the score would drift from the truth.
+ *
+ * `computedThroughFactId` still names the last fact of the full ledger, because
+ * it marks how far the ledger was read, not what counted.
+ */
+export function withoutVoidedRatings(
+  ordered: readonly ReputationFactRow[],
+): readonly ReputationFactRow[] {
+  const voided = new Set(
+    ordered.filter((fact) => fact.factKind === "rating_retracted").map((fact) => fact.sourceEventId),
+  );
+  return ordered.filter(
+    (fact) =>
+      fact.factKind !== "rating_retracted" &&
+      !(fact.factKind === "rating_received" && voided.has(fact.sourceEventId)),
+  );
 }
 
 /** حسابٌ ثم إلباسُه هويةَ صفٍّ في `reputation_scores`. */

@@ -53,7 +53,8 @@
         "assignment_rejected",
         "assignment_timed_out",
         "rating_received",
-        "dispute_resolved"
+        "dispute_resolved",
+        "rating_retracted"
       ],
       "description": "قائمة مُقفلة. كل نوعٍ منها يُشتقّ من حدثٍ منشور موجود اليوم (`order.status_changed` · `order.assignment_resolved`) أو من تقييمٍ مسجَّل. نوعٌ لا مصدر له لا يُضاف."
     },
@@ -71,6 +72,11 @@
       "type": "string",
       "enum": ["fact_recorded", "tick", "manual_recompute"],
       "description": "لماذا أُعيد الحساب. من يقرأ سلسلة النتائج يحتاج أن يفرّق بين حسابٍ سبّبته واقعة وحسابٍ سبّبته نبضة وحسابٍ طلبه إنسان."
+    },
+    "AdminRevisionReasonCode": {
+      "type": "string",
+      "enum": ["rater_request_after_window", "policy_violation", "abusive_rating", "data_correction"],
+      "description": "Why an administrator revised a rating after the rater's window. A locked list, not free text."
     },
     "RatingReasonCode": {
       "type": "string",
@@ -247,6 +253,55 @@
             "stars": { "type": "integer", "minimum": 1, "maximum": 5 },
             "reason_code": { "oneOf": [{ "$ref": "#/$defs/RatingReasonCode" }, { "type": "null" }] },
             "ruleset_version": { "type": "integer", "minimum": 1 },
+            "occurred_for": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    },
+
+    "ReputationRatingRevisedV1": {
+      "type": "object",
+      "description": "A rating was amended or retracted: by its rater inside the configured revision window, or by an administrator with a stated reason code after it. Previous and new stars and reason codes both cross because they are what changed; there is still no free text. A retraction names the compensating ledger fact (`rating_retracted`) that voids the rating's `rating_received` fact; the ledger itself is never edited.",
+      "allOf": [{ "$ref": "#/$defs/EventEnvelope" }],
+      "required": ["event_id", "event_type", "event_version", "occurred_at", "producer", "aggregate", "data"],
+      "properties": {
+        "event_type": { "const": "reputation.rating_revised" },
+        "event_version": { "const": "v1" },
+        "data": {
+          "type": "object",
+          "required": [
+            "rating_id",
+            "revision_id",
+            "revision",
+            "action",
+            "actor",
+            "admin_reason_code",
+            "order_public_id",
+            "subject_type",
+            "subject_public_id",
+            "previous_stars",
+            "previous_reason_code",
+            "stars",
+            "reason_code",
+            "voiding_fact_id",
+            "occurred_for"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rating_id": { "type": "string", "format": "uuid" },
+            "revision_id": { "type": "string", "format": "uuid" },
+            "revision": { "type": "integer", "minimum": 2 },
+            "action": { "type": "string", "enum": ["amended", "retracted"] },
+            "actor": { "type": "string", "enum": ["rater", "admin"] },
+            "admin_reason_code": { "oneOf": [{ "$ref": "#/$defs/AdminRevisionReasonCode" }, { "type": "null" }] },
+            "order_public_id": { "$ref": "#/$defs/OrderPublicId" },
+            "subject_type": { "$ref": "#/$defs/SubjectType" },
+            "subject_public_id": { "$ref": "#/$defs/WaslaPublicId" },
+            "previous_stars": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "previous_reason_code": { "oneOf": [{ "$ref": "#/$defs/RatingReasonCode" }, { "type": "null" }] },
+            "stars": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "reason_code": { "oneOf": [{ "$ref": "#/$defs/RatingReasonCode" }, { "type": "null" }] },
+            "voiding_fact_id": { "oneOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }] },
             "occurred_for": { "type": "string", "format": "date-time" }
           }
         }

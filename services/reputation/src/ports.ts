@@ -37,6 +37,7 @@ import type {
   FraudSignalRow,
   ReputationFactRow,
   ReputationIdempotencyRow,
+  ReputationRatingRevisionRow,
   ReputationRatingRow,
   ReputationRulesetRow,
   ReputationScoreRow,
@@ -170,9 +171,26 @@ export interface RatingRepository {
     subjectPublicId: string,
   ): Promise<ReputationRatingRow | null>;
   insert(row: ReputationRatingRow): Promise<ReputationRatingRow>;
+  findById(id: string): Promise<ReputationRatingRow | null>;
+  /**
+   * Replaces the rating's current values with `next`, **only if** its stored
+   * revision is still `expectedRevision`. Answers `null` when it is not: another
+   * revision landed first, and the caller must not overwrite it.
+   */
+  replaceRevision(
+    next: ReputationRatingRow,
+    expectedRevision: number,
+  ): Promise<ReputationRatingRow | null>;
   list(filter: RatingFilter): Promise<readonly ReputationRatingRow[]>;
   /** ما **أرسله** هذا الشخص من تقييمات. مدخلُ `rating_extremity_burst` وحدها. */
   listByRater(raterPublicId: string): Promise<readonly ReputationRatingRow[]>;
+}
+
+/** The append-only audit of rating amendments and retractions. No update, no delete. */
+export interface RatingRevisionRepository {
+  insert(row: ReputationRatingRevisionRow): Promise<ReputationRatingRevisionRow>;
+  /** Oldest revision first. */
+  listForRating(ratingId: string): Promise<readonly ReputationRatingRevisionRow[]>;
 }
 
 // ---------------------------------------------------------------------------
@@ -244,6 +262,7 @@ export interface ReputationDependencies {
   readonly facts: FactRepository;
   readonly scores: ScoreRepository;
   readonly ratings: RatingRepository;
+  readonly ratingRevisions: RatingRevisionRepository;
   readonly fraudSignals: FraudSignalRepository;
   readonly idempotency: IdempotencyRepository;
   readonly outbox: OutboxPort;

@@ -73,6 +73,7 @@ export const REPUTATION_SCOPES = {
   scoreRecompute: "reputation:score:recompute",
   ratingWrite: "reputation:rating:write",
   ratingRead: "reputation:rating:read",
+  ratingModerate: "reputation:rating:moderate",
   fraudSignalRead: "reputation:fraud-signal:read",
   rulesetRead: "reputation:ruleset:read",
   tickRun: "reputation:tick:run",

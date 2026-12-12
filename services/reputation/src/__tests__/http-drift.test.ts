@@ -29,6 +29,9 @@ import {
   FACT_RECORD_KEYS,
   FRAUD_SIGNAL_LIST_QUERY_KEYS,
   RATING_LIST_QUERY_KEYS,
+  RATING_ADMIN_REVISION_KEYS,
+  RATING_AMEND_KEYS,
+  RATING_RETRACT_KEYS,
   RATING_SUBMIT_KEYS,
 } from "../http/requests.js";
 import { createReputationApp } from "../http/app.js";
@@ -97,6 +100,7 @@ async function registeredOperations(): Promise<Set<string>> {
   const app = createReputationApp({
     runner: createDirectReputationRunner(deps()),
     serviceIdentity: { keys, replayGuard: new InMemoryServiceTokenReplayGuard() },
+    ratingRevisionWindowHours: null,
   });
   await app.ready();
   const tree = app.printRoutes({ commonPrefix: false });
@@ -173,10 +177,10 @@ describe("حارس التباعد: المسارات المسجَّلة والع�
     expect(extra).toEqual([]);
   });
 
-  it("العقد يُعلن تسعة مسارات: ثمانيةٌ للسمعة و/health", () => {
+  it("العقد يُعلن ثلاثةَ عشرَ مساراً: اثنا عشرَ للسمعة و/health", () => {
     // الرقمُ مكتوبٌ صريحاً حتى تسقط الإضافةُ الصامتة: مسارٌ يُضاف بلا تحديث العقد أو
     // `REPUTATION_API_PATHS` سيكسر هذا الحارسَ قبل أن يصل إلى أوّل مُتَّصل.
-    expect(contractPaths()).toHaveLength(9);
+    expect(contractPaths()).toHaveLength(13);
   });
 
   it("مسارات العقد هي REPUTATION_API_PATHS نفسها — لا قائمتان تفترقان", () => {
@@ -190,6 +194,9 @@ describe("حارس التباعد: قوائم مفاتيح الطلب", () => {
   const bodies: readonly (readonly [string, readonly string[]])[] = [
     ["FactRecordRequest", FACT_RECORD_KEYS],
     ["RatingSubmitRequest", RATING_SUBMIT_KEYS],
+    ["RatingAmendRequest", RATING_AMEND_KEYS],
+    ["RatingRetractRequest", RATING_RETRACT_KEYS],
+    ["RatingAdminRevisionRequest", RATING_ADMIN_REVISION_KEYS],
   ];
 
   for (const [schema, accepted] of bodies) {

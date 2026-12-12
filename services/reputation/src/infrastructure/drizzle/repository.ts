@@ -45,7 +45,14 @@ import type {
   ReputationSubjectType,
   ReputationTier,
 } from "../../domain/model.js";
-import type { ReputationActorType } from "../../domain/model.js";
+import type {
+  AdminRevisionReasonCode,
+  RatingRevisionAction,
+  RatingRevisionActor,
+  ReputationActorType,
+  ReputationRatingRevisionRow,
+  ReputationRatingStatus,
+} from "../../domain/model.js";
 import { assertRulesetInvariants } from "../../domain/ruleset.js";
 import type {
   FactFilter,
@@ -57,6 +64,7 @@ import type {
   OutboxPort,
   RatingFilter,
   RatingRepository,
+  RatingRevisionRepository,
   RulesetRepository,
   ScoreRepository,
 } from "../../ports.js";
@@ -70,6 +78,7 @@ import {
   reputationFraudThresholds,
   reputationIdempotency,
   reputationOutbox,
+  reputationRatingRevisions,
   reputationRatings,
   reputationRuleWeights,
   reputationRulesets,
@@ -524,6 +533,10 @@ function toRating(row: RatingRecord): ReputationRatingRow {
     rulesetVersion: row.rulesetVersion,
     submittedAt: need(row.submittedAt),
     traceId: row.traceId,
+    status: row.status as ReputationRatingStatus,
+    revision: row.revision,
+    revisedAt: row.revisedAt === null ? null : need(row.revisedAt),
+    retractedAt: row.retractedAt === null ? null : need(row.retractedAt),
   };
 }
 
@@ -566,9 +579,52 @@ export class PostgresRatingRepository implements RatingRepository {
           rulesetVersion: row.rulesetVersion,
           submittedAt: at(row.submittedAt),
           traceId: row.traceId ?? null,
+          status: row.status,
+          revision: row.revision,
+          revisedAt: row.revisedAt === null ? null : at(row.revisedAt),
+          retractedAt: row.retractedAt === null ? null : at(row.retractedAt),
         })
         .returning();
       return toRating(inserted[0] as RatingRecord);
+    } catch (error) {
+      return translate(error);
+    }
+  }
+
+  async findById(id: string): Promise<ReputationRatingRow | null> {
+    const rows = await this.db
+      .select()
+      .from(reputationRatings)
+      .where(eq(reputationRatings.id, id))
+      .limit(1);
+    const row = rows[0];
+    return row === undefined ? null : toRating(row);
+  }
+
+  /**
+   * One conditional `UPDATE`: the `revision = expected` predicate is what makes two
+   * concurrent revisions safe — the second matches no row and answers `null`. Only
+   * the revisable columns are written.
+   */
+  async replaceRevision(
+    next: ReputationRatingRow,
+    expectedRevision: number,
+  ): Promise<ReputationRatingRow | null> {
+    try {
+      const updated = await this.db
+        .update(reputationRatings)
+        .set({
+          stars: next.stars,
+          reasonCode: next.reasonCode,
+          status: next.status,
+          revision: next.revision,
+          revisedAt: next.revisedAt === null ? null : at(next.revisedAt),
+          retractedAt: next.retractedAt === null ? null : at(next.retractedAt),
+        })
+        .where(and(eq(reputationRatings.id, next.id), eq(reputationRatings.revision, expectedRevision)))
+        .returning();
+      const row = updated[0];
+      return row === undefined ? null : toRating(row as RatingRecord);
     } catch (error) {
       return translate(error);
     }
@@ -602,6 +658,71 @@ export class PostgresRatingRepository implements RatingRepository {
       .where(eq(reputationRatings.raterPublicId, raterPublicId))
       .orderBy(asc(reputationRatings.submittedAt), asc(reputationRatings.id));
     return rows.map(toRating);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// مراجعاتُ التقييم — append-only
+// ---------------------------------------------------------------------------
+
+type RatingRevisionRecord = typeof reputationRatingRevisions.$inferSelect;
+
+function toRatingRevision(row: RatingRevisionRecord): ReputationRatingRevisionRow {
+  return {
+    id: row.id,
+    ratingId: row.ratingId,
+    revision: row.revision,
+    action: row.action as RatingRevisionAction,
+    actor: row.actor as RatingRevisionActor,
+    actorReference: row.actorReference,
+    adminReasonCode: row.adminReasonCode as AdminRevisionReasonCode | null,
+    previousStars: row.previousStars,
+    previousReasonCode: row.previousReasonCode as ReputationRatingReasonCode | null,
+    stars: row.stars,
+    reasonCode: row.reasonCode as ReputationRatingReasonCode | null,
+    voidingFactId: row.voidingFactId,
+    occurredAt: need(row.occurredAt),
+    traceId: row.traceId,
+  };
+}
+
+export class PostgresRatingRevisionRepository implements RatingRevisionRepository {
+  constructor(private readonly db: DbOrTx) {}
+
+  async insert(row: ReputationRatingRevisionRow): Promise<ReputationRatingRevisionRow> {
+    try {
+      const inserted = await this.db
+        .insert(reputationRatingRevisions)
+        .values({
+          id: row.id,
+          ratingId: row.ratingId,
+          revision: row.revision,
+          action: row.action,
+          actor: row.actor,
+          actorReference: row.actorReference,
+          adminReasonCode: row.adminReasonCode,
+          previousStars: row.previousStars,
+          previousReasonCode: row.previousReasonCode,
+          stars: row.stars,
+          reasonCode: row.reasonCode,
+          voidingFactId: row.voidingFactId,
+          occurredAt: at(row.occurredAt),
+          traceId: row.traceId,
+        })
+        .returning();
+      return toRatingRevision(inserted[0] as RatingRevisionRecord);
+    } catch (error) {
+      return translate(error);
+    }
+  }
+
+  async listForRating(ratingId: string): Promise<readonly ReputationRatingRevisionRow[]> {
+    const rows = await this.db
+      .select()
+      .from(reputationRatingRevisions)
+      .where(eq(reputationRatingRevisions.ratingId, ratingId))
+      .orderBy(asc(reputationRatingRevisions.revision));
+    return rows.map(toRatingRevision);
   }
 }
 

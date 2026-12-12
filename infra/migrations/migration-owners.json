@@ -184,7 +184,7 @@
       "schema_owner": "@wasla/reputation",
       "migration_owner": "@wasla/reputation",
       "has_journal": true,
-      "journal_entries": 3,
+      "journal_entries": 4,
       "has_migrate_runner": true,
       "has_migrate_cli": true,
       "migration_approach": "drizzle-kit generate + manual schema.sql application",

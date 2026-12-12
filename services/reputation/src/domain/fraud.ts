@@ -191,6 +191,11 @@ export const offer_timeout_streak: FraudRule = (input) =>
  *
  * ولا تُعدّ الوقائعُ `rating_received` هنا بحال: الواقعةُ لا تحمل الدرجة (العقد لا
  * يُدرجها فيها)، فعدُّها كان سيقيس «كم تقييماً تلقّى» ويُسمّيه تطرُّفاً.
+ *
+ * A retracted rating still counts, at the stars it was retracted with: the rule
+ * observes what the rater did, and retracting a burst of extreme ratings after the
+ * fact must not erase the pattern. Its effect on the *subject's* score is voided;
+ * the rater's behaviour is not.
  */
 export const rating_extremity_burst: FraudRule = (input) => {
   const observed = input.ratingsAuthored.filter(

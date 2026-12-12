@@ -29,6 +29,7 @@ import type {
   FraudSignalRow,
   ReputationFactRow,
   ReputationFraudThresholdRow,
+  ReputationRatingRevisionRow,
   ReputationRatingRow,
   ReputationRulesetRow,
   ReputationRuleWeightRow,
@@ -117,6 +118,10 @@ export interface ReputationRatingWire {
   readonly reason_code: string | null;
   readonly ruleset_version: number;
   readonly submitted_at: string;
+  readonly status: string;
+  readonly revision: number;
+  readonly revised_at: string | null;
+  readonly retracted_at: string | null;
 }
 
 export function ratingToWire(rating: ReputationRatingRow): ReputationRatingWire {
@@ -131,6 +136,44 @@ export function ratingToWire(rating: ReputationRatingRow): ReputationRatingWire 
     reason_code: rating.reasonCode,
     ruleset_version: rating.rulesetVersion,
     submitted_at: rating.submittedAt,
+    status: rating.status,
+    revision: rating.revision,
+    revised_at: rating.revisedAt,
+    retracted_at: rating.retractedAt,
+  };
+}
+
+export interface ReputationRatingRevisionWire {
+  readonly id: string;
+  readonly rating_id: string;
+  readonly revision: number;
+  readonly action: string;
+  readonly actor: string;
+  readonly actor_reference: string;
+  readonly admin_reason_code: string | null;
+  readonly previous_stars: number;
+  readonly previous_reason_code: string | null;
+  readonly stars: number;
+  readonly reason_code: string | null;
+  readonly voiding_fact_id: string | null;
+  readonly occurred_at: string;
+}
+
+export function ratingRevisionToWire(row: ReputationRatingRevisionRow): ReputationRatingRevisionWire {
+  return {
+    id: row.id,
+    rating_id: row.ratingId,
+    revision: row.revision,
+    action: row.action,
+    actor: row.actor,
+    actor_reference: row.actorReference,
+    admin_reason_code: row.adminReasonCode,
+    previous_stars: row.previousStars,
+    previous_reason_code: row.previousReasonCode,
+    stars: row.stars,
+    reason_code: row.reasonCode,
+    voiding_fact_id: row.voidingFactId,
+    occurred_at: row.occurredAt,
   };
 }
 

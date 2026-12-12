@@ -110,7 +110,8 @@ CREATE TABLE IF NOT EXISTS reputation_rule_weights (
     fact_kind               TEXT        NOT NULL CHECK (fact_kind IN (
                                 'order_completed','order_cancelled_by_customer',
                                 'order_cancelled_by_driver','assignment_accepted',
-                                'assignment_rejected','assignment_timed_out','rating_received','dispute_resolved'
+                                'assignment_rejected','assignment_timed_out','rating_received','dispute_resolved',
+                                'rating_retracted'
                             )),
     -- الوزن قد يكون سالباً: الإلغاء يخصم. عددٌ صحيح لا عاشر — النقاط تُجمَع وتُقارَن.
     weight_points           INTEGER     NOT NULL CHECK (weight_points BETWEEN -50 AND 50),
@@ -172,7 +173,8 @@ CREATE TABLE IF NOT EXISTS reputation_facts (
     fact_kind               TEXT        NOT NULL CHECK (fact_kind IN (
                                 'order_completed','order_cancelled_by_customer',
                                 'order_cancelled_by_driver','assignment_accepted',
-                                'assignment_rejected','assignment_timed_out','rating_received','dispute_resolved'
+                                'assignment_rejected','assignment_timed_out','rating_received','dispute_resolved',
+                                'rating_retracted'
                             )),
     order_public_id         TEXT        NOT NULL CHECK (order_public_id ~ '^ORD-[0-9]{10}$'),
 
@@ -271,6 +273,20 @@ CREATE TABLE IF NOT EXISTS reputation_ratings (
     created_at              TIMESTAMPTZ NOT NULL DEFAULT now(),
     trace_id                TEXT,
 
+    -- Revision (owner decision 2026-12-12, migration 0003): `stars` and `reason_code`
+    -- above are the rating's *current* values; every change is an append-only row in
+    -- `reputation_rating_revisions`, which holds the before and after. A retracted
+    -- rating stays as a row — it is voided, not deleted.
+    status                  TEXT        NOT NULL DEFAULT 'active' CHECK (status IN ('active','retracted')),
+    revision                INTEGER     NOT NULL DEFAULT 1 CHECK (revision >= 1),
+    revised_at              TIMESTAMPTZ,
+    retracted_at            TIMESTAMPTZ,
+
+    CONSTRAINT ck_reputation_ratings_revision_shape
+        CHECK ((revision = 1) = (revised_at IS NULL)),
+    CONSTRAINT ck_reputation_ratings_retraction_shape
+        CHECK ((status = 'retracted') = (retracted_at IS NOT NULL)),
+
     -- تقييمٌ واحد لكل (طلب × مُقيِّم × مُقيَّم): تقييمان للرحلة الواحدة يجعلان الوزن
     -- مضاعفاً لمن أعاد الإرسال.
     CONSTRAINT ux_reputation_ratings_order_pair
@@ -284,6 +300,44 @@ CREATE INDEX IF NOT EXISTS ix_reputation_ratings_subject
     ON reputation_ratings (subject_type, subject_public_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS ix_reputation_ratings_order
     ON reputation_ratings (order_public_id);
+
+-- ─────────────────────────────────────────────────────────────────────
+-- 5-b) reputation_rating_revisions — the audit of every amendment and retraction
+--    Append-only. The rater revises inside a configured window; after it only an
+--    administrator does, with a reason code from a locked list. Revision n of a
+--    rating is unique, so two concurrent revisions cannot both land.
+-- ─────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS reputation_rating_revisions (
+    id                      UUID        PRIMARY KEY,
+    rating_id               UUID        NOT NULL REFERENCES reputation_ratings(id),
+    revision                INTEGER     NOT NULL CHECK (revision >= 2),
+    action                  TEXT        NOT NULL CHECK (action IN ('amended','retracted')),
+    actor                   TEXT        NOT NULL CHECK (actor IN ('rater','admin')),
+    -- Who did it, as the service token proved it: the rater's public id, or the
+    -- administrator's reference. Never a name.
+    actor_reference         TEXT        NOT NULL CHECK (char_length(actor_reference) BETWEEN 1 AND 128),
+    admin_reason_code       TEXT        CHECK (admin_reason_code IS NULL OR admin_reason_code IN (
+                                'rater_request_after_window','policy_violation','abusive_rating','data_correction'
+                            )),
+    previous_stars          SMALLINT    NOT NULL CHECK (previous_stars BETWEEN 1 AND 5),
+    previous_reason_code    TEXT,
+    stars                   SMALLINT    NOT NULL CHECK (stars BETWEEN 1 AND 5),
+    reason_code             TEXT,
+    -- The compensating `rating_retracted` fact, on a retraction only.
+    voiding_fact_id         UUID,
+    occurred_at             TIMESTAMPTZ NOT NULL,
+    created_at              TIMESTAMPTZ NOT NULL DEFAULT now(),
+    trace_id                TEXT,
+
+    CONSTRAINT ux_reputation_rating_revisions_sequence UNIQUE (rating_id, revision),
+    CONSTRAINT ck_reputation_rating_revisions_admin_reason
+        CHECK ((actor = 'admin') = (admin_reason_code IS NOT NULL)),
+    CONSTRAINT ck_reputation_rating_revisions_voiding
+        CHECK ((action = 'retracted') = (voiding_fact_id IS NOT NULL))
+);
+
+CREATE INDEX IF NOT EXISTS ix_reputation_rating_revisions_rating
+    ON reputation_rating_revisions (rating_id, revision);
 
 -- ─────────────────────────────────────────────────────────────────────
 -- 6) fraud_signals — ملاحظةُ رصدٍ تشرح نفسها، لا حُكم
@@ -334,7 +388,7 @@ CREATE TABLE IF NOT EXISTS reputation_idempotency (
     idempotency_key         TEXT        PRIMARY KEY
                             CHECK (char_length(idempotency_key) BETWEEN 8 AND 128),
     scope                   TEXT        NOT NULL CHECK (scope IN (
-                                'record_fact','submit_rating','recompute_score','tick'
+                                'record_fact','submit_rating','recompute_score','tick','revise_rating'
                             )),
     subject_public_id       TEXT        CHECK (subject_public_id IS NULL OR subject_public_id ~ '^WS-[0-9]{10}$'),
     payload_fingerprint     TEXT        NOT NULL CHECK (char_length(payload_fingerprint) = 64),
@@ -383,6 +437,7 @@ COMMIT;
 -- DROP TABLE IF EXISTS reputation_outbox;
 -- DROP TABLE IF EXISTS reputation_idempotency;
 -- DROP TABLE IF EXISTS fraud_signals;
+-- DROP TABLE IF EXISTS reputation_rating_revisions;
 -- DROP TABLE IF EXISTS reputation_ratings;
 -- DROP TABLE IF EXISTS reputation_scores;
 -- DROP TABLE IF EXISTS reputation_facts;

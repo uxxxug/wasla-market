@@ -215,3 +215,11 @@ startedAt = endedAt − fraudWindowDays (30)
 `services/fraud/` يبقى **فارغاً بنيّة** (ADR-014 القرار 1): الاحتيالُ قواعدُ تقرأ نفسَ الدفتر، وخدمةٌ ثانيةٌ كانت ستحتاج نسخَ الدفتر أو استدعاءً متزامناً عبر الحدّ.
 
 **والطورُ لا يُعَدّ مكتملاً قبل MR 6/6.**
+
+## 13. Rating revision (ADR-078)
+
+- **Use case.** `use-cases/revise-rating.ts` covers amend or retract, by the rater inside the configured window or by an administrator with a locked reason code.
+- **Ports.** `RatingRepository.findById` and `RatingRepository.replaceRevision`, plus a new `RatingRevisionRepository`.
+- **Domain.** `score.ts` gains `withoutVoidedRatings`: a `rating_retracted` fact removes itself and the `rating_received` fact with the same `source_event_id`.
+- **Events.** A sixth event, `reputation.rating_revised` v1.
+- **Tests.** `revise-rating.test.ts` (13).

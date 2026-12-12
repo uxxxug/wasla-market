@@ -25,6 +25,7 @@ import {
   reputationFraudThresholds,
   reputationIdempotency,
   reputationOutbox,
+  reputationRatingRevisions,
   reputationRatings,
   reputationRuleWeights,
   reputationRulesets,
@@ -41,6 +42,7 @@ const TABLES = [
   { name: "reputation_facts", table: reputationFacts },
   { name: "reputation_scores", table: reputationScores },
   { name: "reputation_ratings", table: reputationRatings },
+  { name: "reputation_rating_revisions", table: reputationRatingRevisions },
   { name: "fraud_signals", table: fraudSignals },
   { name: "reputation_idempotency", table: reputationIdempotency },
   { name: "reputation_outbox", table: reputationOutbox },
@@ -241,7 +243,7 @@ describe("مرآة Drizzle ↔ عقد PostgreSQL للسمعة", () => {
     expect(declared.sort()).toEqual(TABLES.map((entry) => entry.name).sort());
   });
 
-  it("والقيودُ الخمسةَ عشرَ المفروضةُ في الذاكرة كلُّها في المرآة أيضاً", () => {
+  it("والقيودُ العشرون المفروضةُ في الذاكرة كلُّها في المرآة أيضاً", () => {
     /**
      * ثلاثةُ مصادرَ لاسمٍ واحد: الـDDL، ومُهيئُ الذاكرة (`ENFORCED_CONSTRAINTS`)،
      * ومرآةُ Drizzle. واختبارُ `constraints.test.ts` يربط الأوّلين، وهذا يربط الثالث —
@@ -251,15 +253,15 @@ describe("مرآة Drizzle ↔ عقد PostgreSQL للسمعة", () => {
     const mirrored = new Set(TABLES.flatMap(({ table }) => drizzleNames(table)));
     const missing = ENFORCED_CONSTRAINTS.filter((name) => !mirrored.has(name));
     expect(missing).toEqual([]);
-    expect(ENFORCED_CONSTRAINTS).toHaveLength(15);
+    expect(ENFORCED_CONSTRAINTS).toHaveLength(20);
   });
 
-  it("والفهارسُ الأحدَ عشرَ المُعلَنةُ في العقد كلُّها في المرآة", () => {
+  it("والفهارسُ الاثنا عشرَ المُعلَنةُ في العقد كلُّها في المرآة", () => {
     const declared = [...DDL.matchAll(new RegExp(`INDEX IF NOT EXISTS (${NAME_PATTERN})`, "gu"))]
       .map((match) => match[1] as string)
       .sort();
     const mirrored = new Set(TABLES.flatMap(({ table }) => drizzleNames(table)));
-    expect(declared).toHaveLength(11);
+    expect(declared).toHaveLength(12);
     expect(declared.filter((name) => !mirrored.has(name))).toEqual([]);
   });
 });

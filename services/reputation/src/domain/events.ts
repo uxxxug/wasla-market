@@ -38,7 +38,7 @@ import type {
   ReputationSubjectType,
   ReputationTier,
 } from "./contract-sets.js";
-import type { ReputationActorType } from "./model.js";
+import type { ReputationActorType, ReputationRatingRevisionRow } from "./model.js";
 
 export const REPUTATION_EVENT_PRODUCER = "reputation-service" as const;
 
@@ -326,6 +326,63 @@ export function ratingSubmitted(input: {
 }
 
 // ---------------------------------------------------------------------------
+// reputation.rating_revised
+// ---------------------------------------------------------------------------
+
+export interface RatingRevisedEvent extends Envelope {
+  readonly event_type: "reputation.rating_revised";
+  readonly data: {
+    readonly rating_id: string;
+    readonly revision_id: string;
+    readonly revision: number;
+    readonly action: ReputationRatingRevisionRow["action"];
+    readonly actor: ReputationRatingRevisionRow["actor"];
+    readonly admin_reason_code: ReputationRatingRevisionRow["adminReasonCode"];
+    readonly order_public_id: string;
+    readonly subject_type: ReputationSubjectType;
+    readonly subject_public_id: string;
+    readonly previous_stars: number;
+    readonly previous_reason_code: ReputationRatingReasonCode | null;
+    readonly stars: number;
+    readonly reason_code: ReputationRatingReasonCode | null;
+    readonly voiding_fact_id: string | null;
+    readonly occurred_for: string;
+  };
+}
+
+/** The revision row carries everything the event says; the event adds the subject. */
+export function ratingRevised(input: {
+  readonly meta: EventMeta;
+  readonly revision: ReputationRatingRevisionRow;
+  readonly orderPublicId: string;
+  readonly subjectType: ReputationSubjectType;
+  readonly subjectPublicId: string;
+}): RatingRevisedEvent {
+  const row = input.revision;
+  return {
+    ...envelope(input.meta, "reputation.rating_revised", "reputation_rating", row.ratingId),
+    event_type: "reputation.rating_revised",
+    data: {
+      rating_id: row.ratingId,
+      revision_id: row.id,
+      revision: row.revision,
+      action: row.action,
+      actor: row.actor,
+      admin_reason_code: row.adminReasonCode,
+      order_public_id: input.orderPublicId,
+      subject_type: input.subjectType,
+      subject_public_id: input.subjectPublicId,
+      previous_stars: row.previousStars,
+      previous_reason_code: row.previousReasonCode,
+      stars: row.stars,
+      reason_code: row.reasonCode,
+      voiding_fact_id: row.voidingFactId,
+      occurred_for: row.occurredAt,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // reputation.fraud_signal_raised
 // ---------------------------------------------------------------------------
 
@@ -393,4 +450,5 @@ export type ReputationDomainEvent =
   | ScoreRecomputedEvent
   | TierChangedEvent
   | RatingSubmittedEvent
+  | RatingRevisedEvent
   | FraudSignalRaisedEvent;

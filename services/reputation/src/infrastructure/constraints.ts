@@ -26,6 +26,7 @@ import { constraintViolated } from "../domain/errors.js";
 import type {
   FraudSignalRow,
   ReputationFactRow,
+  ReputationRatingRevisionRow,
   ReputationRatingRow,
   ReputationRulesetRow,
   ReputationScoreRow,
@@ -50,6 +51,11 @@ export const ENFORCED_CONSTRAINTS = [
   "ux_reputation_ratings_order_pair",
   "ck_reputation_ratings_no_self",
   "ck_reputation_ratings_cross_side",
+  "ck_reputation_ratings_revision_shape",
+  "ck_reputation_ratings_retraction_shape",
+  "ux_reputation_rating_revisions_sequence",
+  "ck_reputation_rating_revisions_admin_reason",
+  "ck_reputation_rating_revisions_voiding",
   "ck_fraud_signals_window_order",
   "ck_fraud_signals_over_threshold",
   "ux_fraud_signals_rule_window",
@@ -169,6 +175,41 @@ export function enforceRatingConstraints(
   if (existing !== null) violate("ux_reputation_ratings_order_pair");
   if (row.raterPublicId === row.subjectPublicId) violate("ck_reputation_ratings_no_self");
   if (row.raterType === row.subjectType) violate("ck_reputation_ratings_cross_side");
+  return enforceRatingRevisionState(row);
+}
+
+/** The two shape rules a revised row must keep, on insert and on update alike. */
+export function enforceRatingRevisionState(row: ReputationRatingRow): ReputationRatingRow {
+  if ((row.revision === 1) !== (row.revisedAt === null)) violate("ck_reputation_ratings_revision_shape");
+  if ((row.status === "retracted") !== (row.retractedAt !== null)) {
+    violate("ck_reputation_ratings_retraction_shape");
+  }
+  return row;
+}
+
+// ---------------------------------------------------------------------------
+// reputation_rating_revisions
+// ---------------------------------------------------------------------------
+
+/** مفتاحُ `ux_reputation_rating_revisions_sequence` = (rating_id, revision). */
+export function ratingRevisionSequenceKey(row: {
+  readonly ratingId: string;
+  readonly revision: number;
+}): string {
+  return `${row.ratingId}|${row.revision}`;
+}
+
+export function enforceRatingRevisionConstraints(
+  row: ReputationRatingRevisionRow,
+  existing: ReputationRatingRevisionRow | null,
+): ReputationRatingRevisionRow {
+  if (existing !== null) violate("ux_reputation_rating_revisions_sequence");
+  if ((row.actor === "admin") !== (row.adminReasonCode !== null)) {
+    violate("ck_reputation_rating_revisions_admin_reason");
+  }
+  if ((row.action === "retracted") !== (row.voidingFactId !== null)) {
+    violate("ck_reputation_rating_revisions_voiding");
+  }
   return row;
 }
 

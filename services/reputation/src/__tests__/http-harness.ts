@@ -32,12 +32,17 @@ export interface HttpHarness {
   readonly rawInject: (options: InjectOptions) => Promise<LightMyRequestResponse>;
 }
 
-export function httpHarness(startAt: string = T0): HttpHarness {
+export function httpHarness(
+  startAt: string = T0,
+  options: { readonly ratingRevisionWindowHours?: number | null } = {},
+): HttpHarness {
   const dependencies = deps(startAt);
   const tickState: ReputationTickState = { lastTickAt: null };
   const harness = buildSignedReputationApp({
     runner: createDirectReputationRunner(dependencies),
     tickState,
+    // Unconfigured, as in production until the owner sets a window.
+    ratingRevisionWindowHours: options.ratingRevisionWindowHours ?? null,
   });
   return {
     deps: dependencies,

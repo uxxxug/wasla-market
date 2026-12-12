@@ -66,6 +66,11 @@ export const REPUTATION_ERROR_CODES = [
   "REPUTATION_RATING_SELF_FORBIDDEN",
   "REPUTATION_RATING_PARTY_MISMATCH",
   "REPUTATION_RATING_WINDOW_CLOSED",
+  "REPUTATION_RATING_NOT_FOUND",
+  "REPUTATION_RATING_RETRACTED",
+  "REPUTATION_RATING_REVISION_STALE",
+  "REPUTATION_RATING_REVISION_DISABLED",
+  "REPUTATION_RATING_REVISION_WINDOW_CLOSED",
   "REPUTATION_UNAVAILABLE",
 ] as const;
 export type ReputationErrorCode = (typeof REPUTATION_ERROR_CODES)[number];
@@ -105,6 +110,11 @@ export const REPUTATION_ERROR_CODE_CLASS: Record<ReputationErrorCode, Reputation
   REPUTATION_RATING_SELF_FORBIDDEN: "unprocessable",
   REPUTATION_RATING_PARTY_MISMATCH: "unprocessable",
   REPUTATION_RATING_WINDOW_CLOSED: "unprocessable",
+  REPUTATION_RATING_NOT_FOUND: "not_found",
+  REPUTATION_RATING_RETRACTED: "conflict",
+  REPUTATION_RATING_REVISION_STALE: "conflict",
+  REPUTATION_RATING_REVISION_DISABLED: "unprocessable",
+  REPUTATION_RATING_REVISION_WINDOW_CLOSED: "unprocessable",
   REPUTATION_UNAVAILABLE: "service_unavailable",
 };
 
@@ -125,6 +135,7 @@ export const REPUTATION_FACT_KINDS = [
   "assignment_timed_out",
   "rating_received",
   "dispute_resolved",
+  "rating_retracted",
 ] as const;
 
 /** رتبةٌ مُشتقّة. `under_watch` تسميةٌ تُقرأ ولا تُنفَّذ (ADR-014 القرار 7). */
@@ -148,6 +159,23 @@ export const REPUTATION_RATING_REASON_CODES = [
 ] as const;
 
 /** أقلّ درجةٍ وأكثرها. الحدّان في العقد لا في الواجهة: واجهةٌ بعشر نجوم تُنتج بياناً لا يُقارَن. */
+/**
+ * Revising a rating (owner decision, 2026-12-12): the rater may amend or retract
+ * within a configurable window; after it, only an administrative revision with a
+ * stated reason. Every revision is an append-only row in
+ * `reputation_rating_revisions`, and a retraction voids the rating's ledger fact
+ * through a compensating `rating_retracted` fact — the ledger is never edited.
+ */
+export const REPUTATION_RATING_STATUSES = ["active", "retracted"] as const;
+export const REPUTATION_RATING_REVISION_ACTIONS = ["amended", "retracted"] as const;
+export const REPUTATION_RATING_REVISION_ACTORS = ["rater", "admin"] as const;
+export const REPUTATION_ADMIN_REVISION_REASON_CODES = [
+  "rater_request_after_window",
+  "policy_violation",
+  "abusive_rating",
+  "data_correction",
+] as const;
+
 export const REPUTATION_RATING_MIN_STARS = 1;
 export const REPUTATION_RATING_MAX_STARS = 5;
 
@@ -178,6 +206,10 @@ export const REPUTATION_API_PATHS = [
   "/reputation/facts",
   "/reputation/fraud-signals",
   "/reputation/ratings",
+  "/reputation/ratings/{ratingId}/admin-revisions",
+  "/reputation/ratings/{ratingId}/amend",
+  "/reputation/ratings/{ratingId}/retract",
+  "/reputation/ratings/{ratingId}/revisions",
   "/reputation/rulesets",
   "/reputation/rulesets/{rulesetVersion}",
   "/reputation/scores/{subjectType}/{subjectPublicId}",

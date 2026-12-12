@@ -67,6 +67,10 @@ function rating(index: number, stars: number, submittedAt = NOW): ReputationRati
     rulesetVersion: RULESET.rulesetVersion,
     submittedAt,
     traceId: null,
+    status: "active",
+    revision: 1,
+    revisedAt: null,
+    retractedAt: null,
   };
 }
 

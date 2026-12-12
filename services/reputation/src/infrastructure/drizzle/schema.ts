@@ -151,7 +151,7 @@ export const reputationRuleWeights = pgTable(
     ),
     check(
       "reputation_rule_weights_fact_kind_check",
-      sql`${t.factKind} IN ('order_completed','order_cancelled_by_customer','order_cancelled_by_driver','assignment_accepted','assignment_rejected','assignment_timed_out','rating_received','dispute_resolved')`,
+      sql`${t.factKind} IN ('order_completed','order_cancelled_by_customer','order_cancelled_by_driver','assignment_accepted','assignment_rejected','assignment_timed_out','rating_received','dispute_resolved','rating_retracted')`,
     ),
     check(
       "reputation_rule_weights_weight_points_check",
@@ -232,7 +232,7 @@ export const reputationFacts = pgTable(
     ),
     check(
       "reputation_facts_fact_kind_check",
-      sql`${t.factKind} IN ('order_completed','order_cancelled_by_customer','order_cancelled_by_driver','assignment_accepted','assignment_rejected','assignment_timed_out','rating_received','dispute_resolved')`,
+      sql`${t.factKind} IN ('order_completed','order_cancelled_by_customer','order_cancelled_by_driver','assignment_accepted','assignment_rejected','assignment_timed_out','rating_received','dispute_resolved','rating_retracted')`,
     ),
     check(
       "reputation_facts_order_public_id_check",
@@ -344,6 +344,10 @@ export const reputationRatings = pgTable(
     submittedAt: instant("submitted_at").notNull(),
     createdAt: instant("created_at").notNull().default(sql`now()`),
     traceId: text("trace_id"),
+    status: text("status").notNull().default("active"),
+    revision: integer("revision").notNull().default(1),
+    revisedAt: instant("revised_at"),
+    retractedAt: instant("retracted_at"),
   },
   (t) => [
     foreignKey({
@@ -351,6 +355,16 @@ export const reputationRatings = pgTable(
       foreignColumns: [reputationRulesets.rulesetVersion],
       name: "reputation_ratings_ruleset_version_fkey",
     }),
+    check("reputation_ratings_status_check", sql`${t.status} IN ('active','retracted')`),
+    check("reputation_ratings_revision_check", sql`${t.revision} >= 1`),
+    check(
+      "ck_reputation_ratings_revision_shape",
+      sql`(${t.revision} = 1) = (${t.revisedAt} IS NULL)`,
+    ),
+    check(
+      "ck_reputation_ratings_retraction_shape",
+      sql`(${t.status} = 'retracted') = (${t.retractedAt} IS NOT NULL)`,
+    ),
     check(
       "reputation_ratings_order_public_id_check",
       sql`${t.orderPublicId} ~ '^ORD-[0-9]{10}$'`,
@@ -383,6 +397,61 @@ export const reputationRatings = pgTable(
       sql`${t.submittedAt} DESC`,
     ),
     index("ix_reputation_ratings_order").on(t.orderPublicId),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Rating revisions — the append-only audit of amendments and retractions
+// ---------------------------------------------------------------------------
+
+export const reputationRatingRevisions = pgTable(
+  "reputation_rating_revisions",
+  {
+    id: uuid("id").primaryKey(),
+    ratingId: uuid("rating_id").notNull(),
+    revision: integer("revision").notNull(),
+    action: text("action").notNull(),
+    actor: text("actor").notNull(),
+    actorReference: text("actor_reference").notNull(),
+    adminReasonCode: text("admin_reason_code"),
+    previousStars: smallint("previous_stars").notNull(),
+    previousReasonCode: text("previous_reason_code"),
+    stars: smallint("stars").notNull(),
+    reasonCode: text("reason_code"),
+    voidingFactId: uuid("voiding_fact_id"),
+    occurredAt: instant("occurred_at").notNull(),
+    createdAt: instant("created_at").notNull().default(sql`now()`),
+    traceId: text("trace_id"),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.ratingId],
+      foreignColumns: [reputationRatings.id],
+      name: "reputation_rating_revisions_rating_id_fkey",
+    }),
+    check("reputation_rating_revisions_revision_check", sql`${t.revision} >= 2`),
+    check("reputation_rating_revisions_action_check", sql`${t.action} IN ('amended','retracted')`),
+    check("reputation_rating_revisions_actor_check", sql`${t.actor} IN ('rater','admin')`),
+    check(
+      "reputation_rating_revisions_actor_reference_check",
+      sql`char_length(${t.actorReference}) BETWEEN 1 AND 128`,
+    ),
+    check(
+      "reputation_rating_revisions_admin_reason_code_check",
+      sql`${t.adminReasonCode} IS NULL OR ${t.adminReasonCode} IN ('rater_request_after_window','policy_violation','abusive_rating','data_correction')`,
+    ),
+    check("reputation_rating_revisions_previous_stars_check", sql`${t.previousStars} BETWEEN 1 AND 5`),
+    check("reputation_rating_revisions_stars_check", sql`${t.stars} BETWEEN 1 AND 5`),
+    unique("ux_reputation_rating_revisions_sequence").on(t.ratingId, t.revision),
+    check(
+      "ck_reputation_rating_revisions_admin_reason",
+      sql`(${t.actor} = 'admin') = (${t.adminReasonCode} IS NOT NULL)`,
+    ),
+    check(
+      "ck_reputation_rating_revisions_voiding",
+      sql`(${t.action} = 'retracted') = (${t.voidingFactId} IS NOT NULL)`,
+    ),
+    index("ix_reputation_rating_revisions_rating").on(t.ratingId, t.revision),
   ],
 );
 
@@ -474,7 +543,7 @@ export const reputationIdempotency = pgTable(
     ),
     check(
       "reputation_idempotency_scope_check",
-      sql`${t.scope} IN ('record_fact','submit_rating','recompute_score','tick')`,
+      sql`${t.scope} IN ('record_fact','submit_rating','recompute_score','tick','revise_rating')`,
     ),
     check(
       "reputation_idempotency_subject_public_id_check",

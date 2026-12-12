@@ -33,7 +33,13 @@
  */
 
 import { idempotencyKeyRequired, validationFailed } from "../domain/errors.js";
-import type { ReputationFactDraft, ReputationRatingDraft } from "../domain/model.js";
+import type {
+  AdminRevisionReasonCode,
+  RatingRevisionAction,
+  ReputationFactDraft,
+  ReputationRatingDraft,
+  ReputationRatingReasonCode,
+} from "../domain/model.js";
 import {
   assertFactKind,
   assertFraudRuleCode,
@@ -352,4 +358,73 @@ export function toFraudSignalListQuery(raw: unknown): {
   if (query.ruleCode !== undefined) filter.ruleCode = assertFraudRuleCode(query.ruleCode);
   if (query.severity === undefined) return { filter };
   return { filter, severity: assertSeverity(query.severity) };
+}
+
+// ---------------------------------------------------------------------------
+// Rating amendment and retraction
+// ---------------------------------------------------------------------------
+
+export const RATING_AMEND_KEYS = ["expected_revision", "stars", "reason_code"] as const;
+export const RATING_RETRACT_KEYS = ["expected_revision"] as const;
+export const RATING_ADMIN_REVISION_KEYS = [
+  "action",
+  "expected_revision",
+  "admin_reason_code",
+  "stars",
+  "reason_code",
+] as const;
+
+/** `:ratingId` from the path. Validated in the domain (`assertRatingId`). */
+export function toPathRatingId(params: unknown): string {
+  const value = (params as { ratingId?: unknown }).ratingId;
+  return typeof value === "string" ? value : "";
+}
+
+export function toRatingAmendRequest(raw: unknown): {
+  readonly expectedRevision: number;
+  readonly stars: number;
+  readonly reasonCode: ReputationRatingReasonCode | null;
+} {
+  const body = object(raw);
+  onlyKeys(body, RATING_AMEND_KEYS);
+  return {
+    expectedRevision: body.expected_revision as number,
+    stars: body.stars as number,
+    reasonCode: (body.reason_code ?? null) as ReputationRatingReasonCode | null,
+  };
+}
+
+export function toRatingRetractRequest(raw: unknown): { readonly expectedRevision: number } {
+  const body = object(raw);
+  onlyKeys(body, RATING_RETRACT_KEYS);
+  return { expectedRevision: body.expected_revision as number };
+}
+
+export function toRatingAdminRevisionRequest(raw: unknown): {
+  readonly action: RatingRevisionAction;
+  readonly expectedRevision: number;
+  readonly adminReasonCode: AdminRevisionReasonCode;
+  readonly stars?: number;
+  readonly reasonCode?: ReputationRatingReasonCode | null;
+} {
+  const body = object(raw);
+  onlyKeys(body, RATING_ADMIN_REVISION_KEYS);
+  const request: {
+    action: RatingRevisionAction;
+    expectedRevision: number;
+    adminReasonCode: AdminRevisionReasonCode;
+    stars?: number;
+    reasonCode?: ReputationRatingReasonCode | null;
+  } = {
+    action: body.action as RatingRevisionAction,
+    expectedRevision: body.expected_revision as number,
+    adminReasonCode: body.admin_reason_code as AdminRevisionReasonCode,
+  };
+  if (body.stars !== undefined) request.stars = body.stars as number;
+  if (body.reason_code !== undefined) {
+    request.reasonCode = body.reason_code as ReputationRatingReasonCode | null;
+  } else if (request.action === "amended") {
+    request.reasonCode = null;
+  }
+  return request;
 }

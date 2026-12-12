@@ -60,7 +60,7 @@ async function harnessApp() {
       }),
     });
   });
-  return buildSignedReputationApp({ runner });
+  return buildSignedReputationApp({ runner, ratingRevisionWindowHours: null });
 }
 
 /** تطبيقٌ بمخزنِ آثارٍ يُقرِّرُهُ الاختبارُ — لإثباتِ الإغلاقِ عندَ العجزِ. */
@@ -84,6 +84,7 @@ async function appWithGuard(replayGuard: ServiceTokenReplayGuard) {
   const app = createReputationApp({
     runner,
     serviceIdentity: { keys, replayGuard },
+    ratingRevisionWindowHours: null,
   });
   return { app, keys };
 }
@@ -318,6 +319,7 @@ describe("حد السمعة — مصفوفة المصادقة الداخلة", (
 
     const { app: app2 } = buildSignedReputationApp({
       runner: seedRunner,
+      ratingRevisionWindowHours: null,
     });
 
     // `app2.inject` is auto-signed by `attachSigningInject`: the signing wrapper

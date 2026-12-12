@@ -672,6 +672,7 @@ describe("ترجمةُ ما ليس من عندنا", () => {
     const app = createReputationApp({
       runner,
       serviceIdentity: { keys, replayGuard: new InMemoryServiceTokenReplayGuard() },
+      ratingRevisionWindowHours: null,
     });
     attachSigningInject(app, keys);
     return app;

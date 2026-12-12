@@ -3,6 +3,10 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  REPUTATION_ADMIN_REVISION_REASON_CODES,
+  REPUTATION_RATING_REVISION_ACTIONS,
+  REPUTATION_RATING_REVISION_ACTORS,
+  REPUTATION_RATING_STATUSES,
   FRAUD_RULE_CODES, FRAUD_SEVERITIES, REPUTATION_FACT_KINDS,
   REPUTATION_LAUNCH_RULESET_LABEL, REPUTATION_LAUNCH_RULESET_VERSION,
   REPUTATION_RATING_MAX_STARS, REPUTATION_RATING_MIN_STARS, REPUTATION_RATING_REASON_CODES,
@@ -35,10 +39,10 @@ function inList(sql: string, column: string): string[] {
 }
 
 describe("ADR-014 reputation schema invariants", () => {
-  it("declares the nine tables of the phase and no more", () => {
+  it("declares the ten tables of the phase and no more", () => {
     expect([...schemaSql.matchAll(/CREATE TABLE IF NOT EXISTS (\w+)/g)].map((m) => m[1]!).sort()).toEqual([
       "fraud_signals", "reputation_facts", "reputation_fraud_thresholds", "reputation_idempotency",
-      "reputation_outbox", "reputation_ratings", "reputation_rule_weights", "reputation_rulesets",
+      "reputation_outbox", "reputation_rating_revisions", "reputation_ratings", "reputation_rule_weights", "reputation_rulesets",
       "reputation_scores",
     ]);
   });
@@ -57,6 +61,12 @@ describe("ADR-014 reputation schema invariants", () => {
     expect(inList(table("fraud_signals"), "rule_code")).toEqual([...FRAUD_RULE_CODES]);
     expect(inList(table("fraud_signals"), "severity")).toEqual([...FRAUD_SEVERITIES]);
     expect(inList(table("reputation_fraud_thresholds"), "rule_code")).toEqual([...FRAUD_RULE_CODES]);
+    expect(inList(table("reputation_ratings"), "status")).toEqual([...REPUTATION_RATING_STATUSES]);
+    expect(inList(table("reputation_rating_revisions"), "action")).toEqual([...REPUTATION_RATING_REVISION_ACTIONS]);
+    expect(inList(table("reputation_rating_revisions"), "actor")).toEqual([...REPUTATION_RATING_REVISION_ACTORS]);
+    expect(inList(table("reputation_rating_revisions"), "admin_reason_code")).toEqual([
+      ...REPUTATION_ADMIN_REVISION_REASON_CODES,
+    ]);
   });
   it("seeds exactly one frozen launch ruleset, and freezes it in the seed row", () => {
     expect(schemaSql).toContain(`'${REPUTATION_LAUNCH_RULESET_LABEL}'`);
@@ -185,10 +195,10 @@ describe("ADR-014 decision 5 · 6: a rating is a score, a signal is an observati
 });
 
 describe("reputation persistence plumbing matches the earlier phases", () => {
-  it("keeps an idempotency ledger with a fingerprint and the four write scopes", () => {
+  it("keeps an idempotency ledger with a fingerprint and the five write scopes", () => {
     const idem = table("reputation_idempotency");
     expect(idem).toContain("payload_fingerprint");
-    expect(inList(idem, "scope")).toEqual(["record_fact", "submit_rating", "recompute_score", "tick"]);
+    expect(inList(idem, "scope")).toEqual(["record_fact", "submit_rating", "recompute_score", "tick", "revise_rating"]);
   });
   it("keeps an outbox so a decision and its event share one transaction", () => {
     const outbox = table("reputation_outbox");

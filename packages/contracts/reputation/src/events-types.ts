@@ -35,7 +35,8 @@ export type ReputationFactKind =
   | "assignment_rejected"
   | "assignment_timed_out"
   | "rating_received"
-  | "dispute_resolved";
+  | "dispute_resolved"
+  | "rating_retracted";
 
 /** بمفردات محرّك الطلب كما وصلت في الحدث. مرجعٌ لا حُكم. */
 export type ReputationActorType = "system" | "customer" | "driver" | "partner" | "admin";
@@ -63,6 +64,13 @@ export type ReputationRatingReasonCode =
   | "vehicle_condition"
   | "route_deviation"
   | "no_show";
+
+/** Why an administrator revised a rating after the rater's window. A locked list, not free text. */
+export type AdminRevisionReasonCode =
+  | "rater_request_after_window"
+  | "policy_violation"
+  | "abusive_rating"
+  | "data_correction";
 
 /**
  * قواعد مُسمّاة على وقائع نملكها فعلاً (ADR-014 القرار 6). لا احتمالٌ إحصائيّ:
@@ -172,6 +180,35 @@ export interface ReputationRatingSubmittedV1 extends ReputationEventEnvelope {
 }
 
 /**
+ * A rating was amended or retracted, by its rater inside the configured window or
+ * by an administrator with a stated reason. The previous and new stars and reason
+ * codes both cross, because they are what changed; there is still no free text.
+ * A retraction carries `voiding_fact_id`: the compensating ledger fact that
+ * cancels the rating's `rating_received` fact.
+ */
+export interface ReputationRatingRevisedV1 extends ReputationEventEnvelope {
+  event_type: "reputation.rating_revised";
+  event_version: "v1";
+  data: {
+    rating_id: string;
+    revision_id: string;
+    revision: number;
+    action: "amended" | "retracted";
+    actor: "rater" | "admin";
+    admin_reason_code: AdminRevisionReasonCode | null;
+    order_public_id: string;
+    subject_type: ReputationSubjectType;
+    subject_public_id: string;
+    previous_stars: number;
+    previous_reason_code: ReputationRatingReasonCode | null;
+    stars: number;
+    reason_code: ReputationRatingReasonCode | null;
+    voiding_fact_id: string | null;
+    occurred_for: string;
+  };
+}
+
+/**
  * **ملاحظةٌ لا حُكم**: الحمولة تحمل القاعدة والنافذة والعدد والعتبة كي تكون قابلة
  * للمراجعة، ولا تحمل قراراً ولا توصيةً بعقوبة (ADR-014 القرار 6 · 7).
  */
@@ -198,6 +235,7 @@ export type ReputationDomainEvent =
   | ReputationScoreRecomputedV1
   | ReputationTierChangedV1
   | ReputationRatingSubmittedV1
+  | ReputationRatingRevisedV1
   | FraudSignalRaisedV1;
 
 export const REPUTATION_EVENT_TYPES = [
@@ -205,6 +243,7 @@ export const REPUTATION_EVENT_TYPES = [
   "reputation.score_recomputed",
   "reputation.tier_changed",
   "reputation.rating_submitted",
+  "reputation.rating_revised",
   "reputation.fraud_signal_raised",
 ] as const;
 export type ReputationEventType = (typeof REPUTATION_EVENT_TYPES)[number];

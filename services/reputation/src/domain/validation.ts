@@ -12,6 +12,8 @@
  */
 
 import {
+  REPUTATION_ADMIN_REVISION_REASON_CODES,
+  type AdminRevisionReasonCode,
   FRAUD_RULE_CODES,
   FRAUD_SEVERITIES,
   REPUTATION_FACT_KINDS,
@@ -139,6 +141,13 @@ export function assertRatingReasonCode(
   return assertMember(value, REPUTATION_RATING_REASON_CODES, field);
 }
 
+export function assertAdminRevisionReasonCode(
+  value: unknown,
+  field = "adminReasonCode",
+): AdminRevisionReasonCode {
+  return assertMember(value, REPUTATION_ADMIN_REVISION_REASON_CODES, field);
+}
+
 /** رمزُ سببِ الواقعة: نصٌّ من مفردات محرّك الطلب بطولٍ 2..64، أو غيابُه. */
 export function assertFactReasonCode(value: unknown, field = "reasonCode"): string | null {
   if (value === null || value === undefined) return null;
@@ -160,4 +169,22 @@ export function onlyKeys<T extends object>(payload: T, allowed: readonly string[
     if (!allowed.includes(key)) throw validationFailed(key, `one of: ${allowed.join(", ")}`);
   }
   return payload;
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** A rating id is the UUID the service minted; anything else cannot name a rating. */
+export function assertRatingId(value: unknown, field = "ratingId"): string {
+  if (typeof value !== "string" || !UUID_PATTERN.test(value)) {
+    throw validationFailed(field, "a lowercase UUID");
+  }
+  return value;
+}
+
+/** `expected_revision`: the revision the caller read, a positive integer. */
+export function assertExpectedRevision(value: unknown, field = "expectedRevision"): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1) {
+    throw validationFailed(field, "an integer >= 1");
+  }
+  return value;
 }

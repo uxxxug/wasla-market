@@ -24,7 +24,11 @@
  * أحدهما بصمت.
  */
 
-import { factAlreadyRecordedWithDifferentPayload, sourceEventStale } from "../domain/errors.js";
+import {
+  factAlreadyRecordedWithDifferentPayload,
+  sourceEventStale,
+  validationFailed,
+} from "../domain/errors.js";
 import { factRecorded, type ReputationDomainEvent } from "../domain/events.js";
 import type {
   ReputationFactDraft,
@@ -131,14 +135,30 @@ export async function recordFact(
     readonly idempotencyKey?: string | null;
     /** كيف يُترجم من نادى النتيجةَ إلى جوابٍ يُعاد حرفياً عند التكرار. */
     readonly recordedResponse?: RecordedResponseOf<FactRecordResult>;
+    /**
+     * Set only by the rating retraction. A `rating_retracted` fact voids a rating's
+     * fact, so one written through `POST /reputation/facts` would erase a rating
+     * whose row still says `active`; the ledger and the rating would disagree.
+     */
+    readonly fromRatingRetraction?: true;
   },
 ): Promise<FactRecordResult> {
   const draft = validateDraft(input.draft);
+  if (draft.factKind === "rating_retracted" && input.fromRatingRetraction !== true) {
+    throw validationFailed("factKind", "a fact kind other than rating_retracted (written by a rating retraction only)");
+  }
   const traceId = input.traceId ?? draft.traceId ?? null;
   const ruleset = await requireActiveRuleset(deps);
 
   // وزنٌ غيرُ مُعلَن ⇒ رفضٌ مُسمّى قبل أي كتابة. لا `?? 0` (انظر `weightFor`).
-  weightFor(ruleset, draft.subjectType, draft.factKind);
+  // A compensating `rating_retracted` fact has no weight of its own: it voids the
+  // rating's `rating_received` fact (`withoutVoidedRatings`), so the weight that
+  // must exist is that one.
+  weightFor(
+    ruleset,
+    draft.subjectType,
+    draft.factKind === "rating_retracted" ? "rating_received" : draft.factKind,
+  );
 
   /**
    * حرسُ المفتاح قبل قراءة المصدر وقبل أي كتابة.

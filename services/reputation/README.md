@@ -259,3 +259,11 @@ pnpm --filter @wasla/reputation-service test:integration
 - **`source_event_id` من نوع `UUID`** في العقد، فمُعرّفٌ مُركّبٌ مثل `c-ORD-1` يمرّ في الذاكرة
   ويُرفَض من Postgres بـ`22P02` **بلا اسمِ قيد** — انحرافٌ موثَّقٌ باختبارٍ لا مكتوم
   ([REPUTATION_PERSISTENCE §8](../../docs/02-architecture/REPUTATION_PERSISTENCE.md)).
+
+## Rating amendment and retraction (ADR-078)
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `REPUTATION_RATING_REVISION_WINDOW_HOURS` | The rater's self-service window, in whole hours from `submitted_at` (1..8760). | **None.** Unset means self-service is disabled and only `admin-revisions` (scope `reputation:rating:moderate`) can revise. The value is an owner decision; see ADR-078. |
+
+A malformed value stops the service at start-up.

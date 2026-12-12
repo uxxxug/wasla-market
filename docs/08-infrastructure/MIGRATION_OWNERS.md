@@ -30,7 +30,7 @@ This inventory documents schema ownership and migration runner status for every 
 | matching | @wasla/matching | 3 entries | yes | yes | RUNNER_PRESENT |
 | negotiations | @wasla/negotiations | 3 entries | yes | yes | RUNNER_PRESENT |
 | orders | @wasla/orders | 3 entries | yes | yes | RUNNER_PRESENT |
-| reputation | @wasla/reputation | 3 entries | yes | yes | RUNNER_PRESENT |
+| reputation | @wasla/reputation | 4 entries | yes | yes | RUNNER_PRESENT |
 | search | @wasla/search | 3 entries | yes | yes | RUNNER_PRESENT |
 | subscriptions | @wasla/subscriptions | 3 entries | yes | yes | RUNNER_PRESENT |
 

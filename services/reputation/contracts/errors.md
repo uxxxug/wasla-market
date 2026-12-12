@@ -61,6 +61,11 @@
 | `REPUTATION_RATING_SELF_FORBIDDEN` | 422 | المُقيِّم هو المُقيَّم. | تقييمُ النفس ليس شهادةً بل إعلان؛ المدخل مقروء والقاعدة ترفضه، وحارسه الثاني `ck_reputation_ratings_no_self`. |
 | `REPUTATION_RATING_PARTY_MISMATCH` | 422 | المُقيِّم أو المُقيَّم ليس طرفاً في هذا الطلب بحسب الدفتر. | المُعرّفات صحيحة الشكل؛ الرفض من معنى العلاقة. طرفٌ ثالث يُقيّم رحلةً لم يكن فيها يُدخل رأياً بلا واقعة، وذاك بعينه ما يُفسد القياس. |
 | `REPUTATION_RATING_WINDOW_CLOSED` | 422 | مضت `rating_window_hours` من واقعة الاكتمال. | القيمة مقروءة والطلب مكتمل؛ المانع نافذةٌ مُرقّمة في نسخة القواعد. و`details.rating_window_hours` مُعلَن لأنّ حدّاً لا يُعرف يُصطدم به مرّتين. |
+| `REPUTATION_RATING_NOT_FOUND` | 404 | No rating with this id — or the caller is not its rater. | The same 404 for both, so a rater cannot probe whether someone else's rating exists (ADR-009). |
+| `REPUTATION_RATING_RETRACTED` | 409 | A revision of a rating already retracted. | A retraction is final; the rating stays as a voided row and its audit is closed. |
+| `REPUTATION_RATING_REVISION_STALE` | 409 | `expected_revision` is not the rating's current revision. | Optimistic concurrency: a revision that lost a race is refused rather than overwriting. `details.current_revision` tells the caller what to re-read. |
+| `REPUTATION_RATING_REVISION_DISABLED` | 422 | Self-service revision while no window is configured (`REPUTATION_RATING_REVISION_WINDOW_HOURS` unset). | The window is an owner decision with no default in code; until it is set only the administrative path revises. |
+| `REPUTATION_RATING_REVISION_WINDOW_CLOSED` | 422 | Self-service revision after the configured window from `submitted_at`. | The administrative path applies after the window. `details.revision_window_hours` states the limit. |
 | `REPUTATION_UNAVAILABLE` | 503 | الاستمرارية أو تابعٌ لازم غير متاح، أو الخدمة في وضع لا تُعطي معه نتيجة موثوقة. | ليس طلباً يُصلحه تغيير الحقول؛ إعادة المحاولة بعد التعافي هي السلوك الصحيح. |
 
 ---

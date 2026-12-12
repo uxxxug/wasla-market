@@ -573,6 +573,24 @@ export const OPERATION_BINDINGS: readonly OperationBinding[] = [
     evidence: "services/reputation/src/http/app.ts:requireBeneficiary",
     note: "`M1-04` الموجةُ الحاديةَ عشرةَ: المسارُ مُصنَّفٌ `beneficiary: \"required\"`، فرمزٌ بلا `obo` يُرَدُّ 403 عندَ الوسيطِ قبلَ المسارِ؛ والمالكُ يُقرأُ من الرمزِ بـ`ownerPublicIdOf` ويُقارَنُ بـ`rater_public_id` المكتوبِ في الجسمِ، والمخالفةُ تُرَدُّ `REPUTATION_SCORE_NOT_FOUND` لا 403 (`ADR-009`). والتقييمُ باسمِ غيرِ صاحبِهِ يربطُ هوّيّةً بمن لا يملكُها.",
   },
+  {
+    audience: "reputation",
+    method: "POST",
+    path: "/reputation/ratings/:ratingId/amend",
+    dimension: "owner",
+    strength: "token-bound",
+    evidence: "services/reputation/src/http/app.ts:requireRaterBeneficiary",
+    note: "Rating revision (owner decision, 12 Dec 2026): `ownerScoped` — a token without `obo` is refused 403 before the route; the beneficiary is read with `ownerPublicIdOf` and must be the rating's `rater_public_id` (checked in `reviseRating`), otherwise `REPUTATION_RATING_NOT_FOUND` (404, ADR-009).",
+  },
+  {
+    audience: "reputation",
+    method: "POST",
+    path: "/reputation/ratings/:ratingId/retract",
+    dimension: "owner",
+    strength: "token-bound",
+    evidence: "services/reputation/src/http/app.ts:requireRaterBeneficiary",
+    note: "Same binding as amend: only the rater, proven by the token's `obo`, may retract; anyone else gets `REPUTATION_RATING_NOT_FOUND` (404, ADR-009).",
+  },
 
   // ── subscriptions (الموجةُ الثالثةَ عشرةَ · CLM-0201) ──────────────────────────
   // حدُّ الاشتراك: ستَّ مساراتٍ مربوطةٌ بمُنتَفِعٍ، وخمسةٌ داخليّةٌ بلا مُنتَفِعَ. وكلُّ
@@ -1064,6 +1082,24 @@ export const OPERATION_BINDINGS: readonly OperationBinding[] = [
     strength: "none",
     evidence: "services/reputation/src/http/app.ts:internalScoped(REPUTATION_SCOPES.ratingRead) listRatings(deps,",
     note: "`none`: **قرارُ تصميمٍ (PO-003):** قائمةُ التقييماتِ بمُرشِّحِ استفهامٍ عبرَ `internalScoped` بلا مُنتَفِعٍ، والكتابةُ الشقيقةُ وحدَها مربوطةٌ (`raterPublicId !== beneficiary`). داخليٌّ بالتصميمِ. البياناتُ تشغيليّةٌ.",
+  },
+  {
+    audience: "reputation",
+    method: "POST",
+    path: "/reputation/ratings/:ratingId/admin-revisions",
+    dimension: "owner",
+    strength: "token-bound",
+    evidence: "services/reputation/src/http/app.ts:requireRaterBeneficiary",
+    note: "Rating revision (12 Dec 2026): `ownerScoped(REPUTATION_SCOPES.ratingModerate)` — a token without `obo` is refused 403 before the route. The bound identity is the administrator, not the rater: administrative revision is platform authority, and binding it to the rater would invert the policy. The `obo` is recorded as `actor_reference` with a locked `admin_reason_code` in the append-only audit.",
+  },
+  {
+    audience: "reputation",
+    method: "GET",
+    path: "/reputation/ratings/:ratingId/revisions",
+    dimension: "owner",
+    strength: "none",
+    evidence: "services/reputation/src/http/app.ts:internalScoped(REPUTATION_SCOPES.ratingRead) listRatingRevisions(deps,",
+    note: "Rating revision (12 Dec 2026) — `none` by design: the audit trail is an internal operational read, like `GET /reputation/ratings` (PO-003); the writes beside it are bound.",
   },
   {
     audience: "reputation",

@@ -249,6 +249,137 @@ paths:
         '403': { $ref: '#/components/responses/AuthForbidden' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /reputation/ratings/{ratingId}/amend:
+    post:
+      tags: [ratings]
+      summary: Amend a rating (the rater, inside the configured window)
+      operationId: amendReputationRating
+      security:
+        - ServiceAuth: ['reputation:rating:write']
+      description: |
+        The token beneficiary must be the rating's rater; any other caller gets 404, as
+        for a rating that does not exist. Allowed only inside the self-service window
+        (`REPUTATION_RATING_REVISION_WINDOW_HOURS`, measured from `submitted_at`). With no
+        window configured the service answers `REPUTATION_RATING_REVISION_DISABLED`;
+        after the window, `REPUTATION_RATING_REVISION_WINDOW_CLOSED` — the
+        administrative path then applies. `expected_revision` is the revision the caller
+        read; a stale one is refused with `REPUTATION_RATING_REVISION_STALE`. An
+        amendment does not change the score (ruleset v1 weighs a rating flatly).
+      parameters:
+        - $ref: '#/components/parameters/RatingId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RatingAmendRequest' }
+      responses:
+        '200':
+          description: The amended rating, its audit row and the current score (also on a replay)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RatingRevisionResult' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/AuthUnauthorized' }
+        '403': { $ref: '#/components/responses/AuthForbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /reputation/ratings/{ratingId}/retract:
+    post:
+      tags: [ratings]
+      summary: Retract a rating (the rater, inside the configured window)
+      operationId: retractReputationRating
+      security:
+        - ServiceAuth: ['reputation:rating:write']
+      description: |
+        Same window, ownership and concurrency rules as amend. A retraction is final
+        (`REPUTATION_RATING_RETRACTED` afterwards). It writes a compensating
+        `rating_retracted` fact; the score drops the rating's fact exactly, as if the
+        rating had never been submitted.
+      parameters:
+        - $ref: '#/components/parameters/RatingId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RatingRetractRequest' }
+      responses:
+        '200':
+          description: The retracted rating, its audit row, the compensating fact and the new score
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RatingRevisionResult' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/AuthUnauthorized' }
+        '403': { $ref: '#/components/responses/AuthForbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /reputation/ratings/{ratingId}/admin-revisions:
+    post:
+      tags: [ratings]
+      summary: Administrative amendment or retraction (any time, with a locked reason code)
+      operationId: adminReviseReputationRating
+      security:
+        - ServiceAuth: ['reputation:rating:moderate']
+      description: |
+        The path after the self-service window (or when none is configured). The
+        administrator is the token beneficiary — recorded as `actor_reference` — and
+        `admin_reason_code` comes from a locked list. Every revision is an append-only
+        audit row and one `reputation.rating_revised` event.
+      parameters:
+        - $ref: '#/components/parameters/RatingId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RatingAdminRevisionRequest' }
+      responses:
+        '200':
+          description: The revised rating, its audit row, the compensating fact on a retraction, and the score
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RatingRevisionResult' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/AuthUnauthorized' }
+        '403': { $ref: '#/components/responses/AuthForbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /reputation/ratings/{ratingId}/revisions:
+    get:
+      tags: [ratings]
+      summary: The audit trail of one rating, oldest first
+      operationId: listReputationRatingRevisions
+      security:
+        - ServiceAuth: ['reputation:rating:read']
+      parameters:
+        - $ref: '#/components/parameters/RatingId'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Every amendment and retraction of the rating
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RatingRevisionList' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/AuthUnauthorized' }
+        '403': { $ref: '#/components/responses/AuthForbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /reputation/fraud-signals:
     get:
       tags: [fraud]
@@ -406,6 +537,11 @@ components:
       in: path
       required: true
       schema: { $ref: '#/components/schemas/WaslaPublicId' }
+    RatingId:
+      name: ratingId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     RulesetVersion:
       name: rulesetVersion
       in: path
@@ -450,6 +586,7 @@ components:
         - assignment_rejected
         - assignment_timed_out
         - rating_received
+        - rating_retracted
       description: قائمة مُقفلة، كل نوعٍ فيها له حدثٌ منشور يُنتجه اليوم. نوعٌ لا مصدر له لا يُضاف.
 
     ActorType:
@@ -590,7 +727,8 @@ components:
       type: object
       required:
         [id, order_public_id, rater_type, rater_public_id, subject_type,
-         subject_public_id, stars, ruleset_version, submitted_at]
+         subject_public_id, stars, ruleset_version, submitted_at,
+         status, revision, revised_at, retracted_at]
       additionalProperties: false
       properties:
         id: { type: string, format: uuid }
@@ -606,6 +744,118 @@ components:
             - { type: 'null' }
         ruleset_version: { type: integer, minimum: 1 }
         submitted_at: { type: string, format: date-time }
+        status: { $ref: '#/components/schemas/RatingStatus' }
+        revision: { type: integer, minimum: 1 }
+        revised_at:
+          oneOf:
+            - { type: string, format: date-time }
+            - { type: 'null' }
+        retracted_at:
+          oneOf:
+            - { type: string, format: date-time }
+            - { type: 'null' }
+
+    RatingStatus:
+      type: string
+      enum: [active, retracted]
+      description: A retracted rating stays as a row; it is voided, not deleted.
+
+    AdminRevisionReasonCode:
+      type: string
+      enum: [rater_request_after_window, policy_violation, abusive_rating, data_correction]
+      description: Locked list for the administrative path; the list itself awaits owner confirmation.
+
+    RatingAmendRequest:
+      type: object
+      required: [expected_revision, stars]
+      additionalProperties: false
+      properties:
+        expected_revision: { type: integer, minimum: 1 }
+        stars: { type: integer, minimum: 1, maximum: 5 }
+        reason_code:
+          oneOf:
+            - { $ref: '#/components/schemas/RatingReasonCode' }
+            - { type: 'null' }
+
+    RatingRetractRequest:
+      type: object
+      required: [expected_revision]
+      additionalProperties: false
+      properties:
+        expected_revision: { type: integer, minimum: 1 }
+
+    RatingAdminRevisionRequest:
+      type: object
+      required: [action, expected_revision, admin_reason_code]
+      additionalProperties: false
+      properties:
+        action: { type: string, enum: [amended, retracted] }
+        expected_revision: { type: integer, minimum: 1 }
+        admin_reason_code: { $ref: '#/components/schemas/AdminRevisionReasonCode' }
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: Required when `action` is `amended`; absent on a retraction.
+        reason_code:
+          oneOf:
+            - { $ref: '#/components/schemas/RatingReasonCode' }
+            - { type: 'null' }
+
+    ReputationRatingRevision:
+      type: object
+      required:
+        [id, rating_id, revision, action, actor, actor_reference, admin_reason_code,
+         previous_stars, previous_reason_code, stars, reason_code, voiding_fact_id, occurred_at]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        rating_id: { type: string, format: uuid }
+        revision: { type: integer, minimum: 2 }
+        action: { type: string, enum: [amended, retracted] }
+        actor: { type: string, enum: [rater, admin] }
+        actor_reference: { type: string, minLength: 1, maxLength: 128 }
+        admin_reason_code:
+          oneOf:
+            - { $ref: '#/components/schemas/AdminRevisionReasonCode' }
+            - { type: 'null' }
+        previous_stars: { type: integer, minimum: 1, maximum: 5 }
+        previous_reason_code:
+          oneOf:
+            - { $ref: '#/components/schemas/RatingReasonCode' }
+            - { type: 'null' }
+        stars: { type: integer, minimum: 1, maximum: 5 }
+        reason_code:
+          oneOf:
+            - { $ref: '#/components/schemas/RatingReasonCode' }
+            - { type: 'null' }
+        voiding_fact_id:
+          oneOf:
+            - { type: string, format: uuid }
+            - { type: 'null' }
+        occurred_at: { type: string, format: date-time }
+
+    RatingRevisionResult:
+      type: object
+      required: [rating, revision, fact, score]
+      additionalProperties: false
+      properties:
+        rating: { $ref: '#/components/schemas/ReputationRating' }
+        revision: { $ref: '#/components/schemas/ReputationRatingRevision' }
+        fact:
+          oneOf:
+            - { $ref: '#/components/schemas/ReputationFact' }
+            - { type: 'null' }
+        score: { $ref: '#/components/schemas/ReputationScore' }
+
+    RatingRevisionList:
+      type: object
+      required: [revisions]
+      additionalProperties: false
+      properties:
+        revisions:
+          type: array
+          items: { $ref: '#/components/schemas/ReputationRatingRevision' }
 
     ReputationRatingList:
       type: object
@@ -802,6 +1052,8 @@ components:
                   minimum: 1
                   description: أحدثُ ترتيبٍ مسجَّل لهذا الطلب؛ يُعاد كي يعرف المُرسل أن حدثه متأخّر لا مرفوض.
                 rating_window_hours: { type: integer, minimum: 1 }
+                revision_window_hours: { type: integer, minimum: 1 }
+                current_revision: { type: integer, minimum: 1 }
                 constraint:
                   type: string
                   description: |

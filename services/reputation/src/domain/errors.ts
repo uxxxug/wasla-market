@@ -60,6 +60,8 @@ export interface ReputationErrorDetails {
   readonly rulesetVersion?: number;
   readonly recordedSequence?: number;
   readonly ratingWindowHours?: number;
+  readonly revisionWindowHours?: number;
+  readonly currentRevision?: number;
   readonly constraint?: string;
 }
 
@@ -274,6 +276,49 @@ export function ratingWindowClosed(ratingWindowHours: number): ReputationError {
   return new ReputationError("REPUTATION_RATING_WINDOW_CLOSED", "نافذة التقييم أُغلقت", {
     details: { ratingWindowHours },
   });
+}
+
+// ---------------------------------------------------------------------------
+// Rating revision (owner decision 2026-12-12)
+// ---------------------------------------------------------------------------
+
+/** Unknown rating, or one the caller did not write: the same answer, so existence does not leak. */
+export function ratingNotFound(): ReputationError {
+  return new ReputationError("REPUTATION_RATING_NOT_FOUND", "rating not found", {});
+}
+
+/** A retraction is final; neither the rater nor an administrator revises it again. */
+export function ratingRetracted(): ReputationError {
+  return new ReputationError("REPUTATION_RATING_RETRACTED", "rating has been retracted", {});
+}
+
+/** The caller revised a revision that is no longer current. */
+export function ratingRevisionStale(currentRevision: number): ReputationError {
+  return new ReputationError(
+    "REPUTATION_RATING_REVISION_STALE",
+    "rating has been revised since; re-read it and retry against the current revision",
+    { details: { currentRevision, constraint: "ux_reputation_rating_revisions_sequence" } },
+  );
+}
+
+/**
+ * No self-service revision window is configured. The window is an owner decision
+ * with no default in code; until it is set, only an administrator revises.
+ */
+export function ratingRevisionDisabled(): ReputationError {
+  return new ReputationError(
+    "REPUTATION_RATING_REVISION_DISABLED",
+    "self-service rating revision is not enabled; an administrator can revise this rating",
+    {},
+  );
+}
+
+export function ratingRevisionWindowClosed(revisionWindowHours: number): ReputationError {
+  return new ReputationError(
+    "REPUTATION_RATING_REVISION_WINDOW_CLOSED",
+    "the revision window for this rating has closed; an administrator can revise it",
+    { details: { revisionWindowHours } },
+  );
 }
 
 // ---------------------------------------------------------------------------

@@ -33,6 +33,7 @@ import {
   PostgresFraudSignalRepository,
   PostgresIdempotencyRepository,
   PostgresRatingRepository,
+  PostgresRatingRevisionRepository,
   PostgresReputationOutbox,
   PostgresRulesetRepository,
   PostgresScoreRepository,
@@ -68,6 +69,7 @@ const TABLES = [
   "reputation_outbox",
   "reputation_idempotency",
   "fraud_signals",
+  "reputation_rating_revisions",
   "reputation_ratings",
   "reputation_scores",
   "reputation_facts",
@@ -196,6 +198,7 @@ export interface PgFixture {
   readonly facts: PostgresFactRepository;
   readonly scores: PostgresScoreRepository;
   readonly ratings: PostgresRatingRepository;
+  readonly ratingRevisions: PostgresRatingRevisionRepository;
   readonly fraudSignals: PostgresFraudSignalRepository;
   readonly idempotency: PostgresIdempotencyRepository;
   readonly outbox: PostgresReputationOutbox;
@@ -216,6 +219,7 @@ export async function setupPostgres(): Promise<PgFixture> {
     facts: new PostgresFactRepository(db),
     scores: new PostgresScoreRepository(db),
     ratings: new PostgresRatingRepository(db),
+    ratingRevisions: new PostgresRatingRevisionRepository(db),
     fraudSignals: new PostgresFraudSignalRepository(db),
     idempotency: new PostgresIdempotencyRepository(db),
     outbox: new PostgresReputationOutbox(db),
@@ -247,6 +251,7 @@ export function createPgHarness(fixture: PgFixture, now: string = T0): PgHarness
     facts: fixture.facts,
     scores: fixture.scores,
     ratings: fixture.ratings,
+    ratingRevisions: fixture.ratingRevisions,
     fraudSignals: fixture.fraudSignals,
     idempotency: fixture.idempotency,
     outbox: fixture.outbox,

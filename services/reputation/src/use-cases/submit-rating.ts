@@ -171,6 +171,10 @@ export async function submitRating(
      * كائنين غيرِ متساويين في البيئتين، ويُسلّم HTTP جسمين مختلفين لنفس الطلب.
      */
     traceId,
+    status: "active",
+    revision: 1,
+    revisedAt: null,
+    retractedAt: null,
   });
 
   /**

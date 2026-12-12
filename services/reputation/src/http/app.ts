@@ -56,7 +56,7 @@
  * تقول إنّ نبضةً جرت في لحظةٍ لم تجرِ فيها.
  */
 
-import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 
 import { REPUTATION_SERVICE_PORT } from "@wasla/contracts-reputation";
 import { ownerPublicIdOf } from "@wasla/auth-sdk";
@@ -65,6 +65,7 @@ import {
   factToWire,
   fraudSignalToWire,
   healthToWire,
+  ratingRevisionToWire,
   ratingToWire,
   rulesetToWire,
   scoreToWire,
@@ -83,6 +84,11 @@ import {
 } from "../use-cases/reads.js";
 import { runTick } from "../use-cases/run-tick.js";
 import { submitRating } from "../use-cases/submit-rating.js";
+import {
+  listRatingRevisions,
+  reviseRating,
+  type RatingReviseResult,
+} from "../use-cases/revise-rating.js";
 
 import { sendReputationError } from "./errors.js";
 import { ReputationError } from "../domain/errors.js";
@@ -96,7 +102,11 @@ import {
   toFactListFilter,
   toFactRecordDraft,
   toFraudSignalListQuery,
+  toPathRatingId,
   toPathRulesetVersion,
+  toRatingAdminRevisionRequest,
+  toRatingAmendRequest,
+  toRatingRetractRequest,
   toPathSubjectPublicId,
   toPathSubjectType,
   toRatingListFilter,
@@ -145,6 +155,22 @@ export interface CreateReputationAppOptions {
    * ذلكَ صراحةً في جذرِ تركيبِه، ولا موضعَ في المستودعِ يكتبُه.
    */
   readonly serviceIdentity: ReputationServiceIdentityOptions;
+  /**
+   * The rater's self-service revision window, in hours, from configuration
+   * (`REPUTATION_RATING_REVISION_WINDOW_HOURS`). Required, with no default on
+   * purpose: `null` states "not configured" — self-service is then refused and only
+   * the administrative path revises. The value is an owner decision.
+   */
+  readonly ratingRevisionWindowHours: number | null;
+}
+
+function revisionPayload(result: RatingReviseResult): Record<string, unknown> {
+  return {
+    rating: ratingToWire(result.rating),
+    revision: ratingRevisionToWire(result.revision),
+    fact: result.fact === null ? null : factToWire(result.fact),
+    score: scoreToWire(result.score),
+  };
 }
 
 const DEFAULT_HEALTH: ReputationHealthDescriptor = { persistence: "memory" };
@@ -410,6 +436,97 @@ export function createReputationApp(options: CreateReputationAppOptions): Fastif
     return reply
       .status(200)
       .send({ ratings: newestFirst(ratings, ROW_LIMIT).map(ratingToWire) });
+  });
+
+  /**
+   * The rater's beneficiary, required by `ownerScoped`. A rating the beneficiary did
+   * not write answers 404 in the use case, as if it did not exist.
+   */
+  function requireRaterBeneficiary(request: FastifyRequest): string {
+    const caller = request.serviceCaller;
+    const beneficiary = caller === undefined ? undefined : ownerPublicIdOf(caller);
+    if (beneficiary === undefined || beneficiary.trim() === "") {
+      throw new Error(
+        'مسارٌ يمسُّ مَورِداً مملوكاً مُسجَّلٌ بلا beneficiary: "required" — راجِعِ ownerScoped().',
+      );
+    }
+    return beneficiary;
+  }
+
+  async function sendRevision(
+    reply: FastifyReply,
+    result: RatingReviseResult,
+  ): Promise<FastifyReply> {
+    if (result.replayedResponse !== undefined) {
+      return reply.status(result.replayedResponse.status).send(result.replayedResponse.payload);
+    }
+    return reply.status(200).send(revisionPayload(result));
+  }
+
+  app.post("/reputation/ratings/:ratingId/amend", { config: ownerScoped(REPUTATION_SCOPES.ratingWrite) }, async (request, reply) => {
+    const traceId = request.id;
+    assertRequestIdLength(request.headers);
+    const idempotencyKey = requireIdempotencyKey(request.headers);
+    const body = toRatingAmendRequest(request.body);
+    const raterPublicId = requireRaterBeneficiary(request);
+    const result = await runner.write((deps) =>
+      reviseRating(deps, {
+        request: { ratingId: toPathRatingId(request.params), action: "amended", ...body },
+        reviser: { actor: "rater", raterPublicId },
+        revisionWindowHours: options.ratingRevisionWindowHours,
+        idempotencyKey,
+        traceId,
+        recordedResponse: (fresh) => ({ status: 200, payload: revisionPayload(fresh) }),
+      }),
+    );
+    return sendRevision(reply, result);
+  });
+
+  app.post("/reputation/ratings/:ratingId/retract", { config: ownerScoped(REPUTATION_SCOPES.ratingWrite) }, async (request, reply) => {
+    const traceId = request.id;
+    assertRequestIdLength(request.headers);
+    const idempotencyKey = requireIdempotencyKey(request.headers);
+    const body = toRatingRetractRequest(request.body);
+    const raterPublicId = requireRaterBeneficiary(request);
+    const result = await runner.write((deps) =>
+      reviseRating(deps, {
+        request: { ratingId: toPathRatingId(request.params), action: "retracted", ...body },
+        reviser: { actor: "rater", raterPublicId },
+        revisionWindowHours: options.ratingRevisionWindowHours,
+        idempotencyKey,
+        traceId,
+        recordedResponse: (fresh) => ({ status: 200, payload: revisionPayload(fresh) }),
+      }),
+    );
+    return sendRevision(reply, result);
+  });
+
+  app.post("/reputation/ratings/:ratingId/admin-revisions", { config: ownerScoped(REPUTATION_SCOPES.ratingModerate) }, async (request, reply) => {
+    const traceId = request.id;
+    assertRequestIdLength(request.headers);
+    const idempotencyKey = requireIdempotencyKey(request.headers);
+    const body = toRatingAdminRevisionRequest(request.body);
+    // The administrator is the token's beneficiary: who acted is proven, not claimed.
+    const adminReference = requireRaterBeneficiary(request);
+    const { adminReasonCode, ...revision } = body;
+    const result = await runner.write((deps) =>
+      reviseRating(deps, {
+        request: { ratingId: toPathRatingId(request.params), ...revision },
+        reviser: { actor: "admin", adminReference, adminReasonCode },
+        revisionWindowHours: options.ratingRevisionWindowHours,
+        idempotencyKey,
+        traceId,
+        recordedResponse: (fresh) => ({ status: 200, payload: revisionPayload(fresh) }),
+      }),
+    );
+    return sendRevision(reply, result);
+  });
+
+  app.get("/reputation/ratings/:ratingId/revisions", { config: internalScoped(REPUTATION_SCOPES.ratingRead) }, async (request, reply) => {
+    assertRequestIdLength(request.headers);
+    const ratingId = toPathRatingId(request.params);
+    const revisions = await runner.read((deps) => listRatingRevisions(deps, ratingId));
+    return reply.status(200).send({ revisions: revisions.map(ratingRevisionToWire) });
   });
 
   app.get("/reputation/fraud-signals", { config: internalScoped(REPUTATION_SCOPES.fraudSignalRead) }, async (request, reply) => {

@@ -23,6 +23,7 @@ import { ReputationError } from "../domain/errors.js";
 import type {
   FraudSignalRow,
   ReputationFactRow,
+  ReputationRatingRevisionRow,
   ReputationRatingRow,
   ReputationRulesetRow,
   ReputationScoreRow,
@@ -34,6 +35,7 @@ import {
   InMemoryFactRepository,
   InMemoryFraudSignalRepository,
   InMemoryRatingRepository,
+  InMemoryRatingRevisionRepository,
   InMemoryRulesetRepository,
   InMemoryScoreRepository,
   createInMemoryReputationDependencies,
@@ -142,6 +144,34 @@ function ratingRow(index: number, overrides: Partial<ReputationRatingRow> = {}):
     rulesetVersion: 1,
     submittedAt: T0,
     traceId: null,
+    status: "active",
+    revision: 1,
+    revisedAt: null,
+    retractedAt: null,
+    ...overrides,
+  };
+}
+
+/** Revision 2 of `ratingRow(1)`: an amendment by the rater. */
+function revisionRow(
+  index: number,
+  overrides: Partial<ReputationRatingRevisionRow> = {},
+): ReputationRatingRevisionRow {
+  return {
+    id: rowId(index),
+    ratingId: rowId(1),
+    revision: 2,
+    action: "amended",
+    actor: "rater",
+    actorReference: CUSTOMER,
+    adminReasonCode: null,
+    previousStars: 5,
+    previousReasonCode: "on_time",
+    stars: 3,
+    reasonCode: null,
+    voidingFactId: null,
+    occurredAt: T1,
+    traceId: null,
     ...overrides,
   };
 }
@@ -236,7 +266,7 @@ describe.skipIf(!PG_ENABLED)("مطابقةُ المُهيئَين: الذاكر�
   }
 
   // -------------------------------------------------------------------------
-  // 1) جدولُ القيود الخمسةَ عشر
+  // 1) جدولُ القيود العشرين
   // -------------------------------------------------------------------------
 
   interface ParityCase {
@@ -388,6 +418,66 @@ describe.skipIf(!PG_ENABLED)("مطابقةُ المُهيئَين: الذاكر�
           ),
         postgres: () =>
           pg.ratings.insert(ratingRow(1, { subjectType: "customer", subjectPublicId: DRIVER })),
+      },
+      {
+        constraint: "ck_reputation_ratings_revision_shape",
+        kind: "violation",
+        memory: () => new InMemoryRatingRepository().insert(ratingRow(1, { revision: 2 })),
+        postgres: () => pg.ratings.insert(ratingRow(1, { revision: 2 })),
+      },
+      {
+        constraint: "ck_reputation_ratings_retraction_shape",
+        kind: "violation",
+        memory: () => new InMemoryRatingRepository().insert(ratingRow(1, { status: "retracted" })),
+        postgres: () => pg.ratings.insert(ratingRow(1, { status: "retracted" })),
+      },
+      {
+        constraint: "ux_reputation_rating_revisions_sequence",
+        kind: "violation",
+        memory: async () => {
+          const ratings = new InMemoryRatingRepository();
+          await ratings.insert(ratingRow(1));
+          const revisions = new InMemoryRatingRevisionRepository(ratings);
+          await revisions.insert(revisionRow(2));
+          return revisions.insert(revisionRow(3));
+        },
+        postgres: async () => {
+          await pg.ratings.insert(ratingRow(1));
+          await pg.ratingRevisions.insert(revisionRow(2));
+          return pg.ratingRevisions.insert(revisionRow(3));
+        },
+      },
+      {
+        constraint: "ck_reputation_rating_revisions_admin_reason",
+        kind: "violation",
+        memory: async () => {
+          const ratings = new InMemoryRatingRepository();
+          await ratings.insert(ratingRow(1));
+          return new InMemoryRatingRevisionRepository(ratings).insert(
+            revisionRow(2, { actor: "admin", actorReference: "WS-9000000009" }),
+          );
+        },
+        postgres: async () => {
+          await pg.ratings.insert(ratingRow(1));
+          return pg.ratingRevisions.insert(
+            revisionRow(2, { actor: "admin", actorReference: "WS-9000000009" }),
+          );
+        },
+      },
+      {
+        constraint: "ck_reputation_rating_revisions_voiding",
+        kind: "violation",
+        memory: async () => {
+          const ratings = new InMemoryRatingRepository();
+          await ratings.insert(ratingRow(1));
+          return new InMemoryRatingRevisionRepository(ratings).insert(
+            revisionRow(2, { action: "retracted" }),
+          );
+        },
+        postgres: async () => {
+          await pg.ratings.insert(ratingRow(1));
+          return pg.ratingRevisions.insert(revisionRow(2, { action: "retracted" }));
+        },
       },
       {
         constraint: "ck_fraud_signals_window_order",
