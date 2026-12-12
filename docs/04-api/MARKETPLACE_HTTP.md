@@ -100,6 +100,24 @@
 
 **قياساتٌ محليّةٌ** (2026-08-26 · حصّةُ دقائقِ CI منتهيةٌ، فلا تشغيلَ في الأنبوب): وحدةُ السوق **231/231** · تكاملُ السوق **94/94** · `pnpm -r typecheck` نظيفٌ على الحزمِ كلِّها.
 
+## 6-أ. تقييماتُ العملاءِ للمتاجر — ستُّ عمليّاتٍ إضافيّة (CLM-0760 · ADR-078)
+
+أُضيفت بعد تجميدِ العمليّاتِ التسعَ عشرةَ، بقرارِ المالكِ (2026-12-12). العقدُ في `api.openapi.yml` تحت الوسمِ `customer-reviews`.
+
+| العمليّة | الصلاحيّة | الفاعل | أهمُّ الأجوبة |
+|---|---|---|---|
+| `GET /stores/{storeSlug}/customer-reviews` | `marketplace:customer-review:read` | — | `200` صفحةٌ، الأحدثُ أوّلاً، `status` اختياريّ · `400` مُرشِّحٌ أو موضعٌ مشوَّه |
+| `POST /stores/{storeSlug}/customer-reviews` | `marketplace:customer-review:write` | المُقيِّمُ من `obo` | `201` · `409 CUSTOMER_REVIEW_ALREADY_EXISTS` · `422 CUSTOMER_REVIEW_SELF_REVIEW` / `STORE_NOT_APPROVED` |
+| `POST …/{reviewId}/amend` | `write` | المُقيِّمُ وحدَه | `200` · `404` لغيرِه · `409 …_REVISION_STALE` / `…_RETRACTED` · `422 …_REVISION_DISABLED` / `…_WINDOW_CLOSED` |
+| `POST …/{reviewId}/retract` | `write` | المُقيِّمُ وحدَه | كالتعديل؛ السحبُ نهائيّ |
+| `POST …/{reviewId}/admin-revisions` | `marketplace:customer-review:moderate` | المُشرفُ من `obo` | `200` · رمزُ سببٍ إلزاميٌّ من قائمةٍ مقفلة · يعمل بعد المدّةِ وبلا مدّة |
+| `GET …/{reviewId}/revisions` | `moderate` | — | `200` سجلُّ التدقيقِ الإلحاقيّ |
+
+كلُّ كتابةٍ تتطلّب `Idempotency-Key` و`expected_revision` (عدا الإنشاء). مدّةُ التعديلِ الذاتيِّ من
+`MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS` بلا قيمةٍ افتراضيّة. الإشاراتُ إلى CORE ومُرحِّلُها في
+[دليلِ التشغيل](../14-runbooks/MARKETPLACE_REVIEW_SIGNAL_RELAY.md). يحرسها
+`__tests__/customer-reviews.integration.test.ts` (17 اختباراً) و`__tests__/customer-review.test.ts` (19).
+
 ---
 
 ## 7. مراجع
