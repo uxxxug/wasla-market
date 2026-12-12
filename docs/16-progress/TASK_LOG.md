@@ -1,3 +1,16 @@
+# 2026-12-13 — CLM-0762 — رفعُ تثبيتِ CORE إلى `743920c2`
+
+- **Work Item(s):** M8-01 — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** شوطُ «CORE pin freshness» المجدولُ على main (https://github.com/uxxxug/wasla-market/actions/runs/49024871877) فشلَ في خطوةِ `pin is fresh`: CORE #112 و#114 غيّرا بعدَ البصمةِ `709c6b00` كلًّا من `contracts/openapi/core-v1.yaml` و`contracts/registry.json` و`contracts/events/core.identity.account_link_review.opened.v1.schema.json` والهجرتينِ 0027 و0028 و`src/app.ts`.
+- **التحقّقُ من التوافق:** `git diff 709c6b00 743920c2` على سطحِ العقد إضافيٌّ فقط (لا سطرَ محذوفٌ في OpenAPI؛ مساراتُ مراجعةِ تعارضِ ربطِ الحسابات ADR 0031 جديدة)؛ لا عقدَ يستهلكُه MARKET تغيّر. الحكمُ النهائيُّ لوظيفةِ `core-e2e` أمامَ CORE حقيقيٍّ عندَ الرأسِ الجديد.
+- **النطاق:** `.github/workflows/ci.yml` (سطرُ `WASLA_CORE_SHA` وحدَه) و`docs/12-testing/CROSS_SYSTEM_E2E.md` و`docs/16-progress/` و`ROADMAP.md`.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار ولا INC-0007.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **ما لم يُصلَح هنا:** شوطُ «Database backup (RISK-0055)» المجدولُ (https://github.com/uxxxug/wasla-market/actions/runs/49027769105) يفشلُ مغلقًا لأنّ السرّينِ `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE` غيرُ مضبوطين — إجراءُ مالكٍ وفقَ `docs/14-runbooks/DB_BACKUP_SECRETS.md`، ولا يُغيَّرُ في الكود.
+
+---
+
 # 2026-12-12 — CLM-0760 — تقييماتُ العملاءِ للمتاجر (ADR-078)
 
 - **Work Item(s):** M5-16 (Support / Reputation) — والحالةُ لا تتغيّر (سلطةُ المالك). · M8-01 (CLM-0761: رفعُ `WASLA_CORE_SHA` من `7dcd07fe` إلى `709c6b00` في `.github/workflows/ci.yml` و`docs/12-testing/CROSS_SYSTEM_E2E.md`، لأنّ حارسَ `pin-fresh.sh` رصدَ في الشوطِ 48942032444 تغيّرَ عقدِ CORE في #108؛ محلّيًّا core-client 16/16 وcross-system 8/8 ضدَّ CORE `709c6b0`)
