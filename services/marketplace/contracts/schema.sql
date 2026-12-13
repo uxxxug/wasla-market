@@ -154,6 +154,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_stores_owner_active
     ON stores (owner_public_id) WHERE state <> 'archived';
 CREATE INDEX IF NOT EXISTS ix_stores_state_category ON stores (state, category_id);
 -- D-STORE-IDENTITY: قراءةُ المتاجرِ بمالكِها في CORE (سؤالُ «ما متاجرُ هذا المالك؟»).
+-- CLM-0765 · D6: إنشاءُ جدولِ المتاجرِ الشرطيُّ أعلاه يتخطّى قاعدةً أقدمَ من CLM-0731
+-- فلا يُضافُ العمود، ثمّ يسقطُ الفهرسُ بـ«column does not exist». الإضافةُ صريحةٌ
+-- وغيرُ مُدمِّرة (عمودٌ قابلٌ للفراغ بلا افتراض) — مطابقةٌ لـdrizzle/0004.
+ALTER TABLE stores ADD COLUMN IF NOT EXISTS core_owner_identity_id UUID;
 CREATE INDEX IF NOT EXISTS ix_stores_core_owner ON stores (core_owner_identity_id);
 
 -- ─────────────────────────────────────────────────────────────────────
