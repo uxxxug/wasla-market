@@ -54,7 +54,7 @@ Added after the fact; the text above is unchanged as the record of what was deci
 ### A1 — Open decision 1 is resolved: 72 h
 
 - The value is **72**. It stays configuration (`MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS`), not a code default: D2 is unchanged and the parser still has no fallback, so an environment that does not set it keeps self-service disabled rather than silently picking a value.
-- `packages/config/env-registry.json` gains `"example": "72"` (default stays `null`), so the generated `.env.example` — the template for local and test environments — carries `72`. The `core-e2e` suite passes `"72"` through the same parser (CLM-0763).
+- `packages/config/env-registry.json` gains `"example": "72"` (default stays `null`), so the generated `.env.example` — the template for local and test environments — carries `72`. The `core-e2e` suite passes `"72"` through the same parser (CLM-0763, PR #58 — open, not merged at the time of writing).
 - **Not done here, on purpose:** no production or Render value is set. Market's Render workspace is frozen (directive §4.6; `infra/render/deploy-target.json` `mode: frozen`); setting it there is an owner step. `infra/environments/*/environment.json` hold environment facts, not runtime variables, so there is no non-production manifest in this repository that carries runtime values.
 
 ### A2 — Gap against §4.2: no verified-transaction requirement (was open decision 3)
