@@ -48,12 +48,10 @@ psql_admin() { PGOPTIONS="-c client_min_messages=warning" psql "$PG_ADMIN_URL/po
 # CORE_E2E_DB_PREFIX lets a shared local PostgreSQL host several runs without one
 # run dropping another's databases (CI leaves it empty: one runner, one run).
 DB_PREFIX="${CORE_E2E_DB_PREFIX:-}"
-case "$DB_PREFIX" in
-  ""|[a-z]*) ;;
-  *) echo "core-e2e: CORE_E2E_DB_PREFIX must start with a lowercase letter" >&2; exit 2 ;;
-esac
-if ! printf '%s' "$DB_PREFIX" | grep -Eq '^[a-z0-9_]*$'; then
-  echo "core-e2e: CORE_E2E_DB_PREFIX may contain only [a-z0-9_]" >&2; exit 2
+# Empty is valid (CI). A bash regex, not grep: `printf '' | grep` sees no line and
+# fails, which turned the empty CI value into a refusal (core-e2e run 49068558721).
+if [[ -n "$DB_PREFIX" && ! "$DB_PREFIX" =~ ^[a-z][a-z0-9_]*$ ]]; then
+  echo "core-e2e: CORE_E2E_DB_PREFIX must match [a-z][a-z0-9_]* (got an invalid value)" >&2; exit 2
 fi
 CORE_DB_NAME="${DB_PREFIX}core_e2e"
 DELIVERY_IT_DB_NAME="${DB_PREFIX}market_delivery_it"

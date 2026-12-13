@@ -66,6 +66,8 @@ import { CoreHttpIdentityDirectory } from "../http/core-identity-directory.js";
 import { ALL_MARKETPLACE_SCOPES, createTestKeyRegistry, signFor } from "./service-identity-support.js";
 import { DATABASE_URL, MODERATOR, OTHER_OWNER, OWNER, resetData, seedLeafCategory, setupPostgres, type PgFixture } from "./pg-harness.js";
 
+/** OS variables the relay child process needs to start; not configuration. */
+const INHERITED_OS_ENV = new Set(["PATH", "HOME"]);
 const CORE_URL = process.env.WASLA_CORE_E2E_URL;
 const CORE_ORG = process.env.WASLA_CORE_E2E_ORG;
 const MARKET_TOKEN = process.env.WASLA_CORE_E2E_MARKET_TOKEN;
@@ -217,8 +219,9 @@ describe.skipIf(!ENABLED)("ADR-078 · customer reviews ⇄ real WASLA CORE over 
     const { stdout } = await run("node", ["--import", "tsx", "src/http/review-relay-cli.ts"], {
       cwd: SERVICE_DIR,
       env: {
-        PATH: process.env.PATH ?? "",
-        HOME: process.env.HOME ?? "",
+        // Only the OS basics are inherited (as idempotency-sweep-cli does with the whole
+        // environment); everything the relay reads is named below.
+        ...Object.fromEntries(Object.entries(process.env).filter(([key]) => INHERITED_OS_ENV.has(key))),
         NODE_ENV: "test",
         DATABASE_URL: DATABASE_URL!,
         WASLA_CORE_URL: CORE_URL!,

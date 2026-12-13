@@ -2173,6 +2173,10 @@
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
+          "mode": "direct"
         }
       ]
     },
@@ -2245,6 +2249,10 @@
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
+          "mode": "direct"
         }
       ]
     },
@@ -2263,6 +2271,10 @@
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
+          "mode": "direct"
         }
       ]
     },
@@ -2280,6 +2292,10 @@
       "readers": [
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
           "mode": "direct"
         }
       ]
@@ -2352,6 +2368,10 @@
       "readers": [
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
           "mode": "direct"
         }
       ]
