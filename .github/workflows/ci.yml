@@ -1075,7 +1075,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      WASLA_CORE_SHA: 743920c206a484ce382b64faf6ae3e4f8bae1f20
+      WASLA_CORE_SHA: 0453cb3384730d8b45a03293c62b9810d384e7f1
     services:
       postgres:
         image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
@@ -1136,6 +1136,11 @@ jobs:
           DATABASE_URL="$WASLA_CORE_E2E_DELIVERY_IT_DATABASE_URL"
           pnpm --filter @wasla/delivery-service exec vitest run --config vitest.integration.config.ts
           src/__tests__/core-cross-system.integration.test.ts
+      - name: "customer reviews ⇄ real CORE over HTTP (ADR-078 · WASLA_CORE_E2E_REQUIRED=1)"
+        run: >-
+          DATABASE_URL="$WASLA_CORE_E2E_MARKETPLACE_IT_DATABASE_URL"
+          pnpm --filter @wasla/marketplace-service exec vitest run --config vitest.integration.config.ts
+          src/__tests__/customer-reviews-core.e2e.test.ts
       - name: CORE and relay logs
         if: always()
         run: |

@@ -14,7 +14,9 @@
 #      is a throw-away string of the Bot API's shape minted here, and nothing
 #      leaves the runner — a real bot token is never used by CI;
 #   5. MARKET's two delivery databases (one for the in-process suites, one for
-#      the long-running processes), each created from `contracts/schema.sql`.
+#      the long-running processes), each created from `contracts/schema.sql`,
+#      and an empty marketplace database the customer-review ⇄ CORE suite
+#      migrates itself (its pg-harness applies the marketplace migrations).
 #
 # Output: `$CORE_E2E_WORK/env` (KEY=VALUE lines) and, under GitHub Actions, the
 # same lines appended to $GITHUB_ENV with every token and secret masked first.
@@ -43,13 +45,28 @@ esac
 log() { printf 'core-e2e: %s\n' "$*"; }
 psql_admin() { PGOPTIONS="-c client_min_messages=warning" psql "$PG_ADMIN_URL/postgres" -v ON_ERROR_STOP=1 -qAtc "$1"; }
 
-for db in core_e2e market_delivery_it market_delivery_e2e; do
+# CORE_E2E_DB_PREFIX lets a shared local PostgreSQL host several runs without one
+# run dropping another's databases (CI leaves it empty: one runner, one run).
+DB_PREFIX="${CORE_E2E_DB_PREFIX:-}"
+case "$DB_PREFIX" in
+  ""|[a-z]*) ;;
+  *) echo "core-e2e: CORE_E2E_DB_PREFIX must start with a lowercase letter" >&2; exit 2 ;;
+esac
+if ! printf '%s' "$DB_PREFIX" | grep -Eq '^[a-z0-9_]*$'; then
+  echo "core-e2e: CORE_E2E_DB_PREFIX may contain only [a-z0-9_]" >&2; exit 2
+fi
+CORE_DB_NAME="${DB_PREFIX}core_e2e"
+DELIVERY_IT_DB_NAME="${DB_PREFIX}market_delivery_it"
+DELIVERY_E2E_DB_NAME="${DB_PREFIX}market_delivery_e2e"
+MARKETPLACE_IT_DB_NAME="${DB_PREFIX}market_marketplace_it"
+for db in "$CORE_DB_NAME" "$DELIVERY_IT_DB_NAME" "$DELIVERY_E2E_DB_NAME" "$MARKETPLACE_IT_DB_NAME"; do
   psql_admin "DROP DATABASE IF EXISTS $db WITH (FORCE)"
   psql_admin "CREATE DATABASE $db"
 done
-CORE_DB="$PG_ADMIN_URL/core_e2e"
-DELIVERY_IT_DB="$PG_ADMIN_URL/market_delivery_it"
-DELIVERY_E2E_DB="$PG_ADMIN_URL/market_delivery_e2e"
+CORE_DB="$PG_ADMIN_URL/$CORE_DB_NAME"
+DELIVERY_IT_DB="$PG_ADMIN_URL/$DELIVERY_IT_DB_NAME"
+DELIVERY_E2E_DB="$PG_ADMIN_URL/$DELIVERY_E2E_DB_NAME"
+MARKETPLACE_IT_DB="$PG_ADMIN_URL/$MARKETPLACE_IT_DB_NAME"
 
 log "CORE migrations ($(git -C "$CORE_DIR" rev-parse HEAD))"
 ( cd "$CORE_DIR" && DATABASE_URL="$CORE_DB" node scripts/db-migrate.mjs up ) >"$WORK/logs/core-migrate.log"
@@ -120,6 +137,7 @@ ENV_FILE="$WORK/env"
   echo "WASLA_CORE_E2E_TELEGRAM_PORT=$TELEGRAM_PORT"
   echo "WASLA_CORE_E2E_DELIVERY_IT_DATABASE_URL=$DELIVERY_IT_DB"
   echo "WASLA_CORE_E2E_DELIVERY_DATABASE_URL=$DELIVERY_E2E_DB"
+  echo "WASLA_CORE_E2E_MARKETPLACE_IT_DATABASE_URL=$MARKETPLACE_IT_DB"
   echo "WASLA_CORE_IT_URL=http://127.0.0.1:$CORE_PORT"
   echo "WASLA_CORE_IT_ORG=$ORG"
   echo "WASLA_CORE_IT_MARKET_TOKEN=$MARKET_TOKEN"
