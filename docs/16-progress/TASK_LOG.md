@@ -1,3 +1,16 @@
+# 2026-12-13 — CLM-0764 — تدقيقُ السوق: المدّةُ 72 في القالب، ثغراتُ ADR-078، INC-0007 بإفادةِ المالك، ومراجعةُ خطةِ الانتقالِ عن Render
+
+- **Work Item(s):** M5-16 (تقييماتُ العملاء) · M6-18B/M6-20 (سجلُّ الحوادث) — والحالاتُ لا تتغيّر (سلطةُ المالك).
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** التوجيهُ الهندسيُّ الرئيس §10 (تدقيقُ Market) و§4.2 (التقييمات: 72 ساعةً قيمةٌ معتمدة) و§4.6 (Render مجمَّد، الاستضافةُ الأساسيّةُ خادمٌ يملكُه المشروع) و§4.9 (INC-0007: المالكُ أكّدَ زوالَ التعرّض).
+- **النطاق:** `packages/config/env-registry.json` (`"example": "72"`؛ الافتراضيُّ يبقى `null`) و`.env.example` المُولَّد · `packages/config/src/__tests__/registry.test.ts` (+2) · `docs/15-decisions/ADR-078-customer-store-reviews.md` (التعديل 1: A1–A6) · `docs/16-progress/BRANCH_EVIDENCE.md` (تصحيحٌ بالإضافة: PR #55 والتعارضات) · `docs/07-security/INCIDENTS.md` (INC-0007 → `Mitigated` بإفادةِ المالك؛ غيرُ مغلق) · `docs/08-infrastructure/OWNED_HOST_MIGRATION_REVIEW.md` (جديد، مُحضَّرٌ لا مُعتمَد) · `docs/16-progress/` · `ROADMAP.md`.
+- **المقيس:** `uxxxug/wasla-market`: أسرارُ Actions 0 ومتغيّراتُها 0 (بياناتٌ وصفيّةٌ بلا قيم) · لا دورَ في `PRODUCTION_GRANTS` يحملُ `marketplace:customer-review:*` · `git merge-tree origin/main reputation/rating-amend-retract`: تعارضٌ نصّيٌّ في 9 ملفّات · `db-backup.yml` يفشلُ مغلقًا (49027769105).
+- **ما لا يُدّعى:** لا قيمةَ إنتاجيّةَ ضُبِطت للمدّة · لا إثباتَ لإبطالِ مفتاحِ Render القديمِ ولا لإعادةِ إصدارِ توكناتِ البوتات · خطةُ الانتقالِ لم تُنفَّذ ولم تُعتمَد · ثغرةُ «المعاملةِ المكتملة» (A2) وإعادةُ بدءِ المدّةِ بعدَ السحب (A4) مُسجَّلتانِ لا مُصلَحتان.
+- **Risk(s):** none جديد — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none.
+
+---
+
 # 2026-12-13 — CLM-0762 — رفعُ تثبيتِ CORE إلى `743920c2`
 
 - **Work Item(s):** M8-01 — والحالةُ لا تتغيّر.
