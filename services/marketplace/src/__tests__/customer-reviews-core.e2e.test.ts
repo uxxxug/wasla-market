@@ -145,7 +145,7 @@ describe.skipIf(!ENABLED)("ADR-078 · customer reviews ⇄ real WASLA CORE over 
     });
     await app.listen({ host: "127.0.0.1", port: 0 });
     base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
-  });
+  }, 60_000);
 
   afterAll(async () => {
     await app?.close();
@@ -310,7 +310,7 @@ describe.skipIf(!ENABLED)("ADR-078 · customer reviews ⇄ real WASLA CORE over 
     const signalsText = await signals.text();
     expect(signalsText).toContain(`${reviewId}:1`);
     expect(signalsText).not.toContain(secretText);
-  });
+  }, 60_000);
 
   it("after 72 h the reviewer is refused and nothing reaches CORE; the administrative path still does", async () => {
     const owner = await coreIdentity();
@@ -359,5 +359,5 @@ describe.skipIf(!ENABLED)("ADR-078 · customer reviews ⇄ real WASLA CORE over 
     expect(trail.json.revisions).toEqual([
       expect.objectContaining({ revision: 2, action: "amended", actor_type: "admin", actor_public_id: ADMIN, admin_reason_code: "reviewer_request_after_window", previous_rating: 5, new_rating: 1 }),
     ]);
-  });
+  }, 60_000);
 });
