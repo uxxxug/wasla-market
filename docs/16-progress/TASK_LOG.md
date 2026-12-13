@@ -1,3 +1,17 @@
+# 2026-12-13 — CLM-0765 — تقييمُ المتجرِ يشترطُ شراءً مكتملاً مُتحقَّقاً منه في الخادم · مدّةُ 72 ساعةً افتراضيّاً · السحبُ لا يفتحُ المدّة
+
+- **Work Item(s):** M5-16 (تقييماتُ العملاء · ADR-078) — والحالةُ لا تتغيّر (سلطةُ المالك).
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** التوجيه §5.2: «لا تقييمَ إلّا بعدَ معاملةٍ مكتملةٍ مُتحقَّقٍ منها»، و«السحبُ ثمّ إعادةُ التقديمِ لا يفتحانِ المدّة»، والمدّةُ 72 ساعةً قابلةٌ للضبطِ مركزيّاً. وكانَ `submitReview()` يقبلُ أيَّ عميلٍ موثَّقٍ على أيِّ متجرٍ معتمدٍ بلا طلب، والمدّةُ بلا افتراضٍ، والسحبُ يُنشئُ مراجعةً جديدةً بمدّةٍ جديدة.
+- **النطاق:** `packages/contracts/marketplace/` (3 رموزِ خطأٍ · ثوابتُ الحالاتِ والافتراض) · `services/marketplace/` (المجالُ والتطبيقُ وطبقةُ HTTP · مُحوِّلُ `DeliveryStoreOrderVerifier` · الهجرةُ `0006_customer_review_verified_purchase` ومرآتُها في `schema.sql` و`schema.ts` · العقدُ وerrors.md) · `packages/authz-policy/src/grants.ts` (دورُ `marketplace` ← `delivery:store-order:read`) · `packages/config/env-registry.json` (افتراضُ `72` · `DELIVERY_SERVICE_URL`) و`.env.example` والمُولَّد · `infra/migrations/migration-owners.json` (عددُ مدخلاتِ دفترِ marketplace 6→7) · الوثائق: ADR-078 (تعديلٌ CLM-0765) · `MARKETPLACE_HTTP.md` · `SERVICE_AUTH_ENFORCEMENT.md` · `MIGRATION_OWNERS.md`.
+- **المقيسُ محلّيًّا (PostgreSQL 18):** وحدةُ marketplace 450/450 · تكاملُ marketplace 207 نجحَ / 2 تخطٍّ (ملفُّ CORE الحقيقيِّ يحتاجُ `core-e2e`) منها `customer-reviews.integration.test.ts` 24/24 والهجراتُ وتطابقُ المخطّطِ · `validate-authz-policy.sh` · `validate-service-auth-coverage.sh` · `render-config-artifacts.py --check` · `tsc` نظيف. ملفُّ `customer-reviews-core.e2e.test.ts` حُدِّثَ ليحملَ `order_public_id` عبرَ بديلِ delivery على HTTP محلّيٍّ، والحكمُ عليه لوظيفةِ `core-e2e` في CI.
+- **ما لا يُدّعى:** لم يُشغَّلْ أمامَ delivery حقيقيٍّ عبرَ HTTP، وفي وضعِ `enforce` يلزمُ أن يحملَ تأكيدُ المستخدمِ `delivery` في `aud` (إعدادُ حدِّ القناة) وإلّا يُجابُ التقديمُ `503`؛ ولا يُثبِتُ أنَّ أيَّ دورٍ في الإنتاجِ يحملُ `marketplace:customer-review:moderate` (لا يحملُه أحد). منحةُ `marketplace → delivery:store-order:read` تغييرُ سياسةِ تفويضٍ **تنتظرُ موافقةَ المالك** قبلَ الدمج.
+- **Risk(s):** none جديدٌ مُسجَّل — المنحةُ أعلاه قرارُ مالك.
+- **Deployment:** none — لا نشرَ ولا ترحيلَ على أيِّ بيئةٍ مشتركة؛ Render مجمَّد.
+- **Evidence:** تشغيلاتٌ محلّيّةٌ فقط (لا نشرَ): `pnpm exec vitest run` في `services/marketplace` (450/450) و`vitest run --config vitest.integration.config.ts` على PostgreSQL 18 محلّيٍّ (207 نجحَ / 2 تخطٍّ)؛ وحكمُ CI في طلبِ الدمج. التغييرُ في `infra/migrations` تصحيحُ عدٍّ في سجلِّ الملكيّةِ لا تشغيلُ ترحيل.
+
+---
+
 # 2026-12-13 — CLM-0763 — تقييماتُ العملاءِ ⇄ CORE حقيقيٌّ عبرَ HTTP في `core-e2e` + رفعُ تثبيتِ CORE إلى `effbaa5e`
 
 - **Work Item(s):** M8-04 (البندُ §10.4 من التوجيه: إثباتُ تكاملِ تقييماتِ MARKET مع CORE عبرَ HTTP حقيقيّ) · M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.

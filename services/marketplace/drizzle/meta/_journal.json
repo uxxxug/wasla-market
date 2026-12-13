@@ -43,6 +43,13 @@
       "when": 1790900000000,
       "tag": "0005_customer_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791000000000,
+      "tag": "0006_customer_review_verified_purchase",
+      "breakpoints": true
     }
   ]
 }

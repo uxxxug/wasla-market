@@ -478,6 +478,12 @@ CREATE TABLE IF NOT EXISTS customer_reviews (
     revised_at                  TIMESTAMPTZ,
     retracted_at                TIMESTAMPTZ,
     created_at                  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- مرجعُ طلبِ المتجرِ (خدمةُ التسليم) الذي بُني عليه التقييم — مرجعٌ لا نسخةٌ من حالِه، ولا
+    -- يُعرض. `NULL` لصفوفِ ما قبل CLM-0765 وحدَها؛ والخدمةُ تشترطه في كلِّ تقييمٍ جديد.
+    order_public_id             TEXT        CHECK (order_public_id IS NULL OR order_public_id ~ '^WS-[0-9]{10}$'),
+    -- بدايةُ مدّةِ التعديلِ الذاتيّ: `submitted_at` لأوّلِ تقييمٍ للعميلِ في المتجر، ويرثها
+    -- التقييمُ بعد السحب فلا يفتح السحبُ المدّةَ من جديد (CLM-0765).
+    revision_window_started_at  TIMESTAMPTZ NOT NULL,
 
     CONSTRAINT fk_customer_reviews_store FOREIGN KEY (store_id) REFERENCES stores (store_id),
     CONSTRAINT ck_customer_reviews_revision_shape CHECK ((revision = 1) = (revised_at IS NULL)),
@@ -489,6 +495,20 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_customer_reviews_active_reviewer
     ON customer_reviews (store_id, reviewer_public_id) WHERE status = 'active';
 CREATE INDEX IF NOT EXISTS ix_customer_reviews_store_submitted
     ON customer_reviews (store_id, submitted_at DESC, review_id DESC);
+
+-- >>> CLM-0765 verified purchase + window anchor (customer_reviews)
+-- ترقيةُ قاعدةٍ قائمة: إنشاءُ الجدولِ المشروطُ أعلاه لا يُضيف عموداً لجدولٍ موجود، فيُضاف
+-- هنا بلا أثرٍ على قاعدةٍ جديدة، والتعبئةُ هويّةُ القاعدةِ السابقة (المدّةُ من `submitted_at`).
+ALTER TABLE customer_reviews ADD COLUMN IF NOT EXISTS order_public_id TEXT CHECK (order_public_id IS NULL OR order_public_id ~ '^WS-[0-9]{10}$');
+ALTER TABLE customer_reviews ADD COLUMN IF NOT EXISTS revision_window_started_at TIMESTAMPTZ;
+UPDATE customer_reviews SET revision_window_started_at = submitted_at WHERE revision_window_started_at IS NULL;
+ALTER TABLE customer_reviews ALTER COLUMN revision_window_started_at SET NOT NULL;
+-- طلبٌ واحدٌ لا يُبنى عليه إلّا تقييمٌ نشطٌ واحد.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_customer_reviews_active_order
+    ON customer_reviews (order_public_id) WHERE status = 'active' AND order_public_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_customer_reviews_reviewer_window
+    ON customer_reviews (store_id, reviewer_public_id, revision_window_started_at);
+-- <<< CLM-0765
 
 -- ─────────────────────────────────────────────────────────────────────
 -- 12) customer_review_revisions — سجلُّ تدقيقٍ إلحاقيٌّ لكلِّ تعديلٍ أو سحب

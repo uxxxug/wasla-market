@@ -12,7 +12,13 @@
  *  - إشاراتُ CORE: تُكتب فقط مع موضوعٍ ومستأجر، والتعديلُ = سحبُ المرجعِ القديمِ ثمّ تقييمُ الجديد،
  *    والمُرحِّلُ يحفظ الترتيبَ لكلِّ تقييمٍ ويُميت الرفضَ الدائمَ ويُعيد العابر.
  *
- * حدٌّ مُعلَن: CORE هنا مُرسِلٌ بديلٌ في العمليّة. الإرسالُ الحقيقيُّ إلى `POST /v1/events`
+ *  - لا تقييمَ بلا شراءٍ مكتملٍ يتحقّق منه الخادم (CLM-0765): المرجعُ يُقرأ من مُتحقِّقٍ، والطلبُ
+ *    لعميلٍ آخر أو لمتجرٍ آخر أو غيرُ مُسلَّمٍ أو مُستردٌّ يُرفض بلا صفّ، وتعذُّرُ التحقّقِ `503`؛
+ *  - السحبُ ثمّ إعادةُ التقديم لا يفتحان المدّة: البدايةُ تُورَث، وبعد انقضائها لا تقييمَ جديد.
+ *
+ * حدٌّ مُعلَن: خدمةُ التسليمِ هنا مُتحقِّقٌ بديلٌ في العمليّة (`FakeStoreOrders`) — ومحوِّلُ HTTP
+ * الحقيقيُّ مُثبَتٌ في `customer-review.test.ts` بعقدِ `GET /store-orders/{id}`.
+ * وCORE هنا مُرسِلٌ بديلٌ في العمليّة. الإرسالُ الحقيقيُّ إلى `POST /v1/events`
  * وقبولُ CORE للغلافين مُثبَتٌ في `core-e2e` بالبانيَين نفسيهما — لا يُدّعى هنا تكاملٌ إنتاجيّ.
  */
 import type { FastifyInstance, LightMyRequestResponse } from "fastify";
@@ -21,12 +27,13 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { InMemoryServiceTokenReplayGuard } from "@wasla/service-auth";
 
 import { MarketplaceCatalogService } from "../app/catalog.js";
-import { MarketplaceCustomerReviewService } from "../app/customer-reviews.js";
+import { MarketplaceCustomerReviewService, type StoreOrderVerifier } from "../app/customer-reviews.js";
 import { MarketplaceProductService } from "../app/products.js";
 import { ReviewSignalRelay, type ReviewSignalSendOutcome } from "../app/review-signal-relay.js";
 import { MarketplaceStoreService } from "../app/stores.js";
 import type { CoreReviewSignalRecord } from "../db/customer-reviews.js";
 import { MarketplaceUnitOfWork } from "../db/unit-of-work.js";
+import type { VerifiedStoreOrder } from "../domain/customer-review.js";
 import type { Clock } from "../domain/time.js";
 import { createMarketplaceApp } from "../http/app.js";
 import { reviewSignalEnvelope } from "../http/core-review-signal-sender.js";
@@ -51,6 +58,32 @@ class MovableClock implements Clock {
   }
 }
 
+/** طلباتُ متاجرَ كما «تعرفها» خدمةُ التسليم — بديلٌ في العمليّة، والحكمُ عليها في السوق. */
+class FakeStoreOrders implements StoreOrderVerifier {
+  readonly orders = new Map<string, VerifiedStoreOrder>();
+  failing = false;
+  calls = 0;
+  readonly askedFor: string[] = [];
+  async findStoreOrder(orderPublicId: string, onBehalfOf: { readonly publicId: string }): Promise<VerifiedStoreOrder | undefined> {
+    this.calls += 1;
+    this.askedFor.push(onBehalfOf.publicId);
+    if (this.failing) throw new Error("delivery down");
+    return this.orders.get(orderPublicId);
+  }
+  place(order: Partial<VerifiedStoreOrder> & { readonly customerPublicId: string }): string {
+    const orderPublicId = order.orderPublicId ?? `WS-4${String(++orderSeed).padStart(9, "0")}`;
+    this.orders.set(orderPublicId, {
+      orderPublicId,
+      storeSlug: SLUG,
+      fulfillmentState: "delivered",
+      paymentState: "captured",
+      ...order,
+    });
+    return orderPublicId;
+  }
+}
+
+let orderSeed = 0;
 let keySeed = 0;
 const idemKey = () => `idem-cr-${String(++keySeed).padStart(8, "0")}`;
 
@@ -60,6 +93,7 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
   let keys: ReturnType<typeof createTestKeyRegistry>;
   let clock: MovableClock;
   let uow: MarketplaceUnitOfWork;
+  let orders: FakeStoreOrders;
 
   beforeAll(async () => {
     pg = await setupPostgres();
@@ -71,13 +105,14 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
     await pg?.close();
   });
 
-  async function build(config: { windowHours?: number; organization?: string } = {}): Promise<void> {
+  async function build(config: { windowHours?: number; organization?: string; noVerifier?: boolean } = {}): Promise<void> {
     await resetData(pg.pool);
     await seedLeafCategory(pg.stores, CATEGORY);
     clock = new MovableClock("2026-06-01T00:00:00.000Z");
     uow = new MarketplaceUnitOfWork(pg.db);
     const deps = { uow, clock };
     keys = createTestKeyRegistry();
+    orders = new FakeStoreOrders();
     app = createMarketplaceApp({
       mode: "postgres",
       services: {
@@ -88,6 +123,7 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
           ...deps,
           ...(config.windowHours === undefined ? {} : { reviewRevisionWindowHours: config.windowHours }),
           ...(config.organization === undefined ? {} : { coreOrganizationId: config.organization }),
+          ...(config.noVerifier === true ? {} : { storeOrders: orders }),
         }),
       },
       serviceIdentity: { keys, replayGuard: new InMemoryServiceTokenReplayGuard() },
@@ -138,8 +174,16 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
     }
   }
 
+  /**
+   * تقديمُ تقييم. ما لم يحمل الجسمُ `order_public_id` يُوضع له طلبٌ مكتملٌ للعميلِ نفسِه في هذا
+   * المتجر — فيبقى كلُّ اختبارٍ سابقٍ يقيس ما كان يقيسه، واختباراتُ CLM-0765 تضع طلبَها بنفسها.
+   */
   async function submit(obo = CUSTOMER, body: unknown = { rating: 4, body: "تمرٌ ممتاز" }, key?: string) {
-    return await call("POST", `/stores/${SLUG}/customer-reviews`, { obo, body, ...(key === undefined ? {} : { key }) });
+    const withOrder =
+      typeof body === "object" && body !== null && !("order_public_id" in body)
+        ? { order_public_id: orders.place({ customerPublicId: obo }), ...body }
+        : body;
+    return await call("POST", `/stores/${SLUG}/customer-reviews`, { obo, body: withOrder, ...(key === undefined ? {} : { key }) });
   }
 
   async function signals(): Promise<ReadonlyArray<{ event_type: string; review_reference: string; status: string; organization_id: string; payload: Record<string, unknown> }>> {
@@ -156,12 +200,19 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
     await build();
     await approvedStore();
     const key = idemKey();
-    const first = await submit(CUSTOMER, { rating: 5, body: "رائع" }, key);
+    const order = orders.place({ customerPublicId: CUSTOMER });
+    const first = await submit(CUSTOMER, { order_public_id: order, rating: 5, body: "رائع" }, key);
     expect(first.statusCode, first.body).toBe(201);
     const review = first.json();
     expect(review).toMatchObject({ reviewer_public_id: CUSTOMER, rating: 5, body: "رائع", status: "active", revision: 1, revised_at: null, retracted_at: null });
-    const replay = await submit(CUSTOMER, { rating: 5, body: "رائع" }, key);
-    expect(replay.statusCode).toBe(201);
+    // مرجعُ الطلبِ داخليٌّ: لا يظهر في المورد (التقييماتُ تُقرأ علناً).
+    expect(review).not.toHaveProperty("order_public_id");
+    // والإعادةُ تُجاب بالمحفوظِ ولو تعطّل التسليم — الحرسُ قبل التحقّق.
+    orders.failing = true;
+    const callsBefore = orders.calls;
+    const replay = await submit(CUSTOMER, { order_public_id: order, rating: 5, body: "رائع" }, key);
+    expect(orders.calls).toBe(callsBefore);
+    expect(replay.statusCode, replay.body).toBe(201);
     expect(replay.json()).toEqual(review);
     const { rows } = await pg.pool.query(`SELECT count(*)::int AS n FROM customer_reviews`);
     expect(rows[0].n).toBe(1);
@@ -178,7 +229,7 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
     expect(rows[0].n).toBe(1);
   });
 
-  it("المالكُ وعضوُ الطاقمِ النشطُ `422 CUSTOMER_REVIEW_SELF_REVIEW`؛ ومالكُ متجرٍ آخرَ يُقيِّم", async () => {
+  it("المالكُ وعضوُ الطاقمِ النشطُ `422 CUSTOMER_REVIEW_SELF_REVIEW` ولو بطلبٍ مكتملٍ باسمهم (CLM-0765)؛ ومالكُ متجرٍ آخرَ يُقيِّم", async () => {
     await build();
     await approvedStore();
     const added = await call("POST", `/stores/${SLUG}/staff`, {
@@ -191,7 +242,7 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
       expect(res.statusCode, res.body).toBe(422);
       expect(res.json().error.code).toBe("CUSTOMER_REVIEW_SELF_REVIEW");
     }
-    const outsider = await call("POST", `/stores/${SLUG}/customer-reviews`, { obo: OTHER_OWNER, body: { rating: 3 } });
+    const outsider = await call("POST", `/stores/${SLUG}/customer-reviews`, { obo: OTHER_OWNER, body: { order_public_id: orders.place({ customerPublicId: OTHER_OWNER }), rating: 3 } });
     expect(outsider.statusCode, outsider.body).toBe(201);
   });
 
@@ -205,7 +256,10 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
     const draft = await submit();
     expect(draft.statusCode, draft.body).toBe(422);
     expect(draft.json().error.code).toBe("STORE_NOT_APPROVED");
-    const unknown = await call("POST", `/stores/nowhere-store/customer-reviews`, { obo: CUSTOMER, body: { rating: 3 } });
+    const unknown = await call("POST", `/stores/nowhere-store/customer-reviews`, {
+      obo: CUSTOMER,
+      body: { order_public_id: orders.place({ customerPublicId: CUSTOMER }), rating: 3 },
+    });
     expect(unknown.statusCode).toBe(404);
   });
 
@@ -216,11 +270,13 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
       const res = await submit(CUSTOMER, body);
       expect(res.statusCode, JSON.stringify(body)).toBe(400);
     }
-    const anonymous = await call("POST", `/stores/${SLUG}/customer-reviews`, { body: { rating: 4 } });
+    const anonymous = await call("POST", `/stores/${SLUG}/customer-reviews`, {
+      body: { order_public_id: orders.place({ customerPublicId: CUSTOMER }), rating: 4 },
+    });
     expect([400, 401, 403]).toContain(anonymous.statusCode);
     const noScope = await call("POST", `/stores/${SLUG}/customer-reviews`, {
       obo: CUSTOMER,
-      body: { rating: 4 },
+      body: { order_public_id: orders.place({ customerPublicId: CUSTOMER }), rating: 4 },
       scopes: ALL_MARKETPLACE_SCOPES.filter((s) => s !== "marketplace:customer-review:write"),
     });
     expect(noScope.statusCode).toBe(403);
@@ -528,5 +584,145 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
     ]);
     clock.set("2026-07-01T00:00:00.000Z");
     expect((await new ReviewSignalRelay({ uow, clock, sender }).drain()).claimed).toBe(0);
+  });
+
+  // --- CLM-0765: لا تقييمَ بلا شراءٍ مكتملٍ يتحقّق منه الخادم (التوجيه §5.2) ------------------
+
+  async function reviewCount(): Promise<number> {
+    const { rows } = await pg.pool.query(`SELECT count(*)::int AS n FROM customer_reviews`);
+    return rows[0].n as number;
+  }
+
+  it("CLM-0765: طلبٌ مجهولٌ أو لعميلٍ آخر أو لمتجرٍ آخر = `422 PURCHASE_NOT_FOUND` بجوابٍ واحد، ولا صفّ", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const cases = {
+      unknown: "WS-4999999999",
+      otherCustomer: orders.place({ customerPublicId: CUSTOMER_2 }),
+      otherStore: orders.place({ customerPublicId: CUSTOMER, storeSlug: "riyadh-coffee" }),
+    };
+    const bodies: string[] = [];
+    for (const [label, order] of Object.entries(cases)) {
+      const res = await submit(CUSTOMER, { order_public_id: order, rating: 5 });
+      expect(res.statusCode, `${label}: ${res.body}`).toBe(422);
+      expect(res.json().error.code, label).toBe("CUSTOMER_REVIEW_PURCHASE_NOT_FOUND");
+      bodies.push(JSON.stringify({ ...res.json().error, trace_id: undefined }));
+    }
+    // الجوابُ نفسُه للثلاثة: لا يُعرف منه أنّ طلبَ الغيرِ موجود.
+    expect(new Set(bodies).size).toBe(1);
+    expect(await reviewCount()).toBe(0);
+    // يُسأل التسليمُ باسمِ المُقيِّمِ من `obo` في كلِّ مرّة — فيحكمُ هو أيضاً أنّه صاحبُ الطلب.
+    expect(orders.askedFor.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(orders.askedFor)).toEqual(new Set([CUSTOMER]));
+  });
+
+  it("CLM-0765: غيرُ مُسلَّمٍ أو مُلغى أو غيرُ مُحصَّلٍ = `NOT_COMPLETED`؛ ومُستردٌّ أو قيدَه = `REFUNDED` — ولا صفّ", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const notCompleted = [
+      { fulfillmentState: "placed" },
+      { fulfillmentState: "dispatched" },
+      { fulfillmentState: "cancelled", paymentState: "captured" },
+      { fulfillmentState: "rejected" },
+      { fulfillmentState: "failed" },
+      { paymentState: "authorized" },
+      { paymentState: "pending" },
+    ];
+    for (const state of notCompleted) {
+      const order = orders.place({ customerPublicId: CUSTOMER, ...state });
+      const res = await submit(CUSTOMER, { order_public_id: order, rating: 5 });
+      expect(res.statusCode, JSON.stringify(state)).toBe(422);
+      expect(res.json().error.code, JSON.stringify(state)).toBe("CUSTOMER_REVIEW_PURCHASE_NOT_COMPLETED");
+    }
+    for (const paymentState of ["refunding", "partially_refunded", "refunded"]) {
+      const order = orders.place({ customerPublicId: CUSTOMER, paymentState });
+      const res = await submit(CUSTOMER, { order_public_id: order, rating: 5 });
+      expect(res.statusCode, paymentState).toBe(422);
+      expect(res.json().error.code, paymentState).toBe("CUSTOMER_REVIEW_PURCHASE_REFUNDED");
+    }
+    expect(await reviewCount()).toBe(0);
+  });
+
+  it("CLM-0765: لا يُصدَّق من العميلِ حالٌ ولا متجرٌ ولا مُقيِّم — حقولٌ مدسوسةٌ `400`", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const order = orders.place({ customerPublicId: CUSTOMER, fulfillmentState: "placed" });
+    for (const smuggled of [{ fulfillment_state: "delivered" }, { payment_state: "captured" }, { verified_purchase: true }, { store_slug: SLUG }, { reviewer_public_id: CUSTOMER }]) {
+      const res = await submit(CUSTOMER, { order_public_id: order, rating: 5, ...smuggled });
+      expect(res.statusCode, JSON.stringify(smuggled)).toBe(400);
+    }
+    // وبلا مرجعِ طلبٍ أصلاً `400`.
+    const bare = await call("POST", `/stores/${SLUG}/customer-reviews`, { obo: CUSTOMER, body: { rating: 5 } });
+    expect(bare.statusCode).toBe(400);
+    expect(await reviewCount()).toBe(0);
+  });
+
+  it("CLM-0765: بلا مُتحقِّقٍ أو مع تعطّلِه = `503 MARKETPLACE_UNAVAILABLE` (fail closed) — ولا صفّ", async () => {
+    await build({ windowHours: 72, noVerifier: true });
+    await approvedStore();
+    const missing = await submit();
+    expect(missing.statusCode, missing.body).toBe(503);
+    expect(missing.json().error.code).toBe("MARKETPLACE_UNAVAILABLE");
+    await app.close();
+    await build({ windowHours: 72 });
+    await approvedStore();
+    orders.failing = true;
+    const down = await submit();
+    expect(down.statusCode, down.body).toBe(503);
+    expect(down.json().error.code).toBe("MARKETPLACE_UNAVAILABLE");
+    expect(await reviewCount()).toBe(0);
+  });
+
+  it("CLM-0765: طلبٌ واحدٌ لا يُبنى عليه تقييمان نشطان (`ux_customer_reviews_active_order`)", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const order = orders.place({ customerPublicId: CUSTOMER });
+    expect((await submit(CUSTOMER, { order_public_id: order, rating: 4 })).statusCode).toBe(201);
+    const { rows } = await pg.pool.query(`SELECT store_id, order_public_id FROM customer_reviews`);
+    // حتى كاتبٌ يتجاوز الخدمةَ إلى القاعدة يصطدم بالقيد.
+    await expect(
+      pg.pool.query(
+        `INSERT INTO customer_reviews (review_id, store_id, reviewer_public_id, rating, submitted_at, order_public_id, revision_window_started_at)
+         VALUES (gen_random_uuid(), $1, $2, 3, now(), $3, now())`,
+        [rows[0].store_id, CUSTOMER_2, order],
+      ),
+    ).rejects.toMatchObject({ constraint: "ux_customer_reviews_active_order" });
+  });
+
+  it("CLM-0765: السحبُ ثمّ إعادةُ التقديم لا يفتحان المدّة — البدايةُ تُورَث، والتعديلُ بعد 72 ساعةً من الأولى مرفوض", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const first = (await submit(CUSTOMER, { rating: 2 })).json();
+    // قبل الانقضاءِ بساعة: سحبٌ ثمّ تقييمٌ جديد — مقبولٌ لكنّه يرث بدايةَ الأولى.
+    clock.set("2026-06-03T23:00:00.000Z");
+    const retracted = await call("POST", `/stores/${SLUG}/customer-reviews/${first.review_id}/retract`, { obo: CUSTOMER, body: { expected_revision: 1 } });
+    expect(retracted.statusCode, retracted.body).toBe(200);
+    const second = await submit(CUSTOMER, { rating: 5 });
+    expect(second.statusCode, second.body).toBe(201);
+    const { rows } = await pg.pool.query(
+      `SELECT revision_window_started_at FROM customer_reviews WHERE review_id = $1`,
+      [second.json().review_id],
+    );
+    expect(new Date(rows[0].revision_window_started_at).toISOString()).toBe("2026-06-01T00:00:00.000Z");
+    // بعد 72 ساعةً من الأولى (لا من الثانية): التعديلُ والسحبُ الذاتيّان مغلقان.
+    clock.set("2026-06-04T00:00:00.000Z");
+    const amend = await call("POST", `/stores/${SLUG}/customer-reviews/${second.json().review_id}/amend`, { obo: CUSTOMER, body: { expected_revision: 1, rating: 4 } });
+    expect(amend.statusCode, amend.body).toBe(422);
+    expect(amend.json().error).toMatchObject({ code: "CUSTOMER_REVIEW_REVISION_WINDOW_CLOSED", details: { window_hours: 72, window_closed_at: "2026-06-04T00:00:00.000Z" } });
+  });
+
+  it("CLM-0765: تقييمٌ جديدٌ بعد سحبٍ وقد انقضت المدّةُ الأولى مرفوض — ولا صفَّ جديد", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const first = (await submit(CUSTOMER, { rating: 2 })).json();
+    clock.set("2026-06-03T00:00:00.000Z");
+    expect((await call("POST", `/stores/${SLUG}/customer-reviews/${first.review_id}/retract`, { obo: CUSTOMER, body: { expected_revision: 1 } })).statusCode).toBe(200);
+    clock.set("2026-06-05T00:00:00.000Z");
+    const late = await submit(CUSTOMER, { rating: 5 });
+    expect(late.statusCode, late.body).toBe(422);
+    expect(late.json().error.code).toBe("CUSTOMER_REVIEW_REVISION_WINDOW_CLOSED");
+    expect(await reviewCount()).toBe(1);
+    // والمدّةُ لكلِّ متجرٍ على حدة: عميلٌ آخرُ في المتجرِ نفسِه يبدأ مدّتَه هو.
+    expect((await submit(CUSTOMER_2, { rating: 4 })).statusCode).toBe(201);
   });
 });

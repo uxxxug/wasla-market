@@ -632,6 +632,8 @@ export const customerReviews = pgTable(
     revisedAt: instant("revised_at"),
     retractedAt: instant("retracted_at"),
     createdAt: instant("created_at").notNull().defaultNow(),
+    orderPublicId: text("order_public_id"),
+    revisionWindowStartedAt: instant("revision_window_started_at").notNull(),
   },
   (table) => [
     foreignKey({
@@ -650,6 +652,14 @@ export const customerReviews = pgTable(
       .on(table.storeId, table.reviewerPublicId)
       .where(sql`${table.status} = 'active'`),
     index("ix_customer_reviews_store_submitted").on(table.storeId, table.submittedAt.desc(), table.reviewId.desc()),
+    check(
+      "customer_reviews_order_public_id_check",
+      sql`${table.orderPublicId} IS NULL OR ${table.orderPublicId} ~ '^WS-[0-9]{10}$'`,
+    ),
+    uniqueIndex("ux_customer_reviews_active_order")
+      .on(table.orderPublicId)
+      .where(sql`${table.status} = 'active' AND ${table.orderPublicId} IS NOT NULL`),
+    index("ix_customer_reviews_reviewer_window").on(table.storeId, table.reviewerPublicId, table.revisionWindowStartedAt),
   ],
 );
 
