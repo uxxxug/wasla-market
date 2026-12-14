@@ -1,10 +1,12 @@
 # Runbook — Database backup secrets (owner procedure)
 
-> **الخلاصة بالعربية:** منذ نقلِ المستودعِ إلى `uxxxug/wasla-market` لا توجدُ فيه أيُّ أسرارٍ
-> (`gh secret list` فارغ)، فسيرُ عملِ النسخِ الاحتياطيِّ `db-backup.yml` يفشلُ مغلقاً في كلِّ
-> تشغيلٍ ولا توجدُ نسخةٌ احتياطيّةٌ آليّةٌ مُثبَتةٌ لقاعدةِ الإنتاج. الآليّةُ نفسُها مُثبَتةٌ في بيئةِ
-> اختبارٍ معزولةٍ (CLM-0720، انظر §6)، لكنّ **النسخَ في الإنتاجِ غيرُ مكتمل** حتّى يضيفَ المالكُ
-> السرَّينِ أدناه ثمَّ تنجحَ نسخةٌ حقيقيّةٌ ثمَّ استعادةٌ حقيقيّةٌ مقيسةٌ أقلَّ من 30 دقيقة.
+> **الخلاصة بالعربية (الحالةُ النافذة، 2026-12-14):** السرّانِ `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE` موجودانِ في
+> `waslah-app/market` (بالاسمِ والتاريخِ فقط، بلا قراءةِ القيمة)، وأوّلُ نسخةٍ إنتاجيّةٍ مشفّرةٍ من `ppixaauyqoykrogwdxtv`
+> نجحت في التشغيل [49263770115](https://github.com/waslah-app/market/actions/runs/49263770115) مع استعادةِ مخطّطِ `public`
+> وحدَه في PostgreSQL مؤقّتٍ معزولٍ ومطابقةِ 120/120 جدولًا (§0.2). **الحكم:**
+> `BACKUP: FIRST RESTORE VERIFIED — DISASTER RECOVERY INCOMPLETE` — الجدولةُ غيرُ مثبتة (§0.3)، ومخطّطاتُ Supabase
+> (`auth`/`storage`/`vault`) غيرُ مستعادة، والمقارنةُ البنيويّةُ غيرُ منفّذة، ولا نسخةَ خارجَ GitHub، وRTO الإنتاجِ غيرُ مقيس.
+> القسمانِ §0 و§0.1 قياساتٌ تاريخيّةٌ مؤرّخةٌ (قبلَ إضافةِ السرَّين) تُحفَظُ ولا تصفُ الحالةَ اليوم.
 > لا يقرأُ أيُّ وكيلٍ هذه القيمَ ولا يضعُها؛ المالكُ وحدَه يضعُها من طرفيّةٍ محلّيّةٍ أو من واجهةِ GitHub.
 
 - **Scope:** every GitHub Actions secret the backup / restore / DR workflows of this repository read, its exact format, the least privilege it needs, how the owner adds and rotates it, and how to verify the result without ever displaying a value.
@@ -13,7 +15,7 @@
 
 ---
 
-## 0. Current state (measured 2026-12-06, not assumed)
+## 0. Historical state (measured 2026-12-06 — superseded by §0.2; kept as dated evidence)
 
 | Fact | Evidence |
 |---|---|
@@ -23,7 +25,7 @@
 | `dr-restore-drill.yml`, `db-backup-proof.yml`, `dr-replacement-restore.yml`, `risk-0067-dr-calibration.yml` have **no runs** in this repository. | Actions history |
 | Therefore: **there is currently no backup of the production database produced by this repository**, and no restore of one has been proven here. Supabase's own platform backups (if any on the current plan) are outside this repository and are not evidenced here. | — |
 
-### 0.1 Re-measured 2026-12-13 (CLM-0766, names and counts only)
+### 0.1 Re-measured 2026-12-13 (CLM-0766, names and counts only — historical, superseded by §0.2)
 
 | Fact | Evidence |
 |---|---|
@@ -44,6 +46,14 @@
 | Artifact `db-backup-20261214T102037Z` (ID 16739896330, 781775 bytes, expires 2027-01-13). Encrypted dump 779034 bytes, sha256 `a798271a…a84021`. Integrity file sha256 `f80a803f…9ac212`. After downloading, `sha256sum` matched the manifest. Plain dump 778931 bytes, sha256 `74cf416d…f9bd`. | `gh run download` + `sha256sum`, 2026-12-14 |
 | **Not verified:** the non-public schemas (Supabase `auth`/`storage`/`vault`) are in the dump but were not restore-tested. Indexes, constraints and foreign keys were restored without error but were not compared one by one. There is a single storage location (GitHub Actions artifacts), so the backup is **not multi-region**. The decryption was done inside the run only, not independently by an agent, because the passphrase is never handed to agents. Production RTO was not measured. Total public rows = 42, so the database is nearly empty and restore time is not a guide for a full one. | manifest `not_verified` · this table |
 | RPO ≈ 6 h holds only if every scheduled run succeeds. The next scheduled run proves the schedule; one manual run does not. | `db-backup.yml` cron `0 0/6 * * *` |
+
+### 0.3 Schedule check 2026-12-14T18:17Z (B1 — not proven)
+
+| Fact | Evidence |
+|---|---|
+| Workflow state `active`. After the manual success at 10:19:57Z, **no `schedule` run exists** for the 12:00Z and 18:00Z slots at 18:17Z. | `gh run list --workflow db-backup.yml` · `gh api …/actions/workflows/db-backup.yml` |
+| Before the secrets existed, scheduled runs started irregularly — 12 runs between 2026-12-06T23:46Z and 2026-12-14T02:59Z (≈1.5/day for a 4/day cron), gaps up to ~13 h. | same listing (runs 47718185499 … 49202137011) |
+| Therefore RPO ≈ 6 h is **not met** by GitHub `schedule` as observed; a scheduled success on `waslah-app/market` with the secrets is still unproven. | — |
 
 ## 1. Secret inventory (names are exact; values are never written anywhere)
 
@@ -145,13 +155,15 @@ SEED_BASE_ROWS=200 \
 - Measured 2026-12-13 on a local PostgreSQL 18 (no Docker): `marketplace` 13 tables / 87,000 rows, restore 5.25 s; `customers marketplace search delivery` 42 tables / 162,003 rows, restore 1.24 s; a non-loopback host refused at `stage=guard`.
 - **Not proven by it:** a production backup, the scheduled `db-backup.yml` (needs the two owner secrets), Supabase platform schemas, production RTO.
 
-## 6. What is proven vs not (2026-12-06)
+## 6. What is proven vs not (updated 2026-12-14)
 
 | Claim | Status |
 |---|---|
 | The backup **mechanism** (`backup.sh` → GPG → decrypt-back → `pg_restore --exit-on-error --single-transaction` → per-table row counts **and** content checksums) and the drill (`restore-drill.sh`) work end-to-end on the real Market schema with synthetic data | **Proven in a TEST environment only** — `dr-isolated-restore-proof.yml`; run 47604529991: 124 tables, 2,758,058 synthetic rows, data restore 21.4 s; see [DR_ISOLATED_RESTORE_PROOF.md](../12-testing/DR_ISOLATED_RESTORE_PROOF.md). |
 | A wrong passphrase, a tampered dump, a tampered integrity file and a silently changed value are each detected | **Proven in the TEST environment** (four negative controls in the same workflow). |
-| A backup of the **production** database exists | **Not proven / false today** — secrets missing. |
+| A backup of the **production** database exists | **Proven once (manual):** run [49263770115](https://github.com/waslah-app/market/actions/runs/49263770115), 2026-12-14, `public` restored and compared 120/120 in an isolated scratch database (§0.2). A **scheduled** success is not proven (§0.3). (2026-12-06: false — secrets missing.) |
 | A restore of a production backup in < 30 min | **Not proven in this repository.** Historical (old repository): data restore 7.3–7.9 s, CLM-0432 RTO 195.4 s, replacement restore 471.1 s — older data sizes, different repository. |
 | `auth` / `storage` / `vault` schemas restorable | Not proven (dumped, not verified). |
+| Structural equality (columns, types, constraints, indexes, sequences, triggers, functions, policies, grants) | Not proven — row counts and content checksums are not structural comparison. |
+| A copy outside GitHub | None (single location: Actions artifacts). Owner decision with cost, §5 storage note. |
 | RPO 5 min (ADR-052) | Not met (6-hourly logical dumps, no PITR). |
