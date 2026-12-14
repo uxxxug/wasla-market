@@ -1,5 +1,7 @@
 # WASLA MARKET — Roadmap
 
+CLM-0769 (2026-12-14): M8-01 — **رفعُ تثبيتِ CORE إلى `1e817af5`:** حارسُ `pin-fresh.sh` (وظيفةُ `core-e2e` على #59 و#60 و#62) رصدَ أنّ CORE #130 غيّرَ سطحَ العقود: مسارٌ جديدٌ `POST /v1/tools/access/check` وصلاحيّتا `tools.execute`/`tools.approve` (ADR 0033) وأطرافٌ جديدةٌ في `contracts/registry.json` — إضافيٌّ؛ لا عقدَ يستهلكُه MARKET تغيّر. الحكمُ لوظيفةِ `core-e2e` في CI أمامَ CORE المبنيِّ عندَ البصمةِ الجديدة. راجع `docs/16-progress/TASK_LOG.md` (CLM-0769).
+
 CLM-0768 (2026-12-14): M0-45 — **CODEOWNERS:** @xuuux-voox مالكٌ مشاركٌ لكلِّ مسارٍ بتوجيهِ المالك، فتكفي موافقتُه لشرطِ مالكِ الشفرة؛ لم يُحذَف أحدٌ ولم تُغيَّر قواعدُ الحماية. التفاصيلُ في `docs/16-progress/TASK_LOG.md`.
 
 CLM-0766 (2026-12-13): M6-18B — **النسخُ الاحتياطيُّ المجدولُ يفشلُ لغيابِ `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE`** (أسرارُ المستودعِ 0)؛ أُضيفَ `scripts/ops/dr-drill/local-restore-test.sh` (نسخٌ ← تشفيرٌ ← فكٌّ مطابقٌ ← استعادةٌ ← مطابقةُ كلِّ جدولٍ ← ضوابطُ سلبيّة) لقاعدةٍ محلّيّةٍ مؤقّتةٍ بلا Docker. لا نسخةَ إنتاجٍ مُثبَتة. راجع `docs/14-runbooks/DB_BACKUP_SECRETS.md` §0.1 و§5a.
