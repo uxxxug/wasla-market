@@ -87,3 +87,7 @@ Evidence: [`ci-evidence/2026-10-08T021100Z-clm-0496-adr-066-067-corrections/`](.
 ## Ratification (2026-10-08, CLM-0497)
 
 The Program Owner ratified this ADR explicitly on 2026-10-08: «أصادق ADR-066 وADR-067 صراحةً». The ratification applies to the corrected text merged in CLM-0496 (`69c6627`), including its Corrections table. Evidence: [`ci-evidence/2026-10-08T021500Z-clm-0497-bot-preflight-e2e-owner-decisions/`](../12-testing/ci-evidence/2026-10-08T021500Z-clm-0497-bot-preflight-e2e-owner-decisions/README.md) §8.
+
+## Schedule addendum (2026-12-14, CLM-0772) — implementation only, the decision does not change
+
+The ratified decision (T1 RPO 6 h, measured RPO accepted, no PITR) is unchanged. Only the cron that serves it changes: `0 0/6 * * *` → `23 */3 * * *`. Measured cause: about 1.5 of 4 daily top-of-hour slots started between 2026-12-06 and 2026-12-14, with gaps up to about 13 h, and no scheduled run followed the manual success 49263770115. GitHub delays and can drop `schedule` runs at the start of the hour ([GitHub Docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)). Whether the new schedule holds 6 h is **not yet measured**. It is read after merge from `scripts/ops/dr-drill/rpo-from-history.py`, and until then nothing here claims the target is met.
