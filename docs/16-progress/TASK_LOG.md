@@ -1,3 +1,12 @@
+# 2026-12-14 — CLM-0770 — رفعُ تثبيتِ CORE إلى `09a3b0c7` بعدَ CORE #140
+
+- **Work Item(s):** M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** دُمجَ CORE #140 (`09a3b0c7`) فغيّرَ `contracts/registry.json`، وهو ضمنَ سطحِ `pin-fresh.sh`؛ فتثبيتُ `1e817af5` (CLM-0769) صارَ بائتًا.
+- **التحقّقُ من التوافق:** `git diff 1e817af5 09a3b0c7 --stat` = `ROADMAP.md` و`contracts/registry.json` (+2 −1: إعلانُ `tests/conformance/outbox-relay-resilience.test.ts` لطرفِ `wasla-trust`) و`docs/architecture/stage-0/CONTRACT_OWNERSHIP.md`. لا `src/` ولا `db/` ولا OpenAPI ولا مخطّطَ حدث؛ التشغيلُ مطابقٌ لـ`1e817af5`.
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **غيرُ المقيس:** لم تُشغَّل الأجنحةُ محلّيًّا؛ الحكمُ لوظيفةِ `core-e2e` في CI على هذا الطلب.
+
 # 2026-12-14 — CLM-0769 — رفعُ تثبيتِ CORE إلى `1e817af5` بعدَ CORE #130
 
 - **Work Item(s):** M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.
