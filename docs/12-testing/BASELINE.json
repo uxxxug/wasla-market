@@ -1,14 +1,14 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-13T04:39:36Z",
+  "generated_at": "2026-12-14T09:19:04Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "32ba50e1b838463c7ca15c63b3f618c8d48572fb",
-    "branch": "test/market-review-core-http",
+    "commit": "79fbe61d99b644e7b7a6b9ea66584f5039a14732",
+    "branch": "dependabot/npm_and_yarn/npm-minor-patch-8f1c4a548e",
     "dirty": false,
     "dirty_files": 0,
     "dirty_reason": "",
-    "tracked_files": 3943
+    "tracked_files": 3944
   },
   "env": {
     "node": "v26.15.0",
@@ -19,7 +19,7 @@
   },
   "lock": {
     "path": "pnpm-lock.yaml",
-    "sha256": "31ac89c27ed144081609d9c97aae6163f72e9fa900ba6a120380578b1fa54c2e",
+    "sha256": "d89f2e6aae14f9dd951579eb66135068dbd3c1039fd8726f7bb649a98ee5c780",
     "lines": 4552
   },
   "static": {
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:1cc420a5eeefd9966616cc1a526a09b999d3cdca551f9c569a56a1f0759c0e54",
+  "fingerprint": "sha256:60e593d0aea4cc709bea6f73ff776e500299056c0bd9b7820fb54826f6136e7a",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
