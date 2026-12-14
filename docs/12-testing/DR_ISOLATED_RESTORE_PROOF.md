@@ -66,3 +66,15 @@ Again: **test environment, synthetic data — not production.**
   not a measurement of today's production restore.
 - `auth`, `storage`, `vault` schemas (Supabase platform; not reproducible in vanilla postgres).
 - Service failover / repoint time (only data restore is measured).
+
+## Docker-free variant for a local test database (CLM-0766 · 2026-12-13)
+
+`scripts/ops/dr-drill/local-restore-test.sh` runs the same stages as this proof — real migrations, `seed-synthetic.mjs`, `pg_dump -Fc`, GPG AES256, byte-identical decrypt, `pg_restore --exit-on-error --single-transaction`, per-table rows and content checksums through `table-checksums.sh`, and two negative controls (wrong passphrase, tampered ciphertext) — against a throw-away **loopback** PostgreSQL instead of `docker run postgres:17`. It refuses any non-loopback host and drops its own databases. Usage and limits: [DB_BACKUP_SECRETS.md §5a](../14-runbooks/DB_BACKUP_SECRETS.md).
+
+| Run (local PostgreSQL 18, no Docker) | Tables | Synthetic rows | Restore | Result |
+|---|---|---|---|---|
+| `RESTORE_TEST_SERVICES=marketplace`, `SEED_BASE_ROWS=500` | 13 | 87,000 | 5.25 s | PASS |
+| `customers marketplace search delivery`, `SEED_BASE_ROWS=200` | 42 | 162,003 | 1.24 s | PASS |
+| host `10.0.0.5` | — | — | — | refused, `stage=guard` |
+
+Smaller than the 124-table proof above (only the services migrated through `db:migrate`; frozen services' `schema.sql` are not applied). It proves the mechanism where Docker is absent; it is not a production backup or a production RTO.
