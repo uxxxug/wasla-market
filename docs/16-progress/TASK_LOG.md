@@ -1,13 +1,29 @@
-# 2026-12-13 — CLM-0764 — تدقيقُ السوق: المدّةُ 72 في القالب، ثغراتُ ADR-078، INC-0007 بإفادةِ المالك، ومراجعةُ خطةِ الانتقالِ عن Render
+# 2026-12-13 — CLM-0764 — تدقيقُ السوق: ثغراتُ ADR-078، INC-0007 بإفادةِ المالك، ومراجعةُ خطةِ الانتقالِ عن Render
 
 - **Work Item(s):** M5-16 (تقييماتُ العملاء) · M6-18B/M6-20 (سجلُّ الحوادث) — والحالاتُ لا تتغيّر (سلطةُ المالك).
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
 - **السبب:** التوجيهُ الهندسيُّ الرئيس §10 (تدقيقُ Market) و§4.2 (التقييمات: 72 ساعةً قيمةٌ معتمدة) و§4.6 (Render مجمَّد، الاستضافةُ الأساسيّةُ خادمٌ يملكُه المشروع) و§4.9 (INC-0007: المالكُ أكّدَ زوالَ التعرّض).
-- **النطاق:** `packages/config/env-registry.json` (`"example": "72"`؛ الافتراضيُّ يبقى `null`) و`.env.example` المُولَّد · `packages/config/src/__tests__/registry.test.ts` (+2) · `docs/15-decisions/ADR-078-customer-store-reviews.md` (التعديل 1: A1–A6) · `docs/16-progress/BRANCH_EVIDENCE.md` (تصحيحٌ بالإضافة: PR #55 والتعارضات) · `docs/07-security/INCIDENTS.md` (INC-0007 → `Mitigated` بإفادةِ المالك؛ غيرُ مغلق) · `docs/08-infrastructure/OWNED_HOST_MIGRATION_REVIEW.md` (جديد، مُحضَّرٌ لا مُعتمَد) · `docs/16-progress/` · `ROADMAP.md`.
+- **تصحيحٌ (2026-12-14):** سُحِبَ من هذا الطلبِ تغييرُ `env-registry.json`/`.env.example`/`registry.test.ts` (مثالُ 72 مع افتراضيٍّ `null`) لأنّه يناقضُ CLM-0765 (PR #60) الذي يجعلُ 72 افتراضيًّا في الشفرة؛ وعُلِّمت A1/A2/A4 في التعديل 1 بأنّ CLM-0765 يعالجُها.
+- **النطاق:** `docs/15-decisions/ADR-078-customer-store-reviews.md` (التعديل 1: A1–A6) · `docs/16-progress/BRANCH_EVIDENCE.md` (تصحيحٌ بالإضافة: PR #55 والتعارضات) · `docs/07-security/INCIDENTS.md` (INC-0007 → `Mitigated` بإفادةِ المالك؛ غيرُ مغلق) · `docs/08-infrastructure/OWNED_HOST_MIGRATION_REVIEW.md` (جديد، مُحضَّرٌ لا مُعتمَد) · `docs/16-progress/` · `ROADMAP.md`.
 - **المقيس:** `uxxxug/wasla-market`: أسرارُ Actions 0 ومتغيّراتُها 0 (بياناتٌ وصفيّةٌ بلا قيم) · لا دورَ في `PRODUCTION_GRANTS` يحملُ `marketplace:customer-review:*` · `git merge-tree origin/main reputation/rating-amend-retract`: تعارضٌ نصّيٌّ في 9 ملفّات · `db-backup.yml` يفشلُ مغلقًا (49027769105).
-- **ما لا يُدّعى:** لا قيمةَ إنتاجيّةَ ضُبِطت للمدّة · لا إثباتَ لإبطالِ مفتاحِ Render القديمِ ولا لإعادةِ إصدارِ توكناتِ البوتات · خطةُ الانتقالِ لم تُنفَّذ ولم تُعتمَد · ثغرةُ «المعاملةِ المكتملة» (A2) وإعادةُ بدءِ المدّةِ بعدَ السحب (A4) مُسجَّلتانِ لا مُصلَحتان.
+- **ما لا يُدّعى:** لا قيمةَ إنتاجيّةَ ضُبِطت للمدّة · لا إثباتَ لإبطالِ مفتاحِ Render القديمِ ولا لإعادةِ إصدارِ توكناتِ البوتات · خطةُ الانتقالِ لم تُنفَّذ ولم تُعتمَد · ثغرةُ «المعاملةِ المكتملة» (A2) وإعادةُ بدءِ المدّةِ بعدَ السحب (A4) لا يُصلحُهما هذا الطلب؛ يُصلحُهما CLM-0765 (PR #60).
 - **Risk(s):** none جديد — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
 - **Deployment:** none.
+
+---
+
+# 2026-12-13 — CLM-0763 — تقييماتُ العملاءِ ⇄ CORE حقيقيٌّ عبرَ HTTP في `core-e2e` + رفعُ تثبيتِ CORE إلى `effbaa5e`
+
+- **Work Item(s):** M8-04 (البندُ §10.4 من التوجيه: إثباتُ تكاملِ تقييماتِ MARKET مع CORE عبرَ HTTP حقيقيّ) · M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** تكاملُ تقييماتِ ADR-078 مع CORE كان مُثبَتًا بمحاكٍ فقط؛ ولم تكن في `core-e2e` خطوةٌ تُشغِّلُ مسارَ التقييمِ أمامَ CORE حقيقيّ. وحارسُ `pin-fresh.sh` على البصمةِ `743920c2` يفشلُ محلّيًّا: CORE #118–#128 غيّرا `contracts/registry.json` وأضافا `contracts/events/trust.verification.changed.v1.schema.json` والهجرتينِ 0029/0030 و`src/app.ts` — فكان الشوطُ التالي لـ`core-e2e` سيحمرّ.
+- **الرأسُ تحرّكَ أثناءَ الـCI:** شوطُ `core-e2e` 49069107862 رصدَ CORE #129 (`8bef34ac`) بعدَ البصمةِ `0453cb33`: `contracts/registry.json` (مُرحِّلُ Trust وصرفُ استثناءِ `e86dcbf`) ووثائقُ واختبارٌ في CORE — **لا ملفَّ في `src/`** — فرُفِعت البصمةُ إلى `8bef34ac`، والقياسُ المحلّيُّ على خادمِ `0453cb3` صالحٌ له تشغيلًا. ثمّ رصدَ الشوطُ 49069968118 CORE #132 و#133 (`effbaa5e`)، وفيهما `src/modules/books/*` و`src/modules/money/policy-engine.ts` والهجرةُ `0030_finance_books_ledger` — فأُعيدَ بناءُ CORE عندَ `effbaa5` وأُعيدَ القياسُ: `customer-reviews-core` 2/2 · `core.integration` 16/16 · `core-cross-system` 8/8، ورُفِعت البصمةُ إلى `effbaa5e`.
+- **التحقّقُ من التوافق:** `git diff 743920c2 0453cb33 -- contracts` إضافيٌّ لما يستهلكُه MARKET (الأسطرُ المحذوفةُ في `registry.json` تحديثُ حالةِ أطرافٍ وأدلّتِها لا حذفُ عقد).
+- **النطاق:** `services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts` (جديد) · `scripts/ci/core-e2e/up.sh` (قاعدةٌ رابعة `market_marketplace_it` + بادئةٌ اختياريّة `CORE_E2E_DB_PREFIX`) · `.github/workflows/ci.yml` (`WASLA_CORE_SHA` + خطوةٌ واحدة) · `packages/config/env-registry.json` (قارئٌ جديدٌ لخمسةِ متغيّراتِ `WASLA_CORE_E2E_*` الموجودة) و`.env.example`/`registry.generated.ts` المُولَّدان · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **المقيسُ محلّيًّا ضدَّ CORE `0453cb3` الحقيقيّ (PostgreSQL 18، قواعدُ ببادئةِ `market_auditor_`):** `customer-reviews-core.e2e.test.ts` 2/2 · `core.integration.test.ts` 16/16 · `core-cross-system.integration.test.ts` 8/8. الحكمُ النهائيُّ لوظيفةِ `core-e2e` في CI.
+- **ما لا يُدّعى:** لا يُثبتُ هذا أنّ أيَّ دورٍ في الإنتاجِ يحملُ نطاقاتِ `marketplace:customer-review:*` — لا يحملُها أيُّ دورٍ في `PRODUCTION_GRANTS` (يُسجَّلُ في CLM-0764). والمدّةُ `72` تُمرَّرُ في الاختبارِ نصًّا ولا تُضبَطُ في الإنتاج.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار ولا INC-0007.
+- **Deployment:** none — لا نشرَ ولا ترحيلَ على أيِّ بيئةٍ مشتركة.
 
 ---
 

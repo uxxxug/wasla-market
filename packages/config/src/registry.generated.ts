@@ -851,7 +851,7 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: true,
     default: null,
     scopes: ["test"],
-    readerCount: 1,
+    readerCount: 2,
     ownerItem: "M8-04",
   },
   {
@@ -891,7 +891,7 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: true,
     default: null,
     scopes: ["test"],
-    readerCount: 1,
+    readerCount: 2,
     ownerItem: "M8-04",
   },
   {
@@ -901,7 +901,7 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: false,
     default: null,
     scopes: ["test"],
-    readerCount: 1,
+    readerCount: 2,
     ownerItem: "M8-04",
   },
   {
@@ -911,7 +911,7 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: false,
     default: null,
     scopes: ["test"],
-    readerCount: 1,
+    readerCount: 2,
     ownerItem: "M8-04",
   },
   {
@@ -951,7 +951,7 @@ export const ENV_REGISTRY: readonly EnvVarSpec[] = [
     secret: false,
     default: null,
     scopes: ["test"],
-    readerCount: 1,
+    readerCount: 2,
     ownerItem: "M8-04",
   },
   {

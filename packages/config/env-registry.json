@@ -1351,7 +1351,6 @@
       "type": "positive_int",
       "required": "optional",
       "default": null,
-      "example": "72",
       "secret": false,
       "scopes": [
         "runtime"
@@ -1364,7 +1363,7 @@
           "mode": "bag"
         }
       ],
-      "note_ar": "لا قيمةَ افتراضيّةَ في الشفرةِ عمداً (ADR-078 D2). قرارُ المالك 72 ساعة (التوجيه §4.2 · ADR-078 التعديل 1 · CLM-0764): المثالُ 72 لبيئاتِ التطويرِ والاختبار، والإنتاجُ يضبطُها المالكُ (Render مجمَّد). قيمةٌ مشوّهةٌ تُسقِطُ الإقلاع."
+      "note_ar": "لا قيمةَ افتراضيّةَ في الشفرةِ عمداً (ADR-078): القيمةُ قرارُ المالك (خيارات 24/72/168). قيمةٌ مشوّهةٌ تُسقِطُ الإقلاع."
     },
     {
       "name": "MARKETPLACE_SERVICE_HOST",
@@ -2174,6 +2173,10 @@
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
+          "mode": "direct"
         }
       ]
     },
@@ -2246,6 +2249,10 @@
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
+          "mode": "direct"
         }
       ]
     },
@@ -2264,6 +2271,10 @@
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
           "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
+          "mode": "direct"
         }
       ]
     },
@@ -2281,6 +2292,10 @@
       "readers": [
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
           "mode": "direct"
         }
       ]
@@ -2353,6 +2368,10 @@
       "readers": [
         {
           "file": "services/delivery/src/__tests__/core-cross-system.integration.test.ts",
+          "mode": "direct"
+        },
+        {
+          "file": "services/marketplace/src/__tests__/customer-reviews-core.e2e.test.ts",
           "mode": "direct"
         }
       ]

@@ -103,26 +103,3 @@ describe("قواعدُ الإرسالِ الأربعُ مُسجَّلةٌ صرا
     }
   });
 });
-
-/**
- * ADR-078 التعديل 1 (CLM-0764): قرارُ المالكِ 72 ساعة (التوجيه §4.2) يصلُ قالبَ
- * البيئاتِ غيرِ الإنتاجيّة (`.env.example`) **ولا** يصيرُ قيمةً افتراضيّةً في الشفرة
- * (D2): بيئةٌ لا تضبطُ المتغيّرَ يبقى فيها التعديلُ الذاتيُّ معطّلًا.
- */
-describe("MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS — 72 في القالب، لا افتراضيَّ في الشفرة", () => {
-  const name = "MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS";
-  const entry = raw.variables.find((v) => v.name === name) as (RawVariable & { example?: string }) | undefined;
-
-  it("السجلُّ: المثالُ 72 والافتراضيُّ null", () => {
-    expect(entry, name).toBeDefined();
-    expect(entry?.example).toBe("72");
-    expect(entry?.default).toBeNull();
-    expect(findEnvVarSpec(name)?.default).toBeNull();
-  });
-
-  it(".env.example المُولَّدُ يحملُ 72", () => {
-    const repoRoot = path.resolve(packageRoot, "..", "..");
-    const lines = readFileSync(path.join(repoRoot, ".env.example"), "utf8").split("\n");
-    expect(lines.filter((l) => l.startsWith(`${name}=`))).toEqual([`${name}=72`]);
-  });
-});
