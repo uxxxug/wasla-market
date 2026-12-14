@@ -8,7 +8,7 @@
 > لا يقرأُ أيُّ وكيلٍ هذه القيمَ ولا يضعُها؛ المالكُ وحدَه يضعُها من طرفيّةٍ محلّيّةٍ أو من واجهةِ GitHub.
 
 - **Scope:** every GitHub Actions secret the backup / restore / DR workflows of this repository read, its exact format, the least privilege it needs, how the owner adds and rotates it, and how to verify the result without ever displaying a value.
-- **Work item:** M6-18B · `CLM-0720` · RISK-0055 (no proven automatic backup) · **Last Updated:** 2026-12-13 · **Status:** Active · **Owner:** @uxxxug
+- **Work item:** M6-18B · `CLM-0720` · RISK-0055 (no proven automatic backup) · **Last Updated:** 2026-12-14 · **Status:** Active · **Owner:** @uxxxug
 - **Agents never read, set, create or print these values.** The procedure below is for the owner only.
 
 ---
@@ -32,6 +32,18 @@
 | **Source of the values:** the production Supabase project `ppixaauyqoykrogwdxtv` (dedicated read-only role, §2) and the owner's password manager (passphrase). **Owner:** @uxxxug — the only person who may create or set them (§3). Agents only check presence by name. | this runbook §1–§3 |
 | Retention / RPO / RTO as designed: artifacts 30 days (90 pre-migration); RPO ≈ 6 h **only if every scheduled run succeeds** (today: no backup at all, so RPO is unbounded); production RTO not measured in this repository. | `db-backup.yml` header, §6 |
 | A failing workflow or an auto-created issue is **not** evidence of a backup (directive §7.5). | — |
+
+### 0.2 Re-measured 2026-12-14 (CLM-0770) — first production backup in this repository
+
+| Fact | Evidence |
+|---|---|
+| Both secrets exist as **repository** secrets (no environments): `SUPABASE_DB_URL` updated 2026-12-14T10:17:33Z, `BACKUP_PASSPHRASE` updated 2026-12-14T09:47:32Z. Values were not read. | `gh api repos/waslah-app/market/actions/secrets` (names and timestamps only) |
+| **Do not use `voanuaaxpkkibhxpunjx`.** A secret pointing there was refused by the shape check (run 49251928208). By the owner's directive (2026-12-14) it is not the backup source. The Supabase connector reported it on 2026-12-14 as ACTIVE_HEALTHY, created 07:34Z, with no application tables, so "stopped" is the owner's statement, not a measurement. Nothing was changed or deleted in it. | owner directive 2026-12-14 §0.0 · run 49251928208 |
+| The backup source is production `ppixaauyqoykrogwdxtv`. The shape check printed `host class supavisor · port 5432 · project ref ppixaauyqoykrogwdxtv` and passed for both secrets, so the passphrase check passed too. | run [49263770115](https://github.com/waslah-app/market/actions/runs/49263770115) on main `35168d05` |
+| The run passed every stage: `snapshot-dump` (public tables=120, ssl=require) · `nonempty` · `list` (TOC lists 120/120) · `gpg` (AES256 round trip byte-identical) · `restore` (`--exit-on-error --single-transaction` into a scratch `postgres:17` on the runner at 127.0.0.1, **not production**) · `compare` (120/120 row counts and content checksums equal) · `artifact-decrypt` (uploaded ciphertext decrypts byte-for-byte). | same run, job log |
+| Artifact `db-backup-20261214T102037Z` (ID 16739896330, 781775 bytes, expires 2027-01-13). Encrypted dump 779034 bytes, sha256 `a798271a…a84021`. Integrity file sha256 `f80a803f…9ac212`. After downloading, `sha256sum` matched the manifest. Plain dump 778931 bytes, sha256 `74cf416d…f9bd`. | `gh run download` + `sha256sum`, 2026-12-14 |
+| **Not verified:** the non-public schemas (Supabase `auth`/`storage`/`vault`) are in the dump but were not restore-tested. Indexes, constraints and foreign keys were restored without error but were not compared one by one. There is a single storage location (GitHub Actions artifacts), so the backup is **not multi-region**. The decryption was done inside the run only, not independently by an agent, because the passphrase is never handed to agents. Production RTO was not measured. Total public rows = 42, so the database is nearly empty and restore time is not a guide for a full one. | manifest `not_verified` · this table |
+| RPO ≈ 6 h holds only if every scheduled run succeeds. The next scheduled run proves the schedule; one manual run does not. | `db-backup.yml` cron `0 0/6 * * *` |
 
 ## 1. Secret inventory (names are exact; values are never written anywhere)
 
