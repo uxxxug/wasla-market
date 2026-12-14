@@ -8,7 +8,7 @@
 - **Deployment:** none — تغييرُ جدولةِ سيرِ عملٍ على `main` فقط؛ لا خدمةَ ولا قاعدةَ بياناتٍ تتغيّر، وأوّلُ أثرٍ حيٍّ هو أوّلُ فتحةٍ :23 بعدَ الدمج.
 - **الكلفة:** المستودعُ عامّ — مشغّلاتُ GitHub القياسيّةُ مجّانيّة؛ ≈8 قطعٍ يوميًّا × ≈0.78 MB × 30 يومًا.
 - **غيرُ المُثبَت:** أنّ الجدولةَ الجديدةَ تُحقّقُ RPO ≤ 6 س — يُقاسُ بعدَ الدمجِ من تاريخِ التشغيلات (`rpo-from-history.py`)؛ لا تغييرَ على هدفِ ADR-066 ولا على قاعدةِ الإنتاج.
-- **النطاق:** `.github/workflows/db-backup.yml` · `scripts/ops/dr-drill/rpo-from-history.py` · `scripts/ops/db-backup/backup.sh` · `docs/14-runbooks/DB_BACKUP_SECRETS.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **النطاق:** `.github/workflows/db-backup.yml` · `docs/15-decisions/ADR-066-permanent-rpo-amendment.md` (ملحق جدولة) · `scripts/ops/dr-drill/rpo-from-history.py` · `scripts/ops/db-backup/backup.sh` · `docs/14-runbooks/DB_BACKUP_SECRETS.md` · `docs/16-progress/` · `ROADMAP.md`.
 
 # 2026-12-14 — CLM-0769 — رفعُ تثبيتِ CORE إلى `1e817af5` بعدَ CORE #130
 
