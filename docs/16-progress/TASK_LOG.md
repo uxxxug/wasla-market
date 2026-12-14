@@ -7,6 +7,15 @@
 - **مراجعةٌ قبلَ الدمج (2026-12-14):** خلاصةُ الدليلِ العربيّةُ و§6 كانتا تقولان «لا أسرارَ ولا نسخةَ إنتاجيّة» خلافًا لـ§0.2؛ صُحِّحتا إلى الحالةِ النافذة، وعُلِّمَ §0 و§0.1 تاريخيَّين مؤرَّخَين، وأُضيفَ §0.3 (الجدولةُ: لا تشغيلَ `schedule` بعدَ 10:19Z حتّى 18:17Z — غيرُ مثبتة) وصفّا المقارنةِ البنيويّةِ والنسخةِ خارجَ GitHub في §6.
 - **النطاق:** `docs/14-runbooks/DB_BACKUP_SECRETS.md` §0.2 · `docs/16-progress/` · `ROADMAP.md`.
 
+# 2026-12-14 — CLM-0769 — رفعُ تثبيتِ CORE إلى `1e817af5` بعدَ CORE #130
+
+- **Work Item(s):** M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `core-e2e` على #59 (الشوط على `ff149744`) فشلَ بـ«CORE's contract surface changed after the pin» بعدَ دمجِ CORE #130 (`1e817af5`).
+- **التحقّقُ من التوافق:** `git diff effbaa5e 1e817af5 -- src contracts migrations` يمسُّ `src/modules/identity-access/{http,service}.ts` (مسارُ `POST /v1/tools/access/check` الجديد) و`contracts/openapi/core-v1.yaml` و`contracts/registry.json` — إضافيٌّ؛ لا هجرةَ ولا عقدَ يستهلكُه MARKET تغيّر.
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **غيرُ المقيس:** لم تُشغَّل الأجنحةُ الثلاثةُ محلّيًّا أمامَ `1e817af5`؛ الحكمُ لوظيفةِ `core-e2e` في CI على هذا الطلب.
+
 # 2026-12-14 — CLM-0768 — CODEOWNERS: @xuuux-voox مالكٌ مشاركٌ لكلِّ مسار
 
 - **Work Item(s):** M0-45 (حواجزُ الحوكمة) — والحالةُ لا تتغيّر.
