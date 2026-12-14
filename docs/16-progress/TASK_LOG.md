@@ -4,7 +4,7 @@
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
 - **السبب:** توجيهُ المالك «WASLA — MASTER EXECUTION DIRECTIVE» (2026-12-14): «المراجعُ المطلوبُ لمراجعةِ طلباتِ Market هو xuuux-voox … لا تطلبْ مراجعةَ skyosv10-art، ولا تجعلْها شرطًا إضافيًّا للدمج». قاعدةُ GitHub «Documentation gate» تشترطُ `require_code_owner_review`، و64 مسارًا في `CODEOWNERS` (منها `/services/marketplace/` و`/docs/15-decisions/`) مالكُها @skyosv10-art وحدَه، فموافقةُ @xuuux-voox لا تكفي لطلبٍ كـ#60.
 - **المقيس:** `gh api repos/waslah-app/market/rulesets/*`: `require_code_owner_review: true` بلا مستثنَين؛ والمتعاونون: @xuuux-voox و@skyosv10-art و@reeveero-tech و@uxxxug بصلاحيّةِ admin. ولا سطرَ في `CODEOWNERS` يملكُ الملفَّ نفسَه، فتغييرُه يحتاجُ موافقةً واحدة.
-- **النطاق:** `CODEOWNERS` (إضافةُ @xuuux-voox إلى 64 سطرًا وملاحظةٌ مؤرَّخة؛ لم يُحذَف أحد ولم تُغيَّر قاعدةُ الحماية) · `docs/16-progress/` · `ROADMAP.md`.
+- **النطاق:** `CODEOWNERS` (إضافةُ @xuuux-voox إلى 64 سطرًا وملاحظةٌ مؤرَّخة؛ لم يُحذَف أحد ولم تُغيَّر قاعدةُ الحماية) · `docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md` (قسمُ مراجعي الشفرة) · `docs/16-progress/` · `ROADMAP.md`.
 - **ما لا يُدّعى:** لم تُمَسَّ قواعدُ الحماية ولا صلاحيّاتُ المتعاونين؛ وتعارضُ ADR-071 (المراجعاتُ استشاريّة) مع القاعدةِ الفعليّة (موافقةُ مالكِ الشفرةِ إلزاميّة) قائمٌ وقرارُه للمالك.
 - **Risk(s):** none — يوسّعُ من يحقُّ له الموافقةُ بحسابٍ عيّنه المالك، ولا يُضعِفُ أيَّ شرطِ دمج.
 - **Deployment:** none.
