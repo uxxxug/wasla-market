@@ -8,7 +8,7 @@
 > لا يقرأُ أيُّ وكيلٍ هذه القيمَ ولا يضعُها؛ المالكُ وحدَه يضعُها من طرفيّةٍ محلّيّةٍ أو من واجهةِ GitHub.
 
 - **Scope:** every GitHub Actions secret the backup / restore / DR workflows of this repository read, its exact format, the least privilege it needs, how the owner adds and rotates it, and how to verify the result without ever displaying a value.
-- **Work item:** M6-18B · `CLM-0720` · RISK-0055 (no proven automatic backup) · **Last Updated:** 2026-12-10 · **Status:** Active · **Owner:** @uxxxug
+- **Work item:** M6-18B · `CLM-0720` · RISK-0055 (no proven automatic backup) · **Last Updated:** 2026-12-13 · **Status:** Active · **Owner:** @uxxxug
 - **Agents never read, set, create or print these values.** The procedure below is for the owner only.
 
 ---
@@ -22,6 +22,16 @@
 | `db-backup.yml` failed its last 4 scheduled runs, each with `SUPABASE_DB_URL secret is missing — backup cannot proceed.`: 47583537243 · 47533377180 · 47483670659 · 47415473566. Issue #5 (auto-created by the alert job) is open. | Actions history |
 | `dr-restore-drill.yml`, `db-backup-proof.yml`, `dr-replacement-restore.yml`, `risk-0067-dr-calibration.yml` have **no runs** in this repository. | Actions history |
 | Therefore: **there is currently no backup of the production database produced by this repository**, and no restore of one has been proven here. Supabase's own platform backups (if any on the current plan) are outside this repository and are not evidenced here. | — |
+
+### 0.1 Re-measured 2026-12-13 (CLM-0766, names and counts only)
+
+| Fact | Evidence |
+|---|---|
+| Repository secrets **0**, repository variables **0**, environments **0** — so `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE` are both **absent**. | `gh api repos/uxxxug/wasla-market/actions/secrets` / `…/actions/variables` / `…/environments` → `total_count` 0 · 0 · 0 |
+| The last five scheduled `db-backup.yml` runs failed at the first step ("Require secrets (fail-closed)") with `SUPABASE_DB_URL secret is missing` **and** `BACKUP_PASSPHRASE secret is missing`: 49027769105 · 48933110433 · 48747990320 · 48543670449 · 48389845778. Issues #5 (`db-backup failed`) and #25 (`dr-restore-drill failed`) are open. | Actions history, failed-step log of 49027769105 |
+| **Source of the values:** the production Supabase project `ppixaauyqoykrogwdxtv` (dedicated read-only role, §2) and the owner's password manager (passphrase). **Owner:** @uxxxug — the only person who may create or set them (§3). Agents only check presence by name. | this runbook §1–§3 |
+| Retention / RPO / RTO as designed: artifacts 30 days (90 pre-migration); RPO ≈ 6 h **only if every scheduled run succeeds** (today: no backup at all, so RPO is unbounded); production RTO not measured in this repository. | `db-backup.yml` header, §6 |
+| A failing workflow or an auto-created issue is **not** evidence of a backup (directive §7.5). | — |
 
 ## 1. Secret inventory (names are exact; values are never written anywhere)
 
@@ -105,6 +115,23 @@ A valid shape is not a proof that the credentials work; only a green backup (§4
 | Loss of `BACKUP_PASSPHRASE` with no offline copy | All stored backups are unrecoverable. Set a new one and take a backup immediately. |
 
 **Storage note (owner decision):** today the only backup copy is the GitHub Actions artifact of a **public** repository (encrypted, 30-day retention). There is no off-site copy outside GitHub and no PITR (RISK-0055, ADR-058 temporary RPO exception has passed its 2026-11-02 expiry). Options: (a) keep artifacts only (cheapest, single provider); (b) add a second encrypted copy to object storage with a write-only key (one more secret, needs a design PR); (c) Supabase PITR (cost; meets the 5 min RPO of ADR-052).
+
+## 5a. Docker-free restore test for a throw-away local database (CLM-0766)
+
+`dr-isolated-restore-proof.yml`, `backup.sh` (via `risk-0056/verify-backup.sh`) and `restore-drill.sh` all start a scratch `postgres:17` with `docker run`. Where Docker is not available (a developer machine, a sandbox, a CI test database), use:
+
+```bash
+RESTORE_TEST_ADMIN_URL=postgresql://postgres@127.0.0.1:<port>/postgres \
+RESTORE_TEST_SERVICES="customers marketplace search delivery" \
+SEED_BASE_ROWS=200 \
+  bash scripts/ops/dr-drill/local-restore-test.sh /tmp/restore-test
+```
+
+- Refuses any host other than `127.0.0.1` / `localhost` / `::1`. Creates and drops its own two databases (`wasla_rt_src_*`, `wasla_rt_dst_*`), even on failure.
+- Source = the real migrations of the listed services + the same synthetic seeder (`seed-synthetic.mjs`, no production data, no PII). Passphrase generated with `openssl rand`, held only in the process, never printed.
+- Stages: `pg_dump -Fc` → GPG AES256 → decrypt must be byte-identical → `pg_restore --exit-on-error --single-transaction` into a fresh database → per-table rows **and** content checksums identical (same `table-checksums.sh` / `checksum-settings.txt`) → a wrong passphrase must fail → a tampered ciphertext must fail. Prints totals only; writes `restore-test-manifest.json`.
+- Measured 2026-12-13 on a local PostgreSQL 18 (no Docker): `marketplace` 13 tables / 87,000 rows, restore 5.25 s; `customers marketplace search delivery` 42 tables / 162,003 rows, restore 1.24 s; a non-loopback host refused at `stage=guard`.
+- **Not proven by it:** a production backup, the scheduled `db-backup.yml` (needs the two owner secrets), Supabase platform schemas, production RTO.
 
 ## 6. What is proven vs not (2026-12-06)
 

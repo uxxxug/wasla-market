@@ -1,5 +1,7 @@
 # WASLA MARKET — Roadmap
 
+CLM-0766 (2026-12-13): M6-18B — **النسخُ الاحتياطيُّ المجدولُ يفشلُ لغيابِ `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE`** (أسرارُ المستودعِ 0)؛ أُضيفَ `scripts/ops/dr-drill/local-restore-test.sh` (نسخٌ ← تشفيرٌ ← فكٌّ مطابقٌ ← استعادةٌ ← مطابقةُ كلِّ جدولٍ ← ضوابطُ سلبيّة) لقاعدةٍ محلّيّةٍ مؤقّتةٍ بلا Docker. لا نسخةَ إنتاجٍ مُثبَتة. راجع `docs/14-runbooks/DB_BACKUP_SECRETS.md` §0.1 و§5a.
+
 CLM-0763 (2026-12-13): M8-04 · M8-01 — **تقييماتُ العملاءِ ⇄ CORE حقيقيٌّ عبرَ HTTP في `core-e2e`:** خطوةٌ جديدةٌ تُشغِّلُ `customer-reviews-core.e2e.test.ts` (تقديم · تعديلٌ عندَ 71 ساعة · سحب · رفضٌ بعدَ 72 · المسارُ الإداريّ · لا نصَّ إلى CORE) على قاعدةٍ رابعة `market_marketplace_it`؛ ورفعُ `WASLA_CORE_SHA` إلى `effbaa5e` بعدَ CORE #118–#133 (إضافيٌّ لما يستهلكُه MARKET)؛ محلّيًّا 2/2 · 16/16 · 8/8. راجع `docs/16-progress/TASK_LOG.md` (CLM-0763).
 
 CLM-0762 (2026-12-13): M8-01 — **رفعُ تثبيتِ CORE إلى `743920c2`:** حارسُ `pin-fresh.sh` (الشوطُ المجدولُ 49024871877) رصدَ أنّ CORE #112 و#114 غيّرا `contracts/openapi/core-v1.yaml` و`contracts/registry.json` وحدثَ `core.identity.account_link_review.opened` v1 والهجرتينِ 0027 و0028 و`src/app.ts` — تغييرٌ إضافيٌّ لمراجعةِ تعارضِ ربطِ الحسابات (ADR 0031) لا يمسُّ عقدًا يستهلكُه MARKET؛ `core-e2e` يحكمُ أمامَ الرأسِ الجديد.
