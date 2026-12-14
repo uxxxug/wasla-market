@@ -4,7 +4,7 @@
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
 - **السبب:** طلبُ Dependabot #62 (مجموعةُ `npm-minor-patch`) سقطَ في `doc-gate` و`doc-coverage` لأنّه بلا إعلانِ توثيقٍ ولا سجلّ؛ الفرقُ نفسُه رُوجِع: ثلاثةُ `package.json` تطويريّةٌ و`pnpm-lock.yaml`، ولا تبعيّةَ إنتاجٍ تغيّرت.
 - **الاختبارات:** وظائفُ CI المطلوبةُ على رأسِ الطلب (typecheck وtest وverify وcore-e2e وdb-integration-shared)؛ اختباراتُ المتصفّحِ هي المستهلكُ الوحيدُ لـPlaywright.
-- **النطاق:** الملفّاتُ الأربعةُ أعلاه و`docs/16-progress/` و`ROADMAP.md`.
+- **النطاق:** الملفّاتُ الأربعةُ أعلاه و`docs/07-security/SUPPLY_CHAIN_HARDENING.md` (§5.6) و`docs/16-progress/` و`ROADMAP.md`.
 - **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
 - **Deployment:** none — لا نشرَ ولا ترحيل.
 - **الخطوةُ التالية:** لا شيء لهذا البند.
