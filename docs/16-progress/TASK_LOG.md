@@ -1,3 +1,14 @@
+# 2026-12-15 — CLM-0773 — مهلةُ استثناءاتِ esbuild انقضت: قياسٌ وقرارٌ مسجَّل
+
+- **Work Item(s):** M2-01 · RISK-0050 — والحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج، والدمجُ هو قرارُ المالك.
+- **السبب:** `expired_at: 2026-12-15` في 26 مُدخَلاً أسقطَ `image-supply-chain` و`governance-guard` في كلِّ PR (مثلاً #66، الشوط 49516342402).
+- **Evidence:** trivy 0.77.0 `rootfs` على `@esbuild/linux-x64@0.25.12`: 26 HIGH/CRITICAL، مطابقةٌ للمُدخَلات. `@esbuild/linux-x64@0.28.2`: go1.26.5 بلا Go buildinfo فلا يكتشفُه trivy (0 نتائجَ كاذبة). OSV `stdlib@1.26.5`: 28 ثغرة، منها 11 من الستِّ والعشرين.
+- **القرار المقترح:** تمديدٌ واحدٌ إلى 2027-01-14 (≤ 90 يوماً)، ومراجعةُ RISK-0050 في التاريخِ نفسِه. البديلُ الجذريُّ M2-02 (إسقاطُ tsx/esbuild من التشغيل) لم يُنفَّذ.
+- **Risk(s):** RISK-0050 → open (مراجعةٌ 2027-01-14؛ لا إغلاق).
+- **Deployment:** none — استضافةُ Market مجمَّدة؛ لا صورةَ تُنشَر.
+- **النطاق:** `docs/07-security/IMAGE_VULN_EXCEPTIONS.yaml` · `docs/07-security/RISK_REGISTER.md` · `docs/16-progress/` · `ROADMAP.md`.
+
 # 2026-12-14 — CLM-0769 — رفعُ تثبيتِ CORE إلى `1e817af5` بعدَ CORE #130
 
 - **Work Item(s):** M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.

@@ -23,6 +23,20 @@
 #
 # المرجع: docs/08-infrastructure/CONTAINER_IMAGES.md §6.2 · RISK-0050 · ADR-033
 
+# ── CLM-0773 (2026-12-15): تمديدٌ واحدٌ 30 يوماً بقرارِ المالكِ عندَ الدمج ──────
+# انقضت المهلةُ 2026-12-15 فأسقطت `image-supply-chain` و`governance-guard` كلَّ PR.
+# قيسَ اليومَ ولم يُفترَض:
+#   • trivy 0.77.0 على `@esbuild/linux-x64@0.25.12`: 26 ثغرةً HIGH/CRITICAL — هي
+#     المُدخَلاتُ الستُّ والعشرونَ هنا نفسُها، لا جديدَ.
+#   • أحدثُ esbuild ‏0.28.2 مبنيٌّ بـgo1.26.5 (strings)، **وبلا Go buildinfo**
+#     (لا `\xff Go buildinf:`) فلا يراهُ trivy أصلاً: الترقيةُ تُخضِرُ البوّابةَ
+#     عمياءَ. وبحسبِ OSV (stdlib @1.26.5) تبقى فيه 11 من الستِّ والعشرينَ
+#     (CVE-2026-111943 · 33818 · 39821 · 56853 · 56858 · 56859 · 56860 · 56862 ·
+#     78667 · 78669 · 97031) و28 إجمالاً. فالترقيةُ ليست علاجاً ولا تُقاسُ.
+#   • العلاجُ الجذريُّ باقٍ M2-02 (إسقاطُ tsx/esbuild من طبقةِ التشغيل).
+#   • سطحُ الخطرِ لم يتغيّر، واستضافةُ Market على Render مجمَّدةٌ فلا صورةَ منشورة.
+# المهلةُ الجديدةُ 2027-01-14 لا تتجاوزُ 90 يوماً، ولا تمديدَ ثانٍ بلا قرارٍ جديد.
+
 vulnerabilities:
   - id: CVE-2025-61726
     paths: &esbuild_paths
@@ -35,91 +49,91 @@ vulnerabilities:
       من الشبكةِ — وأغلبُ هذهِ الثغراتِ في crypto/tls و net/url و net/http.
       والعلاجُ الجذريُّ ترجمةُ TypeScript وإسقاطُ tsx من طبقةِ التشغيلِ
       (RISK-0047) — نطاقُ M2-02.
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2025-61729
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2025-68121
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-25679
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-27145
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-32280
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-32281
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-32283
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-33811
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-33814
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-33818
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-39820
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-39821
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-39822
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-39836
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-42499
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-42504
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-56853
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-56858
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-56859
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-56860
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-56862
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
 
   # CLM-0515 (2026-10-09): ثغرتان جديدتان منشورتان 2026-10-08 (CVE-2026-78667
   # net/http Range headers · CVE-2026-97031 crypto/tls ECH) — الفئةُ نفسُها: Go
@@ -130,11 +144,11 @@ vulnerabilities:
   - id: CVE-2026-78667
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   - id: CVE-2026-97031
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   # CLM-0521 (2026-10-10): ثالثةُ الفئةِ نفسِها — CVE-2026-78669 (net/http: DoS عبرَ
   # HTTP/2 SETTINGS؛ منشورةٌ 2026-10-08، إصلاحُها في Go 1.26.9/1.27.2 نفسِها) قاسَها
   # الشوطُ 38027283059 على PR هذه. لا إصدارَ esbuild مبنيّاً بمكتبةٍ مصحّحةٍ بعدُ
@@ -143,7 +157,7 @@ vulnerabilities:
   - id: CVE-2026-78669
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
   # CLM-0656 (2026-10-21): رابعةُ الفئةِ نفسِها — CVE-2026-111943 (crypto/x509 ·
   # HIGH · إصلاحُها في Go 1.26.10/1.27.3) أسقطت image-supply-chain على main بعدَ
   # دمجِ #799 (الشوطُ 39568230432) والقفلُ نفسُهُ كانَ أخضرَ على رأسِ PR قبلَ
@@ -154,4 +168,4 @@ vulnerabilities:
   - id: CVE-2026-111943
     paths: *esbuild_paths
     statement: *esbuild_statement
-    expired_at: 2026-12-15
+    expired_at: 2027-01-14
