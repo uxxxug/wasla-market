@@ -1,3 +1,15 @@
+# 2026-12-15 — CLM-0776 — CODEOWNERS: @xuuux-voox المالكُ الوحيدُ لكلِّ مسار
+
+- **Work Item(s):** M0-45 (حواجزُ الحوكمة) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** توجيهُ المالك «WASLA Master Engineering and Review Directive» (2026-12-15) §3: «الحساب `xuuux-voox` هو المراجع المستقل الأساسي والوحيد المعتمد الذي تُحتسب موافقته لاستيفاء شرط مراجعة الدمج»، و§11: «إزالة `skyosv10-art` من CODEOWNERS في Market».
+- **المقيس قبل التغيير:** في `CODEOWNERS` على `main` (`0f332c4c`) 68 قاعدةً مالكُها `@skyosv10-art @xuuux-voox`، ولا قاعدة `*`، فالمساراتُ غيرُ المذكورة بلا مالكٍ وتكفيها موافقةُ أيِّ متعاون. والـruleset يشترطُ `require_code_owner_review: true` بلا مستثنَين.
+- **النطاق:** `CODEOWNERS` (حذفُ @skyosv10-art من 68 سطرًا، والقاعدةُ `* @xuuux-voox` أوّلًا، وملاحظةٌ مؤرّخة) · `docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **ما لا يُدّعى:** لم تُمَسَّ قواعدُ الحماية ولا صلاحيّاتُ المتعاونين. ما زال @skyosv10-art و@reeveero-tech و@uxxxug بصلاحيّةِ admin، فيستطيعون تعديلَ الـruleset، وتخفيضُها قرارٌ للمالك. لا تسري القاعدةُ إلا بعدَ الدمج.
+- **التحقّقُ بعدَ الدمج:** `GET /repos/waslah-app/market/codeowners/errors` فارغ.
+- **Risk(s):** none — يضيّقُ من يحقُّ له الموافقة ولا يُضعِفُ أيَّ شرطِ دمج.
+- **Deployment:** none.
+
 # 2026-12-14 — CLM-0769 — رفعُ تثبيتِ CORE إلى `1e817af5` بعدَ CORE #130
 
 - **Work Item(s):** M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.

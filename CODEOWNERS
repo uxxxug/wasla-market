@@ -11,150 +11,159 @@
 # أُضيفَ @xuuux-voox مالكًا مشاركًا لكلِّ مسار. لم يُحذَف أحد، فموافقةُ أيٍّ منهما تكفي. وقاعدةُ
 # GitHub (ruleset «Documentation gate») ما زالت تشترطُ موافقةَ مالكِ الشفرة رغمَ ADR-071 أعلاه.
 
+# إضافة مؤرخة (CLM-0776 · 2026-12-15): بتوجيه المالك «WASLA Master Engineering and Review Directive»
+# (§3 و§11): @xuuux-voox هو المراجعُ المستقلُّ الوحيدُ المعتمد، ولا يحلُّ @skyosv10-art ولا
+# @reeveero-tech محلَّه. حُذِفَ @skyosv10-art من كلِّ سطر، وأُضيفت القاعدةُ الشاملة `*` أوّلًا كي لا
+# يبقى مسارٌ بلا مالك (كانت المسارات غيرُ المذكورة بلا مالك، فتكفيها موافقةُ أيِّ متعاون).
+# في GitHub آخرُ قاعدةٍ مطابقةٍ تحسم، وكلُّ القواعد هنا مالكُها @xuuux-voox وحده.
+# الملاحظاتُ المؤرّخةُ أعلاه تاريخيّة؛ والسارية هذه.
+
+* @xuuux-voox
+
 # ───────────────────────────────────────────────────────────
 # Root / Repo-wide rules
 # ───────────────────────────────────────────────────────────
-/README.md                       @skyosv10-art @xuuux-voox
-/CONTRIBUTING.md                 @skyosv10-art @xuuux-voox
-/SECURITY.md                     @skyosv10-art @xuuux-voox
-/.gitlab-ci.yml                  @skyosv10-art @xuuux-voox
-/.gitignore                      @skyosv10-art @xuuux-voox
-/docs/00-rules/                  @skyosv10-art @xuuux-voox
+/README.md                       @xuuux-voox
+/CONTRIBUTING.md                 @xuuux-voox
+/SECURITY.md                     @xuuux-voox
+/.gitlab-ci.yml                  @xuuux-voox
+/.gitignore                      @xuuux-voox
+/docs/00-rules/                  @xuuux-voox
 
 # ───────────────────────────────────────────────────────────
 # Team 01 — Identity & Auth
 # مسؤول: User, IdentityLink, Wasla Public ID, Phone, Session, RBAC, Recovery, Identity History
 # ───────────────────────────────────────────────────────────
-/services/identity/              @skyosv10-art @xuuux-voox
-/services/auth/                  @skyosv10-art @xuuux-voox
-/packages/auth-sdk/              @skyosv10-art @xuuux-voox
-/packages/contracts/             @skyosv10-art @xuuux-voox   # مشاركة مع جميع الفرق (identity-contracts)
-/docs/03-domain/                 @skyosv10-art @xuuux-voox   # identity.md
-/docs/04-api/auth.md             @skyosv10-art @xuuux-voox
-/docs/15-decisions/              @skyosv10-art @xuuux-voox   # ADR-identity
+/services/identity/              @xuuux-voox
+/services/auth/                  @xuuux-voox
+/packages/auth-sdk/              @xuuux-voox
+/packages/contracts/             @xuuux-voox   # مشاركة مع جميع الفرق (identity-contracts)
+/docs/03-domain/                 @xuuux-voox   # identity.md
+/docs/04-api/auth.md             @xuuux-voox
+/docs/15-decisions/              @xuuux-voox   # ADR-identity
 
 # ───────────────────────────────────────────────────────────
 # Team 02 — Customer
 # مسؤول: Customer Profile, Mini App flows, Create order contract, Saved places, History
 # ───────────────────────────────────────────────────────────
-/apps/customer-mini-app/         @skyosv10-art @xuuux-voox
-/bots/customer-bot/              @skyosv10-art @xuuux-voox
-/docs/09-apps/                   @skyosv10-art @xuuux-voox   # customer flows
+/apps/customer-mini-app/         @xuuux-voox
+/bots/customer-bot/              @xuuux-voox
+/docs/09-apps/                   @xuuux-voox   # customer flows
 
 # ───────────────────────────────────────────────────────────
 # Team 03 — Driver
 # مسؤول: Driver Profile, Documents, Vehicle, Subscription, Mini App, State, Community fallback
 # ───────────────────────────────────────────────────────────
-/apps/driver-mini-app/           @skyosv10-art @xuuux-voox
-/bots/driver-bot/                @skyosv10-art @xuuux-voox
-/services/drivers/               @skyosv10-art @xuuux-voox
-/services/subscriptions/         @skyosv10-art @xuuux-voox
+/apps/driver-mini-app/           @xuuux-voox
+/bots/driver-bot/                @xuuux-voox
+/services/drivers/               @xuuux-voox
+/services/subscriptions/         @xuuux-voox
 
 # ───────────────────────────────────────────────────────────
 # Team 04 — Matching
 # مسؤول: Candidate search, Hard constraints, Ranking, Fairness, Reputation inputs, ETA, Eligibility
 # ───────────────────────────────────────────────────────────
-/services/matching/              @skyosv10-art @xuuux-voox
+/services/matching/              @xuuux-voox
 
 # ───────────────────────────────────────────────────────────
 # Team 05 — Dispatch
 # مسؤول: DispatchJob, Offer waves, Timeouts, Assignment, Reassignment, Community fallback, Duplicate prevention
 # ───────────────────────────────────────────────────────────
-/services/dispatch/              @skyosv10-art @xuuux-voox
-/services/rides/                 @skyosv10-art @xuuux-voox   # ride order lifecycle (مشاركة مع Team 02)
-/services/delivery/              @skyosv10-art @xuuux-voox   # delivery lifecycle (مشاركة)
-/services/orders/                @skyosv10-art @xuuux-voox   # Order Engine state machine (مشاركة مع Team 02)
+/services/dispatch/              @xuuux-voox
+/services/rides/                 @xuuux-voox   # ride order lifecycle (مشاركة مع Team 02)
+/services/delivery/              @xuuux-voox   # delivery lifecycle (مشاركة)
+/services/orders/                @xuuux-voox   # Order Engine state machine (مشاركة مع Team 02)
 
 # ───────────────────────────────────────────────────────────
 # Team 06 — Marketplace
 # مسؤول: Store, Catalog, Product, Inventory, Staff, Search indexing, Moderation, Billing contracts
 # ───────────────────────────────────────────────────────────
-/services/marketplace/           @skyosv10-art @xuuux-voox
-/services/search/                @skyosv10-art @xuuux-voox
-/docs/11-partners/               @skyosv10-art @xuuux-voox   # marketplace model
+/services/marketplace/           @xuuux-voox
+/services/search/                @xuuux-voox
+/docs/11-partners/               @xuuux-voox   # marketplace model
 
 # ───────────────────────────────────────────────────────────
 # Team 07 — Partner / Enterprise
 # مسؤول: Partner onboarding, Enterprise, Partner API, Webhooks, Contract config, B2B SLA, Fleet, Portal
 # ───────────────────────────────────────────────────────────
-/apps/partner-mini-app/          @skyosv10-art @xuuux-voox
-/bots/partner-bot/               @skyosv10-art @xuuux-voox
-/services/partners/              @skyosv10-art @xuuux-voox
+/apps/partner-mini-app/          @xuuux-voox
+/bots/partner-bot/               @xuuux-voox
+/services/partners/              @xuuux-voox
 
 # ───────────────────────────────────────────────────────────
 # Team 08 — Admin
 # مسؤول: Admin Portal, Dashboards, City/Zone controls, Moderation, Broadcasts, Manual dispatch, Config UI
 # ───────────────────────────────────────────────────────────
-/apps/admin-web/                 @skyosv10-art @xuuux-voox
-/docs/10-admin/                  @skyosv10-art @xuuux-voox
+/apps/admin-web/                 @xuuux-voox
+/docs/10-admin/                  @xuuux-voox
 
 # ───────────────────────────────────────────────────────────
 # Team 09 — Data
 # مسؤول: PostgreSQL schemas, Redis, Event schema registry, Outbox, Search pipelines, Analytics, Retention, Warehouse
 # ───────────────────────────────────────────────────────────
-/services/analytics/             @skyosv10-art @xuuux-voox
-/services/audit/                 @skyosv10-art @xuuux-voox
-/docs/06-database/               @skyosv10-art @xuuux-voox
-/docs/05-events/                 @skyosv10-art @xuuux-voox
-/packages/events/                @skyosv10-art @xuuux-voox
-/services/translation/           @skyosv10-art @xuuux-voox   # i18n data (مشاركة)
+/services/analytics/             @xuuux-voox
+/services/audit/                 @xuuux-voox
+/docs/06-database/               @xuuux-voox
+/docs/05-events/                 @xuuux-voox
+/packages/events/                @xuuux-voox
+/services/translation/           @xuuux-voox   # i18n data (مشاركة)
 
 # ───────────────────────────────────────────────────────────
 # Team 10 — DevOps
 # مسؤول: GitLab CI/CD, Containers, Environments, IaC, Secrets, Backups, Monitoring, Deployment, Scaling, DR
 # ───────────────────────────────────────────────────────────
-/infra/                          @skyosv10-art @xuuux-voox
-/scripts/                        @skyosv10-art @xuuux-voox
-/docs/08-infrastructure/         @skyosv10-art @xuuux-voox
+/infra/                          @xuuux-voox
+/scripts/                        @xuuux-voox
+/docs/08-infrastructure/         @xuuux-voox
 
 # ───────────────────────────────────────────────────────────
 # Team 11 — Security / QA
 # مسؤول: Test strategy, Security standards, Threat model, SAST/DAST, Contract/E2E/Load/Abuse tests, Release gates
 # ───────────────────────────────────────────────────────────
-/docs/07-security/               @skyosv10-art @xuuux-voox
-/docs/12-testing/                @skyosv10-art @xuuux-voox
-/packages/test-utils/            @skyosv10-art @xuuux-voox
-/docs/13-observability/          @skyosv10-art @xuuux-voox   # مراقبة (مشاركة مع Team 10)
-/packages/telemetry/             @skyosv10-art @xuuux-voox
-/packages/errors/                @skyosv10-art @xuuux-voox
+/docs/07-security/               @xuuux-voox
+/docs/12-testing/                @xuuux-voox
+/packages/test-utils/            @xuuux-voox
+/docs/13-observability/          @xuuux-voox   # مراقبة (مشاركة مع Team 10)
+/packages/telemetry/             @xuuux-voox
+/packages/errors/                @xuuux-voox
 
 # ───────────────────────────────────────────────────────────
 # Team 12 — Integration
 # مسؤول: Telegram Adapter, Maps, Tap, SMS/Email, Translation, KYC/Compliance adapters, Webhooks
 # ───────────────────────────────────────────────────────────
-/services/notifications/         @skyosv10-art @xuuux-voox
-/services/chat/                  @skyosv10-art @xuuux-voox
-/services/compliance/            @skyosv10-art @xuuux-voox
-/services/billing/               @skyosv10-art @xuuux-voox   # Payment Abstraction / Tap (مشاركة مع Team 09)
-/packages/i18n/                  @skyosv10-art @xuuux-voox
-/packages/config/                @skyosv10-art @xuuux-voox
-/packages/date-time/             @skyosv10-art @xuuux-voox
+/services/notifications/         @xuuux-voox
+/services/chat/                  @xuuux-voox
+/services/compliance/            @xuuux-voox
+/services/billing/               @xuuux-voox   # Payment Abstraction / Tap (مشاركة مع Team 09)
+/packages/i18n/                  @xuuux-voox
+/packages/config/                @xuuux-voox
+/packages/date-time/             @xuuux-voox
 
 # ───────────────────────────────────────────────────────────
 # Shared packages — تعديل جماعي (يستلزم موافقة المالك المرتبط + مراجعة عبر الفرق)
 # ───────────────────────────────────────────────────────────
-/packages/ui/                    @skyosv10-art @xuuux-voox   # Team 02/03/07 (واجهات)
+/packages/ui/                    @xuuux-voox   # Team 02/03/07 (واجهات)
 
 # ───────────────────────────────────────────────────────────
 # Shared services — ملكية مشتركة (يستلزم ADR عند التغيير الجذري)
 # ───────────────────────────────────────────────────────────
-/services/reputation/            @skyosv10-art @xuuux-voox   # Team 04/05/11 (Reputation Engine — Core)
-/services/fraud/                 @skyosv10-art @xuuux-voox   # Team 11/04/05
-/services/referrals/             @skyosv10-art @xuuux-voox   # Team 03/01
-/services/geography/             @skyosv10-art @xuuux-voox   # Team 01/02/03 (Geo hierarchy)
-/services/support/               @skyosv10-art @xuuux-voox   # Team 08/11 (Support & Escalation)
+/services/reputation/            @xuuux-voox   # Team 04/05/11 (Reputation Engine — Core)
+/services/fraud/                 @xuuux-voox   # Team 11/04/05
+/services/referrals/             @xuuux-voox   # Team 03/01
+/services/geography/             @xuuux-voox   # Team 01/02/03 (Geo hierarchy)
+/services/support/               @xuuux-voox   # Team 08/11 (Support & Escalation)
 
 # ───────────────────────────────────────────────────────────
 # Progress / Decisions / Launch
 # ───────────────────────────────────────────────────────────
-/docs/16-progress/               @skyosv10-art @xuuux-voox   # جميع الفرق تحدّث حالة مرحلتها
-/docs/15-decisions/              @skyosv10-art @xuuux-voox   # ADRs — Team 01 افتراضيًا، يُحوّل حسب الموضوع
-/docs/17-launch/                 @skyosv10-art @xuuux-voox   # Team 10/11
+/docs/16-progress/               @xuuux-voox   # جميع الفرق تحدّث حالة مرحلتها
+/docs/15-decisions/              @xuuux-voox   # ADRs — Team 01 افتراضيًا، يُحوّل حسب الموضوع
+/docs/17-launch/                 @xuuux-voox   # Team 10/11
 
 # ───────────────────────────────────────────────────────────
 # Docs — أقسام مشتركة
 # ───────────────────────────────────────────────────────────
-/docs/01-product/                @skyosv10-art @xuuux-voox
-/docs/02-architecture/           @skyosv10-art @xuuux-voox
-/docs/14-runbooks/               @skyosv10-art @xuuux-voox
-/docs/99-reference/              @skyosv10-art @xuuux-voox
+/docs/01-product/                @xuuux-voox
+/docs/02-architecture/           @xuuux-voox
+/docs/14-runbooks/               @xuuux-voox
+/docs/99-reference/              @xuuux-voox

@@ -1,3 +1,5 @@
+CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ الوحيدُ لكلِّ مسارٍ بتوجيهِ المالك (§3/§11)؛ حُذِفَ @skyosv10-art وأُضيفت القاعدةُ الشاملة `*`؛ لم تُغيَّر قواعدُ الحماية. التفاصيلُ في `docs/16-progress/TASK_LOG.md`.
+
 # WASLA MARKET — Roadmap
 
 CLM-0769 (2026-12-14): M8-01 — **رفعُ تثبيتِ CORE إلى `1e817af5`:** حارسُ `pin-fresh.sh` (وظيفةُ `core-e2e` على #59 و#60 و#62) رصدَ أنّ CORE #130 غيّرَ سطحَ العقود: مسارٌ جديدٌ `POST /v1/tools/access/check` وصلاحيّتا `tools.execute`/`tools.approve` (ADR 0033) وأطرافٌ جديدةٌ في `contracts/registry.json` — إضافيٌّ؛ لا عقدَ يستهلكُه MARKET تغيّر. الحكمُ لوظيفةِ `core-e2e` في CI أمامَ CORE المبنيِّ عندَ البصمةِ الجديدة. راجع `docs/16-progress/TASK_LOG.md` (CLM-0769).
