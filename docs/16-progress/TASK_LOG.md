@@ -6,6 +6,7 @@
 - **المقيس قبل التغيير:** في `CODEOWNERS` على `main` (`0f332c4c`) 68 قاعدةً مالكُها `@skyosv10-art @xuuux-voox`، ولا قاعدة `*`، فالمساراتُ غيرُ المذكورة بلا مالكٍ وتكفيها موافقةُ أيِّ متعاون. والـruleset يشترطُ `require_code_owner_review: true` بلا مستثنَين.
 - **النطاق:** `CODEOWNERS` (حذفُ @skyosv10-art من 68 سطرًا، والقاعدةُ `* @xuuux-voox` أوّلًا، وملاحظةٌ مؤرّخة) · `docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md` · `docs/16-progress/` · `ROADMAP.md`.
 - **ما لا يُدّعى:** لم تُمَسَّ قواعدُ الحماية ولا صلاحيّاتُ المتعاونين. ما زال @skyosv10-art و@reeveero-tech و@uxxxug بصلاحيّةِ admin، فيستطيعون تعديلَ الـruleset، وتخفيضُها قرارٌ للمالك. لا تسري القاعدةُ إلا بعدَ الدمج.
+- **تصحيحٌ (2026-12-15، مراجعةُ xuuux-voox):** السطرُ 3 من `CODEOWNERS` كانَ ما زالَ يذكرُ @skyosv10-art «اسمًا مؤقّتًا»؛ استُبدِلَ بملاحظةٍ تقولُ إنّ المالكَ الحاليَّ @xuuux-voox وحده. تعليقٌ فقط، لا تتغيّرُ أيُّ قاعدة.
 - **التحقّقُ بعدَ الدمج:** `GET /repos/waslah-app/market/codeowners/errors` فارغ.
 - **Risk(s):** none — يضيّقُ من يحقُّ له الموافقة ولا يُضعِفُ أيَّ شرطِ دمج.
 - **Deployment:** none.
