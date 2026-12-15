@@ -1,3 +1,14 @@
+# 2026-12-14 — CLM-0769 — رفعُ تثبيتِ CORE إلى `1e817af5` بعدَ CORE #130
+
+- **Work Item(s):** M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `core-e2e` على #59 (الشوط على `ff149744`) فشلَ بـ«CORE's contract surface changed after the pin» بعدَ دمجِ CORE #130 (`1e817af5`).
+- **التحقّقُ من التوافق:** `git diff effbaa5e 1e817af5 -- src contracts migrations` يمسُّ `src/modules/identity-access/{http,service}.ts` (مسارُ `POST /v1/tools/access/check` الجديد) و`contracts/openapi/core-v1.yaml` و`contracts/registry.json` — إضافيٌّ؛ لا هجرةَ ولا عقدَ يستهلكُه MARKET تغيّر.
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **غيرُ المقيس:** لم تُشغَّل الأجنحةُ الثلاثةُ محلّيًّا أمامَ `1e817af5`؛ الحكمُ لوظيفةِ `core-e2e` في CI على هذا الطلب.
+
+---
+
 # 2026-12-13 — CLM-0765 — تقييمُ المتجرِ يشترطُ شراءً مكتملاً مُتحقَّقاً منه في الخادم · مدّةُ 72 ساعةً افتراضيّاً · السحبُ لا يفتحُ المدّة
 
 - **Work Item(s):** M5-16 (تقييماتُ العملاء · ADR-078) — والحالةُ لا تتغيّر (سلطةُ المالك).
