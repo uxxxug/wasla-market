@@ -3,8 +3,8 @@
 > **الخلاصة بالعربية (الحالةُ النافذة، 2026-12-14):** السرّانِ `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE` موجودانِ في
 > `waslah-app/market` (بالاسمِ والتاريخِ فقط، بلا قراءةِ القيمة)، وأوّلُ نسخةٍ إنتاجيّةٍ مشفّرةٍ من `ppixaauyqoykrogwdxtv`
 > نجحت في التشغيل [49263770115](https://github.com/waslah-app/market/actions/runs/49263770115) مع استعادةِ مخطّطِ `public`
-> وحدَه في PostgreSQL مؤقّتٍ معزولٍ ومطابقةِ 120/120 جدولًا (§0.2). **الحكم:**
-> `BACKUP: FIRST RESTORE VERIFIED — DISASTER RECOVERY INCOMPLETE` — الجدولةُ غيرُ مثبتة (§0.3)، ومخطّطاتُ Supabase
+> وحدَه في PostgreSQL مؤقّتٍ معزولٍ ومطابقةِ 120/120 جدولًا (§0.2)، ونجحت أوّلُ نسخةٍ مجدولةٍ [49424768937](https://github.com/waslah-app/market/actions/runs/49424768937) (2026-12-15T00:00Z). **الحكم:**
+> `BACKUP: FIRST RESTORE VERIFIED — DISASTER RECOVERY INCOMPLETE` — RPO ≤ 6 س غيرُ متحقّقٍ (فجواتٌ 13.7 س و10.2 س+، §0.4)، ومخطّطاتُ Supabase
 > (`auth`/`storage`/`vault`) غيرُ مستعادة، والمقارنةُ البنيويّةُ غيرُ منفّذة، ولا نسخةَ خارجَ GitHub، وRTO الإنتاجِ غيرُ مقيس.
 > القسمانِ §0 و§0.1 قياساتٌ تاريخيّةٌ مؤرّخةٌ (قبلَ إضافةِ السرَّين) تُحفَظُ ولا تصفُ الحالةَ اليوم.
 > لا يقرأُ أيُّ وكيلٍ هذه القيمَ ولا يضعُها؛ المالكُ وحدَه يضعُها من طرفيّةٍ محلّيّةٍ أو من واجهةِ GitHub.
@@ -53,7 +53,15 @@
 |---|---|
 | Workflow state `active`. After the manual success at 10:19:57Z, **no `schedule` run exists** for the 12:00Z and 18:00Z slots at 18:17Z. | `gh run list --workflow db-backup.yml` · `gh api …/actions/workflows/db-backup.yml` |
 | Before the secrets existed, scheduled runs started irregularly — 12 runs between 2026-12-06T23:46Z and 2026-12-14T02:59Z (≈1.5/day for a 4/day cron), gaps up to ~13 h. | same listing (runs 47718185499 … 49202137011) |
-| Therefore RPO ≈ 6 h is **not met** by GitHub `schedule` as observed; a scheduled success on `waslah-app/market` with the secrets is still unproven. | — |
+| Therefore RPO ≈ 6 h was **not met** by GitHub `schedule` as observed up to 18:17Z. | — |
+
+### 0.4 Schedule re-check 2026-12-15T10:13Z (B1 — first scheduled success, RPO still not met)
+
+| Fact | Evidence |
+|---|---|
+| **First scheduled success** on `waslah-app/market` with the secrets: run [49424768937](https://github.com/waslah-app/market/actions/runs/49424768937), event `schedule`, created 2026-12-14T23:59:34Z, finished 00:02:54Z, main `0f332c4c`; job «Encrypted database backup (fail-closed)» success; artifact `db-backup-20261215T000022Z` (781896 bytes, expires 2027-01-14). | `gh run view 49424768937` · `…/runs/49424768937/artifacts` |
+| Gaps between successful recovery points: 10:19:57Z → 23:59:34Z = **13.7 h**; 23:59:34Z → 10:13Z (no run for the 06:00Z slot) = **10.2 h and still open**. Both exceed the 6 h target. | same listing |
+| Verdict: the scheduled path works end-to-end with the secrets; the **schedule's frequency** does not hold 6 h (fix proposed in the CLM-0772 PR: `23 */3 * * *`). | — |
 
 ## 1. Secret inventory (names are exact; values are never written anywhere)
 
@@ -161,7 +169,7 @@ SEED_BASE_ROWS=200 \
 |---|---|
 | The backup **mechanism** (`backup.sh` → GPG → decrypt-back → `pg_restore --exit-on-error --single-transaction` → per-table row counts **and** content checksums) and the drill (`restore-drill.sh`) work end-to-end on the real Market schema with synthetic data | **Proven in a TEST environment only** — `dr-isolated-restore-proof.yml`; run 47604529991: 124 tables, 2,758,058 synthetic rows, data restore 21.4 s; see [DR_ISOLATED_RESTORE_PROOF.md](../12-testing/DR_ISOLATED_RESTORE_PROOF.md). |
 | A wrong passphrase, a tampered dump, a tampered integrity file and a silently changed value are each detected | **Proven in the TEST environment** (four negative controls in the same workflow). |
-| A backup of the **production** database exists | **Proven once (manual):** run [49263770115](https://github.com/waslah-app/market/actions/runs/49263770115), 2026-12-14, `public` restored and compared 120/120 in an isolated scratch database (§0.2). A **scheduled** success is not proven (§0.3). (2026-12-06: false — secrets missing.) |
+| A backup of the **production** database exists | **Proven once (manual):** run [49263770115](https://github.com/waslah-app/market/actions/runs/49263770115), 2026-12-14, `public` restored and compared 120/120 in an isolated scratch database (§0.2). One **scheduled** success (run [49424768937](https://github.com/waslah-app/market/actions/runs/49424768937), 2026-12-15T00:00Z); RPO ≤ 6 h is not met (gaps 13.7 h and 10.2 h+, §0.4). (2026-12-06: false — secrets missing.) |
 | A restore of a production backup in < 30 min | **Not proven in this repository.** Historical (old repository): data restore 7.3–7.9 s, CLM-0432 RTO 195.4 s, replacement restore 471.1 s — older data sizes, different repository. |
 | `auth` / `storage` / `vault` schemas restorable | Not proven (dumped, not verified). |
 | Structural equality (columns, types, constraints, indexes, sequences, triggers, functions, policies, grants) | Not proven — row counts and content checksums are not structural comparison. |
