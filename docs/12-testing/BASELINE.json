@@ -1,14 +1,14 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-13T04:39:36Z",
+  "generated_at": "2026-12-15T13:16:13Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "32ba50e1b838463c7ca15c63b3f618c8d48572fb",
-    "branch": "test/market-review-core-http",
+    "commit": "2266ebf5f01ab3a1c900863986ecf38398ad47d6",
+    "branch": "feat/m2-02-compiled-runtime",
     "dirty": false,
     "dirty_files": 0,
     "dirty_reason": "",
-    "tracked_files": 3943
+    "tracked_files": 3945
   },
   "env": {
     "node": "v26.15.0",
@@ -30,7 +30,7 @@
     "ci_jobs": 14,
     "ci_allow_failure": 0,
     "governance_checks": 30,
-    "risks_not_closed": 29
+    "risks_not_closed": 27
   },
   "dynamic": {
     "measured": true,
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:1cc420a5eeefd9966616cc1a526a09b999d3cdca551f9c569a56a1f0759c0e54",
+  "fingerprint": "sha256:c1e12d463a5af0114fc0efb3314a68b652ac3814a54b0b7be6a43a8c9a72b5b5",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
