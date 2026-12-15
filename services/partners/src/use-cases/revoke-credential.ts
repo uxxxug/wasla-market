@@ -3,8 +3,8 @@
  * (ADR-055 §4)
  */
 
-import type { CredentialStore, AuditStore, StoreStaffPort } from "../ports";
-import { assertTenantMember, assertTenantRole } from "../domain/tenant-guard";
+import type { CredentialStore, AuditStore, StoreStaffPort } from "../ports.js";
+import { assertTenantMember, assertTenantRole } from "../domain/tenant-guard.js";
 
 export interface RevokeCredentialInput {
   readonly storeId: string;

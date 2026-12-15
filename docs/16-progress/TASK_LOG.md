@@ -1,3 +1,14 @@
+# 2026-12-15 — CLM-0774 — تشغيلُ الصورةِ من مُخرَجٍ مُترجَمٍ وإسقاطُ tsx/esbuild من طبقةِ التشغيلِ
+
+- **Work Item(s):** M2-01 (صفُّ الصورِ في اللوحةِ) — وهوَ النطاقُ الذي سمّاهُ RISK-0047 وRISK-0050 وCONTAINER_IMAGES «M2-02»؛ صفُّ `M2-02` في اللوحةِ (IaC) لا يتغيّرُ. الحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السببُ المقيسُ (main `0f332c4c`):** 19 أمرَ `start` بـ`node --import tsx src/…ts` و`tsx` تبعيّةُ تطويرٍ؛ `Dockerfile` يُثبِّتُ كلَّ شيءٍ وينسخُ `/app`؛ 26 استثناءَ esbuild تنقضي 2026-12-15 فيسقطُ الفحصُ 19 على كلِّ PR. ومدخلٌ مُترجَمٌ وحدَهُ يسقطُ بـ`ERR_MODULE_NOT_FOUND …/packages/service-auth/src/errors.js` لأنَّ الصادراتِ تُشيرُ إلى `src/*.ts`.
+- **التغيير:** شرطُ `wasla-runtime` → `./dist/X.js` في صادراتِ 53 بياناً (و`exports` جديدةٌ لحِزَمِ `main` وحدَها: auth-sdk · errors · observability · outbox · resilience · core-client)؛ `build` لسبعِ حِزَمٍ بلا بناءٍ؛ امتدادُ `.js` لـ26 استيراداً نسبيّاً في `services/partners/src`؛ `start:runtime` مشتقٌّ لـ19 حزمةً؛ `WASLA_START_SCRIPT` في `resolve-package.mjs`/`entry-dryrun.mjs`؛ Dockerfile: ترجمةٌ ثمَّ حذفُ `node_modules` ثمَّ `pnpm install --prod --frozen-lockfile --offline`؛ البابُ 11 (`scripts/checks/lib/runtime_artifacts.py`)؛ `verify-image-contract.sh`: غيابُ أدواتِ التطويرِ + إقلاعٌ حقيقيٌّ لكلِّ حزمةٍ؛ `IMAGE_VULN_EXCEPTIONS.yaml` → `vulnerabilities: []`؛ إقفالُ RISK-0047/0050 بالإضافةِ.
+- **المقيسُ محلّياً (Node 26.15.0 · pnpm 9.15.9 · بلا Docker):** محاكاةُ أوامرِ طبقةِ البناءِ: 72 من 76 مشروعاً تُرجِمَ · لا `tsx`/`esbuild`/`vite`/`vitest` في `node_modules/.pnpm` · عبرَ `entrypoint.sh` أقلعَتْ الثماني عشرةَ من `dist/` بصفرِ أخطاءِ حلٍّ (11 → 78 · 7 → خطأُ إعدادٍ صريحٌ) · `search` و`marketplace` أجابتا health بـ200 على PostgreSQL محلّيٍّ. وطفرةٌ ثلاثيّةٌ (حذفُ شرطٍ · `start:runtime` بـtsx · حذفُ `WASLA_START_SCRIPT`) أسقطَتْ البابَ 11 بثلاثةِ إخفاقاتٍ.
+- **ملاحظةٌ:** `pnpm install --prod` فوقَ تثبيتٍ كاملٍ يُبقي esbuild/tsx في `.pnpm` — قِيسَ، ولذلكَ إعادةُ التثبيتِ.
+- **علاقةٌ بطلبٍ مفتوحٍ:** PR #70 (`CLM-0773`) يطلبُ قبولَ مخاطرِ تمديدِ استثناءاتِ esbuild (DEC-02). بدمجِ هذا الطلبِ يزولُ سببُ الاستثناءِ فلا حاجةَ إلى تمديدِهِ؛ القرارُ في #70 للمالكِ.
+- **غيرُ المقيس:** لم تُبنَ الصورةُ محلّياً (لا Docker)؛ الحكمُ على الصورةِ وTrivy وSBOM والتكرارِ لوظيفةِ `image-supply-chain` على رأسِ هذا الطلبِ.
+
 # 2026-12-14 — CLM-0769 — رفعُ تثبيتِ CORE إلى `1e817af5` بعدَ CORE #130
 
 - **Work Item(s):** M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.
