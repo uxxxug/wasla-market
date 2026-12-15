@@ -1,5 +1,7 @@
 # WASLA MARKET — Roadmap
 
+CLM-0777 (2026-12-16): M0-45 — **F-07: سحبُ CORE من `waslah-app/core`:** `core-e2e` و`core-pin-freshness` كانا يسحبانِ `uxxxug/wasla-core` عبرَ إعادةِ التوجيهِ وحدَها، وسجلُّ الملكيّةِ يسمّي `uxxxug/waslah-move` الممنوع. صُحِّحا، وأُضيفَ البابُ 8 لحارسِ سلسلةِ توريدِ سيرِ العملِ مع طفراتٍ تُثبِتُه؛ والبصمةُ `WASLA_CORE_SHA` لم تتغيّر. الأدلّةُ التاريخيّةُ لا تُعاد كتابتُها. راجع `docs/12-testing/2026-12-16-f07-workflow-core-slug.md`.
+
 CLM-0769 (2026-12-14): M8-01 — **رفعُ تثبيتِ CORE إلى `1e817af5`:** حارسُ `pin-fresh.sh` (وظيفةُ `core-e2e` على #59 و#60 و#62) رصدَ أنّ CORE #130 غيّرَ سطحَ العقود: مسارٌ جديدٌ `POST /v1/tools/access/check` وصلاحيّتا `tools.execute`/`tools.approve` (ADR 0033) وأطرافٌ جديدةٌ في `contracts/registry.json` — إضافيٌّ؛ لا عقدَ يستهلكُه MARKET تغيّر. الحكمُ لوظيفةِ `core-e2e` في CI أمامَ CORE المبنيِّ عندَ البصمةِ الجديدة. راجع `docs/16-progress/TASK_LOG.md` (CLM-0769).
 
 CLM-0768 (2026-12-14): M0-45 — **CODEOWNERS:** @xuuux-voox مالكٌ مشاركٌ لكلِّ مسارٍ بتوجيهِ المالك، فتكفي موافقتُه لشرطِ مالكِ الشفرة؛ لم يُحذَف أحدٌ ولم تُغيَّر قواعدُ الحماية. التفاصيلُ في `docs/16-progress/TASK_LOG.md`.

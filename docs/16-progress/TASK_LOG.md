@@ -1,3 +1,13 @@
+# 2026-12-16 — CLM-0777 — F-07: سحبُ CORE في سيرِ العملِ من `waslah-app/core` لا من الاسمِ القديم
+
+- **Work Item(s):** M0-45 (حواجزُ الحوكمة) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `core-e2e` (`.github/workflows/ci.yml:1099`) و`core-pin-freshness` (`.github/workflows/core-pin-freshness.yml:33`) يسحبانِ `uxxxug/wasla-core`، وهذا يعملُ عبرَ إعادةِ التوجيهِ وحدَها. وسجلُّ الملكيّةِ (`packages/ownership/component-ownership.json`) يسمّي `uxxxug/waslah-move` الممنوعَ مرجعاً حاكماً.
+- **ملفّاتُ التنفيذ:** `.github/workflows/ci.yml` · `.github/workflows/core-pin-freshness.yml` · `packages/ownership/component-ownership.json` · `scripts/checks/validate-workflow-supply-chain.sh` (البابُ 8: يرفضُ سطراً حيّاً `repository:`/`uses:`/`github.com/` لمالكٍ سابق `uxxxug`/`skyosv10-art`؛ التعليقُ لا يُعَدّ).
+- **الاختبارات:** `scripts/checks/test-governance.sh` قسمُ [ط2] — أربعُ طفراتٍ تُسقِطُ الحارس (إعادةُ `uxxxug/wasla-core` في `ci.yml` وفي `core-pin-freshness.yml` · `git clone` من `uxxxug/waslah-move` · `uses: skyosv10-art/…@<sha>`) وضابطٌ موجبٌ (ذكرُ الاسمِ في تعليقٍ يمرّ). المقيس: الخمسُ ✓؛ والحارسُ نفسُه على شجرةِ `origin/main` يُسقِطُ `ci.yml` و`core-pin-freshness.yml`.
+- **النطاق:** الملفّاتُ أعلاه · `scripts/checks/test-governance.sh` · `docs/00-rules/PUSH_DOCUMENTATION_RULE.md` · `docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md` (تصحيحٌ بالإضافة) · `docs/12-testing/2026-12-16-f07-workflow-core-slug.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **غيرُ المقيس:** لم يُشغَّلْ `core-e2e` محلّيّاً. الحكمُ لـCI على هذا الطلب. الأدلّةُ التاريخيّةُ وملفّاتُ #66/#69/#71 مؤجّلةٌ عمداً (التفاصيلُ في وثيقةِ الدليل).
+
 # 2026-12-14 — CLM-0769 — رفعُ تثبيتِ CORE إلى `1e817af5` بعدَ CORE #130
 
 - **Work Item(s):** M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.
