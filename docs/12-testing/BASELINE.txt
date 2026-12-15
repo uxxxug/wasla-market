@@ -1,9 +1,9 @@
 أساسُ البيئةِ والاختبارات — WASLA
 الصيغةُ: wasla.baseline/v1
-التاريخ (UTC): 2026-12-15T13:16:13Z
-الالتزام: 2266ebf5f01ab3a1c900863986ecf38398ad47d6  الفرع: feat/m2-02-compiled-runtime  شجرةٌ نظيفةٌ
+التاريخ (UTC): 2026-12-15T23:55:39Z
+الالتزام: 5645e2cbfb0ced07e883415578161bec2772c429  الفرع: feat/m2-02-compiled-runtime  شجرةٌ نظيفةٌ
 البيئة: node v26.15.0 · pnpm 9.15.9 · Linux/x86_64 · python 3.14.8
-القفل: pnpm-lock.yaml · 4552 سطراً · sha256 31ac89c27ed14408…
+القفل: pnpm-lock.yaml · 4552 سطراً · sha256 1b83d3f8bc468a3e…
 
 العدَّاداتُ الساكنةُ (مُبصَّمةٌ):
   packages                   76
@@ -22,5 +22,5 @@
   governance_suite_failed    16
   verify_overall             failed
 
-البصمة: sha256:c1e12d463a5af0114fc0efb3314a68b652ac3814a54b0b7be6a43a8c9a72b5b5
+البصمة: sha256:4312d24451c446ecd4a00a69eeb9d880b607b35abfcfbcb07be452f981a0080c
 المرجع: docs/12-testing/BASELINE_FORMAT.md
