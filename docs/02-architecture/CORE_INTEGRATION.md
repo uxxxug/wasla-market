@@ -96,6 +96,10 @@ Market: CoreWebhookReceiver ─► inbox (dedupe بـevent_id في معاملة�
 
 خدمةُ الهويّةِ في Market مجمَّدة (ملكُ Core)، وCore لا يعرضُ بعدُ بحثًا عن المعرّفاتِ العامّةِ القديمةِ `WS-`. لذلك: **في الإنتاجِ يرفضُ الإقلاعُ** بدلَ قبولِ أيِّ معرّف (`IdentityVerificationUnavailableError`)، وخارجَ الإنتاجِ يبقى البديلُ المتساهلُ للتطويرِ وحدَه. البديلُ الصحيح: ملفُّ العميلِ يُربَطُ بـ`principal_id` من جلسةِ Core المُتحقَّقِ منها، أو يُضافُ في Core بحثٌ مُقيَّدٌ بـ`(source_system, legacy_id)` — قرارٌ في Core لم يُتَّخذ بعد. **لا يُعادُ إصدارُ معرّفاتِ `WS-`/`WSL-` القائمة.**
 
+
+### ملاحظة تشغيل (CLM-0774، M2-02)
+`packages/core-client` و`packages/outbox` وحزم `packages/contracts/*` تكسب شرط تصدير `wasla-runtime` يشير إلى `./dist/index.js`. الصورة تحمّل الشيفرة المترجمة بدل `tsx`. لا يتغير أي عقد أو مخطط أو اسم حدث أو مسار HTTP أو سلوك عميل: `types` و`import`/`default` ما زالت تشير إلى `src/` للتطوير والاختبار. اختبار Market ⇄ Core الحقيقي (`core.integration.test.ts`) لم يتغير.
+
 ## 7. الأدلّة
 
 - `packages/core-client/src/__tests__/client.test.ts` — 23 اختبارًا (نقل، مهلة، إعادة، قاطع، مصادقة، تفويض، webhook، outbox).
