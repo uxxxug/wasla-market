@@ -1,3 +1,14 @@
+# 2026-12-17 — CLM-0786 — إخراجُ الفحصِ المجدولِ `service-health.yml` (Render) بقرارِ المالك
+
+- **Work Item(s):** M6-18B (الشريحة الأولى لإخراجِ Render من التشغيل) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** قرارُ المالك (2026-12-17): الاستضافةُ على خادمٍ محلّيٍّ، وRender خارجَ الخطّة. عُطِّلَ `service-health.yml` أوّلًا (`disabled_manually`، 2026-12-16T21:19:17Z)، وهذا الطلبُ يحذفُه.
+- **النطاق:** حذفُ `.github/workflows/service-health.yml` · `scripts/checks/validate-observability-targets.sh` (القاعدة 7 لـ`check-health.py` وحدَه، وحُذفت طفرةُ الملفِّ المحذوف) · `scripts/checks/validate-workflow-supply-chain.sh` (سطرُ الجرد) · `docs/08-infrastructure/RENDER_RETIREMENT_2026-12-17.md` · ADR-073 (D8).
+- **Evidence:** `docs/12-testing/ci-evidence/2026-12-17T000000Z-clm-0786-retire-service-health/README.md` — `validate-observability-targets.sh` ✓ (9/9 طفرات) · `validate-workflow-supply-chain.sh` ✓ (20 سيرَ عمل). الملفُّ محفوظٌ في التاريخ: blob `72734a28` على `4f283dfa`.
+- **Deployment:** none — لا اتصالَ بـRender ولا تشغيلَ لأيِّ workflow ولا تغييرَ في خدمةٍ حيّة؛ الأثرُ الوحيدُ توقُّفُ فحصٍ مجدولٍ كان معطَّلًا أصلًا.
+- **غيرُ المقيس:** CI على هذا الرأس.
+- **Next:** مراجعةُ @xuuux-voox، ثمّ الشريحةُ الثانية (`render-deploy` و`dr-render-cutover` و`risk-0056-cutover` و`risk-0060-render-tls` وسكربتاتُها وحرّاسُها).
+
 # 2026-12-16 — CLM-0783 — رفعُ تثبيتِ CORE إلى `aa670d7a` (CORE #151 و#131) وقياسُ S18
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت + اختبارُ S18b) — والحالاتُ لا تتغيّر.
