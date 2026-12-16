@@ -32,7 +32,7 @@ import { createDirectRunner, PostgresMatchingRunner, type MatchingRunner } from 
 
 import { createMatchingApp, type MatchingHealthDescriptor } from "./app.js";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 class SystemClock implements Clock {
   now(): string {
@@ -78,6 +78,8 @@ function buildWiring(): Wiring {
     };
   }
 
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "matching-service", variable: "DATABASE_URL", env: process.env });
   const memory = createInMemoryDependencies();
   return {
     runner: createDirectRunner({ ...memory, zones }),

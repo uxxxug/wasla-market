@@ -1,3 +1,14 @@
+# 2026-12-16 — CLM-0784 — الإنتاجُ يرفضُ التخزينَ في الذاكرة (فشلٌ مغلق)
+
+- **Work Item(s):** M2-04 (مخطّطُ الإعداد) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** اثنتا عشرةَ خدمةً و`@wasla/bot-runtime` تنتقلُ إلى الذاكرةِ بلا عنوانِ قاعدة، والصورةُ تضبطُ `NODE_ENV=production`؛ فعلى `cfa1d96d` أقلعَ `customers-service` في الإنتاجِ بلا قاعدةٍ وأجابَ `/health` بـ200 `persistence: memory` (RISK-0075).
+- **النطاق:** `packages/resilience/src/durable-persistence.ts` (جديد) واختباراه · ربطُ الحارسِ في `services/*/src/http/server.ts` للخدماتِ الاثنتي عشرة · `packages/bot-runtime/src/config.ts` واختبارُه · `docs/04-api/SERVICE_STARTUP_PERSISTENCE.md` · `docs/07-security/RISK_REGISTER.md` · `docs/12-testing/` · `docs/16-progress/` · `ROADMAP.md`.
+- **Evidence (محلّيّ، Node 26.15.0):** اختبارُ الإقلاعِ 0/12 على `cfa1d96d` ⇒ 12/12 مع الإصلاح؛ حالاتُ البوتِ 3 فاشلة ⇒ ناجحة؛ اختباراتُ الحزمِ الأربعَ عشرةَ وفحصُ الأنواعِ ناجحة. التفاصيل: `docs/12-testing/2026-12-16-clm-0784-prod-refuses-memory.md`.
+- **غيرُ المقيس:** إقلاعُ الصورةِ المبنيّةِ نفسِها، و`NODE_ENV=staging` (غيرُ محروسٍ عمدًا).
+- **Deployment:** none — لا نشرَ إنتاجيَّ لـMARKET قائم (`infra/render/deploy-target.json` بنمطِ `frozen`)؛ والأثرُ عندَ أوّلِ نشرٍ أنّ خدمةً بلا عنوانِ قاعدتِها لا تُقلِعُ بدلَ أن تُقلِعَ في الذاكرة. لا سرَّ ولا ترحيل.
+- **Next:** مراجعةُ @xuuux-voox؛ الدمجُ بعدَ رفعِ تجميدِ MARKET.
+
 # 2026-12-16 — CLM-0780 — رفعُ تثبيتِ CORE إلى `86833d2c` بعدَ CORE #145 و#150
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت) — والحالاتُ لا تتغيّر.

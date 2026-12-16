@@ -42,7 +42,7 @@ import {
   InMemorySettlement,
 } from "../ports.js";
 import { createBillingApp } from "./app.js";
-import { attachDatabaseHealth, guardPgPool, withPgPoolDefaults } from "@wasla/resilience";
+import { attachDatabaseHealth, guardPgPool, withPgPoolDefaults, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 /** مهلةُ ما بينَ دفعتَينِ للمُرحِّل — ثابتٌ لا متغيّرُ بيئة (لا ضبطَ يُحتاجُ الآن). */
 export const BILLING_RELAY_INTERVAL_MS = 5_000;
@@ -109,6 +109,8 @@ export async function buildBillingServer(): Promise<{
     return { app, pool, relay };
   }
 
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "billing-service", variable: "BILLING_DATABASE_URL", env: process.env });
   const app = createBillingApp({
     store: new InMemoryInvoiceStore(),
     settlements: new InMemorySettlement(),
