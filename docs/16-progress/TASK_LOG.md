@@ -1,12 +1,12 @@
-# 2026-12-16 — CLM-0780 — رفعُ تثبيتِ CORE إلى `9c6ae5fd` بعدَ CORE #145
+# 2026-12-16 — CLM-0780 — رفعُ تثبيتِ CORE إلى `86833d2c` بعدَ CORE #145 و#150
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت) — والحالاتُ لا تتغيّر.
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
 - **السبب:** `core-e2e` على `main` (`6546faa4`، الشوط 49735980663) فشلَ بـ«CORE's contract surface changed after the pin» بعدَ دمجِ CORE #145 (`9c6ae5fd`).
-- **التحقّقُ من التوافق:** `git diff 1ae23896 9c6ae5fd --name-only` يمسُّ من سطحِ `pin-fresh.sh` `contracts/registry.json` وحدَه (أطرافُ `wasla-move-pro` المخطَّطةُ لـ`POST/GET /v1/plans`)؛ لا `src/` ولا `db/` — فالتشغيلُ مطابقٌ لـ`1ae23896`، ولا عقدَ يستهلكُه MARKET تغيّر.
+- **التحقّقُ من التوافق:** `git diff 1ae23896 86833d2c --name-only` ⇒ `ROADMAP.md` و`contracts/registry.json` و`docs/governance/CONTRACT_REGISTRY.md` و`docs/integration-matrix.md` و`tests/contract-registry.test.ts` (#145: أطرافُ `wasla-move-pro` المخطَّطةُ لـ`/v1/plans`؛ #150: إزالةُ إعفاءِ Tools و`ignoreReferences` لـ`GET /v1/plans`)؛ لا `src/` ولا `db/` — فالتشغيلُ مطابقٌ لـ`1ae23896`، ولا عقدَ يستهلكُه MARKET تغيّر.
 - **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
 - **Evidence:** شوطُ `core-e2e` على رأسِ هذا الطلب.
-- **غيرُ المقيس:** لم تُشغَّل الأجنحةُ محلّيًّا أمامَ `9c6ae5fd`؛ الحكمُ لـ`core-e2e` في CI. **وCORE #150 المفتوحُ يمسُّ `contracts/registry.json` أيضاً**، فدمجُهُ يستلزمُ رفعاً آخر.
+- **غيرُ المقيس:** لم تُشغَّل الأجنحةُ محلّيًّا أمامَ `86833d2c`؛ الحكمُ لـ`core-e2e` في CI. `pin-fresh.sh` محلّيًّا: `9c6ae5fd` ⇒ قديم، و`86833d2c` ⇒ fresh. **إصلاحُ سباقِ أوّلِ اتصالٍ (CORE #151، S18) ليسَ في هذا التثبيت**؛ رفعةٌ تاليةٌ بعدَ دمجِه تقيسُ S18.
 - **Next:** مراجعةُ @xuuux-voox.
 
 # 2026-12-15 — CLM-0774 — تشغيلُ الصورةِ من مُخرَجٍ مُترجَمٍ وإسقاطُ tsx/esbuild من طبقةِ التشغيلِ
