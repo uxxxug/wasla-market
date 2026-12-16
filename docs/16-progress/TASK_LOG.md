@@ -1,6 +1,6 @@
 # 2026-12-16 — CLM-0780 — رفعُ تثبيتِ CORE إلى `9c6ae5fd` بعدَ CORE #145
 
-- **Work Item(s):** M8-01 (رفعُ التثبيت) — والحالاتُ لا تتغيّر.
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت) — والحالاتُ لا تتغيّر.
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
 - **السبب:** `core-e2e` على `main` (`6546faa4`، الشوط 49735980663) فشلَ بـ«CORE's contract surface changed after the pin» بعدَ دمجِ CORE #145 (`9c6ae5fd`).
 - **التحقّقُ من التوافق:** `git diff 1ae23896 9c6ae5fd --name-only` يمسُّ من سطحِ `pin-fresh.sh` `contracts/registry.json` وحدَه (أطرافُ `wasla-move-pro` المخطَّطةُ لـ`POST/GET /v1/plans`)؛ لا `src/` ولا `db/` — فالتشغيلُ مطابقٌ لـ`1ae23896`، ولا عقدَ يستهلكُه MARKET تغيّر.
