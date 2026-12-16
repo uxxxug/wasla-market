@@ -9,15 +9,15 @@
 import { keyRegistryFromEnv, type ServiceTokenReplayGuard } from "@wasla/service-auth";
 import { createServiceTokenReplayGuardFromEnv } from "@wasla/service-auth/replay-store";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
-import { createPartnersApp } from "./app";
-import { createPartnersPool } from "../infrastructure/pg";
-import { PgCredentialStore } from "../infrastructure/credential-store";
-import { PgWebhookStore } from "../infrastructure/webhook-store";
-import { PgUsageStore } from "../infrastructure/usage-store";
-import { PgAuditStore } from "../infrastructure/audit-store";
-import { PgLifecycleStore } from "../infrastructure/lifecycle-store";
-import { PgStoreStaffPort } from "../infrastructure/store-staff-port";
-import type { PartnerPorts } from "../ports";
+import { createPartnersApp } from "./app.js";
+import { createPartnersPool } from "../infrastructure/pg.js";
+import { PgCredentialStore } from "../infrastructure/credential-store.js";
+import { PgWebhookStore } from "../infrastructure/webhook-store.js";
+import { PgUsageStore } from "../infrastructure/usage-store.js";
+import { PgAuditStore } from "../infrastructure/audit-store.js";
+import { PgLifecycleStore } from "../infrastructure/lifecycle-store.js";
+import { PgStoreStaffPort } from "../infrastructure/store-staff-port.js";
+import type { PartnerPorts } from "../ports.js";
 import { attachDatabaseHealth } from "@wasla/resilience";
 
 const PARTNERS_SERVICE_PORT = 8098;

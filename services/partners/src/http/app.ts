@@ -4,13 +4,13 @@
  */
 
 import Fastify, { type FastifyInstance } from "fastify";
-import { TenantAccessDeniedError, TenantRoleError } from "../domain/tenant-guard";
-import { registerServiceIdentity, type MarketplaceServiceIdentityOptions, type MarketplaceRouteConfig, PARTNERS_SCOPES } from "./service-identity";
-import { issueCredential } from "../use-cases/issue-credential";
-import { revokeCredential } from "../use-cases/revoke-credential";
-import { suspendTenant } from "../use-cases/suspend-tenant";
-import { reinstateTenant } from "../use-cases/reinstate-tenant";
-import type { StoreStaffPort, CredentialStore, WebhookStore, UsageStore, AuditStore, LifecycleStore } from "../ports";
+import { TenantAccessDeniedError, TenantRoleError } from "../domain/tenant-guard.js";
+import { registerServiceIdentity, type MarketplaceServiceIdentityOptions, type MarketplaceRouteConfig, PARTNERS_SCOPES } from "./service-identity.js";
+import { issueCredential } from "../use-cases/issue-credential.js";
+import { revokeCredential } from "../use-cases/revoke-credential.js";
+import { suspendTenant } from "../use-cases/suspend-tenant.js";
+import { reinstateTenant } from "../use-cases/reinstate-tenant.js";
+import type { StoreStaffPort, CredentialStore, WebhookStore, UsageStore, AuditStore, LifecycleStore } from "../ports.js";
 
 export interface PartnerAppOptions {
   readonly staffPort: StoreStaffPort;

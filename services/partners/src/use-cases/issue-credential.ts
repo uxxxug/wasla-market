@@ -3,9 +3,9 @@
  * (ADR-055 §4)
  */
 
-import type { CredentialStore, AuditStore, StoreStaffPort } from "../ports";
-import { generateApiKey } from "../domain/credentials";
-import { assertTenantMember, assertTenantRole } from "../domain/tenant-guard";
+import type { CredentialStore, AuditStore, StoreStaffPort } from "../ports.js";
+import { generateApiKey } from "../domain/credentials.js";
+import { assertTenantMember, assertTenantRole } from "../domain/tenant-guard.js";
 
 export interface IssueCredentialInput {
   readonly storeId: string;
