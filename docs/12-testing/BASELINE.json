@@ -1,10 +1,10 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-15T23:55:39Z",
+  "generated_at": "2026-12-16T10:58:48Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "5645e2cbfb0ced07e883415578161bec2772c429",
-    "branch": "feat/m2-02-compiled-runtime",
+    "commit": "46c0dbc18206419a1f92689d6b1020113144b617",
+    "branch": "upd-62",
     "dirty": false,
     "dirty_files": 0,
     "dirty_reason": "",
@@ -19,7 +19,7 @@
   },
   "lock": {
     "path": "pnpm-lock.yaml",
-    "sha256": "1b83d3f8bc468a3e5761ca38fd7a542b2a901864b5e74558c8d9c01593cd177f",
+    "sha256": "ff359c596ec7f42221c8e0587f2dbeab34cb64745ed981165a481269562a040d",
     "lines": 4552
   },
   "static": {
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:4312d24451c446ecd4a00a69eeb9d880b607b35abfcfbcb07be452f981a0080c",
+  "fingerprint": "sha256:18ac15dc6faebc1a714d8be5a07827be11c906626fb402ab0af233d93c022449",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }
