@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { assertTenantMember, assertTenantRole, TenantAccessDeniedError, TenantRoleError } from "../domain/tenant-guard";
-import type { StoreStaffPort, StoreStaffMember } from "../domain/tenant-guard";
+import { assertTenantMember, assertTenantRole, TenantAccessDeniedError, TenantRoleError } from "../domain/tenant-guard.js";
+import type { StoreStaffPort, StoreStaffMember } from "../domain/tenant-guard.js";
 
 function mockStaffPort(member: StoreStaffMember | null): StoreStaffPort {
   return {

@@ -21,9 +21,14 @@
 #     HIGH/CRITICAL قابلةً للإصلاحِ **كلُّها من ذاكرةِ `corepack`** المنسوخةِ
 #     إلى التشغيلِ (pnpm · pacote · sigstore · tar · ip-address · glob …)،
 #     ولا حاجةَ لمديرِ حِزَمٍ في صورةِ خدمةٍ: أداةٌ زائدةٌ = سطحُ هجومٍ زائدٌ.
-#   • تبعيّاتُ التطويرِ حاضرةٌ في الصورةِ **بقصدٍ مُسجَّلٍ**: `tsx` شرطُ
-#     تشغيلٍ لا أداةُ تطويرٍ في هذا المستودعِ (RISK-0043)، وتقليمُها يستلزمُ
-#     ترجمةً حقيقيّةً — دَينٌ مُسمّىً في RISK-0047، لا ادّعاءُ صورةٍ نحيفةٍ.
+#   • التشغيلُ من مُخرَجٍ مُترجَمٍ (M2-02): طبقةُ البناءِ تُترجِمُ حِزَمَ العملِ
+#     (`tsc` → `dist/`) ثمَّ تحذفُ كلَّ `node_modules` وتُعيدُ التثبيتَ **إنتاجاً
+#     فقط** من المخزنِ نفسِهِ (`--prod --offline`). فلا `tsx` ولا `esbuild` ولا
+#     `vite`/`vitest` في الصورةِ، والمدخلُ يُقلِعُ بـ`start:runtime`
+#     (`node --conditions=wasla-runtime dist/…`). كانَ `tsx` شرطَ تشغيلٍ
+#     (RISK-0043/0047) فشُحِنَ رسمُ التطويرِ كلُّه مع 26 استثناءَ ثغراتٍ لـesbuild.
+#     `pnpm install --prod` فوقَ تثبيتٍ كاملٍ **لا يكفي**: قِيسَ محلّياً أنّهُ يفكُّ
+#     الروابطَ ويُبقي esbuild/tsx في `node_modules/.pnpm` حيثُ يراها Trivy.
 #
 # المرجع: docs/08-infrastructure/CONTAINER_IMAGES.md · ADR-033 · docs/12-testing/M2-01_GATE.md
 
@@ -48,9 +53,8 @@ WORKDIR /app
 RUN apk upgrade --no-cache
 
 # ── طبقةُ التبعيّاتِ والمصدرِ ──────────────────────────────────────────────
-# `COPY . .` مقصودٌ: حِزَمُ العملِ تُصدِّرُ `src/*.ts`، فلا يُفيدُ نسخُ
-# البيانِ وحدَه ثمَّ المصدرِ لاحقاً — و`.dockerignore` هوَ ما يمنعُ دخولَ
-# `node_modules` و`.git` والأسرارِ إلى السياقِ.
+# `COPY . .` مقصودٌ: الترجمةُ تحتاجُ المصدرَ كلَّه، و`.dockerignore` هوَ ما يمنعُ
+# دخولَ `node_modules` و`dist` و`.git` والأسرارِ إلى السياقِ.
 FROM base AS build
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
@@ -62,12 +66,20 @@ RUN npm install -g corepack@0.37.0
 RUN corepack enable
 COPY . .
 RUN corepack install \
- && pnpm install --frozen-lockfile \
+ && pnpm install --frozen-lockfile
+# الترجمةُ: كلُّ حزمةٍ تحتَ packages/ services/ bots/ لها `build` (يفرضُهُ البابُ 11).
+# تطبيقاتُ الواجهةِ (apps/) تُبنى وتُنشَرُ خارجَ هذهِ الصورةِ، فلا تُبنى هنا.
+RUN pnpm -r --filter "./packages/**" --filter "./services/**" --filter "./bots/**" build \
+ && find packages services bots -path '*/dist/*' -type d -name __tests__ -prune -exec rm -rf {} +
+# إعادةُ تثبيتٍ إنتاجاً فقط من المخزنِ نفسِهِ — لا شبكةَ، والقفلُ نفسُهُ.
+RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
+ && pnpm install --prod --frozen-lockfile --offline \
  && pnpm store prune
 
 # ── طبقةُ التشغيلِ ────────────────────────────────────────────────────────
 FROM base AS runtime
-ENV NODE_ENV=production
+ENV NODE_ENV=production \
+    WASLA_START_SCRIPT=start:runtime
 
 # `npm` المُرفَقُ بصورةِ node يُحذَفُ من طبقةِ التشغيلِ. الشوطُ 35151578239 قاسَ
 # 20 ثغرةً HIGH/CRITICAL لها إصلاحٌ منشورٌ **كلَّها من حِزَمِ npm المُجمَّعةِ**

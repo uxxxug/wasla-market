@@ -6,6 +6,7 @@
   "exports": {
     ".": {
       "types": "./src/index.ts",
+      "wasla-runtime": "./dist/index.js",
       "import": "./src/index.ts"
     }
   },
