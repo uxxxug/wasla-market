@@ -7,14 +7,17 @@
   "exports": {
     ".": {
       "types": "./src/index.ts",
+      "wasla-runtime": "./dist/index.js",
       "import": "./src/index.ts"
     },
     "./http": {
       "types": "./src/http/app.ts",
+      "wasla-runtime": "./dist/http/app.js",
       "import": "./src/http/app.ts"
     },
     "./runner": {
       "types": "./src/runner.ts",
+      "wasla-runtime": "./dist/runner.js",
       "import": "./src/runner.ts"
     }
   },
@@ -25,6 +28,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "dev": "node --import @wasla/ownership/gate -e 0 && tsx watch src/http/server.ts",
     "start": "node --import @wasla/ownership/gate --import tsx src/http/server.ts",
+    "start:runtime": "node --conditions=wasla-runtime --import @wasla/ownership/gate dist/http/server.js",
     "db:generate": "drizzle-kit generate",
     "db:push": "node --import @wasla/ownership/gate -e 0 && drizzle-kit push",
     "db:studio": "drizzle-kit studio",

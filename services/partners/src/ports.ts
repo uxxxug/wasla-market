@@ -2,7 +2,7 @@
  * Ports for the partners service — infrastructure interfaces.
  */
 
-import type { ApiCredential, AuditEntry, CredentialCreateInput, PartnerWebhook, UsageCounter, LifecycleState, SlaTier } from "./domain/lifecycle";
+import type { ApiCredential, AuditEntry, CredentialCreateInput, PartnerWebhook, UsageCounter, LifecycleState, SlaTier } from "./domain/lifecycle.js";
 
 export interface CredentialStore {
   create(credential: CredentialCreateInput): Promise<ApiCredential>;
@@ -47,7 +47,7 @@ export interface PartnerLifecycleEntry {
 }
 
 export interface StoreStaffPort {
-  isStoreStaff(storeId: string, memberPublicId: string): Promise<import("./domain/tenant-guard").StoreStaffMember | null>;
+  isStoreStaff(storeId: string, memberPublicId: string): Promise<import("./domain/tenant-guard.js").StoreStaffMember | null>;
 }
 
 export interface PartnerPorts {

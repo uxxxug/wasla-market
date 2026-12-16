@@ -205,9 +205,27 @@ t "الأصلُ يمرُّ بعدَ استعادةِ كلِّ الطفراتِ" 
 CI_EXC=docs/07-security/IMAGE_VULN_EXCEPTIONS.yaml
 CI_RISKS=docs/07-security/RISK_REGISTER.md
 CI_SCAN=scripts/container/scan-image.sh
-cp "$CI_EXC"   "$CI_BK/exceptions"
+cp "$CI_EXC"   "$CI_BK/exceptions.orig"
 cp "$CI_RISKS" "$CI_BK/risks"
 cp "$CI_SCAN"  "$CI_BK/scan"
+# M2-02 (CLM-0774): the real file is empty (`vulnerabilities: []`) since esbuild left
+# the image, so a mutation of it would be silent (no entry to strip). The cases now
+# mutate a **fixture**: one well-formed entry with the same shape the gate guards
+# (CVE id · one path · expiry 30 days out · statement naming an open risk). The
+# fixture must pass first — otherwise every "fail" below would bite on the fixture,
+# not on the mutation. RISK-0049 is used because it is open and image-related.
+CI_FIX_EXPIRY="$(python3 -c 'import datetime; print((datetime.date.today() + datetime.timedelta(days=30)).isoformat())')"
+cat > "$CI_EXC" <<YAML
+vulnerabilities:
+  - id: CVE-2099-0001
+    paths: &fixture_paths
+      - "app/node_modules/.pnpm/fixture@0.0.0/node_modules/fixture/bin/fixture"
+    statement: &fixture_statement >-
+      RISK-0049 — governance fixture: one narrow, dated, owned exception.
+    expired_at: ${CI_FIX_EXPIRY}
+YAML
+cp "$CI_EXC" "$CI_BK/exceptions"
+t "مُدخَلُ التثبيتِ (fixture) سليمُ الشكلِ يمرُّ قبلَ الطفراتِ" pass bash "$CI_G"
 _ci_restore_10() {
   cp "$CI_BK/exceptions" "$CI_EXC"
   cp "$CI_BK/risks"      "$CI_RISKS"
@@ -241,8 +259,8 @@ text = p.read_text(encoding="utf-8")
 # يُفرَّغُ المرسى نفسُهُ لا يُحذَفُ: حذفُهُ يكسرُ الإسنادَ فيُقاسُ خطأُ تحليلٍ
 # لا العيبَ المقصودَ (استثناءٌ عامٌّ يسري على الصورةِ كلِّها).
 text = re.sub(
-    r"paths: &esbuild_paths\n *- \"[^\"]+\"",
-    "paths: &esbuild_paths []",
+    r"paths: &fixture_paths\n *- \"[^\"]+\"",
+    "paths: &fixture_paths []",
     text,
     count=1,
 )
@@ -263,13 +281,12 @@ fi
 _ci_restore_10
 
 # 10هـ: الخطرُ المُشارُ إليهِ يُمحى من السجلِّ — إشارةٌ إلى لا شيءٍ.
-# وتُمحى **أسطرُ الإعلانِ** للرقمَينِ المذكورَينِ في السببِ معاً: بقاءُ أحدِهما
-# يُبقي الاستثناءَ مربوطاً بدَينٍ مُعلَنٍ فعلاً، فلا عيبَ يُقاسُ.
+# ويُمحى سطرُ الإعلانِ للرقمِ الوحيدِ المذكورِ في سببِ المُدخَلِ (RISK-0049).
 python3 - <<'PY'
 import pathlib
 p = pathlib.Path("docs/07-security/RISK_REGISTER.md")
 lines = [line for line in p.read_text(encoding="utf-8").splitlines(keepends=True)
-         if not line.startswith(("RISK-0050 |", "RISK-0047 |"))]
+         if not line.startswith(("RISK-0049 |",))]
 p.write_text("".join(lines), encoding="utf-8")
 PY
 if _ci_mutated "$CI_RISKS" "$CI_BK/risks"; then
@@ -293,3 +310,53 @@ fi
 _ci_restore_10
 
 t "الأصلُ يمرُّ بعدَ استعادةِ طفراتِ البابِ 10" pass bash "$CI_G"
+cp "$CI_BK/exceptions.orig" "$CI_EXC"
+t "الملفُّ الحقيقيُّ (فارغٌ بعدَ M2-02) يمرُّ بعدَ إزالةِ مُدخَلِ التثبيتِ" pass bash "$CI_G"
+
+# ── البابُ 11: التشغيلُ من مُخرَجٍ مُترجَمٍ (M2-02 · CLM-0774) ──────────────
+# ثلاثُ طفراتٍ لثلاثةِ انحرافاتٍ تُعيدُ tsx إلى الصورةِ بصمتٍ.
+CI_RT_PKG=services/search/package.json
+CI_RT_EXP=packages/errors/package.json
+cp "$CI_RT_PKG" "$CI_BK/rt_pkg"
+cp "$CI_RT_EXP" "$CI_BK/rt_exp"
+_ci_restore_11() {
+  cp "$CI_BK/rt_pkg" "$CI_RT_PKG"
+  cp "$CI_BK/rt_exp" "$CI_RT_EXP"
+  _ci_restore
+}
+
+# 11أ: `start:runtime` يعودُ إلى tsx — الصورةُ تحتاجُ رسمَ التطويرِ من جديدٍ.
+sed -i 's#"start:runtime": "node --conditions=wasla-runtime dist/http/server.js"#"start:runtime": "node --import tsx src/http/server.ts"#' "$CI_RT_PKG"
+if _ci_mutated "$CI_RT_PKG" "$CI_BK/rt_pkg"; then
+  t "start:runtime يُحمِّلُ tsx يُسقِطُ الفحصَ" fail bash "$CI_G"
+fi
+_ci_restore_11
+
+# 11ب: صادرٌ بلا شرطِ `wasla-runtime` — المدخلُ المُترجَمُ يسقطُ بـERR_MODULE_NOT_FOUND.
+python3 - <<'PY'
+import json, pathlib
+p = pathlib.Path("packages/errors/package.json")
+data = json.loads(p.read_text(encoding="utf-8"))
+data["exports"]["."].pop("wasla-runtime")
+p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+PY
+if _ci_mutated "$CI_RT_EXP" "$CI_BK/rt_exp"; then
+  t "صادرُ src بلا شرطِ wasla-runtime يُسقِطُ الفحصَ" fail bash "$CI_G"
+fi
+_ci_restore_11
+
+# 11ج: طبقةُ التشغيلِ بلا `WASLA_START_SCRIPT=start:runtime` — المدخلُ يُقلِعُ بـstart (tsx).
+sed -i 's/WASLA_START_SCRIPT=start:runtime/WASLA_START_SCRIPT=start/' "$CI_DF"
+if _ci_mutated "$CI_DF" "$CI_BK/dockerfile"; then
+  t "طبقةُ التشغيلِ بلا WASLA_START_SCRIPT=start:runtime تُسقِطُ الفحصَ" fail bash "$CI_G"
+fi
+_ci_restore_11
+
+# 11د: طبقةُ البناءِ بلا إعادةِ تثبيتٍ إنتاجيٍّ — يبقى esbuild في .pnpm.
+sed -i 's/pnpm install --prod --frozen-lockfile --offline/pnpm install --frozen-lockfile --offline/' "$CI_DF"
+if _ci_mutated "$CI_DF" "$CI_BK/dockerfile"; then
+  t "طبقةُ البناءِ بلا pnpm install --prod تُسقِطُ الفحصَ" fail bash "$CI_G"
+fi
+_ci_restore_11
+
+t "الأصلُ يمرُّ بعدَ استعادةِ طفراتِ البابِ 11" pass bash "$CI_G"

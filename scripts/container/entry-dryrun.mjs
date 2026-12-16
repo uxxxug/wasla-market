@@ -17,10 +17,17 @@ if (!existsSync(manifestPath)) {
 }
 
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-const start = manifest.scripts?.start;
+// M2-02: the image declares WASLA_START_SCRIPT=start:runtime; the dry run measures
+// the same script the entrypoint will exec, never a different one.
+const scriptName = process.env.WASLA_START_SCRIPT || "start";
+const start = manifest.scripts?.[scriptName];
 if (!start) {
-  console.error(`dryrun: ${manifest.name}: لا أمرَ start`);
+  console.error(`dryrun: ${manifest.name}: لا أمرَ ${scriptName}`);
   process.exit(70);
+}
+if (scriptName !== "start" && /\btsx\b/.test(start)) {
+  console.error(`dryrun: ${manifest.name}: ${scriptName} still loads tsx — «${start}»`);
+  process.exit(73);
 }
 
 // ADR-076: a frozen package's start runs the ownership gate first; the gate is not
@@ -38,4 +45,4 @@ if (!existsSync(entry)) {
   process.exit(72);
 }
 
-console.log(`dryrun ok: ${manifest.name} → ${match[1]}${gated ? " (ownership gate: frozen packages exit 78 at start)" : ""}`);
+console.log(`dryrun ok: ${manifest.name} [${scriptName}] → ${match[1]}${gated ? " (ownership gate: frozen packages exit 78 at start)" : ""}`);
