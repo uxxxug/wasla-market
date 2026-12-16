@@ -10,14 +10,14 @@
  */
 
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
-import { PgLifecycleStore } from "../infrastructure/lifecycle-store";
-import { newUuid } from "../infrastructure/pg";
+import { PgLifecycleStore } from "../infrastructure/lifecycle-store.js";
+import { newUuid } from "../infrastructure/pg.js";
 import {
   PG_ENABLED,
   setupPostgres,
   resetData,
   type PgFixture,
-} from "./pg-harness";
+} from "./pg-harness.js";
 
 const SKIP = !PG_ENABLED;
 
