@@ -1,3 +1,14 @@
+# 2026-12-17 — CLM-0787 — إزالةُ مساراتِ Render التشغيليّة المتبقّية بقرارِ المالك
+
+- **Work Item(s):** M6-18B (الشريحة الثانية لإخراجِ Render من التشغيل) — الحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** قرارُ المالك (2026-12-17): «أزل أي اعتماد تشغيلي على Render من Market … احتفظ بالأدلة التاريخية».
+- **النطاق:** حذفُ سيرِ العمل render-deploy وdr-render-cutover وrisk-0056-cutover وrisk-0060-render-tls، وأدواتِها render-sync وrender_plan وruntime_reads وrender-dr-cutover وrender-cutover وrender-tls-activate، والحارسَين validate-render-deploy-target وvalidate-render-deploy-plan، وخطوتَيهما من `scripts/verify.sh` · `scripts/checks/validate-render-host-sources.sh` · `scripts/checks/validate-workflow-supply-chain.sh` · `infra/render/host-sources.json` و`infra/render/deploy-target.json` (تعليقٌ فقط) · `infra/tls/supabase-root-2021-ca.pem.sha256` (البصمةُ نفسُها) · `packages/resilience` (اختبار pool-tls-coverage يقرأ البصمة من الملفّ الجديد).
+- **Evidence:** `docs/12-testing/ci-evidence/2026-12-17T010000Z-clm-0787-remove-render-operational-paths/README.md` — `validate-render-host-sources.sh` ✓ (7/7) · `validate-workflow-supply-chain.sh` ✓ (17) · `validate-observability-targets.sh` ✓ · `validate-render-config.sh` ✓ · بصمةُ CA محسوبةٌ مطابِقة.
+- **Deployment:** none — لا اتصالَ بـRender ولا تشغيلَ لأيِّ workflow؛ سيرُ العمل المحذوفةُ كلُّها كانت `workflow_dispatch` فقط.
+- **غيرُ المقيس:** vitest لـpackages/resilience محلّيًّا، وCI على هذا الرأس.
+- **Next:** مراجعةُ @xuuux-voox؛ بعدها تُستبدَل أهدافُ المراقبة وrender.yaml بإعداداتِ الخادمِ المحلّيِّ عند إعداده.
+
 # 2026-12-16 — CLM-0783 — رفعُ تثبيتِ CORE إلى `aa670d7a` (CORE #151 و#131) وقياسُ S18
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت + اختبارُ S18b) — والحالاتُ لا تتغيّر.
