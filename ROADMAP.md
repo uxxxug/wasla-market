@@ -1,5 +1,7 @@
 # WASLA MARKET — Roadmap
 
+CLM-0782 (2026-12-16): M8-05 — **Merge Queue، الخطوة 2 من 2:** `doc-gate.yml` على `merge_group` (يقرأُ وصفَ الطلبِ المصطفِّ من المنصّة) والفاحصُ `doc-gate-integrity` 1.3.0 يحكمُ رؤوسَ الطابور — بايتاتُ Core #156 المعتمَدةُ بصماتُها في CLM-0781. الطابورُ غيرُ مُفعَّل.
+
 CLM-0781 (2026-12-16): M8-05 — **Merge Queue، الخطوة 1 من 2:** `merge_group` في `ci.yml` و`roadmap.yml`، وهويّةُ الطلبِ المصطفِّ للحرّاس (`scripts/ci/merge-queue-identity.sh`)، ومرجعُ الطابورِ مملوكٌ بطلبِه المفتوحِ في الفحص 23، وبصماتُ الخطوة 2. الطابورُ غيرُ مُفعَّل.
 
 CLM-0780 (2026-12-16): M8-04 — رفعُ `WASLA_CORE_SHA` إلى CORE `86833d2c` بعدَ CORE #145 و#150 (`contracts/registry.json` واختبارُه ووثائقُ السجلّ؛ لا تغييرَ تشغيليّ). `core-e2e` على main كانَ أحمرَ بحارسِ `pin-fresh.sh`.
