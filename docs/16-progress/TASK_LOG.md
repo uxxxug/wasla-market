@@ -1,3 +1,15 @@
+# 2026-12-16 — CLM-0779 — الهجراتُ من الصورةِ المنشورةِ نفسِها (متابعةُ مراجعةِ #71)
+
+- **Work Item(s):** M2-01 (صفُّ الصورِ) — الحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السببُ المقيسُ (main `6546faa4`):** ملاحظةُ المراجعِ الأولى على #71: الصورةُ بلا `tsx`، وكلُّ `db:migrate` (16 حزمةً) يُشغِّلُ `tsx src/db/migrate-cli.ts` (أو `--experimental-strip-types` في partners/support) — فلا طريقَ لتشغيلِ الهجراتِ من الصورة. والملاحظةُ الثانيةُ: `verify-image-contract.sh` يُسمّي فحصاً يقبلُ أيَّ خروجٍ بلا خطأِ حلٍّ «إقلاعاً حقيقيّاً».
+- **التغيير:** `db:migrate:runtime` في 16 بياناً؛ القاعدةُ 4 (`migrate_problems`) في `runtime_artifacts.py`؛ حالاتُ الطفرةِ 11هـ–11ط؛ `scripts/container/verify-image-migrations.sh` (جديدٌ)؛ فهرسا `partners` بـ`IF NOT EXISTS` واختبارُ `schema-idempotency.integration.test.ts`؛ إعادةُ تسميةِ فحصِ الإقلاعِ إلى «ربطِ وحداتٍ» في السكربتِ والوثيقة؛ `CONTAINER_IMAGES.md` §3.2.
+- **المقيسُ محلّياً (Node 26.15.0 · pnpm 9.15.9 · Docker · PostgreSQL 17.12 و18.7):** `verify-image-migrations.sh` خرجَ 0 على الإصدارَين: 5 حزمٍ نشطةٍ/مُجمَّدةٍ جزئيّاً تُهاجِرُ مرّتينِ · 11 مُجمَّدةً تخرجُ 78 بلا جدولٍ جديدٍ · قاعدةٌ لا تُجيبُ وغيابُ `DATABASE_URL` ⇒ 1. ثمَّ `marketplace` `/health` = 200 و`search` `/search/health` = 200 على القاعدةِ المُهاجَرة. `validate-container-image.sh` أخضرُ على الشجرةِ. `partners`: تكاملٌ 18/18 · وحدةٌ 68/68 · `tsc --noEmit` 0؛ والاختبارُ الجديدُ يفشلُ 2/2 على `schema.sql` القديم.
+- **عيبانِ كشفَهما القياسُ لا الكتابةُ:** (1) فرضُ البوّابةِ على كلِّ حزمةٍ أسقطَ النشطةَ بـ`ERR_MODULE_NOT_FOUND` (لا تعتمدُ على `@wasla/ownership`) فصارتِ البوّابةُ تابعةً للاعتماد؛ (2) `partners` لم يكنْ قابلاً لإعادةِ التشغيل.
+- **غيرُ المقيس:** الصورةُ بُنيَتْ بـ`Dockerfile` مع سطرَي شهادةِ وسيطِ TLS لبيئةِ البناءِ؛ الحكمُ لـ`image-supply-chain` في CI. السكربتُ الجديدُ غيرُ موصولٍ بـCI بعدُ (يحتاجُ PostgreSQL في وظيفةِ الصورة).
+- **Deployment:** none.
+- **Next:** مراجعةُ @xuuux-voox؛ ثمَّ وصلُ `verify-image-migrations.sh` بـCI.
+
 # 2026-12-15 — CLM-0774 — تشغيلُ الصورةِ من مُخرَجٍ مُترجَمٍ وإسقاطُ tsx/esbuild من طبقةِ التشغيلِ
 
 - **Work Item(s):** M2-01 · M0-06 (`CLM-0778`: رفعُ semver في القفل) (صفُّ الصورِ في اللوحةِ) — وهوَ النطاقُ الذي سمّاهُ RISK-0047 وRISK-0050 وCONTAINER_IMAGES «M2-02»؛ صفُّ `M2-02` في اللوحةِ (IaC) لا يتغيّرُ. الحالاتُ لا تتغيّر.

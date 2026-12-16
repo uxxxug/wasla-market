@@ -71,3 +71,10 @@ Both are additive, with tested down migrations (`migration-upgrade-with-data.int
 
 - `packages/channel-postgres/package.json` gains only a `"wasla-runtime": "./dist/index.js"` export condition. The production image now runs every migration runner from compiled `dist/` (`node --conditions=wasla-runtime …`) instead of `tsx`.
 - Migration files, schemas, the `pg` driver and drizzle-kit are unchanged. Measured locally on PostgreSQL 18.7: the compiled `migrate.js` resolves its schema paths. CI `db-integration` still re-applies every migration against real PostgreSQL.
+
+## Runtime migrations from the image (CLM-0779, follow-up to #71)
+
+- Every service with `db:migrate` now also has `db:migrate:runtime`: `node --conditions=wasla-runtime [--import @wasla/ownership/gate] dist/db/migrate-cli.js`, with the gate exactly when the package depends on `@wasla/ownership`. Run it with `WASLA_START_SCRIPT=db:migrate:runtime` through the image entrypoint (see `CONTAINER_IMAGES.md` §3.2).
+- `services/partners/contracts/schema.sql`: `idx_credentials_tenant` and `idx_webhooks_tenant` gained `IF NOT EXISTS`. Before this, a second application failed (`relation "idx_credentials_tenant" already exists`), contradicting the idempotency promise in `db/migrate.ts`. No column, constraint or data change.
+- `services/billing` has `src/db/migrate-cli.ts` but no `db:migrate` script, so it has no image migration path; unchanged here and recorded as a gap.
+- Any migration against a production database still requires owner approval.
