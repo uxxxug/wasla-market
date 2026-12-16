@@ -57,6 +57,32 @@ for pkg in "${PACKAGES[@]}"; do
 done
 
 # ── 4) المدخلُ يرفضُ الاستدعاءَ بلا حزمةٍ (لا إقلاعَ صامتٌ) ───────────────
+# ── M2-02: لا أدواتِ تطويرٍ في الصورةِ، وكلُّ مدخلٍ يُقلِعُ من dist ─────────
+# القياسُ على مخزنِ pnpm الافتراضيِّ نفسِهِ (`node_modules/.pnpm`)، لأنَّ فكَّ
+# الروابطِ وحدَهُ يُبقي الحزمةَ حيثُ يراها Trivy.
+DEV_TOOLS="$(docker run --rm --entrypoint sh "$TAG" -c \
+  'ls /app/node_modules/.pnpm 2>/dev/null | grep -E "^(tsx|esbuild|@esbuild\+[^@]+|vite|vitest|@vitest\+[^@]+|tsup|ts-node)@" || true')"
+if [[ -n "$DEV_TOOLS" ]]; then
+  FAILURES+=("أدواتُ تطويرٍ في الصورةِ: $(printf '%s' "$DEV_TOOLS" | tr '\n' ' ')")
+else
+  printf '%s✓%s لا tsx/esbuild/vite/vitest في node_modules/.pnpm\n' "$GRN" "$RST"
+fi
+
+# إقلاعٌ حقيقيٌّ بلا إعدادٍ: الربطُ الساكنُ لـESM يحلُّ كلَّ الوحداتِ **قبلَ** تنفيذِ
+# أيِّ سطرٍ، فخطأُ حلٍّ يظهرُ هنا ولو فشلَ الإعدادُ بعدَهُ. المقبولُ: خروجُ بوّابةِ
+# الملكيّةِ 78 (حزمةٌ مُجمَّدةٌ) · فشلُ إعدادٍ صريحٌ · أو بقاءُ العمليّةِ حيّةً.
+BOOT_BAD='ERR_MODULE_NOT_FOUND|ERR_PACKAGE_PATH_NOT_EXPORTED|ERR_UNKNOWN_FILE_EXTENSION|ERR_UNSUPPORTED_DIR_IMPORT|Cannot find (module|package)'
+for pkg in "${PACKAGES[@]}"; do
+  name="wasla-boot-$$-${pkg//[^a-z0-9]/-}"
+  out="$(timeout 30 docker run --rm --name "$name" "$TAG" "$pkg" 2>&1)"; code=$?
+  if ((code == 124)); then docker rm -f "$name" >/dev/null 2>&1 || true; fi
+  if grep -qE "$BOOT_BAD" <<<"$out"; then
+    FAILURES+=("$pkg: الإقلاعُ من dist فشلَ في حلِّ وحدةٍ — $(grep -m1 -oE "($BOOT_BAD).{0,160}" <<<"$out")")
+  else
+    printf '%s✓%s %s يُقلِعُ من dist (خروج=%s)\n' "$GRN" "$RST" "$pkg" "$code"
+  fi
+done
+
 if docker run --rm "$TAG" >/dev/null 2>&1; then
   FAILURES+=("المدخلُ قَبِلَ التشغيلَ بلا اسمِ حزمةٍ — يجبُ أن يفشلَ بـ64")
 else

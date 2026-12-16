@@ -20,7 +20,7 @@ import {
   DEFAULT_WEBHOOK_DELIVERY_LIMIT,
   type UsageStore,
   type UsageCounter,
-} from "../domain/usage-enforcement";
+} from "../domain/usage-enforcement.js";
 
 const mockStore = (counter: UsageCounter | null): UsageStore => ({
   async get() { return counter; },
