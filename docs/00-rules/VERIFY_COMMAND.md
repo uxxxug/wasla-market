@@ -72,6 +72,8 @@ scripts/checks/lib/required-artifacts.sh
 | الأساسُ الآليُّ للبيئةِ والاختبارات | `baseline.sh` + `validate-baseline.sh` | إلزاميّةٌ · تُسقِط (الفحصُ 11) · تقارن العدَّاداتِ الساكنةَ الحيّةَ بـ[`BASELINE.json`](../12-testing/BASELINE.json) وتُبرهن ثباتَ البصمةِ — الصيغةُ في [`BASELINE_FORMAT.md`](../12-testing/BASELINE_FORMAT.md) |
 | Markdown | `markdownlint-cli2` | **إرشاديّةٌ لا تُسقِط** — انظر §4 |
 
+> **CLM-0787 (2026-12-17، قرارُ المالك: Render خارجَ الخطّة):** حُذفَ الحارسانِ `validate-render-deploy-target.sh` و`validate-render-deploy-plan.sh` من هذا الجدولِ ومن `scripts/verify.sh`، لأنّ أداةَ النشرِ التي يحرسانِها (`render-sync.py` و`render-deploy.yml`) حُذفت معهما؛ فلم يَعُد في Market أيُّ مسارٍ ينشرُ إلى Render. يبقى `validate-render-host-sources.sh` لأنّه يمنعُ إعادةَ إدخالِ مضيفِ Render أو مساحةِ عملٍ افتراضيّةٍ في أيِّ ملفٍّ غيرِ مُصنَّف.
+
 ولا `eslint` في المستودعِ اليومَ (لا إعدادَ ولا اعتماديّةَ — مقيسٌ)، فلا يُدَّعى
 lint في هذه الوثيقةِ ما لم يُثبَّت.
 
