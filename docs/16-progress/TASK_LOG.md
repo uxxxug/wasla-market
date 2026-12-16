@@ -7,6 +7,7 @@
 - **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA` وحدَه) · `packages/core-client/src/__tests__/core.integration.test.ts` (S18b) · `docs/12-testing/` · `docs/16-progress/` · `ROADMAP.md`.
 - **Evidence (محلّيّ، Node 26.15.0 · PostgreSQL 17.12):** مسبارٌ خامٌ 8×30: `86833d2c` ⇒ 500×138 من 240، `de519446`/`aa670d7a` ⇒ 0؛ S18 الحاليُّ 18/20 أخضرُ على المعيب (إعادةُ المحاولةِ تخفي)؛ S18b ⇒ 0/8 على `86833d2c` و8/8 على `aa670d7a`؛ `core-e2e` الثلاثُ أمامَ `aa670d7a`: 17/17 · 8/8 · 2/2. التفاصيل: `docs/12-testing/2026-12-16-clm-0783-core-pin-s18.md`.
 - **غيرُ المقيس:** شوطُ `core-e2e` على مُشغِّلِ GitHub لهذا الرأس.
+- **تحديثُ المراجعة:** التثبيتُ إلى `eb905ab` (CORE #159): `pin-fresh.sh` يُفشِلُ `aa670d7a` أمامَ رأسِ CORE ويُمرِّرُ `eb905ab`؛ اعتمادُ المشغّلِ في `up.sh` بدورِ `platform_admin` فلا أثرَ على الاختبارات. غيرُ المقيس: `core-e2e` أمامَ `eb905ab`.
 - **Next:** مراجعةُ @xuuux-voox.
 
 # 2026-12-16 — CLM-0780 — رفعُ تثبيتِ CORE إلى `86833d2c` بعدَ CORE #145 و#150
