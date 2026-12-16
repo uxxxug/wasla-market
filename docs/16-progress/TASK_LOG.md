@@ -4,7 +4,9 @@
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
 - **السبب:** ثلاثةُ سكربتاتٍ (`merge-on-approved-head.sh` و`ci-evidence.sh` و`validate-platform-branch-freshness.sh`) تعودُ إلى `uxxxug/wasla-market` بلا `GITHUB_REPOSITORY`.
 - **النطاق:** السكربتاتُ الثلاثة · `docs/12-testing/2026-12-15-f07-script-default-slug.md` · `docs/16-progress/`.
+- **Evidence:** `bash -n` للسكربتاتِ الثلاثة · `bash scripts/checks/test-ci-evidence.sh` ناجح · `docs/12-testing/2026-12-15-f07-script-default-slug.md`؛ والحكمُ لوظائفِ CI على رأسِ الطلب.
 - **غيرُ المقيس:** لم يُشغَّلْ سكربتُ الدمجِ فعليّاً (`DRY_RUN` غيرُ مطلوب؛ التغييرُ في القيمةِ الافتراضيّةِ وحدَها).
+- **Deployment:** none — تتغيّرُ القيمةُ الافتراضيّةُ للمستودعِ في سكربتاتٍ محلّيّةٍ فقط؛ في CI يُعرَّفُ `GITHUB_REPOSITORY` دائمًا فلا أثرَ حيًّا، ولا نشرَ ولا سرّ.
 
 # 2026-12-16 — CLM-0780 — رفعُ تثبيتِ CORE إلى `86833d2c` بعدَ CORE #145 و#150
 
@@ -357,7 +359,6 @@
 - **Evidence:** محلّيّاً 124/124 جدولاً و275,822 صفّاً متطابقةً صفوفاً ومجاميعَ ثلاثيّاً، المخطّطُ متطابق، 4/4 ضوابطَ سلبيّةٍ تفشلُ مغلقة · CI 47604529991: 124 جدولاً و2,758,058 صفّاً اصطناعيّاً، كلُّ المراحلِ PASS، زمنُ استعادةِ البيانات 21.4 ث (الحدّ 1800)، 4/4 ضوابط: [DR_ISOLATED_RESTORE_PROOF.md](../12-testing/DR_ISOLATED_RESTORE_PROOF.md) — **دليلُ بيئةِ اختبار، لا إنتاج**.
 - **Residual risk:** لا نسخةَ إنتاجٍ حتّى يضيفَ المالكُ الأسرار؛ النسخةُ الوحيدةُ ستكونُ artifact مشفّراً في مستودعٍ عامّ (لا نسخةَ خارجيّة)؛ auth/storage/vault غيرُ مُستعادةٍ مُتحقَّقاً منها؛ RPO 6 ساعات.
 - **Deployment:** none — لا نشرَ ولا تغييرَ إعدادِ خدمةٍ ولا تشغيلَ ترحيلٍ على قاعدةِ إنتاج. البرهانُ في بيئةِ اختبارٍ ببياناتٍ اصطناعيّة (workflow `dr-isolated-restore-proof.yml`)، والنسخُ الحقيقيُّ يبقى موقوفاً حتّى يضيفَ المالكُ `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE` عبر لوحة GitHub، وفقَ `docs/14-runbooks/DB_BACKUP_SECRETS.md`.
-
 # 2026-12-06 — CLM-0709 — M8-04: وظيفةُ core-e2e — MARKET أمامَ WASLA CORE حقيقيٍّ في CI
 
 - **Work Item(s):** M8-04 (اختباراتُ تكاملٍ عابرةٌ للأنظمة) · M0-25 (حارسُ منعِ الدمجِ — مساواةُ اللقطةِ بوظائفِ `ci.yml`)
@@ -385,7 +386,6 @@
 - **Evidence:** `node --test tools/doc-gate/` → 53/53 محلّيّاً؛ `validate-workflow-supply-chain.sh` ✓ (19 سيرَ عمل).
 - **Residual risk:** هويّةٌ واحدةٌ للمالكِ والوكلاء (المديرُ يستطيعُ تعديلَ الـRuleset أو اعتمادَ بصمةٍ عمداً — مرئيٌّ ومسجَّل)، وطلبٌ بشيفرةٍ هجوميّةٍ صريحةٍ بـ`checks: write` قد يسابقُ المتحقّقَ بعدَ أن يُعلَّمَ فشلاً. إغلاقُهما قرارُ مالك (Core `DOCUMENTATION_RULE.md` §٧).
 - **Deployment:** none.
-
 # 2026-12-06 — CLM-0707 — M8-06: استعادةُ governance-guard وverify وimage-supply-chain على main
 
 - **Work Item(s):** M8-06 (استعادةُ وظائفِ CI الحمراء)
@@ -507,7 +507,6 @@
 - **(7) اختباراتٌ محليّةٌ على main `8f040710` (تصنيفُ: محلي):** بوتُ العميلِ 61/61 منها السلوكيُّ للمدخلِ 3/3.
 - **Deployment:** none — لا نشرَ ولا فكَّ تجميدَ ولا تعديلَ deploy-target.json.
 - **Next:** قراءةُ حكمِ CI على رأسِ #730 الجديدِ · انتظارُ أدلّةِ المالكِ لـINC-0007 · NO-GO قائم.
-
 # 2026-10-25 — CLM-0694 — استرجاعُ حقلِ `note` لبندِ T1 في `deploy-target.json` إلى نصّهِ الأصليِّ
 
 - **Work Item(s):** M0-53 (G-S9.7 · T1).
@@ -519,7 +518,6 @@
 - **Not changed:** كلُّ حقولِ القرارِ (`mode` · `approved` · `approval` · `isolation_evidence` · `production_database_refs`) · لا نشرَ · Render مجمَّدٌ · NO-GO.
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-25T120000Z-clm-0694-deploy-target-note-revert/README.md
 - **Deployment:** none — استرجاعُ نصٍّ بلا أي أثرٍ حيٍّ (Render مجمَّدٌ · production_open=false).
-
 # 2026-10-25 — CLM-0693 — G-S9.7 · D6: تقويةُ الحارسِ 29 (تجريدُ التعليقاتِ + خاصيةُ allowlistUrl) + اختبارٌ سلوكيٌّ للمدخلِ
 
 - **Work Item(s):** M0-53 (G-S9.7 · ADR-025 §6.11 · T1).
@@ -533,7 +531,6 @@
 - **Not changed:** `production_open=false` · `approved=false` + `approval=null` · لا نشرَ · Render مجمَّدٌ · NO-GO · D4.3 «غيرُ منفَّذٍ» حتى قياسٍ حيٍّ بإذنِ المالكِ.
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-25T114500Z-clm-0693-guard29-hardening/README.md
 - **Deployment:** none — تقويةُ قياسٍ محليّةٌ بلا أي أثرٍ حيٍّ (Render مجمَّدٌ · production_open=false · T1 بقرار المالك).
-
 # 2026-10-25 — CLM-0692 — حكمُ ما بعدَ الدمجِ لـ#837 (وحدةُ D6 · CLM-0691)
 
 - **Work Item(s):** M0-53 (G-S9.7 · وحدةُ D6).
@@ -545,7 +542,6 @@
 - **Not changed:** لا حالةَ ولا خطرَ ولا قرارَ إطلاقٍ — `approved=false` + `approval=null` · Render مجمَّدٌ · NO-GO · D4.3 «غيرُ منفَّذٍ» حتى قياسٍ حيٍّ بإذنِ المالكِ.
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-25T113000Z-clm-0692-post-merge-verdict-837/README.md
 - **Deployment:** none — توثيقٌ فقط بلا أي أثرٍ حيٍّ.
-
 # 2026-10-25 — CLM-0691 — G-S9.7 · D6: وصلُ `buildAppWithEdge` في مدخلِ بوتِ العميلِ + الحارسُ 29
 
 - **Work Item(s):** M0-53 (G-S9.7 · ADR-025 §6.11 · T1).
@@ -686,7 +682,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T134500Z-clm-0680-risk-0011-baseline-staleness/README.md
 - **Deployment:** none.
 - **Not changed:** سلوكُ `baseline.sh` · BOّاباتُ الانجرافِ القائمةُ · NO-GO.
-
 # 2026-10-24 — CLM-0679 — M0-36: إتمامُ توثيقِ 401/403 في العقودِ وبابُ 9-هـ لكلِّ عمليّةٍ (RISK-0041)
 
 - **Work Item(s):** M0-36 (CLM-0679 · RISK-0041 — تنفيذُ الخيارِ (b) من مراجعةِ CLM-0675).
@@ -700,7 +695,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T131500Z-clm-0679-risk-0041-contract-security-coverage/README.md
 - **Deployment:** none.
 - **Not changed:** `registerServiceIdentity` · بوّاباتُ M1-04 · #730/INC-0007 HOLD · deploy-target.json · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0678 — M0-53: حارسُ محتوى دليلِ العزلِ E1–E4 (RISK-0069)
 
 - **Work Item(s):** M0-53 (CLM-0678 · RISK-0069 — إصلاحُ جذرِ بقيّةِ مراجعةِ #822: القبولُ بوجودِ الملفِّ وحده).
@@ -727,7 +721,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T120000Z-clm-0677-risk-0069-review/README.md
 - **Deployment:** none.
 - **Not changed:** deploy-target.json · أيُّ شيفرةٍ أو فحص · #730/INC-0007 HOLD · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0676 — M6-18B: مراجعةُ RISK-0068 الفعليّة (دقائقُ بناءِ Render)
 
 - **Work Item(s):** M6-18B (CLM-0676 · RISK-0068) — يبقى Blocked.
@@ -741,7 +734,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T110000Z-clm-0676-risk-0068-review/README.md
 - **Deployment:** none.
 - **Not changed:** deploy-target.json · render-deploy.yml · أيُّ شيفرة · #730/INC-0007 HOLD · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0675 — M0-36: مراجعةُ RISK-0041 الفعليّة (العقودُ المنشورةُ تجاهَ المُصادقةِ المفروضة)
 
 - **Work Item(s):** M0-36 (CLM-0675 · RISK-0041)
@@ -755,7 +747,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T100000Z-clm-0675-risk-0041-review/README.md
 - **Deployment:** none.
 - **Not changed:** أيُّ عقدٍ أو شيفرةٍ أو فحص · #730/INC-0007 HOLD · deploy-target.json · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0674 — M0-08: مراجعةُ RISK-0011 الفعليّة (الأساسُ يبيتُ بيدٍ)
 
 - **Work Item(s):** M0-08 (CLM-0674 · RISK-0011)
@@ -769,7 +760,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-24T090000Z-clm-0674-risk-0011-review/README.md
 - **Deployment:** none.
 - **Not changed:** أيُّ شيفرةٍ أو فحص · `BASELINE.json` · #730/INC-0007 HOLD · deploy-target.json · production_open · NO-GO · M6-18B Blocked.
-
 # 2026-10-24 — CLM-0671 — M0-53: الخيارُ B (مرآةُ apt لمهامِّ e2e) — معتمَدٌ بقرارِ المالك: معالجةٌ مدعومةٌ بقياسٍ محدود
 
 - **Work Item(s):** M0-53 (CLM-0671)
@@ -915,7 +905,6 @@
 - **Evidence:** docs/12-testing/ci-evidence/2026-10-23T000000Z-clm-0663-audit-ci-verdicts-empty-runs/README.md
 - **Deployment:** none — نصُّ حوكمةٍ واختباراتُه فقط؛ لا خدمةَ ولا Render ولا قاعدة.
 - **Not changed:** معيارُ `real`/`blackout`، وصفوفُ `CI_VERDICT_AUDIT.md`، و#809 (لم يُعدَّل). NO-GO · M6-18B `Blocked` · #730/INC-0007 HOLD · `production_open=false` كما هي.
-
 # 2026-10-22 — CLM-0661 — تدقيقُ ما بعدَ CLM-0658: خطُّ الأساسِ، المخاطرُ، #730، ومسارُ Channel Edge إلى search
 
 - **Work Item(s):** M0-53 (G-S9.7) · M6-18B (RISK-0066 · RISK-0067 · INC-0007)
@@ -955,7 +944,6 @@
 - **Change:** لا شيفرةَ بعدُ.
 - **No-Test-Reason:** حجزٌ حوكميٌّ لا شيفرةَ فيه.
 - **Next:** رفعُ تصريحاتِ vitest إلى ^4.1.12 ← قفلٌ مجدَّدٌ ← اختباراتٌ وتحققٌ نوعيٌّ ← تحديثُ §11 والسجلِّ ← تمديدُ مراجعةِ RISK-0052 (سطرٌ داخلَ النطاقِ — حوكمةُ الفرعِ تقيسُ سجلَّ main المنقضيَ، والجوابُ الكاملُ في CLM-0659) ← تجديدُ BASELINE.
-
 # 2026-10-22 — CLM-0659 — RISK-0052: مهلةٌ صريحةٌ لكلِّ وظائفِ CI + البابُ 5 في حارسِ «CI مانعٌ»
 
 - **Work Item(s):** M0-53 (RISK-0052)
@@ -963,7 +951,6 @@
 - **Change:** `.github/workflows/ci.yml`: `timeout-minutes` لتسعِ وظائفَ كانت بلا حدٍّ (repo-structure/doc-coverage 15 · governance-guard/verify 30 · typecheck/test/db-integration/db-integration-shared/exit-gate-e2e 20) — والأربعُ الباقيةُ كانت محدودةً سلفاً؛ `scripts/checks/validate-ci-mandatory.sh`: البابُ 5 يرفضُ أيَّ وظيفةٍ حيّةٍ بلا مهلةٍ صريحةٍ موجبةٍ ويُسمّيها؛ `scripts/checks/test-governance.sh`: حالتا `cim_gh_no_timeout`/`cim_mut_door5`؛ `docs/00-rules/VERIFY_COMMAND.md` §7 صفٌّ جديدٌ؛ صفُّ RISK-0052 بإضافةٍ مؤرَّخةٍ تحملُ قرارَ المالكِ الحرفيَّ («راجعه الآن فعليًّا») وتمديدِ المراجعةِ إلى 2026-11-05.
 - **Tests:** قياسُ المددِ من سيرَي main (39588221242 · 39660605222): الحدُّ الأقصى المقيس 11m55s (governance-guard) وكلُّ الحدودِ ≥2.5× القياسِ؛ البابُ 5 مرَّ على المستودعِ الحقيقيِّ وارفضَ في الجذرِ الصناعيِّ المُفتقرَ (طفرةُ إبطالِ سطرِ الرفضِ مقتولةٌ)؛ حزمةُ الحوكمةِ كاملةً محليًّا. قياسٌ محلّيٌّ لا يحلُّ محلَّ CI. [الدليل](../12-testing/ci-evidence/2026-10-22T030000Z-clm-0659-risk-0052-ci-job-timeouts/README.md)
 - **Risk(s):** RISK-0052 → mitigating (قرارُ الإغلاقِ للمالكِ) — المهلةُ تحصرُ التنفيذَ لا انتظارَ الطابورِ (حدٌّ معلَنٌ: واقعةُ 2026-09-23 كانت وظيفةً في الطابورِ).
-
 # 2026-10-22 — CLM-0659 — RISK-0052: مهلةٌ صريحةٌ لكلِّ وظائفِ CI (حجزٌ قبلَ أيِّ تغييرٍ)
 
 - **Work Item(s):** M0-53 (RISK-0052)
@@ -972,7 +959,6 @@
 - **Change:** لا شيفرةَ بعدُ.
 - **No-Test-Reason:** حجزٌ حوكميٌّ لا شيفرةَ فيه.
 - **Next:** `timeout-minutes` لتسعِ وظائفَ بلا حدٍّ (المقياسُ من سيرَي 39588221242/39660605222) ← البابُ 5 في `validate-ci-mandatory.sh` ← حالاتُ حوكمةٍ وطفراتٌ ← تحديثُ صفِّ RISK-0052 بإضافةٍ مؤرَّخةٍ تُسجِّلُ قرارَ المالكِ (2026-10-22: «راجعه الآن فعليًّا») وحدودَ ما لا يُغطّيه timeout-minutes (انتظارُ الطابور).
-
 # 2026-10-21 — CLM-0657 — التأسيسُ على main `2a1f7348` من استنساخٍ كاملٍ (بالإضافةِ)
 
 - **Work Item(s):** M0-53 (RISK-0071)
@@ -997,7 +983,6 @@
 - **Change:** لا شيفرةَ بعدُ.
 - **No-Test-Reason:** حجزٌ حوكميٌّ لا شيفرةَ فيه.
 - **Next:** اختباراتُ PostgreSQL حمراءُ قبلَ الإصلاحِ → `$2 = escapeLike(q)` بـ ESCAPE صريحٍ → طفراتٌ. لا يُدفَعُ قبلَ دمجِ #800 (حيثُ يُعرَّفُ RISK-0071).
-
 # 2026-10-22 — CLM-0658 — دليلُ إغلاقِ سلسلةِ الدمجِ #802 → #800 → #801 → #803 (توثيقٌ فقط)
 
 - **Work Item(s):** M0-53 (G-S9.7 · G-S9.19 · G-S9.20) · M2-01 (RISK-0050)
@@ -1007,7 +992,6 @@
 - **PR #804 (CLM-0657):** مفتوحٌ وجاهزٌ (موافقةُ 5607947083 على الرأسِ 5acfaa22 نفسِهِ بعدَ CI أخضرَ) ولم يُدمجْ — قرارُ دمجِهِ للمالكِ.
 - **Evidence:** [دليلُ CLM-0658](../12-testing/ci-evidence/2026-10-22T005500Z-clm-0658-chain-post-merge-verdicts/README.md)
 - **Primary / Secondary:** @skyosv10-art (agent:perplexity-computer) / —
-
 # 2026-10-21 — CLM-0655 — إعادةُ التأسيسِ على main `16e7f44e` (بعدَ دمجِ #801) من استنساخٍ كاملٍ
 
 - **Work Item(s):** M0-53 (G-S9.20)
@@ -1175,7 +1159,6 @@
 - **Evidence:** [دليلُ CLM-0645](../12-testing/ci-evidence/2026-10-20T050000Z-clm-0645-gs9-3-zone-search-contract/README.md) · geography 85/85 · تكاملُ Postgres 26/26 · طفرتانِ مكشوفتانِ · authz-policy 52/52.
 - **Deployment:** لا شيء (`frozen` — ADR-073).
 - **Next:** G-S9.3 (ب) — مدخلُ حدٍّ P بقرارٍ موثَّقٍ + لقطةٌ + ربطُ نموذجِ الطلبِ (`source=text_search`).
-
 # 2026-10-20 — CLM-0644 — دليلُ ما بعدَ دمجِ CLM-0643: حكمُ CI الفعليُّ على main
 
 - **Work Item(s):** M0-53 (G-S9.18 — توثيقُ الحكمِ فقط).
@@ -2224,7 +2207,6 @@
 - **Statuses unchanged:** RISK-0067 `mitigating` · M6-18B `Blocked` (RISK-0058/0066/0067) · NO-GO · R-02 · R-07 · P-03 · P-04 · P-05 كما هي.
 - **Changed (units):** `docs/12-testing/ci-evidence/2026-10-14T030100Z-clm-0551-risk-0067-stage0-pool-map/{README.md,pool-map.md,render-inventory-2026-10-14.json,supabase-connector-readings-2026-10-14.md}` · `docs/16-progress/TASK_LOG.md` · `docs/16-progress/WORK_CLAIMS.md` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` · `ROADMAP.md`
 - **Owner-gated next steps (unchanged):** إعادةُ تشغيلِ DR · قياسُ `default_pool_size` من dashboard/API إداري · موافقةُ المالكِ على workflow المعايرةِ · حسمُ RISK-0066 قبلَ 2026-10-15 (قرارُ المالكِ — لا خطةً مدفوعةً نيابةً عنه) · حملُ الإنتاجِ بموافقةٍ كتابيةٍ صريحةٍ فقط.
-
 # 2026-10-13 — CLM-0550 — M6-18B / RISK-0067: إعادةُ تشغيلِ L1 تأكيدًا بعدَ دمجِ أدلةِ CLM-0549 (run 38477010128) — الحالةُ لا تتغيّر
 
 - **Work Item(s):** M6-18B (CLM-0546 · CLM-0547 · CLM-0548 · CLM-0549 · CLM-0550)
@@ -2487,7 +2469,6 @@
 - **Changed (units):** `.env.example` · `services/customers/src/ports.ts` (DispatchJobPort) · `services/customers/src/domain/{model,errors}.ts` (DispatchFailureReason · DispatchJobFailure) · `services/customers/src/use-cases/{deps,order-requests}.ts` (pickupZone · attemptDispatchJob · SubmitOrderRequestResult.dispatchJob) · `services/customers/src/infrastructure/http-dispatch-job.ts` (HttpDispatchJobPort — جديدٌ) · `services/customers/src/infrastructure/in-memory.ts` (UnavailableDispatchJob · RecordingDispatchJob) · `services/customers/src/http/{server,app}.ts` (DISPATCH_SERVICE_URL · DISPATCH_SERVICE_TIMEOUT_MS · health dispatchJob) · `bots/customer-bot/` · `packages/{customer,dispatch,driver,order,negotiation}-e2e/` (wiring) · `packages/authz-policy/src/grants.ts` · `packages/config/env-registry.json` (+registry.generated.ts) · `docs/07-security/{AUTHORIZATION_POLICY_MATRIX,SERVICE_AUTH_ENFORCEMENT}.md` · `docs/12-testing/BASELINE.{json,txt}` · `docs/12-testing/baseline-sources/2026-10-12T053000Z-verify-clm-0532.txt` · `docs/16-progress/LAUNCH_EXECUTION_BOARD.md` (M5-13D Not Started→In Progress) · `docs/16-progress/WORK_CLAIMS.md` (scope paths مُوسَّعة) · `docs/12-testing/ENGINEERING_COMPLETION_MATRIX.md` (D-03)
 - **What / Why:** أمرُ المالكِ «تحرّك تلقائيًّا عبرَ البنود» + ADR-011 §4 (يُسمّي `services/customers` كمُنشئِ المهمّة). سُدَّت الفجوةُ بالطريقةِ التي تفرضُها قواعدُ الحوكمةِ: منفذٌ جديدٌ (DispatchJobPort) وتنفيذٌ وسيطٌ موقَّعٌ (HttpDispatchJobPort) ب`dispatch:job:write` حصراً، معَ مفتاحِ انتيشارٍ (`dispatch-job-<request_id>` — Idempotency-Key 8–128 حرفاً مطابقاً لعقدِ التوزيع) يمنعُ التكرارَ عندَ إعادةِ المحاولة. الفشلُ **لا يُغيّرُ حالةَ الطلبِ** (يبقى `submitted`، والطلبُ قابلٌ للإعادةِ بذاتِ المفتاح) والردُّ يُمرَّرُ كـ`SubmitOrderRequestResult.dispatchJob`. سُجّلَت الفجوةُ البنيويةُ المُعلَنةُ (order_id يُشتقُّ منَ الطلبِ المُقدَّمِ لأنَّ عقدَ استلامِ الطلباتِ لا يُعيدُ سوى `order_public_id` و`accepted_at`) في مصفوفةِ الاكتمالِ كما هي، لأنَّ حلَّها (تعديلُ عقدِ الطلبات) بندٌ مستقلٌّ بقرارِ مالكٍ لا إخفاءٌ هنا.
 - **Next:** دفعُ الفرعِ + فتحُ طلبِ دمج + قراءةُ حكمِ CI الفعليّ + إقفالُ الحجزِ في الطلب + تحديثُ المصفوفةِ والخارطةِ ثمَّ البندُ التالي القابلُ للتنفيذ.
-
 # 2026-10-11 — CLM-0531 (إلحاق) — إفراجُ حجزِ PR #686 (M5-13D تسجيلًا) وفتحُ الطريقِ للتنفيذ
 
 - **Work Item(s):** M5-13D
@@ -12277,7 +12258,6 @@ Tests: dispatch 271/271 (+8 in `user-assertion-ownership.test.ts`: off ×2, enfo
   - `infra/render/host-sources.json` classification; `infra/render/deploy-target.json` gains `legacy_owner`.
   - `scripts/checks/validate-render-host-sources.sh` (baseline + 7 mutations) in `scripts/verify.sh`, plus a `VERIFY_COMMAND.md` row.
 - **Not changed:** both Render workspaces, Telegram, DNS, Supabase, `deploy-target.json` mode, `RENDER_API_KEY`.
-
 # 2026-12-06 — CLM-0721 — M0-06: Dependabot مفعَّلٌ في Market وبياناتُ `vite` مواءَمةٌ للحلِّ الفعليّ
 
 - **Work Item(s):** M0-06 (تحديثُ الاعتمادياتِ والثغرات)
