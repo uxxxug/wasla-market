@@ -34,3 +34,9 @@
 
 - إقلاعُ الصورةِ المبنيّةِ (`dist/`) نفسِها؛ الاختبارُ يُقلِعُ المصدرَ عبرَ `tsx`، والحارسُ في الشيفرةِ نفسِها.
 - `integration`/`db-integration-shared` (تحتاجُ Postgres؛ لا تعتمدُ على `NODE_ENV=production`)؛ الحكمُ لـCI.
+
+## الأساسُ الآليّ
+
+أُعيدَ توليدُه بـ`bash scripts/baseline.sh --log docs/12-testing/baseline-sources/2026-12-09T0400Z-verify.txt`
+(المصدرُ الحركيُّ نفسُه الذي يحملُه الأساسُ على `main`): تغيّرَ `test_files_tracked` من 603 إلى 605
+بملفَّي الاختبارِ الجديدين وحدَهما، و`risks_not_closed` باقٍ 27 لأنّ RISK-0075 مُقفَل.
