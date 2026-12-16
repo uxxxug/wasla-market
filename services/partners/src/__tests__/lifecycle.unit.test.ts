@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canTransition, assertTransition, LIFECYCLE_TRANSITIONS, LifecycleTransitionError } from "../domain/lifecycle";
+import { canTransition, assertTransition, LIFECYCLE_TRANSITIONS, LifecycleTransitionError } from "../domain/lifecycle.js";
 
 describe("lifecycle state machine", () => {
   it("allows pending → approved", () => {

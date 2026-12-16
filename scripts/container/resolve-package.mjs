@@ -16,12 +16,17 @@
 //
 // رموزُ الخروجِ مُفرَّقةٌ بقصدٍ: 65 بيانُ فضاءِ عملٍ مفقودٌ · 66 لا حزمةَ بهذا
 // الاسمِ · 70 حزمةٌ بلا `start`، فالفشلُ الواحدُ الغامضُ يُخفي أسباباً مختلفةَ العلاجِ.
+//
+// M2-02: اسمُ السكربتِ يُقرأُ من `WASLA_START_SCRIPT` (الصورةُ تُعلِنُهُ
+// `start:runtime` في Dockerfile)، والافتراضيُّ `start` لمن يُشغِّلُ من المصدرِ.
+// لا رجوعَ صامتٌ: حزمةٌ بلا السكربتِ المطلوبِ تفشلُ بـ70 ولا تُقلِعُ بـtsx.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const wanted = process.argv[2];
+const scriptName = process.env.WASLA_START_SCRIPT || "start";
 
 const wsPath = join(ROOT, "pnpm-workspace.yaml");
 if (!existsSync(wsPath)) {
@@ -71,9 +76,9 @@ for (const dir of dirs) {
     continue;
   }
   if (manifest.name !== wanted) continue;
-  const start = manifest.scripts?.start;
+  const start = manifest.scripts?.[scriptName];
   if (!start) {
-    console.error(`resolve-package: ${wanted}: لا أمرَ start في بيانِها`);
+    console.error(`resolve-package: ${wanted}: لا أمرَ ${scriptName} في بيانِها`);
     process.exit(70);
   }
   process.stdout.write(`${dir}\t${start}\n`);
