@@ -3,7 +3,7 @@
 - **Work Item(s):** M2-04 (مخطّطُ الإعداد) — والحالةُ لا تتغيّر.
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
 - **السبب:** اثنتا عشرةَ خدمةً و`@wasla/bot-runtime` تنتقلُ إلى الذاكرةِ بلا عنوانِ قاعدة، والصورةُ تضبطُ `NODE_ENV=production`؛ فعلى `cfa1d96d` أقلعَ `customers-service` في الإنتاجِ بلا قاعدةٍ وأجابَ `/health` بـ200 `persistence: memory` (RISK-0075).
-- **النطاق:** `packages/resilience/src/durable-persistence.ts` (جديد) واختباراه · ربطُ الحارسِ في `services/*/src/http/server.ts` للخدماتِ الاثنتي عشرة · `packages/bot-runtime/src/config.ts` واختبارُه · `docs/04-api/SERVICE_STARTUP_PERSISTENCE.md` · `docs/07-security/RISK_REGISTER.md` · `docs/12-testing/` · `docs/16-progress/` · `ROADMAP.md`.
+- **النطاق:** `packages/resilience/src/durable-persistence.ts` (جديد) واختباراه · ربطُ الحارسِ في `services/*/src/http/server.ts` للخدماتِ الاثنتي عشرة · `packages/bot-runtime/src/config.ts` واختبارُه · `packages/config/env-registry.json` (قارئُ `NODE_ENV` الجديد) ومُشتقّاه `.env.example` و`packages/config/src/registry.generated.ts` · `docs/12-testing/BASELINE.json` (+2 ملفَّي اختبار) · `docs/04-api/SERVICE_STARTUP_PERSISTENCE.md` · `docs/07-security/RISK_REGISTER.md` · `docs/12-testing/` · `docs/16-progress/` · `ROADMAP.md`.
 - **Risk(s):** RISK-0075 → closed (فُتِحَ وأُقفِلَ بهذا الطلب؛ قياسُ الإغلاقِ في دليلِه).
 - **Evidence (محلّيّ، Node 26.15.0):** اختبارُ الإقلاعِ 0/12 على `cfa1d96d` ⇒ 12/12 مع الإصلاح؛ حالاتُ البوتِ 3 فاشلة ⇒ ناجحة؛ اختباراتُ الحزمِ الأربعَ عشرةَ وفحصُ الأنواعِ ناجحة. التفاصيل: `docs/12-testing/2026-12-16-clm-0784-prod-refuses-memory.md`.
 - **غيرُ المقيس:** إقلاعُ الصورةِ المبنيّةِ نفسِها، و`NODE_ENV=staging` (غيرُ محروسٍ عمدًا).
