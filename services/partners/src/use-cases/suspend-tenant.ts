@@ -3,8 +3,8 @@
  * (ADR-055 §7)
  */
 
-import type { LifecycleStore, AuditStore } from "../ports";
-import { assertTransition } from "../domain/lifecycle";
+import type { LifecycleStore, AuditStore } from "../ports.js";
+import { assertTransition } from "../domain/lifecycle.js";
 
 export interface SuspendTenantInput {
   readonly storeId: string;

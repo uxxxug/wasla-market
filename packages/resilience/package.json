@@ -6,11 +6,19 @@
   "main": "src/index.ts",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json --noEmit false --rootDir src"
   },
   "dependencies": {},
   "devDependencies": {
     "vitest": "^5.1.2",
     "typescript": "^5.6.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "wasla-runtime": "./dist/index.js",
+      "default": "./src/index.ts"
+    }
   }
 }

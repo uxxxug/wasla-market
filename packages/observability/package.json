@@ -6,7 +6,8 @@
   "main": "src/index.ts",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "prom-client": "^15.1.0"
@@ -18,5 +19,12 @@
   },
   "peerDependencies": {
     "fastify": "^4.0.0 || ^5.12.7"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "wasla-runtime": "./dist/src/index.js",
+      "default": "./src/index.ts"
+    }
   }
 }

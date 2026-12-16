@@ -10,5 +10,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "clean": "rimraf dist"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "wasla-runtime": "./dist/index.js",
+      "default": "./src/index.ts"
+    }
   }
 }
