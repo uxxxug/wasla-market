@@ -1,3 +1,14 @@
+# 2026-12-16 — CLM-0780 — رفعُ تثبيتِ CORE إلى `86833d2c` بعدَ CORE #145 و#150
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت) — والحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `core-e2e` على `main` (`6546faa4`، الشوط 49735980663) فشلَ بـ«CORE's contract surface changed after the pin» بعدَ دمجِ CORE #145 (`9c6ae5fd`).
+- **التحقّقُ من التوافق:** `git diff 1ae23896 86833d2c --name-only` ⇒ في CORE: ROADMAP وسجلُّ العقودِ `contracts/registry.json` واختبارُه ووثيقتا السجلِّ ومصفوفةِ التكامل (#145: أطرافُ `wasla-move-pro` المخطَّطةُ لـ`/v1/plans`؛ #150: إزالةُ إعفاءِ Tools و`ignoreReferences` لـ`GET /v1/plans`)؛ لا `src/` ولا `db/` — فالتشغيلُ مطابقٌ لـ`1ae23896`، ولا عقدَ يستهلكُه MARKET تغيّر.
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Evidence:** شوطُ `core-e2e` على رأسِ هذا الطلب.
+- **غيرُ المقيس:** لم تُشغَّل الأجنحةُ محلّيًّا أمامَ `86833d2c`؛ الحكمُ لـ`core-e2e` في CI. `pin-fresh.sh` محلّيًّا: `9c6ae5fd` ⇒ قديم، و`86833d2c` ⇒ fresh. **إصلاحُ سباقِ أوّلِ اتصالٍ (CORE #151، S18) ليسَ في هذا التثبيت**؛ رفعةٌ تاليةٌ بعدَ دمجِه تقيسُ S18.
+- **Next:** مراجعةُ @xuuux-voox.
+
 # 2026-12-15 — CLM-0774 — تشغيلُ الصورةِ من مُخرَجٍ مُترجَمٍ وإسقاطُ tsx/esbuild من طبقةِ التشغيلِ
 
 - **Work Item(s):** M2-01 · M0-06 (`CLM-0778`: رفعُ semver في القفل) (صفُّ الصورِ في اللوحةِ) — وهوَ النطاقُ الذي سمّاهُ RISK-0047 وRISK-0050 وCONTAINER_IMAGES «M2-02»؛ صفُّ `M2-02` في اللوحةِ (IaC) لا يتغيّرُ. الحالاتُ لا تتغيّر.
