@@ -19,7 +19,7 @@ import {
   MAX_DELIVERY_ATTEMPTS,
   type HttpClientPort,
   type WebhookPayload,
-} from "../domain/webhook-delivery";
+} from "../domain/webhook-delivery.js";
 
 describe("signPayload", () => {
   it("produces a deterministic HMAC-SHA256 hex signature", () => {

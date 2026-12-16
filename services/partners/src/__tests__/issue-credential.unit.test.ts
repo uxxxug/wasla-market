@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { issueCredential } from "../use-cases/issue-credential";
-import type { CredentialStore, AuditStore, StoreStaffPort } from "../ports";
-import type { StoreStaffMember } from "../domain/tenant-guard";
-import type { ApiCredential, AuditEntry } from "../domain/lifecycle";
+import { issueCredential } from "../use-cases/issue-credential.js";
+import type { CredentialStore, AuditStore, StoreStaffPort } from "../ports.js";
+import type { StoreStaffMember } from "../domain/tenant-guard.js";
+import type { ApiCredential, AuditEntry } from "../domain/lifecycle.js";
 
 const member: StoreStaffMember = {
   storeId: "store-1",

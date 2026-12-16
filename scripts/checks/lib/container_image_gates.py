@@ -31,6 +31,13 @@
 #     ≤ 90 يوماً غيرُ منقضيةٍ · رقمُ خطرٍ قائمٍ. المنطقُ في
 #     `lib/image_vuln_exceptions.py` — مصدرٌ واحدٌ يستدعيهِ الحارسُ و`scan-image.sh`.
 #
+# ── البابُ الحادي عشرَ (M2-02) ─────────────────────────────────────────────
+# 11) التشغيلُ من مُخرَجٍ مُترجَمٍ لا من مصدرٍ: عقدُ `lib/runtime_artifacts.py`
+#     (شرطُ `wasla-runtime` · `build` · `start:runtime` المشتقُّ) + Dockerfile
+#     يبني (`pnpm -r … build`) ويُعيدُ التثبيتَ إنتاجاً فقط (`--prod`) ويُقلِعُ
+#     بـ`WASLA_START_SCRIPT=start:runtime`. السببُ المقيسُ: `tsx`/esbuild كانا
+#     شرطَ تشغيلٍ (RISK-0047/0050) فشُحِنَ رسمُ التطويرِ كلُّه.
+#
 # المرجع: docs/08-infrastructure/CONTAINER_IMAGES.md · ADR-033 · docs/12-testing/M2-01_GATE.md
 from __future__ import annotations
 
@@ -78,6 +85,8 @@ REQUIRED_SCRIPTS = (
 
 problems: list[str] = []
 notes: list[str] = []
+
+from runtime_artifacts import all_problems as runtime_problems  # noqa: E402
 
 
 def fail(message: str) -> None:
@@ -363,6 +372,32 @@ def gate_vuln_exceptions() -> None:
         )
 
 
+# ── البابُ 11: تشغيلٌ من مُخرَجٍ مُترجَمٍ (M2-02) ─────────────────────────
+def gate_compiled_runtime(text: str) -> None:
+    for message in runtime_problems():
+        fail(f"عقدُ التشغيلِ المُترجَمِ: {message}")
+    if not text:
+        return
+    code = strip_comments(text)
+    stages: list[list[str]] = []
+    for line in code.splitlines():
+        if line.strip().upper().startswith("FROM "):
+            stages.append([])
+        if stages:
+            stages[-1].append(line.strip())
+    build_stage = next((s for s in stages if s and " AS build" in s[0]), [])
+    build_text = "\n".join(build_stage)
+    if not re.search(r"pnpm\s+-r\b[^\n]*\bbuild\b", build_text):
+        fail("طبقةُ البناءِ لا تُترجِمُ (`pnpm -r … build`) — التشغيلُ سيحتاجُ tsx")
+    if not re.search(r"pnpm\s+install\s+--prod\b[^\n]*--frozen-lockfile", build_text):
+        fail("طبقةُ البناءِ لا تُعيدُ التثبيتَ إنتاجاً فقط (`pnpm install --prod --frozen-lockfile`)")
+    runtime_stage = "\n".join(stages[-1]) if stages else ""
+    if not re.search(r"WASLA_START_SCRIPT=start:runtime\b", runtime_stage):
+        fail("طبقةُ التشغيلِ لا تُعلِنُ `WASLA_START_SCRIPT=start:runtime` — المدخلُ سيُقلِعُ بـtsx")
+    if not problems:
+        note("التشغيلُ من dist: شرطُ wasla-runtime · start:runtime مشتقٌّ · تبعيّاتُ إنتاجٍ فقط")
+
+
 def main() -> int:
     text = dockerfile_text()
     gate_base_image()
@@ -374,6 +409,7 @@ def main() -> int:
     gate_contract()
     gate_tool_pins()
     gate_vuln_exceptions()
+    gate_compiled_runtime(text)
 
     for message in notes:
         print(f"{DIM}  • {message}{RST}")

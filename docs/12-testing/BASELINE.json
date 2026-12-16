@@ -1,14 +1,14 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-14T09:19:04Z",
+  "generated_at": "2026-12-15T23:55:39Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "79fbe61d99b644e7b7a6b9ea66584f5039a14732",
-    "branch": "dependabot/npm_and_yarn/npm-minor-patch-8f1c4a548e",
+    "commit": "5645e2cbfb0ced07e883415578161bec2772c429",
+    "branch": "feat/m2-02-compiled-runtime",
     "dirty": false,
     "dirty_files": 0,
     "dirty_reason": "",
-    "tracked_files": 3944
+    "tracked_files": 3946
   },
   "env": {
     "node": "v26.15.0",
@@ -19,7 +19,7 @@
   },
   "lock": {
     "path": "pnpm-lock.yaml",
-    "sha256": "d89f2e6aae14f9dd951579eb66135068dbd3c1039fd8726f7bb649a98ee5c780",
+    "sha256": "1b83d3f8bc468a3e5761ca38fd7a542b2a901864b5e74558c8d9c01593cd177f",
     "lines": 4552
   },
   "static": {
@@ -30,7 +30,7 @@
     "ci_jobs": 14,
     "ci_allow_failure": 0,
     "governance_checks": 30,
-    "risks_not_closed": 29
+    "risks_not_closed": 27
   },
   "dynamic": {
     "measured": true,
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:60e593d0aea4cc709bea6f73ff776e500299056c0bd9b7820fb54826f6136e7a",
+  "fingerprint": "sha256:4312d24451c446ecd4a00a69eeb9d880b607b35abfcfbcb07be452f981a0080c",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }

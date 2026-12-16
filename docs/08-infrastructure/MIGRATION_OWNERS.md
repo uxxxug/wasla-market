@@ -66,3 +66,8 @@ Both are additive, with tested down migrations (`migration-upgrade-with-data.int
 ## Runtime note (CLM-0754)
 
 - `packages/channel-postgres` and every service migration runner now execute on Node 26.15.0 (CI container `node:26.15.0-alpine` and the production image). Only `@types/node` 26 changed in `packages/channel-postgres/package.json`; the `pg` driver (8.23.1) and drizzle-kit (0.31.11) versions, schemas and migration files are unchanged, and the `db-integration` job re-applies all migrations on Node 26 against real PostgreSQL.
+
+## Runtime note (CLM-0774, M2-02)
+
+- `packages/channel-postgres/package.json` gains only a `"wasla-runtime": "./dist/index.js"` export condition. The production image now runs every migration runner from compiled `dist/` (`node --conditions=wasla-runtime …`) instead of `tsx`.
+- Migration files, schemas, the `pg` driver and drizzle-kit are unchanged. Measured locally on PostgreSQL 18.7: the compiled `migrate.js` resolves its schema paths. CI `db-integration` still re-applies every migration against real PostgreSQL.
