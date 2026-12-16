@@ -11,6 +11,22 @@
 - **غيرُ المُثبَت:** أنّ الجدولةَ الجديدةَ تُحقّقُ RPO ≤ 6 س — يُقاسُ بعدَ الدمجِ من تاريخِ التشغيلات (`rpo-from-history.py`)؛ لا تغييرَ على هدفِ ADR-066 ولا على قاعدةِ الإنتاج.
 - **النطاق:** `.github/workflows/db-backup.yml` · `docs/15-decisions/ADR-066-permanent-rpo-amendment.md` (ملحق جدولة) · `scripts/ops/dr-drill/rpo-from-history.py` · `scripts/ops/db-backup/backup.sh` · `docs/14-runbooks/DB_BACKUP_SECRETS.md` · `docs/16-progress/` · `ROADMAP.md`.
 
+---
+
+# 2026-12-16 — CLM-0783 — رفعُ تثبيتِ CORE إلى `aa670d7a` (CORE #151 و#131) وقياسُ S18
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت + اختبارُ S18b) — والحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** #76 ثبّتَ `86833d2c`، وCORE #151 (`de519446`) دُمِجَ قبلَه بثمانيَ عشرةَ ثانية فلم يدخلْ التثبيت؛ و`pin-fresh.sh` لم يرصدْه لأنّ تغييرَه في `src/modules/identity-access/service.ts` خارجَ السطح. ثمّ دُمِجَ CORE #131 (`aa670d7a`، `db/migrations/0031_*`) فصارَ `de519446` قديمًا بحكمِ الحارس.
+- **التحقّقُ من التوافق:** `git diff 86833d2c aa670d7a --name-only` في CORE: `src/modules/identity-access/service.ts` (#151) · `db/migrations/0031_geography_governorate_tier{,.down}.sql` و`src/modules/geography/*` و`src/platform/persistence/*` (#131، إضافيّ) · وثائقُ واختبارات. لا مسارَ HTTP ولا عقدَ حدثٍ يستهلكُه MARKET تغيّر. سجلُّ العقودِ عبرَ المستودعات: 104/104 ناجح.
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA` وحدَه) · `packages/core-client/src/__tests__/core.integration.test.ts` (S18b) · `docs/12-testing/` · `docs/16-progress/` · `ROADMAP.md`.
+- **Evidence (محلّيّ، Node 26.15.0 · PostgreSQL 17.12):** مسبارٌ خامٌ 8×30: `86833d2c` ⇒ 500×138 من 240، `de519446`/`aa670d7a` ⇒ 0؛ S18 الحاليُّ 18/20 أخضرُ على المعيب (إعادةُ المحاولةِ تخفي)؛ S18b ⇒ 0/8 على `86833d2c` و8/8 على `aa670d7a`؛ `core-e2e` الثلاثُ أمامَ `aa670d7a`: 17/17 · 8/8 · 2/2. التفاصيل: `docs/12-testing/2026-12-16-clm-0783-core-pin-s18.md`.
+- **غيرُ المقيس:** شوطُ `core-e2e` على مُشغِّلِ GitHub لهذا الرأس.
+- **تحديثُ المراجعة:** التثبيتُ إلى `eb905ab` (CORE #159): `pin-fresh.sh` يُفشِلُ `aa670d7a` أمامَ رأسِ CORE ويُمرِّرُ `eb905ab`؛ اعتمادُ المشغّلِ في `up.sh` بدورِ `platform_admin` فلا أثرَ على الاختبارات. غيرُ المقيس: `core-e2e` أمامَ `eb905ab`.
+- **تحديثُ المراجعةِ الثاني:** `core-e2e` أمامَ `eb905ab` نجحَ (الشوط 49799600253)، ثمّ صارَ بائتًا بدمجِ CORE #153؛ التثبيتُ إلى `38d4275` (مسارا محوٍ إضافيّان والهجرة 0034؛ لا نداءَ لها في MARKET). غيرُ المقيس: `core-e2e` أمامَ `38d4275`.
+- **تحديثُ المراجعةِ الثالث:** `core-e2e` أمامَ `38d4275` نجحَ (الشوط 49808443657)، ثمّ صارَ بائتًا بدمجِ CORE #160 (`contracts/registry.json` فقط)؛ التثبيتُ إلى `1e1575d`، والتشغيلُ مطابقٌ لـ`38d4275`. غيرُ المقيس: `core-e2e` أمامَ `1e1575d`.
+- **Next:** مراجعةُ @xuuux-voox.
+
 # 2026-12-16 — CLM-0780 — رفعُ تثبيتِ CORE إلى `86833d2c` بعدَ CORE #145 و#150
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت) — والحالاتُ لا تتغيّر.
