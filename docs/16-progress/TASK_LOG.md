@@ -1,3 +1,13 @@
+# 2026-12-16 — CLM-0781 — Merge Queue، الخطوة 1 من 2: `merge_group` بلا إضعافِ الحماية
+
+- **Work Item(s):** M8-05 (البوّاباتُ والـRuleset) — والحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** توجيهُ المالك §9. في الطابورِ يطلبُ Ruleset `28847702` كلَّ فحصٍ مطلوبٍ على التزامِ المجموعة (`gh-readonly-queue/main/pr-<n>-<sha>`) عبرَ `merge_group`. لا يستمعُ إليه اليومَ أيُّ سيرِ عمل. وثلاثةُ عوائقَ مقيسة: (1) `governance-guard` و`verify` و`doc-coverage` تسحبُ `github.head_ref || github.ref_name` فيصيرُ الفرعُ مرجعَ الطابورِ ولا حجزَ له، فيسقطُ `validate-work-claims.sh` بحقّ؛ (2) الفحصُ 23 (`validate-platform-branch-freshness.sh`) يعدُّ مرجعَ الطابورِ فرعًا بائتًا — قِيسَ على شفرةِ `main`: «فرعٌ بائتٌ: gh-readonly-queue/main/pr-123-…» — فيسقطُ كلُّ تشغيلٍ لـ`governance-guard` ما دامَ في الطابورِ طلب، حتّى في الطلباتِ الموازية؛ (3) `doc-gate-integrity` 1.2.2 يرفضُ كلَّ تشغيلٍ ليسَ `pull_request`.
+- **التغيير:** `ci.yml` و`roadmap.yml` على `merge_group` (و`roadmap.yml` لا يُشعَلُ بالدفعِ على مراجعِ الطابور، ويقيسُ `merge_group.base_sha..head_sha` بدلَ `event.before` الصفريّ). `scripts/ci/merge-queue-identity.sh` يتحقّقُ من المرجعِ والالتزامِ والأساسِ والطلبِ المفتوحِ من المستودعِ نفسِه، ثمّ يسمّي الفرعَ المحلّيَّ باسمِ رأسِ الطلبِ على الالتزامِ نفسِه، ويُصدِّرُ `MQ_BASE_SHA` نطاقًا للحرّاس. الفحصُ 23: مرجعُ الطابورِ مملوكٌ بطلبِه المفتوحِ وحدَه. `WORKFLOW_PINS.json` يعتمدُ بايتاتِ `doc-gate.yml` والفاحص 1.3.0 (الخطوة 2).
+- **Evidence:** `gov-cases-merge-queue.sh` 11/11 و`gov-cases-branch-freshness.sh` 21/21 (منها ج10–ج14 الجديدة) محلّيًّا؛ `node --test tools/doc-gate/`؛ `verify-governance.sh` (الأرقامُ في وصفِ الطلب).
+- **غيرُ المقيس:** لا تشغيلَ `merge_group` حقيقيًّا قبلَ تفعيلِ القاعدةِ في الـRuleset (عملُ المالكِ بعدَ الخطوتَين). الطابورُ لا يُعدُّ جاهزًا إلا بعدَ دمجِ طلبٍ حقيقيٍّ عبرَه برقمِ تشغيلٍ مسجَّل.
+- **Next:** مراجعةُ @xuuux-voox، ثمّ الخطوة 2 (`ci/merge-queue-step2`).
+
 # 2026-12-16 — CLM-0780 — رفعُ تثبيتِ CORE إلى `86833d2c` بعدَ CORE #145 و#150
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت) — والحالاتُ لا تتغيّر.
