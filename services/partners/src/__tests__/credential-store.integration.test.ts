@@ -10,15 +10,15 @@
  */
 
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
-import { PgCredentialStore } from "../infrastructure/credential-store";
-import { newUuid, nowIso } from "../infrastructure/pg";
+import { PgCredentialStore } from "../infrastructure/credential-store.js";
+import { newUuid, nowIso } from "../infrastructure/pg.js";
 import {
   PG_ENABLED,
   setupPostgres,
   resetData,
   countRows,
   type PgFixture,
-} from "./pg-harness";
+} from "./pg-harness.js";
 
 const SKIP = !PG_ENABLED;
 

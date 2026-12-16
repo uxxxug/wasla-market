@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateApiKey, hashKey, verifyKey, keyMatchesPrefix } from "../domain/credentials";
+import { generateApiKey, hashKey, verifyKey, keyMatchesPrefix } from "../domain/credentials.js";
 
 describe("API credential generation", () => {
   it("generates a key with wsk_ prefix", () => {
