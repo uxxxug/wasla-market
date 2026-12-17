@@ -1,0 +1,4 @@
+market.env
+secrets/
+backups/
+.env

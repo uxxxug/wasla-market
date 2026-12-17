@@ -1,3 +1,16 @@
+# 2026-12-17 — CLM-0791 — حزمةُ الاستضافةِ المحلّيّةِ (infra/local) بقرارِ المالك
+
+- **Work Item(s):** M6-18B — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** قرارُ المالك (2026-12-17): الاستضافةُ على خادمٍ محلّيٍّ مملوك وRender خارجَ الخطّة؛ ولم يكنْ في المستودعِ أيُّ ملفِّ Compose أو حافّةٍ أو نسخٍ لخادمٍ مملوك.
+- **التغيير:** `infra/local/` (compose · Caddyfile · دورُ `wasla_app` · backup.sh · restore-drill.sh · fingerprint.sql · seed-synthetic.sql · market.env.example · README) · `scripts/local/stack-smoke.sh` · `scripts/checks/validate-local-stack.{sh,py}` (9 طفرات) · `.github/workflows/local-stack.yml` (contents: read، بلا سرّ) ومدخلُه في جردِ سلسلةِ التوريد · `docs/08-infrastructure/LOCAL_HOSTING.md`.
+- **المقيسُ محلّياً:** `stack-smoke.sh` 22/22 وخروجٌ 0 · `validate-local-stack.sh` 9/9 ثمَّ «سليم» · `validate-workflow-supply-chain.sh` 22 سيرَ عمل — التفصيلُ في `docs/12-testing/2026-12-17-clm-0791-local-stack.md`.
+- **غيرُ المقيس:** CI على هذا الرأس؛ والتشغيلُ المحلّيُّ استعملَ تجاوزَ شبكةٍ خارجَ المستودع (لا iptables في بيئةِ القياس).
+- **Deployment:** none — لا خادمَ ولا اتّصالَ بقاعدةٍ حقيقيّةٍ أو Render أو Supabase.
+- **Next:** مراجعةُ @xuuux-voox بعدَ دمجِ #75؛ ثمَّ G1–G5 في `LOCAL_HOSTING.md` §5.
+
+---
+
 # 2026-12-16 — CLM-0779 — الهجراتُ من الصورةِ المنشورةِ نفسِها (متابعةُ مراجعةِ #71)
 
 - **Work Item(s):** M2-01 (صفُّ الصورِ) — الحالةُ لا تتغيّر.
