@@ -5,8 +5,8 @@
 #
 # يقيس: (1) الهجرةُ بدورِ التطبيقِ غيرِ المميَّزِ تنجحُ للخمسِ (2) الخدماتُ الثلاثُ صحيحةٌ
 # في NODE_ENV=production وmarketplace على postgres (3) الحافّةُ: البادئاتُ النشطةُ تصلُ
-# خدمتَها (401 = هويّةُ الخدمةِ مفروضة)، المُجمَّدةُ 404، customers/partners 503، /health غيرُ
-# مكشوفٍ (4) PostgreSQL بلا منفذٍ منشورٍ ودورُ التطبيقِ بلا SUPERUSER/BYPASSRLS
+# خدمتَها (401 = هويّةُ الخدمةِ مفروضة)، المُجمَّدةُ 404، customers/partners 503، مساراتُ الصحّةِ/الجاهزيّةِ/المقاييسِ غيرُ
+# مكشوفةٍ (4) PostgreSQL بلا منفذٍ منشورٍ ودورُ التطبيقِ بلا SUPERUSER/BYPASSRLS
 # (5) نسخةٌ → استعادةٌ معزولةٌ ببصمةِ محتوى مطابقة (6) نسخةٌ مُعبَثٌ بها تُرفَض
 # (7) البياناتُ تبقى بعدَ down/up. ويُنظِّفُ كلَّ شيءٍ (down -v) عند الخروج.
 #
@@ -68,7 +68,7 @@ check() { local p="$1" want="$2" got; got="$(curl -s -o /dev/null -m 10 -w '%{ht
   [[ "$got" == "$want" ]] && ok "الحافّة $p → $got" || bad "الحافّة $p → $got (المتوقَّع $want)"; }
 for p in /stores /products /categories /search /delivery /store-orders; do check "$p" 401; done
 for p in /customers /partners; do check "$p" 503; done
-for p in /identity /orders /health; do check "$p" 404; done
+for p in /identity /orders /health /search/health /delivery/health /delivery/ready /partners/ready /metrics; do check "$p" 404; done
 
 "${PSQL[@]}" -q < "$L/postgres/seed-synthetic.sql"
 SRC_FP="$("${PSQL[@]}" < "$L/postgres/fingerprint.sql" | tail -1)"

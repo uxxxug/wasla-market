@@ -17,6 +17,12 @@
 		output stdout
 		format json
 	}
+	# مساراتُ الصحّةِ والجاهزيّةِ داخليّةٌ (فحصُ Compose داخلَ الشبكة) — لا تُكشَفُ عبرَ الحافّة،
+	# كما في حافّةِ Core (deploy/Caddyfile: /ready و/metrics).
+	@internal path /health /ready /metrics /*/health /*/ready /*/metrics
+	handle @internal {
+		respond "not found" 404
+	}
 	handle /categories* {
 		reverse_proxy marketplace:8080
 	}
