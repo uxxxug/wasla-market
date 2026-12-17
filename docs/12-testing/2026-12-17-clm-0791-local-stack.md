@@ -3,7 +3,7 @@
 **القاعدة:** فرعُ PR #75 (`feat/m2-02-runtime-migrations` @ `2790d98c`) — يحتاجُ `db:migrate:runtime` منه.
 **الأدوات:** Docker 29.1.3 · Compose v2.40.3 · `postgres:17.12-alpine@sha256:af0fdbc8…8428` · `caddy:2.10.2-alpine@sha256:4c6e91c6…530d`.
 
-## ما يقيسُه `scripts/local/stack-smoke.sh` (22 ادّعاءً)
+## ما يقيسُه `scripts/local/stack-smoke.sh` (26 ادّعاءً، 26/26 محلّياً)
 
 | # | الادّعاء | المقيسُ محلّياً |
 |---|---|---|
@@ -15,12 +15,12 @@
 | 6 | marketplace `/health` = `{"mode":"postgres","status":"ok"}` في NODE_ENV=production | ✓ |
 | 7–12 | `/stores` `/products` `/categories` `/search` `/delivery` `/store-orders` ⇒ 401 (وصلَتِ الخدمةَ وهويّةُ الخدمةِ مفروضة) | ✓ |
 | 13–14 | `/customers` `/partners` ⇒ 503 صريح | ✓ |
-| 15–17 | `/identity` `/orders` (مُجمَّدة) و`/health` ⇒ 404 | ✓ |
-| 18 | بصمةُ المصدرِ بعدَ البذرِ الاصطناعيّ: 5,201 صفّاً · 47 جدولاً | ✓ |
-| 19 | نسخةٌ (427,037 بايت) → استعادةٌ `--network none` ⇒ بصمةٌ مطابقة · 2.85 ث | ✓ |
-| 20 | نسخةٌ مُعبَثٌ ببايتٍ ⇒ `sha256sum -c` يفشلُ قبلَ الاستعادة | ✓ |
-| 21 | البصمةُ نفسُها بعدَ `down` ثمَّ `up` | ✓ |
-| 22 | خروجُ السكربت 0 | ✓ |
+| 15–22 | `/identity` `/orders` (مُجمَّدة) و`/health` `/search/health` `/delivery/health` `/delivery/ready` `/partners/ready` `/metrics` ⇒ 404 عبرَ الحافّة (أُضيفت الخمسةُ الأخيرةُ في 2026-12-17 بعدَ مراجعةِ المسارات: كانت الحافّةُ تمرّرُ `/search*` `/delivery*` `/partners*` كاملةً) | ✓ |
+| 23 | بصمةُ المصدرِ بعدَ البذرِ الاصطناعيّ: 5,201 صفّاً · 47 جدولاً | ✓ |
+| 24 | نسخةٌ (427,037 بايت) → استعادةٌ `--network none` ⇒ بصمةٌ مطابقة · 2.85 ث | ✓ |
+| 25 | نسخةٌ مُعبَثٌ ببايتٍ ⇒ `sha256sum -c` يفشلُ قبلَ الاستعادة | ✓ |
+| 26 | البصمةُ نفسُها بعدَ `down` ثمَّ `up` | ✓ |
+| — | خروجُ السكربت 0 (`rc=0`) | ✓ |
 
 و`scripts/checks/validate-local-stack.sh`: اختبارٌ ذاتيٌّ 9/9 طفرات (صورةٌ بلا بصمة · postgres منشور · بلا read_only ·
 خدمةٌ مُجمَّدة · توجيهٌ خاطئ · بادئةٌ بلا handle · شبكةٌ غيرُ internal · market.env غيرُ مُتجاهَل) ثمَّ «سليم» على الحزمةِ الفعليّة.

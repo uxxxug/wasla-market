@@ -27,7 +27,7 @@
    (NOSUPERUSER · NOCREATEDB · NOCREATEROLE · NOREPLICATION · NOBYPASSRLS · CONNECTION LIMIT 40)؛
    `REVOKE CREATE ON SCHEMA public FROM PUBLIC`؛ و`initdb --data-checksums --auth-host=scram-sha-256`.
 5. الأسرارُ: ملفّاتُ Compose secrets لكلمتَي مرورِ PostgreSQL (مجموعة 70، 0640)، و`market.env` (0600) لبقيّتِها؛ كلاهما في `.gitignore`.
-6. الحافّة: HSTS · nosniff · no-referrer · إسقاطُ `Server` · سجلُّ JSON · `admin off`. `/health` غيرُ مكشوفٍ خارجيّاً.
+6. الحافّة: HSTS · nosniff · no-referrer · إسقاطُ `Server` · سجلُّ JSON · `admin off`. `/health` وكلُّ `/*/health` `/*/ready` `/*/metrics` غيرُ مكشوفةٍ خارجيّاً.
 
 ## 3. النسخُ والاستعادة
 
