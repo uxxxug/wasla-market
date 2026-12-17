@@ -17,7 +17,7 @@
 - **D3 — Least privilege in the database.** Services and migrations use `wasla_app` (no SUPERUSER / CREATEDB / CREATEROLE / REPLICATION / BYPASSRLS). The admin role is for init and backup only. Extensions are created by the admin at init.
 - **D4 — One published port.** Only the edge publishes 80/443. Everything else is on an `internal: true` network.
 - **D5 — Backup is proven by restore.** `backup.sh` (pg_dump -Fc + sha256) and `restore-drill.sh` (sha256 first, restore into `--network none`, content fingerprint compared).
-- **D6 — Guard and proof.** `scripts/checks/validate-local-stack.sh` (+ `.py`, 9 mutation cases) enforces D2–D4 and the edge ↔ `infra/render/app-rewrites.json` mapping on the resolved Compose config. `scripts/local/stack-smoke.sh` in `.github/workflows/local-stack.yml` boots the stack and measures 22 claims.
+- **D6 — Guard and proof.** `scripts/checks/validate-local-stack.sh` with `scripts/checks/validate-local-stack.py` (9 mutation cases) enforces D2–D4 and the edge ↔ `infra/render/app-rewrites.json` mapping on the resolved Compose config. `scripts/local/stack-smoke.sh` in `.github/workflows/local-stack.yml` boots the stack and measures 22 claims.
 
 ## Not decided here (owner)
 
