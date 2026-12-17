@@ -7,7 +7,7 @@
 - **النطاق:** `.github/workflows/ci.yml` (سطرُ `WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
 - **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
 - **Deployment:** none — لا نشرَ ولا ترحيل.
-- **الرفعُ الثاني (بعدَ دمجِ CORE #166 في `fbb74dc5`):** `git diff --name-only aa69118d fbb74dc5` في CORE = `ROADMAP.md` · `contracts/registry.json` · `docs/governance/CONTRACT_REGISTRY.md`؛ لا `src/` ولا `db/`، فالتشغيلُ مطابقٌ لـ`aa69118d`. السجلُّ صارَ يُعلِنُ اختبارَ MARKET S18b لـ`POST /v1/identities`، وهذا ما كانَ يُفشِلُ «Contract registry» في CORE.
+- **الرفعُ الثاني (بعدَ دمجِ CORE #166 في `fbb74dc5`):** `git diff --name-only aa69118d fbb74dc5` في CORE = `ROADMAP.md` · `contracts/registry.json` · `CORE:docs/governance/CONTRACT_REGISTRY.md`؛ لا `src/` ولا `db/`، فالتشغيلُ مطابقٌ لـ`aa69118d`. السجلُّ صارَ يُعلِنُ اختبارَ MARKET S18b لـ`POST /v1/identities`، وهذا ما كانَ يُفشِلُ «Contract registry» في CORE.
 - **غيرُ المقيس:** `core-e2e` أمامَ `fbb74dc5` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
 - **Next:** مراجعةُ @xuuux-voox.
 
