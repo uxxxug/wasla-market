@@ -1,3 +1,18 @@
+# 2026-12-17 — CLM-0788 — رفعُ تثبيتِ CORE إلى `aa69118d` (CORE #154 و#163 و#164) ثمّ `fbb74dc5` (CORE #166)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `core-e2e` (فحصٌ مطلوب) يفشلُ في خطوةِ «CORE pin is CORE's current contract» على كلِّ PR مفتوح، مثلًا الشوط 49911125668 على #82: `pin-fresh.sh` رصدَ تغيّرَ `contracts/registry.json` و`src/modules/identity-access/http.ts` بعدَ البصمةِ `1e1575d6`.
+- **التحقّقُ من التوافق:** `git diff 1e1575d6 aa69118d` على سطحِ العقد في CORE ملفّان: `src/modules/identity-access/http.ts` (CORE #163: جلسةٌ تُصدَرُ بأدوارِ المُصدِر؛ CORE #154: منحُ `platform_admin`/`service` لـ`platform_admin` وحدَه) و`contracts/registry.json` (أطرافٌ مُعلَنة). هذا تشديدُ صلاحيّات، لا تغييرَ في الشكل؛ اعتمادُ المشغّلِ في `up.sh` بدورِ `platform_admin`.
+- **النطاق:** `.github/workflows/ci.yml` (سطرُ `WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **الرفعُ الثاني (بعدَ دمجِ CORE #166 في `fbb74dc5`):** `git diff --name-only aa69118d fbb74dc5` في CORE = `ROADMAP.md` · `contracts/registry.json` · `CORE:docs/governance/CONTRACT_REGISTRY.md`؛ لا `src/` ولا `db/`، فالتشغيلُ مطابقٌ لـ`aa69118d`. السجلُّ صارَ يُعلِنُ اختبارَ MARKET S18b لـ`POST /v1/identities`، وهذا ما كانَ يُفشِلُ «Contract registry» في CORE.
+- **غيرُ المقيس:** `core-e2e` أمامَ `fbb74dc5` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
 # 2026-12-16 — CLM-0783 — رفعُ تثبيتِ CORE إلى `aa670d7a` (CORE #151 و#131) وقياسُ S18
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت + اختبارُ S18b) — والحالاتُ لا تتغيّر.
