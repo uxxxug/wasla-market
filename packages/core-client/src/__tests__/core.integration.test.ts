@@ -151,4 +151,28 @@ describe.skipIf(!enabled)("Market ⇄ real WASLA CORE", () => {
     expect(new Set(results.map((r) => r.principal_id)).size).toBe(1);
     expect(results.filter((r) => r.created).length).toBe(1);
   });
+
+  // CLM-0783: the client above retries an idempotent 5xx, so S18 alone stayed green on a
+  // CORE that answered the race with 500 (measured locally against CORE 86833d2c: 18/20
+  // runs green, while 138 of 240 raw responses were 500). This reads the wire: every one
+  // concurrent first contact must succeed on its first attempt, with one creation.
+  it("S18b: concurrent first contact never answers 5xx on the wire (no retry masks the race)", async () => {
+    // Three rounds of 12 (36 writes, inside CORE's 120 writes/min budget per credential).
+    for (let round = 0; round < 3; round++) {
+      const ext = tg();
+      const raw = await Promise.all(
+        Array.from({ length: 12 }, async () => {
+          const r = await fetch(`${URL_}/v1/identities`, {
+            method: "POST",
+            headers: { authorization: `Bearer ${MARKET}`, "content-type": "application/json" },
+            body: JSON.stringify({ channel_type: "telegram", external_id: ext, source_system: "wasla-market" }),
+          });
+          return { status: r.status, body: (await r.json()) as { principal_id?: string; created?: boolean } };
+        }),
+      );
+      expect(raw.map((r) => r.status).filter((s) => s >= 300)).toEqual([]);
+      expect(new Set(raw.map((r) => r.body.principal_id)).size).toBe(1);
+      expect(raw.filter((r) => r.body.created === true).length).toBe(1);
+    }
+  });
 });
