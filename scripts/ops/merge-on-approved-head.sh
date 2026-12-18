@@ -14,11 +14,11 @@
 # It never passes `--admin`.
 #
 # Usage: scripts/ops/merge-on-approved-head.sh <pr-number> [--squash|--merge|--rebase]
-# Env:   REPO (default $GITHUB_REPOSITORY or uxxxug/wasla-market) · GH (default gh) · DRY_RUN=1 → print, do not merge.
+# Env:   REPO (default $GITHUB_REPOSITORY or waslah-app/market) · GH (default gh) · DRY_RUN=1 → print, do not merge.
 set -euo pipefail
 
 GH="${GH:-gh}"
-REPO="${REPO:-${GITHUB_REPOSITORY:-uxxxug/wasla-market}}"
+REPO="${REPO:-${GITHUB_REPOSITORY:-waslah-app/market}}"
 PR="${1:-}"
 METHOD="${2:---squash}"
 
