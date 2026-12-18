@@ -15,15 +15,11 @@
   "guards": [
     "scripts/checks/validate-observability-targets.sh",
     "scripts/checks/validate-render-config.sh",
-    "scripts/checks/validate-render-deploy-target.sh",
     "scripts/checks/validate-render-host-sources.sh",
     "scripts/ops/render_target.py",
     "scripts/test-env/t2_local.py"
   ],
   "legacy_write_tools": [
-    "scripts/ops/m6-18b-dr/render-dr-cutover.py",
-    "scripts/ops/risk-0056/render-cutover.py",
-    "scripts/ops/risk-0060/render-tls-activate.py",
     "scripts/deploy/dr-drill.py",
     "scripts/m3-07-audit-drill.py",
     "scripts/m3-07-key-rotation-drill.py"
