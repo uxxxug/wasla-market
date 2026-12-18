@@ -1,3 +1,19 @@
+# 2026-12-18 — CLM-0794 — رفعُ تثبيتِ CORE إلى `922108e3` (CORE #171)، وسحبُ CORE من `waslah-app/core`
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0794-core-pin-922108e3`
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`، و`repository:` في `core-e2e`، وتعليقُ السطر 1058) · `.github/workflows/core-pin-freshness.yml` (`repository:`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** CORE #171 دُمِجَ في `922108e3`، وهو يمسُّ سطحَ `pin-fresh.sh` (`db/migrations/0035_rls_principal_batch1*.sql` و`src/platform/http/pg-retry.ts`)، فـ`core-e2e` سيفشلُ على كلِّ PR في خطوةِ التقادم. وطلبَ المراجعُ في الجولة 6 أن يحملَ هذا الطلبُ تصحيحَ `uxxxug/wasla-core` إلى `waslah-app/core`.
+- **المقيس:** `git diff --name-only 631a816a76d8f61814a4e08b70346b67f2fb01e9 922108e3ea69ddadd2e7b89f1be4c62005ae75a2` في CORE على سطحِ `pin-fresh.sh` = الهجرة 0035 بوجهَيها و`src/platform/http/pg-retry.ts`.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `922108e3` على مُشغِّلِ GitHub، وهو القياسُ الحاسم. حارسُ منعِ العودةِ إلى الاسمِ القديم ليس في هذا الطلب، بل يبقى في #74 (CLM-0777).
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
 # 2026-12-17 — CLM-0787 — إزالةُ مساراتِ Render التشغيليّة المتبقّية بقرارِ المالك
 
 - **Work Item(s):** M6-18B (الشريحة الثانية لإخراجِ Render من التشغيل) · M0-06 (CLM-0789: جدولُ `VERIFY_COMMAND.md`) — الحالتانِ لا تتغيّران.
