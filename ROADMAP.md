@@ -1,4 +1,20 @@
+CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ الوحيدُ لكلِّ مسارٍ بتوجيهِ المالك (§3/§11)؛ حُذِفَ @skyosv10-art وأُضيفت القاعدةُ الشاملة `*`؛ لم تُغيَّر قواعدُ الحماية. التفاصيلُ في `docs/16-progress/TASK_LOG.md`.
+
 # WASLA MARKET — Roadmap
+
+CLM-0795 (2026-12-18): M0-45 — القيمةُ الاحتياطيّةُ لـ`GITHUB_REPOSITORY` في `scripts/ci-evidence.sh` و`scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ops/merge-on-approved-head.sh` صارت `waslah-app/market` بدلَ `uxxxug/wasla-market`، بطلبِ المراجع في الجولة 7 (F-07). تعليقا «Canonical policy» في `doc-gate.yml` و`doc-gate-integrity.yml` لم يُمَسّا، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين.
+
+CLM-0794 (2026-12-18): M8-04 — رفعُ `WASLA_CORE_SHA` إلى CORE `922108e3`، وهو التزامُ دمجِ CORE #171: الدفعةُ الأولى من RLS، أي الهجرة 0035 و`src/platform/http/pg-retry.ts`. ومعه تصحيحُ مستودعِ CORE في `core-e2e` (`ci.yml:1099` وتعليقُ السطر 1058) وفي `core-pin-freshness.yml:33`، من `uxxxug/wasla-core` إلى `waslah-app/core` (F-07، بطلبِ المراجع في الجولة 6). يبقى #74 (CLM-0777) لحارسِ منعِ العودةِ وروابطِ الوثائق.
+
+CLM-0787 (2026-12-17): M6-18B — **إخراجُ Render من التشغيل، الشريحة الثانية:** حُذفت سيرُ العمل render-deploy وdr-render-cutover وrisk-0056-cutover وrisk-0060-render-tls وأدواتُها وحارسا النشر، بقرارِ المالك. بصمةُ CA نُقلت إلى `infra/tls/supabase-root-2021-ca.pem.sha256`. لا اتصالَ بـRender ولا نشر.
+
+CLM-0793 (2026-12-18): M8-04 — رفعُ `WASLA_CORE_SHA` إلى CORE `631a816a` بعدَ CORE #149 و#169 و#170. سطحُ العقدِ الذي يحرسُه `pin-fresh.sh` تغيّرَ في `contracts/registry.json` وحدَه (إعلانُ مراجعِ tools#34 وmove-pro#81)، ولا تغييرَ في `src/`، فالتشغيلُ مطابقٌ لـ`fbb74dc5`. كان `core-e2e` يفشلُ على كلِّ PR في خطوةِ تقادُمِ التثبيت.
+
+CLM-0786 (2026-12-17): M6-18B — **إخراجُ Render من التشغيل، الشريحة الأولى:** حُذفَ الفحصُ المجدولُ `service-health.yml` (GET `/health` على 14 خدمةَ Render كلَّ 6 ساعات) بقرارِ المالك بعدَ تعطيلِه؛ حارسُ المراقبةِ وجردُ سيرِ العملِ ضُبِطا. بقيّةُ مساراتِ Render (يدويّةٌ فقط) في شريحةٍ ثانية. لا اتصالَ بـRender ولا نشر.
+
+CLM-0788 (2026-12-17): M8-04 — رفعُ `WASLA_CORE_SHA` إلى CORE `fbb74dc5` بعدَ CORE #166 (إعلانُ اختبارِ S18b في السجلّ فقط)، وقبلَه `aa69118d` بعدَ CORE #154 و#163 و#164 (سقفُ الأدوار على الجلساتِ والعضويّات، وأطرافُ السجلّ). كان `core-e2e` يفشلُ على كلِّ PR في خطوةِ تقادُمِ التثبيت.
+
+CLM-0783 (2026-12-16): M8-04 — رفعُ `WASLA_CORE_SHA` إلى CORE `1e1575d` بعدَ المراجعة (CORE #160، استثناءٌ في `contracts/registry.json` فقط بلا تغييرٍ في `src/` ولا `db/`؛ وقبلَه `38d4275` بعدَ CORE #153، مسارا محوٍ إضافيّان والهجرة 0034؛ وقبلَه `eb905ab` بعدَ CORE #159، مساراتُ المشغّلِ تتطلّبُ `platform_admin`؛ وقبلَه `aa670d7a` يتضمّنُ CORE #151 إصلاحَ سباقِ أوّلِ اتصالٍ و#131 الهجرةَ 0031 الإضافيّة) **وقياسُ S18 فعليًّا**: المسبارُ الخامُ على `86833d2c` أعطى 138 ردًّا 500 من 240، وعلى `aa670d7a` صفرًا؛ و`S18b` جديدٌ يقرأُ السلكَ بلا إعادةِ محاولة (0/8 على `86833d2c` · 8/8 على `aa670d7a`). راجع `docs/12-testing/2026-12-16-clm-0783-core-pin-s18.md`.
 
 CLM-0780 (2026-12-16): M8-04 — رفعُ `WASLA_CORE_SHA` إلى CORE `86833d2c` بعدَ CORE #145 و#150 (`contracts/registry.json` واختبارُه ووثائقُ السجلّ؛ لا تغييرَ تشغيليّ). `core-e2e` على main كانَ أحمرَ بحارسِ `pin-fresh.sh`.
 
