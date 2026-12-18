@@ -2,6 +2,8 @@ CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ ال
 
 # WASLA MARKET — Roadmap
 
+CLM-0795 (2026-12-18): M0-45 — القيمةُ الاحتياطيّةُ لـ`GITHUB_REPOSITORY` في `scripts/ci-evidence.sh` و`scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ops/merge-on-approved-head.sh` صارت `waslah-app/market` بدلَ `uxxxug/wasla-market`، بطلبِ المراجع في الجولة 7 (F-07). تعليقا «Canonical policy» في `doc-gate.yml` و`doc-gate-integrity.yml` لم يُمَسّا، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين.
+
 CLM-0794 (2026-12-18): M8-04 — رفعُ `WASLA_CORE_SHA` إلى CORE `922108e3`، وهو التزامُ دمجِ CORE #171: الدفعةُ الأولى من RLS، أي الهجرة 0035 و`src/platform/http/pg-retry.ts`. ومعه تصحيحُ مستودعِ CORE في `core-e2e` (`ci.yml:1099` وتعليقُ السطر 1058) وفي `core-pin-freshness.yml:33`، من `uxxxug/wasla-core` إلى `waslah-app/core` (F-07، بطلبِ المراجع في الجولة 6). يبقى #74 (CLM-0777) لحارسِ منعِ العودةِ وروابطِ الوثائق.
 
 CLM-0787 (2026-12-17): M6-18B — **إخراجُ Render من التشغيل، الشريحة الثانية:** حُذفت سيرُ العمل render-deploy وdr-render-cutover وrisk-0056-cutover وrisk-0060-render-tls وأدواتُها وحارسا النشر، بقرارِ المالك. بصمةُ CA نُقلت إلى `infra/tls/supabase-root-2021-ca.pem.sha256`. لا اتصالَ بـRender ولا نشر.
