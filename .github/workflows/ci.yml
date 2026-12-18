@@ -1055,7 +1055,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────
   # M8-04 · CLM-0709 — core-e2e: MARKET ⇄ a REAL WASLA CORE on one runner.
   #
-  # wasla-core is public (github.com/uxxxug/wasla-core) and is checked out at
+  # wasla-core is public (github.com/waslah-app/core) and is checked out at
   # the pinned SHA below — never a moving branch, so a CORE change reaches
   # MARKET's CI only by a reviewed bump of this line — and the job FAILS when
   # CORE's default branch has changed its contract surface after the pin
@@ -1075,7 +1075,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      WASLA_CORE_SHA: 1e1575d65624e630aa007974201d8f866871ea43
+      WASLA_CORE_SHA: 922108e3ea69ddadd2e7b89f1be4c62005ae75a2
     services:
       postgres:
         image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production is PostgreSQL 17 — CI measures the same major
@@ -1096,7 +1096,7 @@ jobs:
       - name: wasla-core at the pinned SHA
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: uxxxug/wasla-core
+          repository: waslah-app/core
           ref: ${{ env.WASLA_CORE_SHA }}
           path: .wasla-core
           fetch-depth: 0

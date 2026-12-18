@@ -67,3 +67,7 @@
 
 **T2 بلا Render.** [`docs/12-testing/T2_LOCAL_WEBHOOK_PROCEDURE.md`](../12-testing/T2_LOCAL_WEBHOOK_PROCEDURE.md) يشغّلُ بوتَ العميلِ وخدمةَ الهويّةِ محلّيًّا مع PostgreSQL مؤقّتٍ على 127.0.0.1، ونفقِ HTTPS. وأداتُه ترفضُ تسجيلَ Webhook ما لم يُعتمَدْ T2. أمّا T1 فمؤجَّلٌ حتى يُوصَلَ حدُّ القناةِ ويُصحَّحَ `allowlistUrl`.
 
+
+## Addendum 2026-12-17 — CLM-0786 (بالإضافة، دونَ محوِ ما سبق)
+
+**D8 — Render خارجَ الخطّة.** قرارُ المالك (2026-12-17): الاستضافةُ على خادمٍ محلّيٍّ مملوك، وتُزالُ مساراتُ Render التشغيليّةُ من Market مع حفظِ الأدلّةِ التاريخيّة. الشريحةُ الأولى تحذفُ الفحصَ المجدولَ `service-health.yml` (عُطِّلَ قبلَها في 2026-12-16T21:19:17Z). بقيّةُ المساراتِ (`render-deploy` و`dr-render-cutover` و`risk-0056-cutover` و`risk-0060-render-tls`) يدويّةٌ فقط، وتُحذَفُ في شريحةٍ ثانية. التفاصيل: [RENDER_RETIREMENT_2026-12-17](../08-infrastructure/RENDER_RETIREMENT_2026-12-17.md).

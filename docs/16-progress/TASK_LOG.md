@@ -13,6 +13,112 @@
 
 ---
 
+# 2026-12-18 — CLM-0795 — القيمُ الاحتياطيّةُ لاسمِ المستودع في ثلاثةِ سكربتات: `waslah-app/market`
+
+- **Work Item(s):** M0-45 (حواجزُ الحوكمة، F-07) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0795-repo-fallbacks`
+- **النطاق:** `scripts/ci-evidence.sh:85` · `scripts/checks/validate-platform-branch-freshness.sh:100` · `scripts/ops/merge-on-approved-head.sh:17,21` · `docs/12-testing/2026-12-18-clm-0795-repo-fallbacks.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** ملاحظةُ المراجع في الجولة 7 على #87. تُستعمَلُ القيمةُ الاحتياطيّةُ حين يغيبُ `GITHUB_REPOSITORY`، أي عند التشغيلِ محلّيًّا، فتشيرُ إلى الاسمِ القديمِ المحوَّل.
+- **لم يُمَسّ:** تعليقا «Canonical policy» في `.github/workflows/doc-gate.yml` و`doc-gate-integrity.yml`، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين كما في core#144. كذلك `tools/doc-gate/policy.json` ونصوصُ الاختبارات.
+- **Evidence:** محلّيًّا: `bash -n` على السكربتاتِ الثلاثة ناجح، و`rg uxxxug/wasla-market scripts/` = لا نتائج، والمدقّقاتُ الخمسة ناجحة. ويُضافُ CI هذا الطلب.
+- **Risk(s):** none.
+- **Deployment:** none — القيمةُ الاحتياطيّةُ لا تُستعمَلُ على GitHub حيث `GITHUB_REPOSITORY` معرَّف، ولا نشرَ ولا ترحيل.
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
+# 2026-12-18 — CLM-0794 — رفعُ تثبيتِ CORE إلى `922108e3` (CORE #171)، وسحبُ CORE من `waslah-app/core`
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0794-core-pin-922108e3`
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`، و`repository:` في `core-e2e`، وتعليقُ السطر 1058) · `.github/workflows/core-pin-freshness.yml` (`repository:`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** CORE #171 دُمِجَ في `922108e3`، وهو يمسُّ سطحَ `pin-fresh.sh` (`db/migrations/0035_rls_principal_batch1*.sql` و`src/platform/http/pg-retry.ts`)، فـ`core-e2e` سيفشلُ على كلِّ PR في خطوةِ التقادم. وطلبَ المراجعُ في الجولة 6 أن يحملَ هذا الطلبُ تصحيحَ `uxxxug/wasla-core` إلى `waslah-app/core`.
+- **المقيس:** `git diff --name-only 631a816a76d8f61814a4e08b70346b67f2fb01e9 922108e3ea69ddadd2e7b89f1be4c62005ae75a2` في CORE على سطحِ `pin-fresh.sh` = الهجرة 0035 بوجهَيها و`src/platform/http/pg-retry.ts`.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `922108e3` على مُشغِّلِ GitHub، وهو القياسُ الحاسم. حارسُ منعِ العودةِ إلى الاسمِ القديم ليس في هذا الطلب، بل يبقى في #74 (CLM-0777).
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
+# 2026-12-17 — CLM-0787 — إزالةُ مساراتِ Render التشغيليّة المتبقّية بقرارِ المالك
+
+- **Work Item(s):** M6-18B (الشريحة الثانية لإخراجِ Render من التشغيل) · M0-06 (CLM-0789: جدولُ `VERIFY_COMMAND.md`) — الحالتانِ لا تتغيّران.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** قرارُ المالك (2026-12-17): «أزل أي اعتماد تشغيلي على Render من Market … احتفظ بالأدلة التاريخية».
+- **النطاق:** حذفُ سيرِ العمل render-deploy وdr-render-cutover وrisk-0056-cutover وrisk-0060-render-tls، وأدواتِها render-sync وrender_plan وruntime_reads وruntime-reads.json وrender-dr-cutover وrender-cutover وrender-tls-activate، والحارسَين validate-render-deploy-target وvalidate-render-deploy-plan، وخطوتَيهما من `scripts/verify.sh` وسطرَيهما من `docs/00-rules/VERIFY_COMMAND.md` · `scripts/checks/validate-render-host-sources.sh` · `scripts/checks/validate-workflow-supply-chain.sh` · `infra/render/host-sources.json` و`infra/render/deploy-target.json` (تعليقٌ فقط) · `infra/tls/supabase-root-2021-ca.pem.sha256` (البصمةُ نفسُها) · `packages/resilience` (اختبار pool-tls-coverage يقرأ البصمة من الملفّ الجديد).
+- **Evidence:** `docs/12-testing/ci-evidence/2026-12-17T010000Z-clm-0787-remove-render-operational-paths/README.md` — `validate-render-host-sources.sh` ✓ (7/7) · `validate-workflow-supply-chain.sh` ✓ (17) · `validate-observability-targets.sh` ✓ · `validate-render-config.sh` ✓ · بصمةُ CA محسوبةٌ مطابِقة.
+- **Deployment:** none — لا اتصالَ بـRender ولا تشغيلَ لأيِّ workflow؛ سيرُ العمل المحذوفةُ كلُّها كانت `workflow_dispatch` فقط.
+- **غيرُ المقيس:** vitest لـpackages/resilience محلّيًّا، وCI على هذا الرأس.
+- **CLM-0790 (M6-18B):** إعادةُ حجزٍ بنطاقٍ أوسع (WORK_CLAIM_RULE §6) لملاحظةِ الاختبار `docs/12-testing/2026-12-17-clm-0787-ca-pin-sidecar.md`.
+- **CLM-0789 (M0-06):** حجزٌ ثانٍ لـ`docs/00-rules/VERIFY_COMMAND.md` (WORK_CLAIM_RULE §6)، لأنّ الملفَّ خارجَ نطاقِ CLM-0787.
+- **Next:** مراجعةُ @xuuux-voox؛ بعدها تُستبدَل أهدافُ المراقبة وrender.yaml بإعداداتِ الخادمِ المحلّيِّ عند إعداده.
+
+---
+
+# 2026-12-18 — CLM-0793 — رفعُ تثبيتِ CORE إلى `631a816a` (CORE #149 و#169 و#170)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0793-core-pin-631a816a`
+- **النطاق:** `.github/workflows/ci.yml` (سطرُ `WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** `core-e2e` على market#83 (الشوط 50192666945) فشلَ في «CORE pin is CORE's current contract»: `core-pin: pinned fbb74dc5 · CORE origin/main 631a816a`.
+- **المقيس:** `git diff --name-only fbb74dc5 631a816a` في CORE على سطحِ `pin-fresh.sh` (`contracts db src/modules/*/http.ts src/platform/http src/platform/eventing src/app.ts`) = `contracts/registry.json` وحدَه؛ و`-- src` فارغ.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `631a816a` على مُشغِّلِ GitHub، وهو القياسُ الحاسم. عندَ دمجِ CORE #171 (الهجرة 0035 و`src/platform/http/pg-retry.ts`) يلزمُ رفعٌ آخر.
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
+# 2026-12-17 — CLM-0786 — إخراجُ الفحصِ المجدولِ `service-health.yml` (Render) بقرارِ المالك
+
+- **Work Item(s):** M6-18B (الشريحة الأولى لإخراجِ Render من التشغيل) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** قرارُ المالك (2026-12-17): الاستضافةُ على خادمٍ محلّيٍّ، وRender خارجَ الخطّة. عُطِّلَ `service-health.yml` أوّلًا (`disabled_manually`، 2026-12-16T21:19:17Z)، وهذا الطلبُ يحذفُه.
+- **النطاق:** حذفُ سيرِ العملِ service-health.yml من .github/workflows · `scripts/checks/validate-observability-targets.sh` (القاعدة 7 لـ`check-health.py` وحدَه، وحُذفت طفرةُ الملفِّ المحذوف) · `scripts/checks/validate-workflow-supply-chain.sh` (سطرُ الجرد) · `docs/08-infrastructure/RENDER_RETIREMENT_2026-12-17.md` · ADR-073 (D8).
+- **Evidence:** `docs/12-testing/ci-evidence/2026-12-17T000000Z-clm-0786-retire-service-health/README.md` — `validate-observability-targets.sh` ✓ (9/9 طفرات) · `validate-workflow-supply-chain.sh` ✓ (20 سيرَ عمل). الملفُّ محفوظٌ في التاريخ: blob `72734a28` على `4f283dfa`.
+- **Deployment:** none — لا اتصالَ بـRender ولا تشغيلَ لأيِّ workflow ولا تغييرَ في خدمةٍ حيّة؛ الأثرُ الوحيدُ توقُّفُ فحصٍ مجدولٍ كان معطَّلًا أصلًا.
+- **غيرُ المقيس:** CI على هذا الرأس.
+- **Next:** مراجعةُ @xuuux-voox، ثمّ الشريحةُ الثانية (`render-deploy` و`dr-render-cutover` و`risk-0056-cutover` و`risk-0060-render-tls` وسكربتاتُها وحرّاسُها).
+
+---
+
+# 2026-12-17 — CLM-0788 — رفعُ تثبيتِ CORE إلى `aa69118d` (CORE #154 و#163 و#164) ثمّ `fbb74dc5` (CORE #166)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `core-e2e` (فحصٌ مطلوب) يفشلُ في خطوةِ «CORE pin is CORE's current contract» على كلِّ PR مفتوح، مثلًا الشوط 49911125668 على #82: `pin-fresh.sh` رصدَ تغيّرَ `contracts/registry.json` و`src/modules/identity-access/http.ts` بعدَ البصمةِ `1e1575d6`.
+- **التحقّقُ من التوافق:** `git diff 1e1575d6 aa69118d` على سطحِ العقد في CORE ملفّان: `src/modules/identity-access/http.ts` (CORE #163: جلسةٌ تُصدَرُ بأدوارِ المُصدِر؛ CORE #154: منحُ `platform_admin`/`service` لـ`platform_admin` وحدَه) و`contracts/registry.json` (أطرافٌ مُعلَنة). هذا تشديدُ صلاحيّات، لا تغييرَ في الشكل؛ اعتمادُ المشغّلِ في `up.sh` بدورِ `platform_admin`.
+- **النطاق:** `.github/workflows/ci.yml` (سطرُ `WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **الرفعُ الثاني (بعدَ دمجِ CORE #166 في `fbb74dc5`):** `git diff --name-only aa69118d fbb74dc5` في CORE = `ROADMAP.md` · `contracts/registry.json` · `CORE:docs/governance/CONTRACT_REGISTRY.md`؛ لا `src/` ولا `db/`، فالتشغيلُ مطابقٌ لـ`aa69118d`. السجلُّ صارَ يُعلِنُ اختبارَ MARKET S18b لـ`POST /v1/identities`، وهذا ما كانَ يُفشِلُ «Contract registry» في CORE.
+- **غيرُ المقيس:** `core-e2e` أمامَ `fbb74dc5` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
+# 2026-12-15 — CLM-0776 — CODEOWNERS: @xuuux-voox المالكُ الوحيدُ لكلِّ مسار
+
+- **Work Item(s):** M0-45 (حواجزُ الحوكمة) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** توجيهُ المالك «WASLA Master Engineering and Review Directive» (2026-12-15) §3: «الحساب `xuuux-voox` هو المراجع المستقل الأساسي والوحيد المعتمد الذي تُحتسب موافقته لاستيفاء شرط مراجعة الدمج»، و§11: «إزالة `skyosv10-art` من CODEOWNERS في Market».
+- **المقيس قبل التغيير:** في `CODEOWNERS` على `main` (`0f332c4c`) 68 قاعدةً مالكُها `@skyosv10-art @xuuux-voox`، ولا قاعدة `*`، فالمساراتُ غيرُ المذكورة بلا مالكٍ وتكفيها موافقةُ أيِّ متعاون. والـruleset يشترطُ `require_code_owner_review: true` بلا مستثنَين.
+- **النطاق:** `CODEOWNERS` (حذفُ @skyosv10-art من 68 سطرًا، والقاعدةُ `* @xuuux-voox` أوّلًا، وملاحظةٌ مؤرّخة) · `docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **ما لا يُدّعى:** لم تُمَسَّ قواعدُ الحماية ولا صلاحيّاتُ المتعاونين. ما زال @skyosv10-art و@reeveero-tech و@uxxxug بصلاحيّةِ admin، فيستطيعون تعديلَ الـruleset، وتخفيضُها قرارٌ للمالك. لا تسري القاعدةُ إلا بعدَ الدمج.
+- **تصحيحٌ (2026-12-15، مراجعةُ xuuux-voox):** السطرُ 3 من `CODEOWNERS` كانَ ما زالَ يذكرُ @skyosv10-art «اسمًا مؤقّتًا»؛ استُبدِلَ بملاحظةٍ تقولُ إنّ المالكَ الحاليَّ @xuuux-voox وحده. تعليقٌ فقط، لا تتغيّرُ أيُّ قاعدة.
+- **التحقّقُ بعدَ الدمج:** `GET /repos/waslah-app/market/codeowners/errors` فارغ.
+- **Risk(s):** none — يضيّقُ من يحقُّ له الموافقة ولا يُضعِفُ أيَّ شرطِ دمج.
+- **Deployment:** none.
+
+---
+
 # 2026-12-16 — CLM-0783 — رفعُ تثبيتِ CORE إلى `aa670d7a` (CORE #151 و#131) وقياسُ S18
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`: رفعُ التثبيت + اختبارُ S18b) — والحالاتُ لا تتغيّر.
