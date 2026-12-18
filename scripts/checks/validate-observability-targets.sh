@@ -9,8 +9,9 @@
 #   4. more than one environment owns paging (duplicate Telegram alerts);
 #   5. environments disagree on the service set, or Dockerfile.prometheus does not ship targets/;
 #   6. the entrypoint starts without WASLA_OBS_ENVIRONMENT (must fail closed);
-#   7. scripts/ops/health/check-health.py carries a hostname, or service-health.yml probes
-#      another environment than the paging owner.
+#   7. scripts/ops/health/check-health.py carries a hostname. (Until CLM-0786 this rule also
+#      required service-health.yml to probe the paging owner; that scheduled Render probe was
+#      retired by owner decision on 2026-12-17 — docs/08-infrastructure/RENDER_RETIREMENT_2026-12-17.md.)
 # Then mutates a copy of the tree for each rule and requires a failure (self-test).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -49,8 +50,6 @@ def check(root):
     if len(owners) > 1: errs.append(f"more than one environment owns paging: {owners}")
     hc = open(os.path.join(root, "scripts/ops/health/check-health.py")).read()
     if "onrender.com" in hc: errs.append("scripts/ops/health/check-health.py contains a Render hostname")
-    wf = re.findall(r"WASLA_OBS_ENVIRONMENT:\s*([a-z0-9-]+)", open(os.path.join(root, ".github/workflows/service-health.yml")).read())
-    if wf != owners: errs.append(f"service-health.yml probes {wf}, paging owner is {owners}")
     for h, envs in hosts.items():
         if len(envs) > 1: errs.append(f"host {h} listed by several environments: {envs}")
     ref = next(iter(names.values()))
@@ -70,7 +69,7 @@ def mutate(desc, fn):
     d = tempfile.mkdtemp()
     try:
         for p in ("infra/observability", "services/observability/src"): shutil.copytree(p, os.path.join(d, p))
-        for p in ("scripts/ops/health/check-health.py", ".github/workflows/service-health.yml"):
+        for p in ("scripts/ops/health/check-health.py",):
             os.makedirs(os.path.dirname(os.path.join(d, p)), exist_ok=True); shutil.copy(p, os.path.join(d, p))
         fn(d)
         if not check(d): print(f"  ✗ self-test: mutation not caught — {desc}"); return False
@@ -84,15 +83,16 @@ def edit(path, a, b):
 
 # CLM-0504: self-test anchors must be state-independent. The paging owner
 # legitimately moves (blue/green flip: singapore none->AM host, oregon-legacy
-# AM host->none, service-health.yml env follows), so mutations anchored on the
+# AM host->none), so mutations anchored on the
 # CURRENT content derive their anchor from the live files instead of literals.
 SG = "infra/observability/targets/render-singapore.targets"
-WF = ".github/workflows/service-health.yml"
 sg_text = open(SG).read()
 sg_host = re.search(r"^service wasla-audit (\S+)$", sg_text, re.M).group(1)
-wf_text = open(WF).read()
-wf_env = re.search(r"WASLA_OBS_ENVIRONMENT: ([a-z0-9-]+)", wf_text).group(1)
-other = "render-singapore" if wf_env != "render-singapore" else "render-oregon-legacy"
+# The environment the "default environment" mutation injects: any environment other than
+# the paging owner (until CLM-0786 read from service-health.yml, now from the targets files).
+_owner = [f[:-8] for f in os.listdir("infra/observability/targets") if f.endswith(".targets")
+          and not re.search(r"^alertmanager none$", open(os.path.join("infra/observability/targets", f)).read(), re.M)]
+other = "render-singapore" if _owner != ["render-singapore"] else "render-oregon-legacy"
 # the "second paging owner" mutation gives an AM host to a currently-AM-less
 # environment (whichever file declares `alertmanager none`), so it always
 # produces two owners and stays catchable in any paging-owner state.
@@ -109,7 +109,6 @@ cases = [
     ("targets not shipped", edit("infra/observability/Dockerfile.prometheus", "COPY targets/ /etc/prometheus/targets/", "")),
     ("default environment", edit("infra/observability/prometheus-entrypoint.sh", ': "${WASLA_OBS_ENVIRONMENT:?', f'WASLA_OBS_ENVIRONMENT="${{WASLA_OBS_ENVIRONMENT:-{other}}}"; : "${{WASLA_OBS_ENVIRONMENT:?')),
     ("hostname in health probe", edit("scripts/ops/health/check-health.py", "ENVIRONMENT = ", "X = 'https://wasla-orders.onrender.com'\nENVIRONMENT = ")),
-    ("health workflow watches a non-owner", edit(WF, f"WASLA_OBS_ENVIRONMENT: {wf_env}", f"WASLA_OBS_ENVIRONMENT: {other}")),
     ("declared environment mismatch", edit(SG, "environment render-singapore", "environment render-oregon-legacy")),
 ]
 live_cases = [c for c in cases if c[1] is not None]
