@@ -33,7 +33,7 @@ for f in listed:
     if not (R / f).is_file(): fail(f"{f} is classified but missing")
 for f in M["legacy_marked"] + M["legacy_write_tools"]:
     s = (R / f).read_text(encoding="utf-8")
-    if MARK not in s and not (f.endswith("render-tls-activate.py") and "render-dr-cutover.py" in s): fail(f"{f} lacks the {MARK} marker")
+    if MARK not in s: fail(f"{f} lacks the {MARK} marker")
 env = {k: v for k, v in os.environ.items() if k not in ("RENDER_API_KEY", "RENDER_OWNER_ID")}
 env.update(HTTPS_PROXY="http://127.0.0.1:9", https_proxy="http://127.0.0.1:9", HTTP_PROXY="http://127.0.0.1:9", http_proxy="http://127.0.0.1:9", PYTHONDONTWRITEBYTECODE="1")
 t = json.loads((R / "infra/render/deploy-target.json").read_text())
@@ -62,7 +62,7 @@ rm -rf "$T/m"; mkdir -p "$T/m"; (cd "$ROOT" && git ls-files -z --cached --others
 check "$T/m" >/dev/null || { echo "  ✗ self-test baseline: unmutated copy fails"; exit 1; }
 mutate "unclassified file with a legacy host" 'open("scripts/new-tool.py","w").write("U=\"https://wasla-orders.onrender.com\"\n")'
 mutate "default workspace re-introduced" 'p="scripts/ops/render-env-fingerprint.py";s=open(p).read();open(p,"w").write(s.replace("explicit_owner(\"render-env-fingerprint.py\")","os.environ.get(\"RENDER_OWNER_ID\", \"tea-damm8atbedkc73ca3ahg\")"))'
-mutate "legacy write tool guard removed" 'p="scripts/ops/risk-0056/render-cutover.py";s=open(p).read();open(p,"w").write(s.replace("legacy_only(\"render-cutover.py\")","\"tea-x\"; import sys; sys.exit(0)"))'
+mutate "legacy write tool guard removed" 'p="scripts/deploy/dr-drill.py";s=open(p).read();open(p,"w").write(s.replace("legacy_only(\"dr-drill.py\")","\"tea-x\"; import sys; sys.exit(0)"))'
 mutate "read tool guard removed" 'p="scripts/ops/risk-0042/observe-report.py";s=open(p).read();open(p,"w").write(s.replace("explicit_owner(\"observe-report.py\")","\"tea-x\"; import sys; sys.exit(0)"))'
 mutate "legacy marker removed" 'p="infra/terraform/cron/main.tf";s=open(p).read();open(p,"w").write(s.replace("LEGACY-ONLY (CLM-0502)","legacy"))'
 mutate "legacy owner unfrozen" 'import json;p="infra/render/deploy-target.json";t=json.load(open(p));t["frozen_owners"]=[];json.dump(t,open(p,"w"))'

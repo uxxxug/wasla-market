@@ -97,7 +97,7 @@ CLAIMS_BRANCHES=$(claims_active_rows "$CLAIMS_FILE" | cut -f4 | sed '/^$/d' | so
 # (رؤوسُ PRs المفتوحةِ؛ غيابُهُ مع الحقنِ = لا PRs مفتوحةٌ). ولا يُنادى ``gh``
 # في وضعِ الحقنِ أصلاً — فلا تتوقّفُ نتيجةُ الاختبارِ على الشبكةِ.
 GH_BIN="${WASLA_GH_BIN:-gh}"
-REPO_SLUG="${WASLA_REPO_SLUG:-${GITHUB_REPOSITORY:-uxxxug/wasla-market}}"
+REPO_SLUG="${WASLA_REPO_SLUG:-${GITHUB_REPOSITORY:-waslah-app/market}}"
 IN_CI=0
 [[ "${CI:-}" == "true" || "${GITHUB_ACTIONS:-}" == "true" ]] && IN_CI=1
 

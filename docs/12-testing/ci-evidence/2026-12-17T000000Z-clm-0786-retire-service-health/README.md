@@ -1,0 +1,11 @@
+# CLM-0786 — إخراجُ الفحصِ المجدولِ `service-health.yml` (Render) من Market
+
+- **القرار:** المالك، 2026-12-17 (النصُّ في `docs/08-infrastructure/RENDER_RETIREMENT_2026-12-17.md`).
+- **قبل:** `service-health.yml` مجدولٌ `23 */6 * * *`، ويجري GET `/health` على 14 خدمةَ Render. آخرُ أربعِ تشغيلاتٍ مجدولة
+  فاشلة: 49309896127 (2026-12-14)، و49559562056، و49755921737، و49906463003 (2026-12-16T21:14Z).
+- **التعطيل:** `disabled_manually` في `2026-12-16T21:19:17Z` (workflow 440724543)، دون أيِّ اتصالٍ بـRender ودون تشغيلِ أيِّ workflow.
+- **هذا الطلب:** يحذفُ الملفّ (blob `72734a28f45f211f143fcf4d9a7854ceef3ea213` على `4f283dfa`) ويضبطُ الحارسَين.
+- **القياس المحلّيّ على هذا الفرع:**
+  - `bash scripts/checks/validate-observability-targets.sh` ⇒ ✓، و9/9 طفراتٍ مرصودة (كانت 10/10، وحُذفت طفرةُ الملفِّ المحذوف).
+  - `bash scripts/checks/validate-workflow-supply-chain.sh` ⇒ ✓، الجردُ مطابِقٌ لـ20 سيرَ عمل.
+- **غيرُ المقيس:** CI على هذا الرأس.
