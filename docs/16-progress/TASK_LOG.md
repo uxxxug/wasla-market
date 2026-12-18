@@ -1,3 +1,18 @@
+# 2026-12-17 — CLM-0787 — إزالةُ مساراتِ Render التشغيليّة المتبقّية بقرارِ المالك
+
+- **Work Item(s):** M6-18B (الشريحة الثانية لإخراجِ Render من التشغيل) · M0-06 (CLM-0789: جدولُ `VERIFY_COMMAND.md`) — الحالتانِ لا تتغيّران.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** قرارُ المالك (2026-12-17): «أزل أي اعتماد تشغيلي على Render من Market … احتفظ بالأدلة التاريخية».
+- **النطاق:** حذفُ سيرِ العمل render-deploy وdr-render-cutover وrisk-0056-cutover وrisk-0060-render-tls، وأدواتِها render-sync وrender_plan وruntime_reads وruntime-reads.json وrender-dr-cutover وrender-cutover وrender-tls-activate، والحارسَين validate-render-deploy-target وvalidate-render-deploy-plan، وخطوتَيهما من `scripts/verify.sh` وسطرَيهما من `docs/00-rules/VERIFY_COMMAND.md` · `scripts/checks/validate-render-host-sources.sh` · `scripts/checks/validate-workflow-supply-chain.sh` · `infra/render/host-sources.json` و`infra/render/deploy-target.json` (تعليقٌ فقط) · `infra/tls/supabase-root-2021-ca.pem.sha256` (البصمةُ نفسُها) · `packages/resilience` (اختبار pool-tls-coverage يقرأ البصمة من الملفّ الجديد).
+- **Evidence:** `docs/12-testing/ci-evidence/2026-12-17T010000Z-clm-0787-remove-render-operational-paths/README.md` — `validate-render-host-sources.sh` ✓ (7/7) · `validate-workflow-supply-chain.sh` ✓ (17) · `validate-observability-targets.sh` ✓ · `validate-render-config.sh` ✓ · بصمةُ CA محسوبةٌ مطابِقة.
+- **Deployment:** none — لا اتصالَ بـRender ولا تشغيلَ لأيِّ workflow؛ سيرُ العمل المحذوفةُ كلُّها كانت `workflow_dispatch` فقط.
+- **غيرُ المقيس:** vitest لـpackages/resilience محلّيًّا، وCI على هذا الرأس.
+- **CLM-0790 (M6-18B):** إعادةُ حجزٍ بنطاقٍ أوسع (WORK_CLAIM_RULE §6) لملاحظةِ الاختبار `docs/12-testing/2026-12-17-clm-0787-ca-pin-sidecar.md`.
+- **CLM-0789 (M0-06):** حجزٌ ثانٍ لـ`docs/00-rules/VERIFY_COMMAND.md` (WORK_CLAIM_RULE §6)، لأنّ الملفَّ خارجَ نطاقِ CLM-0787.
+- **Next:** مراجعةُ @xuuux-voox؛ بعدها تُستبدَل أهدافُ المراقبة وrender.yaml بإعداداتِ الخادمِ المحلّيِّ عند إعداده.
+
+---
+
 # 2026-12-18 — CLM-0793 — رفعُ تثبيتِ CORE إلى `631a816a` (CORE #149 و#169 و#170)
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
