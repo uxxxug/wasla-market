@@ -50,3 +50,9 @@
 - `rg -n --hidden 'uxxxug/' .github packages` بعد التغيير: لم يبقَ إلّا تعليقُ `doc-gate*.yml` المثبَّت.
 - `bash scripts/checks/verify-governance.sh` و`bash scripts/checks/validate-state-sync.sh origin/main HEAD`.
 - الحكمُ الفعليُّ لوظيفتَي `core-e2e` و`core-pin-freshness` في CI. تسحبانِ CORE الآن من `waslah-app/core` مباشرةً.
+
+## إضافةٌ مؤرّخة (2026-12-18، دمجُ main `ed091807` في هذا الفرع)
+
+- **FACT:** تصحيحُ مستودعِ CORE في `ci.yml:1058,1099` و`core-pin-freshness.yml:33` وصلَ `main` عبرَ #87 (CLM-0794، `fb325c9a`)، والقيمُ الاحتياطيّةُ في السكربتاتِ الثلاثةِ وصلتْ عبرَ #88 (CLM-0795، `0b46b86f`). فبعدَ الدمجِ لا يغيّرُ هذا الطلبُ أيَّ سيرِ عمل.
+- **ما بقيَ في نطاقِ هذا الطلب:** البابُ 8 في `validate-workflow-supply-chain.sh` وطفراتُه الخمسُ في `test-governance.sh` [ط2] (حارسُ منعِ العودة)، و`component-ownership.json` (`waslah-app/move-pro`)، و`PUSH_DOCUMENTATION_RULE.md:28`، وسطرُ التصحيحِ في ADR-076.
+- جدولُ «قبل/بعد» أعلاه يبقى سجلًّا لما قيسَ على `0f332c4c`.
