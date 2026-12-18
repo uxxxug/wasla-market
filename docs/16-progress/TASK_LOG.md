@@ -13,6 +13,22 @@
 
 ---
 
+# 2026-12-18 — CLM-0793 — رفعُ تثبيتِ CORE إلى `631a816a` (CORE #149 و#169 و#170)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0793-core-pin-631a816a`
+- **النطاق:** `.github/workflows/ci.yml` (سطرُ `WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** `core-e2e` على market#83 (الشوط 50192666945) فشلَ في «CORE pin is CORE's current contract»: `core-pin: pinned fbb74dc5 · CORE origin/main 631a816a`.
+- **المقيس:** `git diff --name-only fbb74dc5 631a816a` في CORE على سطحِ `pin-fresh.sh` (`contracts db src/modules/*/http.ts src/platform/http src/platform/eventing src/app.ts`) = `contracts/registry.json` وحدَه؛ و`-- src` فارغ.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `631a816a` على مُشغِّلِ GitHub، وهو القياسُ الحاسم. عندَ دمجِ CORE #171 (الهجرة 0035 و`src/platform/http/pg-retry.ts`) يلزمُ رفعٌ آخر.
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
 # 2026-12-17 — CLM-0786 — إخراجُ الفحصِ المجدولِ `service-health.yml` (Render) بقرارِ المالك
 
 - **Work Item(s):** M6-18B (الشريحة الأولى لإخراجِ Render من التشغيل) — والحالةُ لا تتغيّر.
