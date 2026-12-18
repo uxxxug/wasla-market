@@ -1,3 +1,19 @@
+# 2026-12-18 — CLM-0795 — القيمُ الاحتياطيّةُ لاسمِ المستودع في ثلاثةِ سكربتات: `waslah-app/market`
+
+- **Work Item(s):** M0-45 (حواجزُ الحوكمة، F-07) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0795-repo-fallbacks`
+- **النطاق:** `scripts/ci-evidence.sh:85` · `scripts/checks/validate-platform-branch-freshness.sh:100` · `scripts/ops/merge-on-approved-head.sh:17,21` · `docs/12-testing/2026-12-18-clm-0795-repo-fallbacks.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** ملاحظةُ المراجع في الجولة 7 على #87. تُستعمَلُ القيمةُ الاحتياطيّةُ حين يغيبُ `GITHUB_REPOSITORY`، أي عند التشغيلِ محلّيًّا، فتشيرُ إلى الاسمِ القديمِ المحوَّل.
+- **لم يُمَسّ:** تعليقا «Canonical policy» في `.github/workflows/doc-gate.yml` و`doc-gate-integrity.yml`، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين كما في core#144. كذلك `tools/doc-gate/policy.json` ونصوصُ الاختبارات.
+- **Evidence:** محلّيًّا: `bash -n` على السكربتاتِ الثلاثة ناجح، و`rg uxxxug/wasla-market scripts/` = لا نتائج، والمدقّقاتُ الخمسة ناجحة. ويُضافُ CI هذا الطلب.
+- **Risk(s):** none.
+- **Deployment:** none — القيمةُ الاحتياطيّةُ لا تُستعمَلُ على GitHub حيث `GITHUB_REPOSITORY` معرَّف، ولا نشرَ ولا ترحيل.
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
 # 2026-12-18 — CLM-0794 — رفعُ تثبيتِ CORE إلى `922108e3` (CORE #171)، وسحبُ CORE من `waslah-app/core`
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
