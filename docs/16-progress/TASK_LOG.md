@@ -1,3 +1,19 @@
+# 2026-12-19 — CLM-0813 — رفعُ تثبيتِ CORE إلى `a1cedb65` (CORE #178، B-42)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0813-core-pin-a1cedb6`
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** دُمِجَ CORE #178 (B-42) في `a1cedb65cb35a8a8907af3c2be3a9d2a6cc7f616`، فتغيّرَ سطحُ `pin-fresh.sh` بعدَ التثبيتِ `0ba953a1` (CLM-0802).
+- **المقيس:** `git diff --stat 0ba953a1 a1cedb65 -- contracts db src/modules/*/http.ts src/app.ts` في CORE: `contracts/openapi/core-v1.yaml` (حقولٌ إضافيّةٌ في `Membership`)، وهجرةُ `0036_membership_lifecycle`، و`identity-access/http.ts`، و`app.ts`. فحصُ CORE المطلوب «Consumer compatibility (wasla-market core-e2e)» نجحَ على رأسِ #178 قبلَ دمجه.
+- **Risk(s):** none — لا يمسُّ بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `a1cedb65` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ مالكٍ آخرَ من مالكي الشيفرة. بعدَ دمجِ CORE #179 يلزمُ رفعٌ آخر.
+
+---
+
 # 2026-12-19 — CLM-0802 — رفعُ تثبيتِ CORE إلى `0ba953a1` (CORE #162 و#156)
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
