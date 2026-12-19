@@ -112,8 +112,8 @@ export class CoreClient {
    * Idempotent by (channel_type, external_id); Core never merges here.
    *
    * CLM-0800 (owner decision 6.2): the body carries only the channel account.
-   * No `legacy_id` and no `source_system` — Core no longer keeps a bridge to
-   * legacy identities and answers 400 to either field (waslah-app/core#179).
+   * No legacy-identity bridge fields: Core retired them (Core ADR 0037,
+   * waslah-app/core#179) and answers 400 to any undeclared body field.
    */
   async resolveIdentity(
     input: {
