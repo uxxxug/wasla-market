@@ -1366,25 +1366,6 @@
       ]
     },
     {
-      "name": "MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS",
-      "type": "positive_int",
-      "required": "optional",
-      "default": "72",
-      "secret": false,
-      "scopes": [
-        "runtime"
-      ],
-      "description_ar": "مدّةُ تعديلِ العميلِ تقييمَ المتجرِ أو سحبِه بالساعات (1..8760) من بدايةِ المدّة: أوّلُ تقديمٍ للعميلِ في المتجر، ولا يفتحها سحبٌ ثمّ تقديمٌ جديد (CLM-0765). غيابُه = 72.",
-      "owner_item": "M5-16",
-      "readers": [
-        {
-          "file": "services/marketplace/src/http/server.ts",
-          "mode": "bag"
-        }
-      ],
-      "note_ar": "الافتراضيُّ 72 قرارُ المالك (التوجيه §5.2 · CLM-0765) ومُعلَنٌ في الشفرةِ ثابتاً `CUSTOMER_REVIEW_REVISION_WINDOW_HOURS_DEFAULT`. قيمةٌ حاضرةٌ مشوّهةٌ — ومنها النصُّ الفارغ — تُسقِطُ الإقلاعَ ولا تُفهَمُ افتراضيّة. وتغييرُ المدّةِ قرارُ مالكٍ لا تعديلٌ هندسيّ."
-    },
-    {
       "name": "MARKETPLACE_REVIEW_ALLOW_PARTIAL_REFUND",
       "type": "flag",
       "required": "optional",
@@ -1402,6 +1383,25 @@
         }
       ],
       "note_ar": "الافتراضيُّ الآمنُ الرفض، وهو سلوكُ CLM-0765 قبلَ العزل. الفارغُ و`0` رفضٌ؛ وأيُّ قيمةٍ أخرى غيرِ `1` تُسقِطُ الإقلاع. `refunding` و`refunded` مرفوضانِ دائماً. تفعيلُه قرارُ مالكٍ (سياسةُ الاسترداد) لا تعديلٌ هندسيّ."
+    },
+    {
+      "name": "MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS",
+      "type": "positive_int",
+      "required": "optional",
+      "default": "72",
+      "secret": false,
+      "scopes": [
+        "runtime"
+      ],
+      "description_ar": "مدّةُ تعديلِ العميلِ تقييمَ المتجرِ أو سحبِه بالساعات (1..8760) من بدايةِ المدّة: أوّلُ تقديمٍ للعميلِ في المتجر، ولا يفتحها سحبٌ ثمّ تقديمٌ جديد (CLM-0765). غيابُه = 72.",
+      "owner_item": "M5-16",
+      "readers": [
+        {
+          "file": "services/marketplace/src/http/server.ts",
+          "mode": "bag"
+        }
+      ],
+      "note_ar": "الافتراضيُّ 72 قرارُ المالك (التوجيه §5.2 · CLM-0765) ومُعلَنٌ في الشفرةِ ثابتاً `CUSTOMER_REVIEW_REVISION_WINDOW_HOURS_DEFAULT`. قيمةٌ حاضرةٌ مشوّهةٌ — ومنها النصُّ الفارغ — تُسقِطُ الإقلاعَ ولا تُفهَمُ افتراضيّة. وتغييرُ المدّةِ قرارُ مالكٍ لا تعديلٌ هندسيّ."
     },
     {
       "name": "MARKETPLACE_SERVICE_HOST",
