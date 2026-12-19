@@ -2,6 +2,10 @@ CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ ال
 
 # WASLA MARKET — Roadmap
 
+CLM-0797 (2026-12-19): M8-04 — **رفعُ تثبيتِ CORE إلى `27b6d0a0`** بعدَ CORE #148 و#147 و#157: سطحُ العقدِ تغيّرَ (الهجرة 0033 ومحدِّدُ المعدّلِ في `src/platform/http/`) فأسقطَ `pin-fresh.sh` `core-e2e` على `main`.
+
+CLM-0796 (2026-12-19): M0-07 — **مراجعةُ RISK-0073 وRISK-0074:** انقضت مهلتُهما 2026-12-18 فأسقطَ سجلُّ المخاطرِ `main`؛ أُعيدَ القياسُ (CORE `27b6d0a0` · MARKET `90174f8e`) والحالُ `open` بلا تغيير، والمراجعةُ التاليةُ 2027-01-02.
+
 CLM-0785 (2026-12-16): M8-02 — **إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx:** كلُّ نتيجةٍ قابلةٍ للإعادةِ تُبلَّغُ (`core.retryable_failure` على stderr أو `onRetryableFailure`) وتُعَدُّ في `CoreHttp.stats` حتى لو نجحت محاولةٌ لاحقة؛ السلوكُ الشبكيُّ بلا تغيير. `client.test.ts` 28/31 ⇒ 31/31. راجع `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
 CLM-0767 (2026-12-14): M0-06 — **ترقيةُ `@playwright/test` من 1.65.2 إلى 1.66.0 (Dependabot #62، ترقيعيّةٌ تطويريّة):** `apps/admin-portal` و`apps/customer-mini-app` و`apps/driver-mini-app` و`pnpm-lock.yaml` فقط؛ لا تغييرَ في الشيفرةِ ولا في الإنتاج. التفاصيلُ في `docs/16-progress/TASK_LOG.md`.
 
