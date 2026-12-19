@@ -40,7 +40,7 @@ import {
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
 
 import { createReputationApp, type ReputationHealthDescriptor } from "./app.js";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 interface Wiring {
   runner: ReputationRunner;
@@ -63,6 +63,8 @@ function buildWiring(): Wiring {
 
   // نسخةُ القواعد المجمَّدة تُزرع في `schema.sql`، فالبيئةُ الذاكرية تحملها في مستودعها
   // الخاصّ أصلاً؛ وما يُستبدل هنا الساعةُ والمُعرّفات فقط.
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "reputation-service", variable: "DATABASE_URL", env: process.env });
   const memory = createInMemoryReputationDependencies();
   return {
     runner: createDirectReputationRunner({ ...memory, clock, ids }),
