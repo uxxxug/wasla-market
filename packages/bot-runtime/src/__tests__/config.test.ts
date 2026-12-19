@@ -177,6 +177,29 @@ describe("loadBotConfig", () => {
     ).toBeUndefined();
   });
 
+  it.each(BOT_KINDS)(
+    "refuses in-memory channel stores for bot %s under NODE_ENV=production (DURABLE_PERSISTENCE_REQUIRED)",
+    (bot) => {
+      // In memory, update de-duplication and the delivery retry queue die with the
+      // process: a redelivered Telegram update would be processed twice.
+      expect(() => loadBotConfig(bot, envFor(bot, { NODE_ENV: "production" }))).toThrow(
+        /DURABLE_PERSISTENCE_REQUIRED.*DATABASE_URL/,
+      );
+      expect(() =>
+        loadBotConfig(bot, envFor(bot, { NODE_ENV: "production", DATABASE_URL: "   " })),
+      ).toThrow(/DURABLE_PERSISTENCE_REQUIRED/);
+    },
+  );
+
+  it("accepts production when DATABASE_URL is Postgres", () => {
+    const config = loadBotConfig(
+      "customer",
+      envFor("customer", { NODE_ENV: "production", DATABASE_URL: "postgres://wasla:secret@db:5432/wasla" }),
+    );
+
+    expect(config.databaseUrl).toBe("postgres://wasla:secret@db:5432/wasla");
+  });
+
   it.each(["mysql://db:3306/wasla", "db:5432/wasla", "http://db:5432"])(
     "refuses a DATABASE_URL that is not Postgres (%s)",
     (value) => {

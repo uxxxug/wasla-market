@@ -45,7 +45,7 @@ import { createDirectRunner, PostgresDriverRunner, type DriverRunner } from "../
 
 import { createDriverApp, type DriverHealthDescriptor } from "./app.js";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 interface Wiring {
   runner: DriverRunner;
@@ -75,6 +75,8 @@ function buildWiring(log: (message: string) => void): Wiring {
     };
   }
 
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "drivers-service", variable: "DATABASE_URL", env: process.env });
   const environment = createInMemoryEnvironment(clock.now());
   return {
     runner: createDirectRunner({

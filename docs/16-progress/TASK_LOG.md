@@ -1,3 +1,54 @@
+# 2026-12-19 — CLM-0797 — رفعُ تثبيتِ CORE إلى `27b6d0a0` (CORE #148 و#147 و#157)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `risk/clm-0796-review-0073-0074` (مع CLM-0796: كلاهما يُسقِطُ `main` ولا يخضرُّ أحدُهما بدونِ الآخر)
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** `pin-fresh.sh` أسقطَ `core-e2e` على `main` (`90174f8e`، التشغيل 50421366071): سطحُ عقدِ CORE تغيّرَ بعدَ `922108e3`.
+- **المقيس:** `git diff --name-only 922108e3ea69ddadd2e7b89f1be4c62005ae75a2 27b6d0a0b6469dd4c9d2f19e5375027365452628` في CORE على سطحِ `pin-fresh.sh` = `db/migrations/0033_append_only_refuses_truncate{,.down}.sql` و`src/app.ts` و`src/platform/http/{headers,rate-limit,router}.ts`.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `27b6d0a0` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
+# 2026-12-19 — CLM-0796 — مراجعةُ RISK-0073 وRISK-0074 بعدَ انقضاءِ مهلتِهما
+
+- **Work Item(s):** M0-07 (سجلُّ المخاطر) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** مهلةُ مراجعةِ الخطرَين `2026-12-18` انقضت فأسقطَ البابُ 2 في `validate-risk-register.sh` فحصَ `verify` و`governance-guard` على `main` (`90174f8e`) وعلى كلِّ طلبٍ مفتوح.
+- **النطاق:** `docs/07-security/RISK_REGISTER.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** RISK-0073 → open · RISK-0074 → open — أُعيدَ القياسُ ولم يتغيّر شيء؛ المراجعةُ التاليةُ 2027-01-02.
+- **Evidence:** CORE `27b6d0a0`: مسارُ `legacy_id` في `identity-access/account-links.ts` مفتاحُ MOVE لا معرّفُ `WS-`. MARKET `90174f8e`: `core-bridge/handlers.ts` يكتبُ نتيجةَ `core.fulfillment.*` في `delivery_core_fulfillment_requests` وحدَه. `validate-risk-register.sh` ناجحٌ محلّيًّا بعدَ التعديل.
+- **غيرُ المقيس:** لا شيءَ جديد؛ الخطرانِ ينتظرانِ قرارَ ADR-076 وADR-077.
+- **Deployment:** none.
+- **Next:** مراجعةُ @xuuux-voox؛ الدمج.
+
+---
+
+# 2026-12-16 — CLM-0785 — إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx
+
+- **Work Item(s):** M8-02 (عميلُ CORE الرسميّ) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `CoreHttp.request` يُعيدُ الطلباتِ المتساويةَ القوّةِ على 5xx ويُعيدُ النجاحَ بلا أثر؛ فسباقُ CORE (#151) ردَّ 500 على 138 من 240 نداءً وبقيَ S18 أخضرَ (CLM-0783).
+- **النطاق:** `packages/core-client/src/http.ts` · `packages/core-client/src/__tests__/client.test.ts` · `docs/02-architecture/CORE_INTEGRATION.md` · `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** none — يُضيفُ رؤيةً ولا يغيّرُ ما يُعادُ ولا عددَ المحاولاتِ ولا القاطع.
+- **Evidence (محلّيّ، Node 26.15.0):** `client.test.ts` 28/31 بلا الإصلاح ⇒ 31/31 معه؛ الحزمُ المعتمدةُ ناجحةٌ وtypecheck ناجح. التفاصيل: `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
+- **غيرُ المقيس:** ربطُ `stats` بلوحةِ مقاييس؛ `core-e2e` على CI (بعدَ #79).
+- **Deployment:** none — لا نشرَ لـMARKET قائم؛ الأثرُ سطرُ stderr إضافيٌّ عندَ كلِّ 5xx/مهلةٍ من CORE.
+# 2026-12-16 — CLM-0784 — الإنتاجُ يرفضُ التخزينَ في الذاكرة (فشلٌ مغلق)
+
+- **Work Item(s):** M2-04 (مخطّطُ الإعداد) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** اثنتا عشرةَ خدمةً و`@wasla/bot-runtime` تنتقلُ إلى الذاكرةِ بلا عنوانِ قاعدة، والصورةُ تضبطُ `NODE_ENV=production`؛ فعلى `cfa1d96d` أقلعَ `customers-service` في الإنتاجِ بلا قاعدةٍ وأجابَ `/health` بـ200 `persistence: memory` (RISK-0075).
+- **النطاق:** `packages/resilience/src/durable-persistence.ts` (جديد) واختباراه · ربطُ الحارسِ في `services/*/src/http/server.ts` للخدماتِ الاثنتي عشرة · `packages/bot-runtime/src/config.ts` واختبارُه · `packages/config/env-registry.json` (قارئُ `NODE_ENV` الجديد) ومُشتقّاه `.env.example` و`packages/config/src/registry.generated.ts` · `docs/12-testing/BASELINE.json` (+2 ملفَّي اختبار) · `docs/04-api/SERVICE_STARTUP_PERSISTENCE.md` · `docs/07-security/RISK_REGISTER.md` · `docs/12-testing/` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** RISK-0075 → closed (فُتِحَ وأُقفِلَ بهذا الطلب؛ قياسُ الإغلاقِ في دليلِه).
+- **Evidence (محلّيّ، Node 26.15.0):** اختبارُ الإقلاعِ 0/12 على `cfa1d96d` ⇒ 12/12 مع الإصلاح؛ حالاتُ البوتِ 3 فاشلة ⇒ ناجحة؛ اختباراتُ الحزمِ الأربعَ عشرةَ وفحصُ الأنواعِ ناجحة. التفاصيل: `docs/12-testing/2026-12-16-clm-0784-prod-refuses-memory.md`.
+- **غيرُ المقيس:** إقلاعُ الصورةِ المبنيّةِ نفسِها، و`NODE_ENV=staging` (غيرُ محروسٍ عمدًا).
+- **Deployment:** none — لا نشرَ إنتاجيَّ لـMARKET قائم (`infra/render/deploy-target.json` بنمطِ `frozen`)؛ والأثرُ عندَ أوّلِ نشرٍ أنّ خدمةً بلا عنوانِ قاعدتِها لا تُقلِعُ بدلَ أن تُقلِعَ في الذاكرة. لا سرَّ ولا ترحيل.
+- **Next:** مراجعةُ @xuuux-voox؛ الدمجُ بعدَ رفعِ تجميدِ MARKET.
 # 2026-12-16 — CLM-0782 — Merge Queue، الخطوة 2 من 2: `doc-gate` والفاحصُ على `merge_group`
 
 - **Work Item(s):** M8-05 (البوّاباتُ والـRuleset) — والحالاتُ لا تتغيّر.
