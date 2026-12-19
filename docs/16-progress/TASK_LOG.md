@@ -14,6 +14,37 @@
 - **الوحداتُ المُعدَّلةُ في التحديث:** `.github/workflows/ci.yml` (خدمةُ PostgreSQL وخطوتا الهجرةِ في `image-supply-chain`) · `.env.example` و`packages/config` (`MIGRATION_DATABASE_URL` في السجلِّ والمولَّدات) · `infra/secrets` (`MIGRATION_DATABASE_URL` غيرُ مُجهَّزٍ بعد) · `infra/db/roles/least-privilege.sql` · `packages/resilience` (`migration-connection.ts` واختبارُه) · `docs/07-security/ACCESS_SECRET_AUDIT_REVIEW.md` (بندُ فصلِ الدورَين في مراجعةِ وصولِ القاعدة) · `scripts/checks/lib/container_image_gates.py` (السكربتانِ إلزاميّان) · `scripts/checks/lib/gov-cases-container-image.sh` · `scripts/container/pg-probe.mjs` · `scripts/container/verify-image-migrations-mutation.sh` · 16 `services/*/src/db/migrate-cli.ts`.
 - **Risk(s):** none — يُضيِّقُ صلاحيّاتِ دورِ التشغيلِ في CI ولا يمسُّ Render ولا بياناتِ الإنتاجِ ولا قيمةَ سرٍّ؛ `MIGRATION_DATABASE_URL` اسمٌ في الجردِ بلا قيمة.
 - **Next:** مراجعةُ @xuuux-voox على الرأسِ الجديد؛ وقرارُ المالكِ بالدمج.
+# 2026-12-19 — CLM-0813 — رفعُ تثبيتِ CORE إلى `a1cedb65` (CORE #178، B-42)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0813-core-pin-a1cedb6`
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** دُمِجَ CORE #178 (B-42) في `a1cedb65cb35a8a8907af3c2be3a9d2a6cc7f616`، فتغيّرَ سطحُ `pin-fresh.sh` بعدَ التثبيتِ `0ba953a1` (CLM-0802).
+- **المقيس:** `git diff --stat 0ba953a1 a1cedb65 -- contracts db src/modules/*/http.ts src/app.ts` في CORE: `contracts/openapi/core-v1.yaml` (حقولٌ إضافيّةٌ في `Membership`)، وهجرةُ `0036_membership_lifecycle`، و`identity-access/http.ts`، و`app.ts`. فحصُ CORE المطلوب «Consumer compatibility (wasla-market core-e2e)» نجحَ على رأسِ #178 قبلَ دمجه.
+- **Risk(s):** none — لا يمسُّ بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `a1cedb65` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ مالكٍ آخرَ من مالكي الشيفرة. بعدَ دمجِ CORE #179 يلزمُ رفعٌ آخر.
+
+---
+
+# 2026-12-19 — CLM-0802 — رفعُ تثبيتِ CORE إلى `0ba953a1` (CORE #162 و#156)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0802-core-pin-0ba953a`
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** `pin-fresh.sh` أسقطَ `core-e2e` (فحصٌ مطلوب) على `main` `221d658f` (التشغيل 50463693545)، فحُجِبَ كلُّ PR في MARKET.
+- **المقيس:** `git diff --name-only 27b6d0a0b6469dd4c9d2f19e5375027365452628 0ba953a1ad0c265fea7539acd1b9a07444adae2d` في CORE على سطحِ `pin-fresh.sh` = `src/modules/identity-access/http.ts` وحدَه، والفرقُ سطرُ تعليقٍ واحد (`uxxxug/wasla-tools` ← `waslah-app/tools`).
+- **Risk(s):** none — لا يمسُّ بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `0ba953a1` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ مالكٍ آخرَ من مالكي الشيفرة.
+
+---
 
 # 2026-12-19 — CLM-0797 — رفعُ تثبيتِ CORE إلى `27b6d0a0` (CORE #148 و#147 و#157)
 
