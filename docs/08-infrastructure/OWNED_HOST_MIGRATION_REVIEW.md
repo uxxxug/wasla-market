@@ -15,9 +15,9 @@
 | Compute | Render, frozen: 24 `wasla-*` resources (21 web services, 3 static sites) as last measured on 2026-10-16 (CLM-0574; not re-measured, Render is frozen). `infra/terraform/render.tf` has 19 `render_*` resources; `infra/kubernetes/` and `infra/docker/` are empty. `PLATFORM.md`: compute is "deferred". | `deploy-target.json`, `render.tf`, `docs/08-infrastructure/PLATFORM.md` |
 | Images | One multi-stage `Dockerfile` (pinned `node:26.15.0-alpine` digest, reproducible `SOURCE_DATE_EPOCH`), signed with SBOM attestation in CI (`CONTAINER_IMAGES.md`). This is the portable unit for the move. | `Dockerfile`, `docs/08-infrastructure/CONTAINER_IMAGES.md` |
 | Database | Supabase managed PostgreSQL 17. RISK-0069 (open/high): 17 Render services share the production database through env group `wasla-prod-db`; `isolation_evidence = null`. | `RISK_REGISTER.md` RISK-0069 |
-| Backups | **Corrected 2026-12-15:** `waslah-app/market` now has the Actions secrets `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE` (names only, from `gh secret list`), and the scheduled `Database backup (RISK-0055 mitigation)` run 49621812579 (2026-12-15T19:00Z, `main` `0f332c4c`) concluded `success`. Earlier, every run failed closed for want of those secrets (latest 49027769105, 2026-12-12). One successful run is not a proven restore: no restore of that artefact has been measured, and retention and off-site copy are not evidenced. | runs 49621812579 and 49027769105; `docs/14-runbooks/DB_BACKUP_SECRETS.md` |
+| Backups | **Corrected 2026-12-15:** `waslah-app/market` now has the Actions secrets `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE` (names only, from `gh secret list`), and the scheduled `Database backup (RISK-0055 mitigation)` run 49621812579 (2026-12-15T19:00Z, `main` `0f332c4c`) concluded `success`. Earlier, every run failed closed for want of those secrets (latest 49027769105, 2026-12-12). One successful run is not a proven restore: `db-backup.yml` restores the `public` schema inside the same run with the same key; no independent restore outside the run has been measured, and retention and off-site copy are not evidenced. | runs 49621812579 and 49027769105; `docs/14-runbooks/DB_BACKUP_SECRETS.md` |
 | Monitoring | `service-health.yml` probes the public Render `/health` endpoints (23 Singapore targets) and succeeds. | `infra/observability/targets/render-singapore.targets` |
-| Precedent | Move Pro already runs on the owned host (CasaOS compose files, self-hosted object storage). | `wasla-move-pro` ADR-0294, `deploy/casaos/` |
+| Precedent | Move Pro has CasaOS deployment definitions (`deploy/casaos/`, self-hosted object storage); its running state on the owned host is not verified here. | `wasla-move-pro` ADR-0294, `deploy/casaos/` |
 
 ## 2. Gaps that block a move (each is a prerequisite, not a step to run now)
 
@@ -30,28 +30,28 @@
 
 ## 3. Proposed sequence (for the owner to approve, change or reject)
 
-Each phase ends with measured evidence; failure of a gate stops the move and Render stays frozen and serving.
+Render is excluded from the plan (owner decision 2026-12-17, CLM-0787 in `infra/render/deploy-target.json` `$comment`; Core #158 §5.7). It appears below only as history. Each phase ends with measured evidence; failure of a gate stops the move at the previous owned-host state.
 
 | Phase | Work | Gate (evidence) | Who |
 |---|---|---|---|
 | P0 | Decisions: data location (Supabase vs owned PostgreSQL), domain/TLS approach, which services move first, acceptable downtime window. | Written owner decision | Owner |
 | P1 | Backups working (gap 1) and a restore drill into an isolated database. | Green `db-backup.yml` run + restore checksum/row counts | Owner (secrets) → engineering |
 | P2 | Owned-host definition: compose for Market services from the signed image, local PostgreSQL 18 for a staging copy, reverse proxy, health checks. | Full stack up on the owned host against a **restored copy**, `/health` green, `pnpm test` + core-e2e green against it | Engineering (can prepare now) |
-| P3 | Shadow run: owned host serves staging traffic; monitoring targets added alongside Render's. | 7 days of SLO data | Engineering + owner |
+| P3 | Shadow run: owned host serves staging traffic; owned-host monitoring targets added. | 7 days of SLO data | Engineering + owner |
 | P4 | Cut-over per service group during the approved window: freeze writes, final backup, restore/point at target DB, switch DNS/webhooks, verify. | Per-service `/health`, read/write probe, webhook delivery, CORE signals relayed | Owner approves each group |
-| P5 | Rollback window: Render kept frozen but intact for an agreed period, then decommissioned by owner decision only. | No rollback triggered for the agreed period | Owner |
+| P5 | Rollback window: the previous release on the owned host is kept deployable for an agreed period. Render, already excluded (CLM-0787), is history and is not a rollback target. | No rollback triggered for the agreed period | Owner |
 
-**Rollback at every phase:** DNS and webhooks back to Render (unchanged and frozen), database untouched until P4. No Render resource is deleted as part of this plan.
+**Rollback at every phase:** to the previous release on the owned host, or by stopping writes; database untouched until P4. Render is not a rollback target (CLM-0787). This plan deletes no Render resource; Render's decommissioning is the owner's.
 
 ## 4. What engineering can prepare now without touching Render or production
 
 - The compose definition and reverse-proxy config for the owned host, validated locally (P2), under a new claim.
 - A restore-drill script that targets only an isolated, explicitly named database (reusing the `guard-replacement.py` refusal pattern).
-- Monitoring targets for the owned host alongside the Render ones.
+- Monitoring targets for the owned host.
 
 ## 5. Owner decisions needed
 
 1. Data location after the move (Supabase managed vs PostgreSQL on the owned host).
-2. Setting the backup secrets (gap 1); this is the most urgent item, independent of the move.
+2. Backups beyond the secrets (present since 2026-12-14, §1): an independent restore test, a copy outside GitHub, and key separation / WORM (owner decision: provider, location, retention).
 3. Approval of the sequence above (or a different one) and of the downtime window.
 4. Evidence for INC-0007 closure before any Render API use.
