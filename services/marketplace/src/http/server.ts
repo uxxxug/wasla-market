@@ -30,7 +30,11 @@ import { createServiceTokenReplayGuardFromEnv } from "@wasla/service-auth/replay
 import { MARKETPLACE_SERVICE_PORT } from "../domain/contract-sets.js";
 import { MarketplaceCatalogService } from "../app/catalog.js";
 import { MarketplaceCustomerReviewService } from "../app/customer-reviews.js";
-import { parseReviewRevisionWindowHours } from "../domain/customer-review.js";
+import {
+  parseReviewPartialRefundPolicy,
+  parseReviewRevisionWindowHours,
+  type PartialRefundPolicy,
+} from "../domain/customer-review.js";
 import { MarketplaceProductService } from "../app/products.js";
 import { systemClock } from "../app/runtime.js";
 import { MarketplaceStoreService } from "../app/stores.js";
@@ -94,10 +98,16 @@ const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
  * إعداداتُ تقييماتِ العملاء (ADR-078 · CLM-0765) — كلُّها **يُسقط الإقلاعَ** إن حضر فاسداً:
  * مدّةٌ مكتوبةٌ خطأً كانت ستُفهَم شيئاً آخرَ بصمت، ومستأجرٌ مكتوبٌ خطأً كان سيُميت كلَّ إشارة.
  * - `MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS`: غيابُه = 72 (قرارُ المالك، التوجيه §5.2).
+ * - `MARKETPLACE_REVIEW_ALLOW_PARTIAL_REFUND`: غيابُه = رفضُ الطلبِ المُستردِّ جزئيّاً (قرارُ مالكٍ مؤجَّل).
  * - `WASLA_CORE_ORGANIZATION_ID`: غيابُه = لا إشاراتِ سمعةٍ جديدةً إلى CORE.
  */
-function customerReviewConfigFromEnv(): { reviewRevisionWindowHours: number; coreOrganizationId?: string } {
+function customerReviewConfigFromEnv(): {
+  reviewRevisionWindowHours: number;
+  reviewPartialRefundPolicy: PartialRefundPolicy;
+  coreOrganizationId?: string;
+} {
   const windowHours = parseReviewRevisionWindowHours(process.env.MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS);
+  const partialRefund = parseReviewPartialRefundPolicy(process.env.MARKETPLACE_REVIEW_ALLOW_PARTIAL_REFUND);
   const rawOrganization = process.env.WASLA_CORE_ORGANIZATION_ID;
   let coreOrganizationId: string | undefined;
   if (rawOrganization !== undefined && rawOrganization.trim() !== "") {
@@ -106,6 +116,7 @@ function customerReviewConfigFromEnv(): { reviewRevisionWindowHours: number; cor
   }
   return {
     reviewRevisionWindowHours: windowHours,
+    reviewPartialRefundPolicy: partialRefund,
     ...(coreOrganizationId === undefined ? {} : { coreOrganizationId }),
   };
 }

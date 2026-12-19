@@ -44,6 +44,25 @@ import { toEpochMillis } from "./time.js";
 
 export const REVIEW_REVISION_WINDOW_ENV = "MARKETPLACE_REVIEW_REVISION_WINDOW_HOURS";
 
+/**
+ * قرارُ مالكٍ مؤجَّل (CLM-0765 · ADR-078 «Owner decisions isolated»): هل يُقيَّمُ طلبٌ مُستردٌّ
+ * **جزئيّاً**؟ الافتراضيُّ الآمنُ **الرفض** (`CUSTOMER_REVIEW_PURCHASE_REFUNDED`) — وهو سلوكُ
+ * الطلبِ قبلَ العزل. `1` وحدَه يُجيزُه؛ والغيابُ والفارغُ و`0` رفضٌ (كلُّها الجانبُ الآمن، والفارغُ
+ * هو ما في `.env.example`)؛ وأيُّ قيمةٍ أخرى تُسقِطُ الإقلاعَ ولا تُخمَّن.
+ * و`refunding`/`refunded` مرفوضانِ دائماً: لا رايةَ تفتحُهما.
+ */
+export const REVIEW_PARTIAL_REFUND_ENV = "MARKETPLACE_REVIEW_ALLOW_PARTIAL_REFUND";
+
+export type PartialRefundPolicy = "refuse" | "allow";
+
+export function parseReviewPartialRefundPolicy(raw: string | undefined): PartialRefundPolicy {
+  if (raw === undefined) return "refuse";
+  const text = raw.trim();
+  if (text === "1") return "allow";
+  if (text === "0" || text === "") return "refuse";
+  throw new RangeError(`${REVIEW_PARTIAL_REFUND_ENV} must be 1 (allow) or 0 / unset (refuse, the default)`);
+}
+
 export interface CustomerReviewRecord {
   readonly reviewId: string;
   readonly storeId: string;
@@ -304,6 +323,7 @@ export interface VerifiedStoreOrder {
 export function assertPurchaseReviewable(
   order: VerifiedStoreOrder | undefined,
   expected: { readonly orderPublicId: string; readonly reviewerPublicId: string; readonly storeSlug: string },
+  policy: { readonly partialRefund: PartialRefundPolicy } = { partialRefund: "refuse" },
 ): void {
   if (
     order === undefined ||
@@ -313,13 +333,15 @@ export function assertPurchaseReviewable(
   ) {
     throw customerReviewPurchaseNotFound();
   }
-  if ((CUSTOMER_REVIEW_REFUND_PAYMENT_STATES as readonly string[]).includes(order.paymentState)) {
+  // الاستردادُ الجزئيُّ يُجازُ برايةِ المالكِ وحدَها؛ وحتّى حينئذٍ يلزمُ التسليمُ أدناه.
+  const partialAllowed = policy.partialRefund === "allow" && order.paymentState === "partially_refunded";
+  if (!partialAllowed && (CUSTOMER_REVIEW_REFUND_PAYMENT_STATES as readonly string[]).includes(order.paymentState)) {
     throw customerReviewPurchaseRefunded(order.paymentState);
   }
   if (!(CUSTOMER_REVIEW_REVIEWABLE_FULFILLMENT_STATES as readonly string[]).includes(order.fulfillmentState)) {
     throw customerReviewPurchaseNotCompleted(order.fulfillmentState);
   }
-  if (!(CUSTOMER_REVIEW_REVIEWABLE_PAYMENT_STATES as readonly string[]).includes(order.paymentState)) {
+  if (!partialAllowed && !(CUSTOMER_REVIEW_REVIEWABLE_PAYMENT_STATES as readonly string[]).includes(order.paymentState)) {
     throw customerReviewPurchaseNotCompleted(order.paymentState);
   }
 }

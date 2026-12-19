@@ -37,6 +37,8 @@ CLM-0765 (2026-12-13): M5-16 — **تقييمُ المتجرِ بعدَ شراء
 
 CLM-0765 · D6 (2026-12-13): `contracts/schema.sql` صار يرقّي قاعدةً أقدمَ من CLM-0731 (`ALTER TABLE stores ADD COLUMN IF NOT EXISTS core_owner_identity_id` قبلَ فهرسِه) — اختبارُ `schema-contract-upgrade` يفشلُ بدونِه ويمرُّ معه.
 
+CLM-0765 · تحديث (2026-12-19): قراراتُ المالكِ الأربعةُ معزولةٌ بافتراضاتٍ آمنة (الاستردادُ الجزئيُّ خلفَ `MARKETPLACE_REVIEW_ALLOW_PARTIAL_REFUND` افتراضُها الرفض) · سلسلةُ تدقيقٍ تكشفُ العبث (الهجرة `0007_customer_review_audit_chain`).
+
 CLM-0768 (2026-12-14): M0-45 — **CODEOWNERS:** @xuuux-voox مالكٌ مشاركٌ لكلِّ مسارٍ بتوجيهِ المالك، فتكفي موافقتُه لشرطِ مالكِ الشفرة؛ لم يُحذَف أحدٌ ولم تُغيَّر قواعدُ الحماية. التفاصيلُ في `docs/16-progress/TASK_LOG.md`.
 
 CLM-0766 (2026-12-13): M6-18B — **النسخُ الاحتياطيُّ المجدولُ يفشلُ لغيابِ `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE`** (أسرارُ المستودعِ 0)؛ أُضيفَ `scripts/ops/dr-drill/local-restore-test.sh` (نسخٌ ← تشفيرٌ ← فكٌّ مطابقٌ ← استعادةٌ ← مطابقةُ كلِّ جدولٍ ← ضوابطُ سلبيّة) لقاعدةٍ محلّيّةٍ مؤقّتةٍ بلا Docker. لا نسخةَ إنتاجٍ مُثبَتة. راجع `docs/14-runbooks/DB_BACKUP_SECRETS.md` §0.1 و§5a.

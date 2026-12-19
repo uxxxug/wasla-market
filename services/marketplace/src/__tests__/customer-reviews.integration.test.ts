@@ -105,7 +105,9 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
     await pg?.close();
   });
 
-  async function build(config: { windowHours?: number; organization?: string; noVerifier?: boolean } = {}): Promise<void> {
+  async function build(
+    config: { windowHours?: number; organization?: string; noVerifier?: boolean; partialRefund?: "refuse" | "allow" } = {},
+  ): Promise<void> {
     await resetData(pg.pool);
     await seedLeafCategory(pg.stores, CATEGORY);
     clock = new MovableClock("2026-06-01T00:00:00.000Z");
@@ -124,6 +126,7 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
           ...(config.windowHours === undefined ? {} : { reviewRevisionWindowHours: config.windowHours }),
           ...(config.organization === undefined ? {} : { coreOrganizationId: config.organization }),
           ...(config.noVerifier === true ? {} : { storeOrders: orders }),
+          ...(config.partialRefund === undefined ? {} : { reviewPartialRefundPolicy: config.partialRefund }),
         }),
       },
       serviceIdentity: { keys, replayGuard: new InMemoryServiceTokenReplayGuard() },
@@ -725,4 +728,138 @@ describe.skipIf(!PG_ENABLED)("ADR-078 · تقييماتُ العملاءِ فو�
     // والمدّةُ لكلِّ متجرٍ على حدة: عميلٌ آخرُ في المتجرِ نفسِه يبدأ مدّتَه هو.
     expect((await submit(CUSTOMER_2, { rating: 4 })).statusCode).toBe(201);
   });
+
+  // --- CLM-0765: قرارُ الاستردادِ الجزئيِّ المعزول -------------------------------
+
+  it("CLM-0765: الاستردادُ الجزئيُّ مرفوضٌ افتراضيّاً؛ ورايةُ المالكِ وحدَها تُجيزُه لطلبٍ مُسلَّم — والكلّيُّ يبقى مرفوضاً", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const partial = orders.place({ customerPublicId: CUSTOMER, paymentState: "partially_refunded" });
+    const refused = await submit(CUSTOMER, { order_public_id: partial, rating: 3 });
+    expect(refused.statusCode, refused.body).toBe(422);
+    expect(refused.json().error.code).toBe("CUSTOMER_REVIEW_PURCHASE_REFUNDED");
+    expect(await reviewCount()).toBe(0);
+
+    await app.close();
+    await build({ windowHours: 72, partialRefund: "allow" });
+    await approvedStore();
+    const full = orders.place({ customerPublicId: CUSTOMER, paymentState: "refunded" });
+    expect((await submit(CUSTOMER, { order_public_id: full, rating: 3 })).json().error.code).toBe("CUSTOMER_REVIEW_PURCHASE_REFUNDED");
+    const undelivered = orders.place({ customerPublicId: CUSTOMER, paymentState: "partially_refunded", fulfillmentState: "dispatched" });
+    expect((await submit(CUSTOMER, { order_public_id: undelivered, rating: 3 })).json().error.code).toBe("CUSTOMER_REVIEW_PURCHASE_NOT_COMPLETED");
+    const allowed = orders.place({ customerPublicId: CUSTOMER, paymentState: "partially_refunded" });
+    const ok = await submit(CUSTOMER, { order_public_id: allowed, rating: 3 });
+    expect(ok.statusCode, ok.body).toBe(201);
+  });
+
+  // --- CLM-0765: سجلُّ تدقيقٍ يكشفُ العبث ----------------------------------------
+
+  async function auditProblems(): Promise<ReadonlyArray<{ review_id: string; revision: number; problem: string }>> {
+    const { rows } = await pg.pool.query(`SELECT review_id::text AS review_id, revision, problem FROM customer_review_audit_problems()`);
+    return rows;
+  }
+
+  /** عبثٌ مباشرٌ بالقاعدة كما يفعلُه مالكُ الجداول: المُطلِقاتُ تُتجاوَزُ بجلسةٍ «replica». */
+  async function tamper(statement: string, params: readonly unknown[]): Promise<void> {
+    const client = await pg.pool.connect();
+    try {
+      await client.query("SET session_replication_role = replica");
+      await client.query(statement, params as unknown[]);
+    } finally {
+      await client.query("RESET session_replication_role").catch(() => undefined);
+      client.release();
+    }
+  }
+
+  async function sqlStateOf(statement: string, params: readonly unknown[]): Promise<string | undefined> {
+    try {
+      await pg.pool.query(statement, params as unknown[]);
+      return undefined;
+    } catch (error) {
+      return (error as { code?: string }).code;
+    }
+  }
+
+  it("CLM-0765: كلُّ تقييمٍ ومراجعةٍ يحملانِ بصمةً تحسبُها القاعدة، والسلسلةُ سليمةٌ بعدَ تعديلٍ وتعديلٍ وسحبٍ إداريّ", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const review = (await submit(CUSTOMER, { rating: 4, body: "أوّل" })).json();
+    const amend = (rev: number, rating: number, body: string) =>
+      call("POST", `/stores/${SLUG}/customer-reviews/${review.review_id}/amend`, { obo: CUSTOMER, body: { expected_revision: rev, rating, body } });
+    expect((await amend(1, 3, "ثانٍ")).statusCode).toBe(200);
+    expect((await amend(2, 2, "ثالث")).statusCode).toBe(200);
+    clock.set("2026-06-10T00:00:00.000Z");
+    const admin = await call("POST", `/stores/${SLUG}/customer-reviews/${review.review_id}/admin-revisions`, {
+      obo: ADMIN,
+      body: { action: "retracted", expected_revision: 3, reason_code: "policy_violation" },
+    });
+    expect(admin.statusCode, admin.body).toBe(200);
+
+    const { rows: [head] } = await pg.pool.query(`SELECT genesis_hash FROM customer_reviews WHERE review_id = $1`, [review.review_id]);
+    const { rows: chain } = await pg.pool.query(
+      `SELECT revision, prev_hash, entry_hash FROM customer_review_revisions WHERE review_id = $1 ORDER BY revision`,
+      [review.review_id],
+    );
+    expect(head.genesis_hash).toMatch(/^[0-9a-f]{64}$/u);
+    expect(chain.map((r) => r.revision)).toEqual([2, 3, 4]);
+    expect(chain[0].prev_hash).toBe(head.genesis_hash);
+    expect(chain[1].prev_hash).toBe(chain[0].entry_hash);
+    expect(chain[2].prev_hash).toBe(chain[1].entry_hash);
+    expect(new Set([head.genesis_hash, ...chain.map((r) => r.entry_hash)]).size).toBe(4);
+    expect(await auditProblems()).toEqual([]);
+  });
+
+  it("CLM-0765: السجلُّ إلحاقيٌّ في القاعدةِ لكلِّ دور: لا تحديثَ ولا حذفَ للمراجعات، ولا حذفَ للتقييم، ولا تغييرَ لهويّتِه أو بصمتِه", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const review = (await submit(CUSTOMER, { rating: 4, body: "نصّ" })).json();
+    expect((await call("POST", `/stores/${SLUG}/customer-reviews/${review.review_id}/amend`, { obo: CUSTOMER, body: { expected_revision: 1, rating: 5 } })).statusCode).toBe(200);
+    const id = [review.review_id];
+    expect(await sqlStateOf(`UPDATE customer_review_revisions SET new_rating = 1 WHERE review_id = $1`, id)).toBe("42501");
+    expect(await sqlStateOf(`DELETE FROM customer_review_revisions WHERE review_id = $1`, id)).toBe("42501");
+    expect(await sqlStateOf(`DELETE FROM customer_reviews WHERE review_id = $1`, id)).toBe("42501");
+    expect(await sqlStateOf(`UPDATE customer_reviews SET reviewer_public_id = 'WS-2000000077' WHERE review_id = $1`, id)).toBe("42501");
+    expect(await sqlStateOf(`UPDATE customer_reviews SET genesis_hash = repeat('0', 64) WHERE review_id = $1`, id)).toBe("42501");
+    expect(await sqlStateOf(`UPDATE customer_reviews SET submitted_at = submitted_at - interval '1 day' WHERE review_id = $1`, id)).toBe("42501");
+    // مراجعةٌ بلا سابقةٍ (فجوة) تُرفض، وبصمةٌ يرسلُها المُنادي تُستبدَل بما تحسبُه القاعدة.
+    expect(
+      await sqlStateOf(
+        `INSERT INTO customer_review_revisions (revision_id, review_id, revision, action, actor_type, actor_public_id, previous_rating, new_rating, revised_at)
+         VALUES (gen_random_uuid(), $1, 9, 'amended', 'reviewer', 'WS-2000000001', 5, 4, now())`,
+        id,
+      ),
+    ).toBe("23503");
+    expect(await auditProblems()).toEqual([]);
+  });
+
+  it("CLM-0765: العبثُ المباشرُ بتجاوزِ المُطلِقاتِ يُكشَف: نجومُ تقييمٍ بلا مراجعة · مراجعةٌ مُعدَّلة · مراجعةٌ محذوفة · حالةٌ حاليّةٌ لا تطابقُ آخرَ مراجعة", async () => {
+    await build({ windowHours: 72 });
+    await approvedStore();
+    const lone = (await submit(CUSTOMER, { rating: 4 })).json();
+    const chained = (await submit(CUSTOMER_2, { rating: 2, body: "أ" })).json();
+    for (const [rev, rating] of [[1, 3], [2, 4]] as const) {
+      const res = await call("POST", `/stores/${SLUG}/customer-reviews/${chained.review_id}/amend`, { obo: CUSTOMER_2, body: { expected_revision: rev, rating } });
+      expect(res.statusCode, res.body).toBe(200);
+    }
+    expect(await auditProblems()).toEqual([]);
+
+    await tamper(`UPDATE customer_reviews SET rating = 1 WHERE review_id = $1`, [lone.review_id]);
+    expect(await auditProblems()).toEqual([{ review_id: lone.review_id, revision: 1, problem: "genesis_hash" }]);
+    await tamper(`UPDATE customer_reviews SET rating = 4 WHERE review_id = $1`, [lone.review_id]);
+    expect(await auditProblems()).toEqual([]);
+
+    await tamper(`UPDATE customer_review_revisions SET new_rating = 5 WHERE review_id = $1 AND revision = 2`, [chained.review_id]);
+    expect((await auditProblems()).map((p) => `${p.revision}:${p.problem}`)).toEqual(["2:entry_hash", "3:discontinuity"]);
+    await tamper(`UPDATE customer_review_revisions SET new_rating = 3 WHERE review_id = $1 AND revision = 2`, [chained.review_id]);
+
+    await tamper(`UPDATE customer_reviews SET rating = 5 WHERE review_id = $1`, [chained.review_id]);
+    expect((await auditProblems()).map((p) => `${p.revision}:${p.problem}`)).toEqual(["3:current_state"]);
+    await tamper(`UPDATE customer_reviews SET rating = 4 WHERE review_id = $1`, [chained.review_id]);
+
+    await tamper(`DELETE FROM customer_review_revisions WHERE review_id = $1 AND revision = 3`, [chained.review_id]);
+    const afterDelete = (await auditProblems()).map((p) => p.problem);
+    expect(afterDelete).toContain("revision_count");
+    expect(afterDelete).toContain("current_state");
+  });
+
 });

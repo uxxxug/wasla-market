@@ -60,6 +60,7 @@ import {
   coreRetractionReason,
   coreReviewReference,
   assertPurchaseReviewable,
+  type PartialRefundPolicy,
   assertResubmissionWindow,
   customerReviewAlreadyExists,
   customerReviewNotFound,
@@ -130,6 +131,8 @@ export interface CustomerReviewServiceDeps extends MarketplaceServiceDeps {
    * `undefined` هنا لا يبلغه إلّا تركيبٌ يدويٌّ بلا إعداد، فيبقى التعديلُ الذاتيُّ مُعطَّلاً (fail closed).
    */
   readonly reviewRevisionWindowHours?: number;
+  /** قرارُ المالكِ المؤجَّلُ في الاستردادِ الجزئيّ؛ غيابُه = الرفض (الافتراضيُّ الآمن). */
+  readonly reviewPartialRefundPolicy?: PartialRefundPolicy;
   /** مُتحقِّقُ الشراء؛ غيابُه = لا تقييمَ جديد (`MARKETPLACE_UNAVAILABLE`) — لا تجاوزَ للتحقّق. */
   readonly storeOrders?: StoreOrderVerifier;
   /** مستأجرُ CORE الذي تُرسَل فيه الإشارات؛ غيابُه = لا إشارات جديدة. */
@@ -167,11 +170,11 @@ export class MarketplaceCustomerReviewService {
 
     // (ب) الطلبُ من مالكِه، والحكمُ هنا — لا شيءَ من العميلِ سوى المرجع.
     const order = await this.verifyPurchase(input.orderPublicId, reviewerPublicId, forwardedAssertion);
-    assertPurchaseReviewable(order, {
-      orderPublicId: input.orderPublicId,
-      reviewerPublicId,
-      storeSlug: target.slug,
-    });
+    assertPurchaseReviewable(
+      order,
+      { orderPublicId: input.orderPublicId, reviewerPublicId, storeSlug: target.slug },
+      { partialRefund: this.deps.reviewPartialRefundPolicy ?? "refuse" },
+    );
 
     // (ج) الكتابة.
     const { value } = await this.deps.uow.write(async ({ stores }) => {
