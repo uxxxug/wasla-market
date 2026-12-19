@@ -4,7 +4,7 @@
 > `waslah-app/market` (بالاسمِ والتاريخِ فقط، بلا قراءةِ القيمة)، وأوّلُ نسخةٍ إنتاجيّةٍ مشفّرةٍ من `ppixaauyqoykrogwdxtv`
 > نجحت في التشغيل [49263770115](https://github.com/waslah-app/market/actions/runs/49263770115) مع استعادةِ مخطّطِ `public`
 > وحدَه في PostgreSQL مؤقّتٍ معزولٍ ومطابقةِ 120/120 جدولًا (§0.2)، ونجحت أوّلُ نسخةٍ مجدولةٍ [49424768937](https://github.com/waslah-app/market/actions/runs/49424768937) (2026-12-15T00:00Z). **الحكم:**
-> `BACKUP: FIRST RESTORE VERIFIED — DISASTER RECOVERY INCOMPLETE` — RPO ≤ 6 س غيرُ متحقّقٍ (فجواتٌ 13.7 س و10.2 س+، §0.4)، ومخطّطاتُ Supabase
+> `BACKUP: FIRST IN-RUN RESTORE OF public VERIFIED — DISASTER RECOVERY INCOMPLETE` (استعادةُ `public` وحدَه داخلَ التشغيلِ نفسِه وبالمفتاحِ نفسِه، لا اختبارُ استعادةٍ مستقلّ) — RPO ≤ 6 س غيرُ متحقّقٍ (فجواتٌ 13.7 س و10.2 س+، §0.4)، ومخطّطاتُ Supabase
 > (`auth`/`storage`/`vault`) غيرُ مستعادة، والمقارنةُ البنيويّةُ غيرُ منفّذة، ولا نسخةَ خارجَ GitHub، وRTO الإنتاجِ غيرُ مقيس.
 > القسمانِ §0 و§0.1 قياساتٌ تاريخيّةٌ مؤرّخةٌ (قبلَ إضافةِ السرَّين) تُحفَظُ ولا تصفُ الحالةَ اليوم.
 > لا يقرأُ أيُّ وكيلٍ هذه القيمَ ولا يضعُها؛ المالكُ وحدَه يضعُها من طرفيّةٍ محلّيّةٍ أو من واجهةِ GitHub.
@@ -175,3 +175,6 @@ SEED_BASE_ROWS=200 \
 | Structural equality (columns, types, constraints, indexes, sequences, triggers, functions, policies, grants) | Not proven — row counts and content checksums are not structural comparison. |
 | A copy outside GitHub | None (single location: Actions artifacts). Owner decision with cost, §5 storage note. |
 | RPO 5 min (ADR-052) | Not met (6-hourly logical dumps, no PITR). |
+| Key separation (فصل المفاتيح) | **Not met.** `BACKUP_PASSPHRASE` is an Actions secret in `waslah-app/market`, the same repository whose artifacts hold the encrypted dumps: whoever has Actions/admin rights on the repository holds both the backup and its key. Where the key lives is an owner decision. |
+| Immutable storage (WORM) | **Not met.** The dumps are Actions artifacts, which any writer can delete through the UI or API; there is no retention lock. Provider, location, retention and WORM are owner decisions. |
+| Separation of duties (writer vs restorer) | **Not met.** The same workflow and the same identity write the backup, decrypt it and restore it; no separate restorer role or credential exists. |
