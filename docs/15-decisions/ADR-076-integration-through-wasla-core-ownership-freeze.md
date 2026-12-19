@@ -4,6 +4,7 @@
 **Date:** 2026-12-04
 **Decider:** مالكُ البرنامج — «التكليفُ التنفيذيُّ الشاملُ: إتمامُ الربطِ الحقيقيِّ والنهائيِّ بين WASLA CORE وWASLA MARKET» (2026-12-04)
 **Related:** Move [`docs/adr/0339-integration-through-core-separate-repositories.md`](https://github.com/uxxxug/waslah-move/blob/main/docs/adr/0339-integration-through-core-separate-repositories.md) · Move `docs/wasla/integration/source-of-truth-map.md` · Core [`docs/data-ownership.md`](https://github.com/uxxxug/wasla-core/blob/main/docs/data-ownership.md) · Core ADR 0022 · [`packages/ownership/component-ownership.json`](../../packages/ownership/component-ownership.json) · [`docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md`](../02-architecture/COMPONENT_OWNERSHIP_REGISTER.md)
+**Correction (2026-12-16 · CLM-0777 · F-07, by addition):** the two links above name pre-organisation slugs. `uxxxug/waslah-move` is not the current Move product repository and must not be used; the same ADR lives at [`waslah-app/move-pro` · `docs/adr/0339-integration-through-core-separate-repositories.md`](https://github.com/waslah-app/move-pro/blob/main/docs/adr/0339-integration-through-core-separate-repositories.md), and Core is [`waslah-app/core` · `docs/data-ownership.md`](https://github.com/waslah-app/core/blob/main/docs/data-ownership.md). The decision text is unchanged.
 **Supersedes:** لا شيء. يُقيِّدُ تشغيلَ خدماتٍ قائمةٍ ولا يمحو قرارًا سابقًا.
 
 ## Context

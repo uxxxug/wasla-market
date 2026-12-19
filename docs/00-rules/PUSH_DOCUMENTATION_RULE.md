@@ -25,7 +25,7 @@
 > (عقد · تكامل · بيانات · أمان · بنية · تشغيل · اعتماديات · بوابات · اختبارات · سلوك منتج · داخلي)، ولكلِّ تصنيفٍ
 > وثائقُه المحدّدةُ في `tools/doc-gate/policy.json` التي يجبُ أن تتغيّرَ تغييراً حقيقياً في الطلبِ نفسِه، مع كتلةِ
 > إعلانٍ في وصفِ الطلب. والحالةُ `doc-gate` مطلوبةٌ للدمج. النصُّ المشتركُ لكلِّ مستودعاتِ Wasla:
-> [`wasla-core/docs/governance/DOCUMENTATION_RULE.md`](https://github.com/uxxxug/wasla-core/blob/main/docs/governance/DOCUMENTATION_RULE.md)؛
+> [`wasla-core/docs/governance/DOCUMENTATION_RULE.md`](https://github.com/waslah-app/core/blob/main/docs/governance/DOCUMENTATION_RULE.md)؛
 > وسجلُّ الاستثناءِ الطارئِ: [`DOC_GATE_OVERRIDES.md`](DOC_GATE_OVERRIDES.md).
 >
 > **ولا يُقبَلُ حكمُ `doc-gate` وحدَه (2026-12-06 · CLM-0708 · Core ADR 0023 تعديل 2):** على `pull_request` يجري سيرُ العملِ
