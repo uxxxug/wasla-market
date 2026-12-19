@@ -1,3 +1,32 @@
+# 2026-12-19 — CLM-0801 — ذاكرةُ `CoreSessionVerifier` لا تخدمُ قرارًا يحملُ عضويّة
+
+- **Work Item(s):** M8-02 (عميلُ CORE الرسميّ) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `fix/clm-0801-session-verifier-membership-cache`
+- **السبب:** CORE B-42 (waslah-app/core#178): إبطالُ العضويّةِ أو تغييرُها نافذٌ فورًا في CORE، والذاكرةُ الموجبةُ الاختياريّةُ (`maxCacheMs` ≤ 30 ث) كانت تُعيدُ ادّعاءاتِ العضويّةِ من الذاكرةِ و`requirePermission` يمرُّ بها.
+- **النطاق:** `packages/core-client/src/session-verifier.ts` · `packages/core-client/src/__tests__/client.test.ts` · `docs/02-architecture/CORE_INTEGRATION.md` · `docs/12-testing/2026-12-19-clm-0801-session-verifier-membership-cache.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** none — الافتراضيُّ `maxCacheMs = 0` بلا تغيير، ولا مستدعيَ إنتاجيًّا يضبطُه.
+- **Evidence (محلّيّ، Node 26.15.1، PostgreSQL 18):** `client.test.ts` 31/33 بلا الإصلاح ⇒ 33/33 معه؛ `core.integration.test.ts` 17/17 أمامَ CORE `27b6d0a0` و`350d0b2`.
+- **غيرُ المقيس:** `core-e2e` على مُشغِّلِ GitHub.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **Next:** مراجعةُ @xuuux-voox.
+# 2026-12-19 — CLM-0814 — رفعُ تثبيتِ CORE إلى `f9da69b2` (CORE #180)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0814-core-pin-f9da69b`
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** دُمِجَ CORE #180 في `f9da69b2e6b295f0508ef044d6e61946c79ded78`، فتغيّرَ سطحُ `pin-fresh.sh` بعدَ التثبيتِ `a1cedb65` (CLM-0813)، وسقطَ `core-e2e` على `main` وعلى كلِّ PR.
+- **المقيس:** `git diff --stat a1cedb65 f9da69b2 -- contracts db src/modules/*/http.ts src/app.ts` في CORE: `contracts/registry.json` وحدَه (60+/17−): تثبيتاتُ المستهلكين الأربعة وإعلانُ مراجعِهم. لا عقدَ HTTP ولا حدثَ ولا هجرة.
+- **Risk(s):** none — لا يمسُّ بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `f9da69b2` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ مالكٍ آخرَ من مالكي الشيفرة. بعدَ دمجِ CORE #179 يلزمُ رفعٌ آخر.
+
+---
+
 # 2026-12-19 — CLM-0813 — رفعُ تثبيتِ CORE إلى `a1cedb65` (CORE #178، B-42)
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
