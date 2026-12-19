@@ -2,6 +2,10 @@ CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ ال
 
 # WASLA MARKET — Roadmap
 
+CLM-0813 (2026-12-19): M8-04 — **رفعُ تثبيتِ CORE إلى `a1cedb65`** بعدَ دمجِ CORE #178 (B-42): سطحُ `pin-fresh.sh` تغيّرَ (`contracts/openapi/core-v1.yaml`، `db/migrations/0036_membership_lifecycle`، `src/modules/identity-access/http.ts`، `src/app.ts`)، فيسقطُ `core-e2e` على كلِّ PR في MARKET بعدَ #93 حتى يُرفَعَ التثبيت.
+
+CLM-0802 (2026-12-19): M8-04 — **رفعُ تثبيتِ CORE إلى `0ba953a1`** بعدَ CORE #162 و#156: تعليقٌ في `src/modules/identity-access/http.ts` (سطحُ `pin-fresh.sh`) أسقطَ `core-e2e` على `main` `221d658f` (التشغيل 50463693545)، فحُجِبَ كلُّ PR في MARKET.
+
 CLM-0797 (2026-12-19): M8-04 — **رفعُ تثبيتِ CORE إلى `27b6d0a0`** بعدَ CORE #148 و#147 و#157: سطحُ العقدِ تغيّرَ (الهجرة 0033 ومحدِّدُ المعدّلِ في `src/platform/http/`) فأسقطَ `pin-fresh.sh` `core-e2e` على `main`.
 
 CLM-0796 (2026-12-19): M0-07 — **مراجعةُ RISK-0073 وRISK-0074:** انقضت مهلتُهما 2026-12-18 فأسقطَ سجلُّ المخاطرِ `main`؛ أُعيدَ القياسُ (CORE `27b6d0a0` · MARKET `90174f8e`) والحالُ `open` بلا تغيير، والمراجعةُ التاليةُ 2027-01-02.
