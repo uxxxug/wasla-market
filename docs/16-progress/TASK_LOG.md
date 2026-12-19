@@ -1,3 +1,33 @@
+# 2026-12-19 — CLM-0797 — رفعُ تثبيتِ CORE إلى `27b6d0a0` (CORE #148 و#147 و#157)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `risk/clm-0796-review-0073-0074` (مع CLM-0796: كلاهما يُسقِطُ `main` ولا يخضرُّ أحدُهما بدونِ الآخر)
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** `pin-fresh.sh` أسقطَ `core-e2e` على `main` (`90174f8e`، التشغيل 50421366071): سطحُ عقدِ CORE تغيّرَ بعدَ `922108e3`.
+- **المقيس:** `git diff --name-only 922108e3ea69ddadd2e7b89f1be4c62005ae75a2 27b6d0a0b6469dd4c9d2f19e5375027365452628` في CORE على سطحِ `pin-fresh.sh` = `db/migrations/0033_append_only_refuses_truncate{,.down}.sql` و`src/app.ts` و`src/platform/http/{headers,rate-limit,router}.ts`.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `27b6d0a0` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
+# 2026-12-19 — CLM-0796 — مراجعةُ RISK-0073 وRISK-0074 بعدَ انقضاءِ مهلتِهما
+
+- **Work Item(s):** M0-07 (سجلُّ المخاطر) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** مهلةُ مراجعةِ الخطرَين `2026-12-18` انقضت فأسقطَ البابُ 2 في `validate-risk-register.sh` فحصَ `verify` و`governance-guard` على `main` (`90174f8e`) وعلى كلِّ طلبٍ مفتوح.
+- **النطاق:** `docs/07-security/RISK_REGISTER.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** RISK-0073 → open · RISK-0074 → open — أُعيدَ القياسُ ولم يتغيّر شيء؛ المراجعةُ التاليةُ 2027-01-02.
+- **Evidence:** CORE `27b6d0a0`: مسارُ `legacy_id` في `identity-access/account-links.ts` مفتاحُ MOVE لا معرّفُ `WS-`. MARKET `90174f8e`: `core-bridge/handlers.ts` يكتبُ نتيجةَ `core.fulfillment.*` في `delivery_core_fulfillment_requests` وحدَه. `validate-risk-register.sh` ناجحٌ محلّيًّا بعدَ التعديل.
+- **غيرُ المقيس:** لا شيءَ جديد؛ الخطرانِ ينتظرانِ قرارَ ADR-076 وADR-077.
+- **Deployment:** none.
+- **Next:** مراجعةُ @xuuux-voox؛ الدمج.
+
+---
+
 # 2026-12-16 — CLM-0785 — إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx
 
 - **Work Item(s):** M8-02 (عميلُ CORE الرسميّ) — والحالةُ لا تتغيّر.
