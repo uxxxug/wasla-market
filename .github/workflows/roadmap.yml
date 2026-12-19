@@ -6,7 +6,11 @@ name: Roadmap freshness
 
 on:
   push:
-    branches: ["**"]
+    # Merge-queue refs are judged by `merge_group` below, against the group's real base
+    # (on a push to a new queue branch `event.before` is all zeros and the range is unresolved).
+    branches: ["**", "!gh-readonly-queue/**"]
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -23,6 +27,6 @@ jobs:
           node-version: "26.15.0"
       - name: Check ROADMAP.md was updated with implementation changes
         env:
-          BASE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event_name == 'merge_group' && github.event.merge_group.base_sha || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: node scripts/check-roadmap.mjs
