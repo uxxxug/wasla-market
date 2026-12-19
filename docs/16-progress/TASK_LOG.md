@@ -61,6 +61,18 @@
 
 ---
 
+# 2026-12-19 — CLM-0798 — CODEOWNERS: مالكو الكودِ الأربعة لكلِّ مسار
+
+- **Work Item(s):** M0-45 (حواجزُ الحوكمة) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** قرارُ المالكِ النهائيّ في «التوجيه التنفيذي الشامل» (2026-12-19) §6.1: مالكو الكودِ في المستودعاتِ الخمسة `@skyosv10-art @reeveero-tech @uxxxug @xuuux-voox`، وموافقةُ واحدٍ من غيرِ منشئِ الطلبِ تكفي، ولا يُضافُ خامسٌ ولا يُحذَفُ أحد.
+- **المقيس قبل التغيير:** `CODEOWNERS` على `main` (`ce614ffd`) يسمّي `@xuuux-voox` وحدَه في القاعدةِ الشاملة وفي كلِّ قاعدةِ مسار. الـruleset «Documentation gate» (`28847702`) يشترطُ `require_code_owner_review` و`required_approving_review_count: 1` و`require_last_push_approval` و`dismiss_stale_reviews_on_push` وحلَّ المحادثات وفحوصًا صارمة، و`bypass_actors` فارغة. الحساباتُ الأربعةُ متعاونةٌ بصلاحيّةِ admin.
+- **النطاق:** `CODEOWNERS` (كلُّ قاعدةٍ تسمّي الأربعة، وملاحظةٌ مؤرّخة) · `docs/00-rules/REVIEW_POLICY.md` (جديد) · `docs/02-architecture/COMPONENT_OWNERSHIP_REGISTER.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **ما لا يُدّعى:** لم تُمَسَّ قواعدُ الحماية ولا صلاحيّاتُ المتعاونين. لا تسري القاعدةُ إلا بعدَ الدمج.
+- **التحقّقُ بعدَ الدمج:** `GET /repos/waslah-app/market/codeowners/errors` فارغ، وطلبٌ يفتحُه أحدُ الأربعة يبقى `REVIEW_REQUIRED` حتى يوافقَ غيرُه على رأسِه.
+- **Risk(s):** none — يطابقُ قرارَ المالك ولا يُضعِفُ أيَّ شرطِ دمج.
+- **Deployment:** none.
+
 # 2026-12-19 — CLM-0796 — مراجعةُ RISK-0073 وRISK-0074 بعدَ انقضاءِ مهلتِهما
 
 - **Work Item(s):** M0-07 (سجلُّ المخاطر) — والحالةُ لا تتغيّر.
