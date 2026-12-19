@@ -1,5 +1,4 @@
 # 2026-12-19 — CLM-0811 — core-e2e: لا اعتمادَ في وسائطِ العمليّة (`DATABASE_URL` و`TELEGRAM_BOT_TOKEN` عبرَ البيئة)
-# 2026-12-19 — CLM-0813 — رفعُ تثبيتِ CORE إلى `a1cedb65` (CORE #178، B-42)
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
 - **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
@@ -11,6 +10,14 @@
 - **Risk(s):** none جديد — مسارُ CI وحدَه؛ لا يمسُّ Render ولا بياناتِ الإنتاجِ ولا الأسرار.
 - **Deployment:** none — لا نشرَ ولا ترحيل.
 - **غيرُ المقيس:** `core-e2e` على مُشغِّلِ GitHub بعدَ التغيير (يحكمُ عليه CI؛ و`core-e2e` على `main` أحمرُ لانجرافِ التثبيتِ حتّى يُدمَجَ #93).
+
+---
+
+# 2026-12-19 — CLM-0813 — رفعُ تثبيتِ CORE إلى `a1cedb65` (CORE #178، B-42)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
 - **Branch:** `ci/clm-0813-core-pin-a1cedb6`
 - **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
 - **السبب:** دُمِجَ CORE #178 (B-42) في `a1cedb65cb35a8a8907af3c2be3a9d2a6cc7f616`، فتغيّرَ سطحُ `pin-fresh.sh` بعدَ التثبيتِ `0ba953a1` (CLM-0802).
