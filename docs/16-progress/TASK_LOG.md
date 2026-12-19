@@ -1,3 +1,17 @@
+# 2026-12-19 — CLM-0796 — مراجعةُ RISK-0073 وRISK-0074 بعدَ انقضاءِ مهلتِهما
+
+- **Work Item(s):** M0-07 (سجلُّ المخاطر) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** مهلةُ مراجعةِ الخطرَين `2026-12-18` انقضت فأسقطَ البابُ 2 في `validate-risk-register.sh` فحصَ `verify` و`governance-guard` على `main` (`90174f8e`) وعلى كلِّ طلبٍ مفتوح.
+- **النطاق:** `docs/07-security/RISK_REGISTER.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** RISK-0073 → open · RISK-0074 → open — أُعيدَ القياسُ ولم يتغيّر شيء؛ المراجعةُ التاليةُ 2027-01-02.
+- **Evidence:** CORE `27b6d0a0`: مسارُ `legacy_id` في `identity-access/account-links.ts` مفتاحُ MOVE لا معرّفُ `WS-`. MARKET `90174f8e`: `core-bridge/handlers.ts` يكتبُ نتيجةَ `core.fulfillment.*` في `delivery_core_fulfillment_requests` وحدَه. `validate-risk-register.sh` ناجحٌ محلّيًّا بعدَ التعديل.
+- **غيرُ المقيس:** لا شيءَ جديد؛ الخطرانِ ينتظرانِ قرارَ ADR-076 وADR-077.
+- **Deployment:** none.
+- **Next:** مراجعةُ @xuuux-voox؛ الدمج.
+
+---
+
 # 2026-12-16 — CLM-0785 — إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx
 
 - **Work Item(s):** M8-02 (عميلُ CORE الرسميّ) — والحالةُ لا تتغيّر.
