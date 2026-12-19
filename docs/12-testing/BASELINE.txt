@@ -1,7 +1,7 @@
 أساسُ البيئةِ والاختبارات — WASLA
 الصيغةُ: wasla.baseline/v1
-التاريخ (UTC): 2026-12-15T23:55:39Z
-الالتزام: 5645e2cbfb0ced07e883415578161bec2772c429  الفرع: feat/m2-02-compiled-runtime  شجرةٌ نظيفةٌ
+التاريخ (UTC): 2026-12-16T15:40:02Z
+الالتزام: 77a52513ca009463ac354640cde9a29bb6494904  الفرع: fix/prod-refuses-memory-persistence  شجرةٌ نظيفةٌ
 البيئة: node v26.15.0 · pnpm 9.15.9 · Linux/x86_64 · python 3.14.8
 القفل: pnpm-lock.yaml · 4552 سطراً · sha256 1b83d3f8bc468a3e…
 
@@ -9,7 +9,7 @@
   packages                   76
   packages_with_typecheck    72
   packages_with_test         76
-  test_files_tracked         603
+  test_files_tracked         605
   ci_jobs                    14
   ci_allow_failure           0
   governance_checks          30
@@ -22,5 +22,5 @@
   governance_suite_failed    16
   verify_overall             failed
 
-البصمة: sha256:4312d24451c446ecd4a00a69eeb9d880b607b35abfcfbcb07be452f981a0080c
+البصمة: sha256:cf080576f25d6ba123b8887e10e71d5434192aba342a07ee2f5ff251df065794
 المرجع: docs/12-testing/BASELINE_FORMAT.md

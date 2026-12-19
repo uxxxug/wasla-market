@@ -26,7 +26,7 @@ import { createDirectRunner, PostgresDispatchRunner, type DispatchRunner } from 
 
 import { createDispatchApp, type DispatchHealthDescriptor } from "./app.js";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 function dispatchUserAssertion(): { userAssertion?: NonNullable<ReturnType<typeof userAssertionConfigFromEnv>> } {
   const userAssertion = userAssertionConfigFromEnv(process.env);
@@ -127,6 +127,8 @@ function buildWiring(): Wiring {
     };
   }
 
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "dispatch-service", variable: "DATABASE_URL", env: process.env });
   const stores = createInMemoryStores();
   const deps: DispatchDependencies = {
     ...stores,

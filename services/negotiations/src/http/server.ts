@@ -49,7 +49,7 @@ import { keyRegistryFromEnv, userAssertionConfigFromEnv } from "@wasla/service-a
 import { createServiceTokenReplayGuardFromEnv } from "@wasla/service-auth/replay-store";
 
 import { createNegotiationApp, type NegotiationHealthDescriptor } from "./app.js";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 interface Wiring {
   runner: NegotiationRunner;
@@ -79,6 +79,8 @@ function buildWiring(): Wiring {
   // السياسة المجمَّدة تُزرع في `schema.sql`، فالبيئة الذاكرية تحملها في مستودعها الخاص
   // أصلاً؛ ما يُستبدل هنا هو الساعة والمُعرّفات فقط، لأنّ عمليّةً حقيقية بساعةٍ تُحرَّك
   // بيد لا تُنهي صلاحية شيء أبداً.
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "negotiations-service", variable: "DATABASE_URL", env: process.env });
   const memory = createInMemoryNegotiationDependencies();
   return {
     runner: createDirectNegotiationRunner({ ...memory, offers, agreedPrice, clock, ids }),
