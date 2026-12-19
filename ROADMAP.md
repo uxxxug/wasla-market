@@ -2,6 +2,7 @@ CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ ال
 
 # WASLA MARKET — Roadmap
 
+CLM-0785 (2026-12-16): M8-02 — **إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx:** كلُّ نتيجةٍ قابلةٍ للإعادةِ تُبلَّغُ (`core.retryable_failure` على stderr أو `onRetryableFailure`) وتُعَدُّ في `CoreHttp.stats` حتى لو نجحت محاولةٌ لاحقة؛ السلوكُ الشبكيُّ بلا تغيير. `client.test.ts` 28/31 ⇒ 31/31. راجع `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
 CLM-0770 (2026-12-14): M6-18B — **أوّلُ نسخةٍ احتياطيّةٍ مشفّرةٍ لإنتاجِ `ppixaauyqoykrogwdxtv`:** التشغيل اليدويّ [49263770115](https://github.com/waslah-app/market/actions/runs/49263770115) نجحَ في كلِّ مراحله: فحصُ شكلِ السرَّين، والتفريغ، وAES256، وفكُّ التشفير، والاستعادةُ في قاعدةٍ مؤقّتةٍ معزولة، ومقارنةُ 120/120 جدولًا. أمّا `voanuaaxpkkibhxpunjx` فلا يُستخدَمُ مصدرًا بتوجيهِ المالك. راجع `docs/14-runbooks/DB_BACKUP_SECRETS.md` §0.2.
 
 CLM-0795 (2026-12-18): M0-45 — القيمةُ الاحتياطيّةُ لـ`GITHUB_REPOSITORY` في `scripts/ci-evidence.sh` و`scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ops/merge-on-approved-head.sh` صارت `waslah-app/market` بدلَ `uxxxug/wasla-market`، بطلبِ المراجع في الجولة 7 (F-07). تعليقا «Canonical policy» في `doc-gate.yml` و`doc-gate-integrity.yml` لم يُمَسّا، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين.
