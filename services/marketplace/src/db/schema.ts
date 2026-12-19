@@ -632,6 +632,11 @@ export const customerReviews = pgTable(
     revisedAt: instant("revised_at"),
     retractedAt: instant("retracted_at"),
     createdAt: instant("created_at").notNull().defaultNow(),
+    orderPublicId: text("order_public_id"),
+    revisionWindowStartedAt: instant("revision_window_started_at").notNull(),
+    // بصمةُ المنشأ (CLM-0765): يحسبُها المُطلِقُ `trg_customer_reviews_seal_*` عند الإدراج ويرفضُ تغييرَها؛
+    // فلا يرسلُها الكود (`DEFAULT` هنا يعني «اترك للقاعدة»، ولا افتراضيَّ في العقد).
+    genesisHash: text("genesis_hash").notNull().default(sql`NULL`),
   },
   (table) => [
     foreignKey({
@@ -650,6 +655,15 @@ export const customerReviews = pgTable(
       .on(table.storeId, table.reviewerPublicId)
       .where(sql`${table.status} = 'active'`),
     index("ix_customer_reviews_store_submitted").on(table.storeId, table.submittedAt.desc(), table.reviewId.desc()),
+    check(
+      "customer_reviews_order_public_id_check",
+      sql`${table.orderPublicId} IS NULL OR ${table.orderPublicId} ~ '^WS-[0-9]{10}$'`,
+    ),
+    check("customer_reviews_genesis_hash_check", sql`${table.genesisHash} ~ '^[0-9a-f]{64}$'`),
+    uniqueIndex("ux_customer_reviews_active_order")
+      .on(table.orderPublicId)
+      .where(sql`${table.status} = 'active' AND ${table.orderPublicId} IS NOT NULL`),
+    index("ix_customer_reviews_reviewer_window").on(table.storeId, table.reviewerPublicId, table.revisionWindowStartedAt),
   ],
 );
 
@@ -673,6 +687,10 @@ export const customerReviewRevisions = pgTable(
     newBody: text("new_body"),
     revisedAt: instant("revised_at").notNull(),
     createdAt: instant("created_at").notNull().defaultNow(),
+    // سلسلةُ البصمات (CLM-0765): يحسبُهما المُطلِقُ `trg_customer_review_revisions_chain_*`؛ والجدولُ
+    // إلحاقيٌّ في القاعدة (UPDATE/DELETE مرفوضان لكلِّ دور). لا يرسلُهما الكود.
+    prevHash: text("prev_hash").notNull().default(sql`NULL`),
+    entryHash: text("entry_hash").notNull().default(sql`NULL`),
   },
   (table) => [
     foreignKey({
@@ -698,6 +716,8 @@ export const customerReviewRevisions = pgTable(
       "ck_customer_review_revisions_action_shape",
       sql`(${table.action} = 'amended' AND ${table.newRating} IS NOT NULL) OR (${table.action} = 'retracted' AND ${table.newRating} IS NULL AND ${table.newBody} IS NULL)`,
     ),
+    check("customer_review_revisions_prev_hash_check", sql`${table.prevHash} ~ '^[0-9a-f]{64}$'`),
+    check("customer_review_revisions_entry_hash_check", sql`${table.entryHash} ~ '^[0-9a-f]{64}$'`),
     uniqueIndex("ux_customer_review_revisions_sequence").on(table.reviewId, table.revision),
   ],
 );

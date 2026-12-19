@@ -73,6 +73,8 @@ function toReview(row: ReviewRow): CustomerReviewRecord {
     revision: row.revision,
     ...(row.coreSubjectIdentityId === null ? {} : { coreSubjectIdentityId: row.coreSubjectIdentityId }),
     submittedAt: iso(row.submittedAt),
+    revisionWindowStartedAt: iso(row.revisionWindowStartedAt),
+    ...(row.orderPublicId === null ? {} : { orderPublicId: row.orderPublicId }),
     ...(row.revisedAt === null ? {} : { revisedAt: iso(row.revisedAt) }),
     ...(row.retractedAt === null ? {} : { retractedAt: iso(row.retractedAt) }),
     createdAt: iso(row.createdAt),
@@ -131,6 +133,10 @@ export class PostgresCustomerReviewStore {
     readonly body: string | undefined;
     readonly coreSubjectIdentityId: string | undefined;
     readonly submittedAt: string;
+    /** مرجعُ الطلبِ المُتحقَّقِ منه من خدمةِ التسليم (CLM-0765). */
+    readonly orderPublicId: string;
+    /** بدايةُ المدّة: الموروثةُ بعد سحب، وإلّا `submittedAt`. */
+    readonly revisionWindowStartedAt: string;
   }): Promise<CustomerReviewRecord> {
     try {
       const rows = await this.db
@@ -145,11 +151,17 @@ export class PostgresCustomerReviewStore {
           revision: 1,
           coreSubjectIdentityId: input.coreSubjectIdentityId ?? null,
           submittedAt: new Date(input.submittedAt),
+          orderPublicId: input.orderPublicId,
+          revisionWindowStartedAt: new Date(input.revisionWindowStartedAt),
         })
         .returning();
       return toReview(one(rows, "customer_reviews"));
     } catch (error) {
-      if (constraintOf(error) === "ux_customer_reviews_active_reviewer") throw customerReviewAlreadyExists();
+      const constraint = constraintOf(error);
+      if (constraint === "ux_customer_reviews_active_reviewer") throw customerReviewAlreadyExists();
+      if (constraint === "ux_customer_reviews_active_order") {
+        throw customerReviewAlreadyExists("ux_customer_reviews_active_order");
+      }
       throw error;
     }
   }
@@ -178,6 +190,19 @@ export class PostgresCustomerReviewStore {
       .limit(1);
     const row = rows[0];
     return row === undefined ? undefined : toReview(row);
+  }
+
+  /**
+   * أقدمُ بدايةِ مدّةٍ للعميلِ في هذا المتجرِ عبرَ تقييماتِه كلِّها، النشطةِ والمسحوبة (CLM-0765).
+   * `undefined` = لا تقييمَ سابقاً فالمدّةُ تبدأ الآن. والتقييمُ الجديدُ بعد سحبٍ يرثها.
+   */
+  async earliestWindowStart(storeId: string, reviewerPublicId: string): Promise<string | undefined> {
+    const rows = await this.db
+      .select({ startedAt: sql<Date | string | null>`min(${customerReviews.revisionWindowStartedAt})` })
+      .from(customerReviews)
+      .where(and(eq(customerReviews.storeId, storeId), eq(customerReviews.reviewerPublicId, reviewerPublicId)));
+    const startedAt = rows[0]?.startedAt;
+    return startedAt === null || startedAt === undefined ? undefined : iso(new Date(startedAt));
   }
 
   /** صفحةُ تقييماتِ متجرٍ — الأحدثُ تقديماً أوّلاً، وبمُرشِّحِ حالةٍ اختياريّ. */
