@@ -30,6 +30,7 @@ import {
 } from "@wasla/channel-core";
 import { BOT_MINI_APP, type BotKind } from "@wasla/contracts-channel";
 import { MIN_WEBHOOK_SECRET_LENGTH } from "@wasla/telegram-adapter";
+import { refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 /** The subset of `process.env` this module needs (injectable for tests). */
 export type EnvBag = Readonly<Record<string, string | undefined>>;
@@ -89,7 +90,7 @@ export interface BotConfig {
   /**
    * Postgres connection string for the channel tables; absent means «run with
    * in-memory stores» (local development and tests only — de-duplication and the
-   * retry queue are then lost on restart).
+   * retry queue are then lost on restart). Refused under `NODE_ENV=production`.
    */
   readonly databaseUrl?: string;
   /** Groups this deployment operates; empty means «private chats only». */
@@ -276,6 +277,11 @@ export function loadBotConfig(bot: BotKind, env: EnvBag): BotConfig {
   }
   const identityTimeoutMs = readTimeout(env);
   const databaseUrl = readDatabaseUrl(env);
+  // Fail closed: without DATABASE_URL the channel stores are in memory, so update
+  // de-duplication and the delivery retry queue die with the process. Refused in production.
+  if (databaseUrl === undefined) {
+    refuseMemoryPersistenceInProduction({ service: `${bot}-bot`, variable: "DATABASE_URL", env });
+  }
 
   return {
     bot,

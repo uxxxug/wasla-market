@@ -37,7 +37,7 @@ import {
 import type { IdentityLookupPort } from "../ports.js";
 import type { UseCaseDeps } from "../use-cases/deps.js";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 function buildIdentityLookup(): IdentityLookupPort {
   const baseUrl = process.env.IDENTITY_SERVICE_URL;
@@ -74,6 +74,8 @@ async function buildDeps(): Promise<UseCaseDeps> {
     };
   }
 
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "geography-service", variable: "DATABASE_URL", env: process.env });
   // In-memory dev mode (Saudi fixture seeded by the repository constructor).
   return {
     repo: new InMemoryGeographyRepository(),

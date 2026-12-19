@@ -22,7 +22,7 @@ import {
 } from "../infrastructure/in-memory.js";
 import { InMemoryReputationBridge } from "../infrastructure/reputation-bridge.js";
 import { createSupportApp } from "./app.js";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 export async function buildSupportServer(): Promise<{
   app: ReturnType<typeof createSupportApp>;
@@ -55,6 +55,8 @@ export async function buildSupportServer(): Promise<{
     return { app, pool };
   }
 
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "support-service", variable: "DATABASE_URL", env: process.env });
   const app = createSupportApp({
     store: new InMemorySupportTicketStore(),
     publisher: new InMemorySupportEventPublisher(),

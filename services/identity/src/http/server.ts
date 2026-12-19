@@ -34,7 +34,7 @@ import {
 import type { SessionUseCaseDeps } from "../use-cases/session.js";
 import type { UseCaseDeps } from "../use-cases/resolve-telegram-identity.js";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 async function buildDeps(): Promise<{
   deps: UseCaseDeps;
@@ -65,6 +65,8 @@ async function buildDeps(): Promise<{
     };
   }
 
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "identity-service", variable: "DATABASE_URL", env: process.env });
   // In-memory dev mode.
   const repo = new InMemoryIdentityRepository();
   return {
