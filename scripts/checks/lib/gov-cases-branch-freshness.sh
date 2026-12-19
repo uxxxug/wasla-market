@@ -171,6 +171,30 @@ t "ج8: خارجَ CI تعذُّرُ القراءةِ تخطٍّ مُعلَنٌ 
 t "ج9: سجلُّ حجوزاتٍ مفقودٌ يُسقِطُ" fail \
   env WASLA_CLAIMS_FILE=/tmp/bfg_no_such_claims.md WASLA_BRANCHES_FILE="$BFG_BR" bash "$BFG"
 
+# ── CLM-0781 (Merge Queue): مرجعُ الطابورِ مملوكٌ بطلبِه المفتوحِ وحدَه ─────────────
+# ``gh-readonly-queue/main/pr-<n>-<sha>`` يبنيه GitHub طوالَ بقاءِ الطلبِ في الطابور. بلا هذا
+# البابِ كانَ كلُّ تشغيلٍ لـ``governance-guard`` (في الطابورِ وفي أيِّ طلبٍ موازٍ) يسقطُ بفرعٍ بائت.
+# والوجهُ السالبُ: رقمٌ غيرُ مفتوحٍ، أو مطابقةٌ جزئيّةٌ للرقم، أو شكلٌ ناقصٌ — كلُّها تُسقِط.
+BFG_MQ_SHA=0123456789abcdef0123456789abcdef01234567
+BFG_NUM=/tmp/bfg_pr_numbers.txt
+printf 'main\ngh-readonly-queue/main/pr-123-%s\n' "$BFG_MQ_SHA" > "$BFG_BR"
+printf '123\n' > "$BFG_NUM"
+t "ج10: مرجعُ طابورٍ لطلبٍ مفتوحٍ يمرُّ (Merge Queue)" pass \
+  env WASLA_CLAIMS_FILE="$BFG_CL" WASLA_BRANCHES_FILE="$BFG_BR" WASLA_PR_NUMBERS_FILE="$BFG_NUM" bash "$BFG"
+printf '124\n' > "$BFG_NUM"
+t "ج11: مرجعُ طابورٍ لطلبٍ غيرِ مفتوحٍ بائتٌ يُسقِط" fail \
+  env WASLA_CLAIMS_FILE="$BFG_CL" WASLA_BRANCHES_FILE="$BFG_BR" WASLA_PR_NUMBERS_FILE="$BFG_NUM" bash "$BFG"
+printf '12\n1234\n' > "$BFG_NUM"
+t "ج12: رقمٌ يطابقُ جزئيًّا (12 أو 1234 لـpr-123) لا يملكُ المرجعَ — يُسقِط" fail \
+  env WASLA_CLAIMS_FILE="$BFG_CL" WASLA_BRANCHES_FILE="$BFG_BR" WASLA_PR_NUMBERS_FILE="$BFG_NUM" bash "$BFG"
+printf 'main\ngh-readonly-queue/main/pr-123\n' > "$BFG_BR"
+printf '123\n' > "$BFG_NUM"
+t "ج13: اسمٌ بالبادئةِ بلا شكلِ الطابورِ الكاملِ فرعٌ عاديٌّ — بلا مالكٍ يُسقِط" fail \
+  env WASLA_CLAIMS_FILE="$BFG_CL" WASLA_BRANCHES_FILE="$BFG_BR" WASLA_PR_NUMBERS_FILE="$BFG_NUM" bash "$BFG"
+t "ج14: في CI بلا قراءةِ المنصّةِ لا يُعفى مرجعُ الطابورِ — يُسقِط (fail-closed)" fail \
+  env -u WASLA_BRANCHES_FILE CI=true WASLA_GH_BIN=/nonexistent/gh WASLA_CLAIMS_FILE="$BFG_CL" bash "$BFG"
+rm -f "$BFG_NUM"
+
 rm -f "$BFG_CL" "$BFG_BR" "$BFG_PR" /tmp/bfg_main_only3.txt
 
 # التنظيفُ
