@@ -78,6 +78,46 @@ describe("requests", () => {
     expect(p.principal_id).toBe(PRINCIPAL);
     expect(f.calls).toHaveLength(3);
   });
+  it("reports and counts a 5xx even when a retry recovers (a retry must not hide Core's 500)", async () => {
+    // S18 (Core #151): POST /v1/identities answered 500 under concurrency and the
+    // retry turned it into a success, so nothing in Market recorded the defect.
+    const f = fakeFetch([json(500, { code: "internal" }), json(200, { identity_id: PRINCIPAL, principal_id: PRINCIPAL, status: "active", created: false })]);
+    const seen: unknown[] = [];
+    const c = client(f.fetch, { onRetryableFailure: (e: unknown) => seen.push(e) });
+    const r = await c.resolveIdentity({ channel_type: "telegram", external_id: "42" }, { correlationId: "corr-s18" });
+    expect(r.created).toBe(false);
+    expect(f.calls).toHaveLength(2);
+    expect(seen).toEqual([
+      { event: "core.retryable_failure", method: "POST", path: "/v1/identities", status: 500, attempt: 1, attempts: 3, willRetry: true, correlationId: "corr-s18" },
+    ]);
+    expect(c.http.stats).toEqual({ retryableFailures: 1, recoveredAfterRetry: 1 });
+  });
+  it("reports every attempt of an exhausted retry, the last with willRetry=false", async () => {
+    const f = fakeFetch([json(503, {}), new Error("ECONNREFUSED"), json(502, {})]);
+    const seen: Array<{ status: number | null; willRetry: boolean }> = [];
+    const c = client(f.fetch, { onRetryableFailure: (e: { status: number | null; willRetry: boolean }) => seen.push(e) });
+    await expect(c.currentSession("user-token-123")).rejects.toBeInstanceOf(CoreUnavailableError);
+    expect(seen.map((e) => [e.status, e.willRetry])).toEqual([[503, true], [null, true], [502, false]]);
+    expect(c.http.stats).toEqual({ retryableFailures: 3, recoveredAfterRetry: 0 });
+  });
+  it("writes the default report to stderr without the token, and a throwing reporter does not change the outcome", async () => {
+    const lines: string[] = [];
+    const original = process.stderr.write.bind(process.stderr);
+    process.stderr.write = ((chunk: string | Uint8Array) => { lines.push(String(chunk)); return true; }) as typeof process.stderr.write;
+    try {
+      const f = fakeFetch([json(500, {}), json(200, principal)]);
+      await client(f.fetch).currentSession("user-token-secret-123");
+    } finally {
+      process.stderr.write = original;
+    }
+    const reports = lines.filter((l) => l.includes("core.retryable_failure"));
+    expect(reports).toHaveLength(1);
+    expect(JSON.parse(reports[0]!)).toMatchObject({ method: "GET", status: 500, willRetry: true });
+    expect(reports[0]).not.toContain("user-token-secret-123");
+    const f2 = fakeFetch([json(500, {}), json(200, principal)]);
+    const c2 = client(f2.fetch, { onRetryableFailure: () => { throw new Error("reporter down"); } });
+    await expect(c2.currentSession("tok-12345678")).resolves.toMatchObject({ principal_id: PRINCIPAL });
+  });
   it("does not retry a non-idempotent call", async () => {
     const f = fakeFetch([json(503, {}), json(201, {})]);
     await expect(client(f.fetch).issueSession({ principal_id: PRINCIPAL, channel_type: "web" })).rejects.toBeInstanceOf(CoreUnavailableError);

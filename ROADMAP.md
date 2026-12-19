@@ -2,6 +2,7 @@ CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ ال
 
 # WASLA MARKET — Roadmap
 
+CLM-0785 (2026-12-16): M8-02 — **إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx:** كلُّ نتيجةٍ قابلةٍ للإعادةِ تُبلَّغُ (`core.retryable_failure` على stderr أو `onRetryableFailure`) وتُعَدُّ في `CoreHttp.stats` حتى لو نجحت محاولةٌ لاحقة؛ السلوكُ الشبكيُّ بلا تغيير. `client.test.ts` 28/31 ⇒ 31/31. راجع `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
 CLM-0781 (2026-12-16): M8-05 — **Merge Queue، الخطوة 1 من 2:** `merge_group` في `ci.yml` و`roadmap.yml`، وهويّةُ الطلبِ المصطفِّ للحرّاس (`scripts/ci/merge-queue-identity.sh`)، ومرجعُ الطابورِ مملوكٌ بطلبِه المفتوحِ في الفحص 23، وبصماتُ الخطوة 2. الطابورُ غيرُ مُفعَّل.
 
 CLM-0795 (2026-12-18): M0-45 — القيمةُ الاحتياطيّةُ لـ`GITHUB_REPOSITORY` في `scripts/ci-evidence.sh` و`scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ops/merge-on-approved-head.sh` صارت `waslah-app/market` بدلَ `uxxxug/wasla-market`، بطلبِ المراجع في الجولة 7 (F-07). تعليقا «Canonical policy» في `doc-gate.yml` و`doc-gate-integrity.yml` لم يُمَسّا، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين.

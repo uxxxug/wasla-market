@@ -8,6 +8,11 @@
  *   the receiver understanding and refusing — sending it again cannot help.
  * - A circuit breaker stops hammering a Core that is down; while open, calls
  *   fail fast with CoreUnavailableError so callers fail closed quickly.
+ * - Every retryable outcome is reported (`onRetryableFailure`, default: one JSON
+ *   line on stderr) and counted (`stats`), including those a later attempt
+ *   recovers from: a retry must not hide a Core 5xx. The S18 first-contact race
+ *   (Core #151) answered 500 on 138 of 240 concurrent calls while the client
+ *   returned success, and nothing recorded it.
  *
  * Status: Active
  */
@@ -36,6 +41,38 @@ export interface CoreHttpOptions {
   readonly sleep?: (ms: number) => Promise<void>;
   /** Allow http:// (local tests only). Production must use https. */
   readonly allowInsecureHttp?: boolean;
+  /**
+   * Called for every retryable outcome (no response, 408, 429, 5xx), whether or
+   * not another attempt follows. Default: one JSON line on stderr. Never receives
+   * the token or a body.
+   */
+  readonly onRetryableFailure?: (failure: CoreRetryableFailure) => void;
+}
+
+/** One retryable outcome observed by the transport. */
+export interface CoreRetryableFailure {
+  readonly event: "core.retryable_failure";
+  readonly method: "GET" | "POST";
+  readonly path: string;
+  /** HTTP status, or `null` when no response arrived (network error, deadline). */
+  readonly status: number | null;
+  readonly attempt: number;
+  readonly attempts: number;
+  /** True when another attempt follows; false when this was the last one. */
+  readonly willRetry: boolean;
+  readonly correlationId: string;
+}
+
+/** Counters since construction; read by health/metrics endpoints and tests. */
+export interface CoreHttpStats {
+  /** Every retryable outcome, including the ones a later attempt recovered from. */
+  readonly retryableFailures: number;
+  /** Requests that succeeded only after at least one retryable outcome. */
+  readonly recoveredAfterRetry: number;
+}
+
+function stderrRetryableFailure(failure: CoreRetryableFailure): void {
+  process.stderr.write(`${JSON.stringify(failure)}\n`);
 }
 
 export interface CoreRequest {
@@ -101,6 +138,9 @@ export class CoreHttp {
   private readonly retryBaseDelayMs: number;
   private readonly fetchImpl: FetchLike;
   private readonly sleep: (ms: number) => Promise<void>;
+  private readonly onRetryableFailure: (failure: CoreRetryableFailure) => void;
+  private retryableFailures = 0;
+  private recoveredAfterRetry = 0;
 
   constructor(options: CoreHttpOptions) {
     if (!options.baseUrl) throw new CoreClientConfigError("CORE base URL is required (WASLA_CORE_URL)");
@@ -119,8 +159,13 @@ export class CoreHttp {
     this.retryBaseDelayMs = options.retryBaseDelayMs ?? 200;
     this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
     this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.onRetryableFailure = options.onRetryableFailure ?? stderrRetryableFailure;
     const clock = options.clock ?? { now: () => Date.now() };
     this.breaker = new CircuitBreaker(options.breakerThreshold ?? 5, options.breakerCooldownMs ?? 10_000, clock);
+  }
+
+  get stats(): CoreHttpStats {
+    return { retryableFailures: this.retryableFailures, recoveredAfterRetry: this.recoveredAfterRetry };
   }
 
   async request<T>(req: CoreRequest): Promise<CoreResponse<T>> {
@@ -145,12 +190,24 @@ export class CoreHttp {
         lastStatus = response.status;
         if (!isRetryableStatus(response.status)) {
           this.breaker.success();
+          if (attempt > 1) this.recoveredAfterRetry += 1;
           return this.decode<T>(response, correlationId);
         }
         lastCause = new Error(`core answered ${response.status}`);
         await response.body?.cancel().catch(() => undefined);
       }
       this.breaker.failure();
+      this.retryableFailures += 1;
+      this.reportRetryableFailure({
+        event: "core.retryable_failure",
+        method: req.method,
+        path: req.path,
+        status: lastStatus,
+        attempt,
+        attempts,
+        willRetry: attempt < attempts,
+        correlationId,
+      });
       if (attempt < attempts) await this.sleep(this.retryBaseDelayMs * 2 ** (attempt - 1));
     }
     throw new CoreUnavailableError(
@@ -158,6 +215,14 @@ export class CoreHttp {
       correlationId,
       lastCause,
     );
+  }
+
+  private reportRetryableFailure(failure: CoreRetryableFailure): void {
+    try {
+      this.onRetryableFailure(failure);
+    } catch {
+      // A failing reporter must not change the request outcome.
+    }
   }
 
   private async send(req: CoreRequest, correlationId: string): Promise<Response> {
