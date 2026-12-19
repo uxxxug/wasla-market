@@ -11,6 +11,22 @@
 - **Deployment:** none — لا نشرَ ولا ترحيلَ على أيِّ بيئةٍ مشتركة. التغييرُ في `infra/migrations` تصحيحُ عدٍّ في سجلِّ الملكيّة.
 - **Evidence:** تشغيلاتٌ محلّيّةٌ فقط (لا نشرَ): `vitest run --config vitest.integration.config.ts` في `services/identity` على PostgreSQL 18.7 (23/23) و`vitest run` (88/88)، و`packages/channel-e2e` (52/52)، و`services/geography` phase02 (3/3)؛ وحكمُ CI في طلبِ الدمج. التغييرُ في `infra/migrations` تصحيحُ عدٍّ في سجلِّ الملكيّةِ لا تشغيلُ ترحيل.
 - **غيرُ المقيس:** حكمُ CI على الدفعة؛ ومنحُ USAGE على التسلسلِ لدورِ التشغيلِ في الإنتاجِ يأتي من `least-privilege.sql` في #75 (`ON ALL SEQUENCES`).
+# 2026-12-19 — CLM-0814 — رفعُ تثبيتِ CORE إلى `f9da69b2` (CORE #180)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `ci/clm-0814-core-pin-f9da69b`
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** دُمِجَ CORE #180 في `f9da69b2e6b295f0508ef044d6e61946c79ded78`، فتغيّرَ سطحُ `pin-fresh.sh` بعدَ التثبيتِ `a1cedb65` (CLM-0813)، وسقطَ `core-e2e` على `main` وعلى كلِّ PR.
+- **المقيس:** `git diff --stat a1cedb65 f9da69b2 -- contracts db src/modules/*/http.ts src/app.ts` في CORE: `contracts/registry.json` وحدَه (60+/17−): تثبيتاتُ المستهلكين الأربعة وإعلانُ مراجعِهم. لا عقدَ HTTP ولا حدثَ ولا هجرة.
+- **Risk(s):** none — لا يمسُّ بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `f9da69b2` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ مالكٍ آخرَ من مالكي الشيفرة. بعدَ دمجِ CORE #179 يلزمُ رفعٌ آخر.
+
+---
+
 # 2026-12-19 — CLM-0813 — رفعُ تثبيتِ CORE إلى `a1cedb65` (CORE #178، B-42)
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
