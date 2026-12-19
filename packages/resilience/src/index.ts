@@ -79,3 +79,19 @@ export {
   type HealthHookReply,
   type AttachDatabaseHealthOptions,
 } from "./pg-guard.js";
+
+export {
+  refuseMemoryPersistenceInProduction,
+  DurablePersistenceRequiredError,
+  DURABLE_PERSISTENCE_REQUIRED,
+  type DurablePersistenceRequirement,
+} from "./durable-persistence.js";
+
+export {
+  migrationConnectionString,
+  MigrationConnectionError,
+  MIGRATION_DATABASE_URL_REQUIRED,
+  MIGRATION_ROLE_NOT_SEPARATE,
+  type MigrationConnectionErrorCode,
+  type MigrationConnectionRequest,
+} from "./migration-connection.js";

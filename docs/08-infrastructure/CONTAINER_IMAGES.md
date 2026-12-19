@@ -168,11 +168,29 @@ docker run --rm -e DATABASE_URL=… -p 8080:8080 wasla:local @wasla/orders-servi
 **التشغيلُ:**
 
 ```bash
+# MIGRATION_DATABASE_URL مُصدَّرٌ في البيئةِ من مخزنِ الأسرارِ — لا قيمةَ في سطرِ الأوامر:
+# `-e NAME` بلا `=` ينقلُ القيمةَ من البيئةِ فلا تظهرُ كلمةُ المرورِ في وسائطِ العمليّة.
 docker run --rm \
   -e WASLA_START_SCRIPT=db:migrate:runtime \
-  -e DATABASE_URL=postgres://…   # من مخزنِ الأسرارِ، لا في سطرِ أوامرَ محفوظٍ
+  -e MIGRATION_DATABASE_URL \
   <الصورة> @wasla/marketplace-service
 ```
+
+**دورُ الهجرةِ منفصلٌ عن دورِ التشغيلِ (CLM-0779 · مراجعةُ #75):** كلُّ `migrate-cli.ts`
+يأخذُ وصلتَهُ من `migrationConnectionString` في `@wasla/resilience`. تحتَ
+`NODE_ENV=production` (طبقةُ تشغيلِ الصورةِ) **`MIGRATION_DATABASE_URL` إلزاميٌّ**:
+`DATABASE_URL` وحدَهُ ⇒ `MIGRATION_DATABASE_URL_REQUIRED`، ووصلةُ هجرةٍ تُسمّي مستخدمَ
+`DATABASE_URL` نفسَهُ ⇒ `MIGRATION_ROLE_NOT_SEPARATE`. خارجَ الإنتاجِ يبقى `DATABASE_URL`
+بديلاً للتطويرِ المحلّيِّ. تصميمُ الدورَينِ في
+[`infra/db/roles/least-privilege.sql`](../../infra/db/roles/least-privilege.sql)، وتفصيلُهُ في
+[`MIGRATION_OWNERS.md`](MIGRATION_OWNERS.md).
+
+**بوّابةُ CI (منذ CLM-0779 بعدَ مراجعةِ #75):** وظيفةُ `image-supply-chain` فيها خدمةُ
+`postgres:17` مثبّتةٌ بالبصمةِ، وتُشغِّلُ `verify-image-migrations.sh` على الصورةِ التي
+بنَتْها (`wasla:ci-pass1`)، ثمَّ ضابطَهُ السلبيَّ `verify-image-migrations-mutation.sh`:
+صورتانِ مشتقّتانِ — `tsx` في `db:migrate:runtime` لـmarketplace، وملفُّ `tsx` تنفيذيٌّ في
+الصورةِ — ويجبُ أن يفشلَ الفحصُ على كلٍّ منهما بسببِهِ المُعلَن. والبابُ 6 في الفحصِ 19
+يرفضُ إسقاطَ أيٍّ من الخطوتَينِ (حالتا الطفرةِ 6ب2).
 
 المدخلُ نفسُهُ (`entrypoint.sh`) يقرأُ `WASLA_START_SCRIPT` ويُشغِّلُ السكربتَ في
 الحزمةِ؛ غيابُهُ في الحزمةِ = خروجٌ 70. المكوّنُ المُجمَّدُ يخرجُ **78** قبلَ أيِّ
@@ -195,12 +213,10 @@ docker run --rm \
 يفشلُ على النصِّ القديمِ (2/2) ويمرُّ على الجديدِ.
 
 **حدودٌ مُعلَنةٌ:**
-- القياسُ محلّيٌّ بصورةٍ بُنيَتْ من `Dockerfile` مع سطرَينِ إضافيّينِ لشهادةِ وسيطِ
-  شبكةِ بيئةِ البناءِ (TLS)، لا من `Dockerfile` المستودعِ حرفاً. الحكمُ على الصورةِ
-  الحقيقيّةِ لـCI، وهذا السكربتُ **غيرُ موصولٍ بـCI بعدُ** (يحتاجُ PostgreSQL في وظيفةِ
-  الصورةِ — بندٌ تالٍ).
-- لا يُثبِتُ ترتيبَ الهجراتِ بينَ الخدماتِ، ولا هجرةً فوقَ بياناتٍ حقيقيّةٍ، ولا
-  صلاحيّاتِ دورِ الهجرةِ مقابلَ دورِ التشغيلِ.
+- الجدولُ أعلاهُ قياسُ 2026-12-16 المحلّيُّ بصورةٍ بُنيَتْ مع سطرَي شهادةِ TLS لبيئةِ
+  البناءِ. منذُ مراجعةِ #75 الحكمُ لخطوةِ CI على الصورةِ المبنيّةِ من `Dockerfile` المستودعِ.
+- لا يُثبِتُ ترتيبَ الهجراتِ بينَ الخدماتِ، ولا هجرةً فوقَ بياناتٍ حقيقيّةٍ، ولا إقلاعَ
+  الخدماتِ بدورِ التشغيلِ (حارسُ الإعادةِ ينفّذُ DDL عندَ الإقلاعِ — انظر MIGRATION_OWNERS.md).
 - `services/billing` لهُ `migrate-cli` بلا `db:migrate` فلا يشملُهُ العقدُ؛ و`partners`
   و`support` بلا `start` فلا `start:runtime` لهما.
 - أيُّ هجرةٍ على قاعدةٍ إنتاجيّةٍ تبقى **بموافقةِ المالكِ**.

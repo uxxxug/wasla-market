@@ -43,6 +43,10 @@ on:
   # The repository is public, so Actions minutes are free.
   pull_request:
   workflow_dispatch:
+  # Merge Queue (owner directive §9 · CLM-0781): every required job runs on the merge-group
+  # commit (`gh-readonly-queue/main/pr-<n>-<sha>`). `push` stays `main`-only, so no double run.
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -106,6 +110,10 @@ jobs:
     name: doc-coverage
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # pull-requests: read — only for merge-queue-identity on merge_group (reads the queued PR).
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -117,11 +125,29 @@ jobs:
           # فهذا استرجاعُ التكافؤِ لا تخفيفُ شرطٍ — والفحصُ لم يُمَسّ.
           ref: ${{ github.head_ref || github.ref_name }}
           fetch-depth: 0
+      # Merge Queue (CLM-0781): on `merge_group` there is no PR branch checked out. This names
+      # the local branch after the queued PR's head (same commit, verified) and exports the
+      # group's base, so the claim and state guards judge exactly what the queue will merge.
+      # Every mismatch fails closed. No check is relaxed: see scripts/ci/merge-queue-identity.sh.
+      - name: merge-queue-identity
+        if: github.event_name == 'merge_group'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MG_HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          MG_BASE_REF: ${{ github.event.merge_group.base_ref }}
+          MG_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+          MG_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: bash scripts/ci/merge-queue-identity.sh
       - name: require-doc-update
         run: |
-          TARGET="${GITHUB_BASE_REF:-main}"
-          git fetch origin "$TARGET:refs/remotes/origin/$TARGET" 2>/dev/null || true
-          bash scripts/checks/require-doc-update.sh "origin/$TARGET" HEAD
+          if [[ "$GITHUB_EVENT_NAME" == "merge_group" ]]; then
+            OLD="${MQ_BASE_SHA:?merge-queue-identity did not export MQ_BASE_SHA}"
+          else
+            TARGET="${GITHUB_BASE_REF:-main}"
+            git fetch origin "$TARGET:refs/remotes/origin/$TARGET" 2>/dev/null || true
+            OLD="origin/$TARGET"
+          fi
+          bash scripts/checks/require-doc-update.sh "$OLD" HEAD
 
   # ───────────────────────────────────────────────────────────────────
   # 3) governance-guard — نظيرُ `.gitlab-ci.yml : governance-guard`
@@ -149,6 +175,19 @@ jobs:
           # فهذا استرجاعُ التكافؤِ لا تخفيفُ شرطٍ — والفحصُ لم يُمَسّ.
           ref: ${{ github.head_ref || github.ref_name }}
           fetch-depth: 0
+      # Merge Queue (CLM-0781): on `merge_group` there is no PR branch checked out. This names
+      # the local branch after the queued PR's head (same commit, verified) and exports the
+      # group's base, so the claim and state guards judge exactly what the queue will merge.
+      # Every mismatch fails closed. No check is relaxed: see scripts/ci/merge-queue-identity.sh.
+      - name: merge-queue-identity
+        if: github.event_name == 'merge_group'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MG_HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          MG_BASE_REF: ${{ github.event.merge_group.base_ref }}
+          MG_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+          MG_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: bash scripts/ci/merge-queue-identity.sh
       # (M0-42) توفيرُ السلسلةِ **قبلَ** البوّابةِ لا تخفيفُ فحصٍ: الفحصُ 14
       # صارَ يقرأُ حكمَ بابِ المُرشِّحاتِ من المُشغِّلِ نفسِهِ (`--verify-filters`)
       # وبابُهُ يستعملُ `pnpm list` — وقبلَها كانَ فحصُ الجردِ الخارجيُّ في
@@ -183,10 +222,15 @@ jobs:
           # clone shallow, so gate 4(b) of the baseline reported "shallow: not
           # measured" in every run (measured: run 38306302226) and the proof
           # suite could not import repo.commit. Updating the ref needs no depth.
-          TARGET="${GITHUB_BASE_REF:-main}"
-          git fetch origin "$TARGET:refs/remotes/origin/$TARGET" 2>/dev/null || true
-          echo "==> بوابة الحوكمة: النطاق origin/$TARGET..HEAD"
-          bash scripts/checks/verify-governance.sh "origin/$TARGET" HEAD
+          if [[ "$GITHUB_EVENT_NAME" == "merge_group" ]]; then
+            OLD="${MQ_BASE_SHA:?merge-queue-identity did not export MQ_BASE_SHA}"
+          else
+            TARGET="${GITHUB_BASE_REF:-main}"
+            git fetch origin "$TARGET:refs/remotes/origin/$TARGET" 2>/dev/null || true
+            OLD="origin/$TARGET"
+          fi
+          echo "==> بوابة الحوكمة: النطاق $OLD..HEAD"
+          bash scripts/checks/verify-governance.sh "$OLD" HEAD
       # السببُ الجذريُّ (2) نفسُه في ADR-023 §6: `test-governance.sh` يُشغِّلُ
       # بابَ الأساسِ (M0-08) الذي يقيسُ `pnpm --version`، وصورةُ
       # `alpine:3.20` في نظيرِ هذه الوظيفةِ تُثبِّتُ
@@ -236,6 +280,19 @@ jobs:
           # فهذا استرجاعُ التكافؤِ لا تخفيفُ شرطٍ — والفحصُ لم يُمَسّ.
           ref: ${{ github.head_ref || github.ref_name }}
           fetch-depth: 0
+      # Merge Queue (CLM-0781): on `merge_group` there is no PR branch checked out. This names
+      # the local branch after the queued PR's head (same commit, verified) and exports the
+      # group's base, so the claim and state guards judge exactly what the queue will merge.
+      # Every mismatch fails closed. No check is relaxed: see scripts/ci/merge-queue-identity.sh.
+      - name: merge-queue-identity
+        if: github.event_name == 'merge_group'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MG_HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          MG_BASE_REF: ${{ github.event.merge_group.base_ref }}
+          MG_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+          MG_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: bash scripts/ci/merge-queue-identity.sh
       # `VERIFY_SKIP_NODE=1` يتخطّى **الأنواعَ والاختباراتِ وحدَها**، ولا
       # يتخطّى البابَ الأوّلَ من `M0-08` الذي يقيسُ `env.pnpm` في الأساس.
       # وصورةُ `alpine:3.20` في `.gitlab-ci.yml` تُثبِّتُ `bash git python3 grep`
@@ -267,7 +324,9 @@ jobs:
       # only the range they are given is fixed. A push to main keeps the default range.
       - name: verify.sh
         run: |
-          if [[ -n "${GITHUB_BASE_REF:-}" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "merge_group" ]]; then
+            bash scripts/verify.sh "${MQ_BASE_SHA:?merge-queue-identity did not export MQ_BASE_SHA}" HEAD
+          elif [[ -n "${GITHUB_BASE_REF:-}" ]]; then
             git fetch origin "$GITHUB_BASE_REF:refs/remotes/origin/$GITHUB_BASE_REF" 2>/dev/null || true
             bash scripts/verify.sh "origin/$GITHUB_BASE_REF" HEAD
           else
@@ -990,6 +1049,22 @@ jobs:
       contents: read
       id-token: write
       attestations: write
+    # CLM-0779 (review of #75): a throwaway PostgreSQL for the image-migration gate below.
+    # Only this job's own containers reach it; it holds no real data and no secret.
+    services:
+      postgres:
+        image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production (Supabase) is PostgreSQL 17 — CI measures the same major
+        env:
+          POSTGRES_DB: wasla_image_migrations
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1002,6 +1077,20 @@ jobs:
         run: bash scripts/container/build-image.sh wasla:ci-pass1
       - name: "عقدُ الصورةِ — غيرُ جِذرٍ · عقدةٌ مُثبَّتةٌ · كلُّ حزمةٍ لها مدخلٌ"
         run: bash scripts/container/verify-image-contract.sh wasla:ci-pass1
+      # CLM-0779 (review of #75): migrations run FROM THIS IMAGE as a separate migrator role
+      # (MIGRATION_DATABASE_URL), and the least-privilege runtime role (DATABASE_URL) is refused
+      # CREATE TABLE / TRUNCATE / DDL on real PostgreSQL. The URL is read from the environment and
+      # passed to containers as `-e NAME` without a value, so no password reaches a process argument.
+      - name: "الهجراتُ من الصورةِ — دورُ هجرةٍ منفصلٌ، ودورُ التشغيلِ بلا DDL (CLM-0779)"
+        env:
+          ADMIN_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/wasla_image_migrations
+        run: bash scripts/container/verify-image-migrations.sh wasla:ci-pass1
+      # Negative control on every head: tsx back in one db:migrate:runtime, or back in the image,
+      # must make the step above fail. A gate never seen failing is not a gate.
+      - name: "طفرتا tsx تُسقِطانِ فحصَ الهجرات (CLM-0779)"
+        env:
+          ADMIN_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/wasla_image_migrations
+        run: bash scripts/container/verify-image-migrations-mutation.sh wasla:ci-pass1
       - name: "قائمةُ الموادِ (1)"
         run: bash scripts/container/generate-sbom.sh wasla:ci-pass1 artifacts/sbom/pass1.cdx.json
       - name: "بناءٌ (2) بلا ذاكرةٍ مؤقّتةٍ"
@@ -1075,7 +1164,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      WASLA_CORE_SHA: 922108e3ea69ddadd2e7b89f1be4c62005ae75a2
+      WASLA_CORE_SHA: 27b6d0a0b6469dd4c9d2f19e5375027365452628
     services:
       postgres:
         image: "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"  # CLM-0414: production is PostgreSQL 17 — CI measures the same major

@@ -16,7 +16,7 @@ import { createInMemoryDeps, SystemClock } from "../infrastructure/in-memory.js"
 import type { AuditDeps } from "../ports.js";
 
 import { createAuditApp } from "./app.js";
-import { attachDatabaseHealth, guardPgPool, withPgPoolDefaults } from "@wasla/resilience";
+import { attachDatabaseHealth, guardPgPool, withPgPoolDefaults, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 const AUDIT_SERVICE_PORT = 8092;
 
@@ -30,6 +30,8 @@ function buildDeps(): { deps: AuditDeps; pool: Pool | null } {
       pool,
     };
   }
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "audit-service", variable: "DATABASE_URL", env: process.env });
   const inMemory = createInMemoryDeps();
   return { deps: inMemory, pool: null };
 }

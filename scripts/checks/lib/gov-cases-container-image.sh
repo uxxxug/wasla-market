@@ -134,6 +134,19 @@ if _ci_mutated "$CI_WF" "$CI_BK/workflow"; then
 fi
 _ci_restore
 
+# ── البابُ 6ب2 (CLM-0779 · مراجعةُ #75): بوّابةُ الهجراتِ وضابطُها السلبيُّ في الوظيفة ──
+# سكربتٌ موجودٌ لا يستدعيهِ CI قياسٌ يدويٌّ لا بوّابةٌ — وهذا عينُ ملاحظةِ المراجعة.
+sed -i '/scripts\/container\/verify-image-migrations.sh wasla:ci-pass1/d' "$CI_WF"
+if _ci_mutated "$CI_WF" "$CI_BK/workflow"; then
+  t "إسقاطُ خطوةِ الهجراتِ من الصورةِ من الوظيفةِ يُسقِطُ الفحصَ" fail bash "$CI_G"
+fi
+_ci_restore
+sed -i '/scripts\/container\/verify-image-migrations-mutation.sh/d' "$CI_WF"
+if _ci_mutated "$CI_WF" "$CI_BK/workflow"; then
+  t "إسقاطُ طفرتَي tsx من الوظيفةِ يُسقِطُ الفحصَ" fail bash "$CI_G"
+fi
+_ci_restore
+
 # ── البابُ 6ج: سكربتٌ غيرُ قابلٍ للتنفيذِ ────────────────────────────────
 chmod -x scripts/container/build-image.sh
 t "سكربتُ بناءٍ غيرُ قابلٍ للتنفيذِ يُسقِطُ الفحصَ" fail bash "$CI_G"
