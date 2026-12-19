@@ -1,3 +1,77 @@
+# 2026-12-19 — CLM-0797 — رفعُ تثبيتِ CORE إلى `27b6d0a0` (CORE #148 و#147 و#157)
+
+- **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `risk/clm-0796-review-0073-0074` (مع CLM-0796: كلاهما يُسقِطُ `main` ولا يخضرُّ أحدُهما بدونِ الآخر)
+- **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA`) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **السبب:** `pin-fresh.sh` أسقطَ `core-e2e` على `main` (`90174f8e`، التشغيل 50421366071): سطحُ عقدِ CORE تغيّرَ بعدَ `922108e3`.
+- **المقيس:** `git diff --name-only 922108e3ea69ddadd2e7b89f1be4c62005ae75a2 27b6d0a0b6469dd4c9d2f19e5375027365452628` في CORE على سطحِ `pin-fresh.sh` = `db/migrations/0033_append_only_refuses_truncate{,.down}.sql` و`src/app.ts` و`src/platform/http/{headers,rate-limit,router}.ts`.
+- **Risk(s):** none — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **غيرُ المقيس:** `core-e2e` أمامَ `27b6d0a0` على مُشغِّلِ GitHub، وهو القياسُ الحاسم.
+- **Next:** مراجعةُ @xuuux-voox.
+
+---
+
+# 2026-12-19 — CLM-0796 — مراجعةُ RISK-0073 وRISK-0074 بعدَ انقضاءِ مهلتِهما
+
+- **Work Item(s):** M0-07 (سجلُّ المخاطر) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** مهلةُ مراجعةِ الخطرَين `2026-12-18` انقضت فأسقطَ البابُ 2 في `validate-risk-register.sh` فحصَ `verify` و`governance-guard` على `main` (`90174f8e`) وعلى كلِّ طلبٍ مفتوح.
+- **النطاق:** `docs/07-security/RISK_REGISTER.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** RISK-0073 → open · RISK-0074 → open — أُعيدَ القياسُ ولم يتغيّر شيء؛ المراجعةُ التاليةُ 2027-01-02.
+- **Evidence:** CORE `27b6d0a0`: مسارُ `legacy_id` في `identity-access/account-links.ts` مفتاحُ MOVE لا معرّفُ `WS-`. MARKET `90174f8e`: `core-bridge/handlers.ts` يكتبُ نتيجةَ `core.fulfillment.*` في `delivery_core_fulfillment_requests` وحدَه. `validate-risk-register.sh` ناجحٌ محلّيًّا بعدَ التعديل.
+- **غيرُ المقيس:** لا شيءَ جديد؛ الخطرانِ ينتظرانِ قرارَ ADR-076 وADR-077.
+- **Deployment:** none.
+- **Next:** مراجعةُ @xuuux-voox؛ الدمج.
+
+---
+
+# 2026-12-16 — CLM-0785 — إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx
+
+- **Work Item(s):** M8-02 (عميلُ CORE الرسميّ) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `CoreHttp.request` يُعيدُ الطلباتِ المتساويةَ القوّةِ على 5xx ويُعيدُ النجاحَ بلا أثر؛ فسباقُ CORE (#151) ردَّ 500 على 138 من 240 نداءً وبقيَ S18 أخضرَ (CLM-0783).
+- **النطاق:** `packages/core-client/src/http.ts` · `packages/core-client/src/__tests__/client.test.ts` · `docs/02-architecture/CORE_INTEGRATION.md` · `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** none — يُضيفُ رؤيةً ولا يغيّرُ ما يُعادُ ولا عددَ المحاولاتِ ولا القاطع.
+- **Evidence (محلّيّ، Node 26.15.0):** `client.test.ts` 28/31 بلا الإصلاح ⇒ 31/31 معه؛ الحزمُ المعتمدةُ ناجحةٌ وtypecheck ناجح. التفاصيل: `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
+- **غيرُ المقيس:** ربطُ `stats` بلوحةِ مقاييس؛ `core-e2e` على CI (بعدَ #79).
+- **Deployment:** none — لا نشرَ لـMARKET قائم؛ الأثرُ سطرُ stderr إضافيٌّ عندَ كلِّ 5xx/مهلةٍ من CORE.
+# 2026-12-16 — CLM-0784 — الإنتاجُ يرفضُ التخزينَ في الذاكرة (فشلٌ مغلق)
+
+- **Work Item(s):** M2-04 (مخطّطُ الإعداد) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** اثنتا عشرةَ خدمةً و`@wasla/bot-runtime` تنتقلُ إلى الذاكرةِ بلا عنوانِ قاعدة، والصورةُ تضبطُ `NODE_ENV=production`؛ فعلى `cfa1d96d` أقلعَ `customers-service` في الإنتاجِ بلا قاعدةٍ وأجابَ `/health` بـ200 `persistence: memory` (RISK-0075).
+- **النطاق:** `packages/resilience/src/durable-persistence.ts` (جديد) واختباراه · ربطُ الحارسِ في `services/*/src/http/server.ts` للخدماتِ الاثنتي عشرة · `packages/bot-runtime/src/config.ts` واختبارُه · `packages/config/env-registry.json` (قارئُ `NODE_ENV` الجديد) ومُشتقّاه `.env.example` و`packages/config/src/registry.generated.ts` · `docs/12-testing/BASELINE.json` (+2 ملفَّي اختبار) · `docs/04-api/SERVICE_STARTUP_PERSISTENCE.md` · `docs/07-security/RISK_REGISTER.md` · `docs/12-testing/` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** RISK-0075 → closed (فُتِحَ وأُقفِلَ بهذا الطلب؛ قياسُ الإغلاقِ في دليلِه).
+- **Evidence (محلّيّ، Node 26.15.0):** اختبارُ الإقلاعِ 0/12 على `cfa1d96d` ⇒ 12/12 مع الإصلاح؛ حالاتُ البوتِ 3 فاشلة ⇒ ناجحة؛ اختباراتُ الحزمِ الأربعَ عشرةَ وفحصُ الأنواعِ ناجحة. التفاصيل: `docs/12-testing/2026-12-16-clm-0784-prod-refuses-memory.md`.
+- **غيرُ المقيس:** إقلاعُ الصورةِ المبنيّةِ نفسِها، و`NODE_ENV=staging` (غيرُ محروسٍ عمدًا).
+- **Deployment:** none — لا نشرَ إنتاجيَّ لـMARKET قائم (`infra/render/deploy-target.json` بنمطِ `frozen`)؛ والأثرُ عندَ أوّلِ نشرٍ أنّ خدمةً بلا عنوانِ قاعدتِها لا تُقلِعُ بدلَ أن تُقلِعَ في الذاكرة. لا سرَّ ولا ترحيل.
+- **Next:** مراجعةُ @xuuux-voox؛ الدمجُ بعدَ رفعِ تجميدِ MARKET.
+# 2026-12-16 — CLM-0781 — Merge Queue، الخطوة 1 من 2: `merge_group` بلا إضعافِ الحماية
+
+- **Work Item(s):** M8-05 (البوّاباتُ والـRuleset) — والحالاتُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** توجيهُ المالك §9. في الطابورِ يطلبُ Ruleset `28847702` كلَّ فحصٍ مطلوبٍ على التزامِ المجموعة (`gh-readonly-queue/main/pr-<n>-<sha>`) عبرَ `merge_group`. لا يستمعُ إليه اليومَ أيُّ سيرِ عمل. وثلاثةُ عوائقَ مقيسة: (1) `governance-guard` و`verify` و`doc-coverage` تسحبُ `github.head_ref || github.ref_name` فيصيرُ الفرعُ مرجعَ الطابورِ ولا حجزَ له، فيسقطُ `validate-work-claims.sh` بحقّ؛ (2) الفحصُ 23 (`validate-platform-branch-freshness.sh`) يعدُّ مرجعَ الطابورِ فرعًا بائتًا — قِيسَ على شفرةِ `main`: «فرعٌ بائتٌ: gh-readonly-queue/main/pr-123-…» — فيسقطُ كلُّ تشغيلٍ لـ`governance-guard` ما دامَ في الطابورِ طلب، حتّى في الطلباتِ الموازية؛ (3) `doc-gate-integrity` 1.2.2 يرفضُ كلَّ تشغيلٍ ليسَ `pull_request`.
+- **التغيير:** `ci.yml` و`roadmap.yml` على `merge_group` (و`roadmap.yml` لا يُشعَلُ بالدفعِ على مراجعِ الطابور، ويقيسُ `merge_group.base_sha..head_sha` بدلَ `event.before` الصفريّ). `scripts/ci/merge-queue-identity.sh` يتحقّقُ من المرجعِ والالتزامِ والأساسِ والطلبِ المفتوحِ من المستودعِ نفسِه، ثمّ يسمّي الفرعَ المحلّيَّ باسمِ رأسِ الطلبِ على الالتزامِ نفسِه، ويُصدِّرُ `MQ_BASE_SHA` نطاقًا للحرّاس. الفحصُ 23: مرجعُ الطابورِ مملوكٌ بطلبِه المفتوحِ وحدَه. `WORKFLOW_PINS.json` يعتمدُ بايتاتِ `doc-gate.yml` والفاحص 1.3.0 (الخطوة 2).
+- **النطاق:** `.github/workflows/ci.yml` · `.github/workflows/roadmap.yml` · `scripts/ci/merge-queue-identity.sh` · `scripts/checks/validate-platform-branch-freshness.sh` · `scripts/checks/test-governance.sh` (يستدعي `gov-cases-merge-queue.sh`) · `scripts/checks/lib/gov-cases-branch-freshness.sh` · `scripts/checks/lib/gov-cases-merge-queue.sh` · `tools/doc-gate/WORKFLOW_PINS.json` · `tools/doc-gate/README.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Evidence:** `gov-cases-merge-queue.sh` 11/11 و`gov-cases-branch-freshness.sh` 21/21 (منها ج10–ج14 الجديدة) محلّيًّا؛ `node --test tools/doc-gate/`؛ `verify-governance.sh` (الأرقامُ في وصفِ الطلب).
+- **غيرُ المقيس:** لا تشغيلَ `merge_group` حقيقيًّا قبلَ تفعيلِ القاعدةِ في الـRuleset (عملُ المالكِ بعدَ الخطوتَين). الطابورُ لا يُعدُّ جاهزًا إلا بعدَ دمجِ طلبٍ حقيقيٍّ عبرَه برقمِ تشغيلٍ مسجَّل.
+- **Next:** مراجعةُ @xuuux-voox، ثمّ الخطوة 2 (`ci/merge-queue-step2`).
+# 2026-12-16 — CLM-0777 — F-07: سحبُ CORE في سيرِ العملِ من `waslah-app/core` لا من الاسمِ القديم
+
+- **Work Item(s):** M0-45 (حواجزُ الحوكمة) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `core-e2e` (`.github/workflows/ci.yml:1099`) و`core-pin-freshness` (`.github/workflows/core-pin-freshness.yml:33`) يسحبانِ `uxxxug/wasla-core`، وهذا يعملُ عبرَ إعادةِ التوجيهِ وحدَها. وسجلُّ الملكيّةِ (`packages/ownership/component-ownership.json`) يسمّي `uxxxug/waslah-move` الممنوعَ مرجعاً حاكماً.
+- **ملفّاتُ التنفيذ:** `.github/workflows/ci.yml` · `.github/workflows/core-pin-freshness.yml` · `packages/ownership/component-ownership.json` · `scripts/checks/validate-workflow-supply-chain.sh` (البابُ 8: يرفضُ سطراً حيّاً `repository:`/`uses:`/`github.com/` لمالكٍ سابق `uxxxug`/`skyosv10-art`؛ التعليقُ لا يُعَدّ).
+- **الاختبارات:** `scripts/checks/test-governance.sh` قسمُ [ط2] — أربعُ طفراتٍ تُسقِطُ الحارس (إعادةُ `uxxxug/wasla-core` في `ci.yml` وفي `core-pin-freshness.yml` · `git clone` من `uxxxug/waslah-move` · `uses: skyosv10-art/…@<sha>`) وضابطٌ موجبٌ (ذكرُ الاسمِ في تعليقٍ يمرّ). المقيس: الخمسُ ✓؛ والحارسُ نفسُه على شجرةِ `origin/main` يُسقِطُ `ci.yml` و`core-pin-freshness.yml`.
+- **النطاق:** الملفّاتُ أعلاه · `scripts/checks/test-governance.sh` · `docs/00-rules/PUSH_DOCUMENTATION_RULE.md` · `docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md` (تصحيحٌ بالإضافة) · `docs/12-testing/2026-12-16-f07-workflow-core-slug.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **غيرُ المقيس:** لم يُشغَّلْ `core-e2e` محلّيّاً. الحكمُ لـCI على هذا الطلب. الأدلّةُ التاريخيّةُ وملفّاتُ #66/#69/#71 مؤجّلةٌ عمداً (التفاصيلُ في وثيقةِ الدليل).
+- **تحديث (2026-12-18):** بعدَ دمجِ main `ed091807`، تصحيحُ سحبِ CORE في سيرَي العملِ موجودٌ على main عبرَ #87 (CLM-0794)، والسكربتاتُ الثلاثةُ عبرَ #88 (CLM-0795)؛ فالباقي هنا حارسُ البابِ 8 وطفراتُه وسجلُّ الملكيّةِ والوثائق.
+
+---
+
 # 2026-12-14 — CLM-0772 — جدولةُ النسخِ الاحتياطيِّ خارجَ رأسِ الساعة
 
 - **Work Item(s):** M6-18B · RISK-0055 — والحالاتُ لا تتغيّر.
@@ -171,6 +245,23 @@
 - **التحقّقُ من التوافق:** `git diff effbaa5e 1e817af5 -- src contracts migrations` يمسُّ `src/modules/identity-access/{http,service}.ts` (مسارُ `POST /v1/tools/access/check` الجديد) و`contracts/openapi/core-v1.yaml` و`contracts/registry.json` — إضافيٌّ؛ لا هجرةَ ولا عقدَ يستهلكُه MARKET تغيّر.
 - **النطاق:** `.github/workflows/ci.yml` (`WASLA_CORE_SHA` وحدَه) · `docs/12-testing/CROSS_SYSTEM_E2E.md` · `docs/16-progress/` · `ROADMAP.md`.
 - **غيرُ المقيس:** لم تُشغَّل الأجنحةُ الثلاثةُ محلّيًّا أمامَ `1e817af5`؛ الحكمُ لوظيفةِ `core-e2e` في CI على هذا الطلب.
+
+---
+
+# 2026-12-13 — CLM-0764 — تدقيقُ السوق: ثغراتُ ADR-078، INC-0007 بإفادةِ المالك، ومراجعةُ خطةِ الانتقالِ عن Render
+
+- **Work Item(s):** M5-16 (تقييماتُ العملاء) · M6-18B/M6-20 (سجلُّ الحوادث) — والحالاتُ لا تتغيّر (سلطةُ المالك).
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** التوجيهُ الهندسيُّ الرئيس §10 (تدقيقُ Market) و§4.2 (التقييمات: 72 ساعةً قيمةٌ معتمدة) و§4.6 (Render مجمَّد، الاستضافةُ الأساسيّةُ خادمٌ يملكُه المشروع) و§4.9 (INC-0007: المالكُ أكّدَ زوالَ التعرّض).
+- **تصحيحٌ (2026-12-14):** سُحِبَ من هذا الطلبِ تغييرُ `env-registry.json`/`.env.example`/`registry.test.ts` (مثالُ 72 مع افتراضيٍّ `null`) لأنّه يناقضُ CLM-0765 (PR #60) الذي يجعلُ 72 افتراضيًّا في الشفرة؛ وعُلِّمت A1/A2/A4 في التعديل 1 بأنّ CLM-0765 يعالجُها.
+- **النطاق:** `docs/15-decisions/ADR-078-customer-store-reviews.md` (التعديل 1: A1–A6) · `docs/16-progress/BRANCH_EVIDENCE.md` (تصحيحٌ بالإضافة: PR #55 والتعارضات) · `docs/07-security/INCIDENTS.md` (INC-0007 → `Mitigated` بإفادةِ المالك؛ غيرُ مغلق) · `docs/08-infrastructure/OWNED_HOST_MIGRATION_REVIEW.md` (جديد، مُحضَّرٌ لا مُعتمَد) · `docs/16-progress/` · `ROADMAP.md`.
+- **المقيس:** `uxxxug/wasla-market`: أسرارُ Actions 0 ومتغيّراتُها 0 (بياناتٌ وصفيّةٌ بلا قيم) · لا دورَ في `PRODUCTION_GRANTS` يحملُ `marketplace:customer-review:*` · `git merge-tree origin/main reputation/rating-amend-retract`: تعارضٌ نصّيٌّ في 9 ملفّات · `db-backup.yml` يفشلُ مغلقًا (49027769105).
+- **تصحيحٌ (2026-12-15، مراجعةُ xuuux-voox):** سطرُ «المقيس» أعلاه صارَ قديمًا: `waslah-app/market` فيه اليومَ السرّانِ `SUPABASE_DB_URL` و`BACKUP_PASSPHRASE` (أسماءٌ فقط)، والنسخُ الاحتياطيُّ المجدولُ نجحَ في التشغيل 49621812579 (2026-12-15، `success`). ولم يُقَس استرجاعٌ من تلكَ النسخة. وINC-0007 صارَ `Closed` بإفادةِ المالك (توجيهاتُ 2026-12-15) بدلَ `Mitigated`.
+- **ما لا يُدّعى:** لا قيمةَ إنتاجيّةَ ضُبِطت للمدّة · لا إثباتَ لإبطالِ مفتاحِ Render القديمِ ولا لإعادةِ إصدارِ توكناتِ البوتات · خطةُ الانتقالِ لم تُنفَّذ ولم تُعتمَد · ثغرةُ «المعاملةِ المكتملة» (A2) وإعادةُ بدءِ المدّةِ بعدَ السحب (A4) لا يُصلحُهما هذا الطلب؛ يُصلحُهما CLM-0765 (PR #60).
+- **Risk(s):** none جديد — لا يمسُّ Render ولا بياناتِ الإنتاج ولا الأسرار.
+- **Deployment:** none.
+
+---
 
 # 2026-12-14 — CLM-0768 — CODEOWNERS: @xuuux-voox مالكٌ مشاركٌ لكلِّ مسار
 

@@ -53,7 +53,7 @@ import { createDirectRunner, type OrderRunner } from "../runner.js";
 
 import { createOrderApp, type OrderHealthDescriptor } from "./app.js";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 /**
  * مفاتيح هوية الخدمة ومخزن آثار الإعادة لحد الطلبات.
@@ -95,6 +95,8 @@ function buildWiring(): Wiring {
     };
   }
 
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "orders-service", variable: "DATABASE_URL", env: process.env });
   return {
     runner: createDirectRunner({
       repository: new InMemoryOrderRepository(),
