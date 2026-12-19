@@ -2,6 +2,7 @@ CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ ال
 
 # WASLA MARKET — Roadmap
 
+CLM-0785 (2026-12-16): M8-02 — **إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx:** كلُّ نتيجةٍ قابلةٍ للإعادةِ تُبلَّغُ (`core.retryable_failure` على stderr أو `onRetryableFailure`) وتُعَدُّ في `CoreHttp.stats` حتى لو نجحت محاولةٌ لاحقة؛ السلوكُ الشبكيُّ بلا تغيير. `client.test.ts` 28/31 ⇒ 31/31. راجع `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
 CLM-0767 (2026-12-14): M0-06 — **ترقيةُ `@playwright/test` من 1.65.2 إلى 1.66.0 (Dependabot #62، ترقيعيّةٌ تطويريّة):** `apps/admin-portal` و`apps/customer-mini-app` و`apps/driver-mini-app` و`pnpm-lock.yaml` فقط؛ لا تغييرَ في الشيفرةِ ولا في الإنتاج. التفاصيلُ في `docs/16-progress/TASK_LOG.md`.
 
 CLM-0795 (2026-12-18): M0-45 — القيمةُ الاحتياطيّةُ لـ`GITHUB_REPOSITORY` في `scripts/ci-evidence.sh` و`scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ops/merge-on-approved-head.sh` صارت `waslah-app/market` بدلَ `uxxxug/wasla-market`، بطلبِ المراجع في الجولة 7 (F-07). تعليقا «Canonical policy» في `doc-gate.yml` و`doc-gate-integrity.yml` لم يُمَسّا، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين.

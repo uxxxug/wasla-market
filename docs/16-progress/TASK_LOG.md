@@ -1,3 +1,14 @@
+# 2026-12-16 — CLM-0785 — إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx
+
+- **Work Item(s):** M8-02 (عميلُ CORE الرسميّ) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **السبب:** `CoreHttp.request` يُعيدُ الطلباتِ المتساويةَ القوّةِ على 5xx ويُعيدُ النجاحَ بلا أثر؛ فسباقُ CORE (#151) ردَّ 500 على 138 من 240 نداءً وبقيَ S18 أخضرَ (CLM-0783).
+- **النطاق:** `packages/core-client/src/http.ts` · `packages/core-client/src/__tests__/client.test.ts` · `docs/02-architecture/CORE_INTEGRATION.md` · `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** none — يُضيفُ رؤيةً ولا يغيّرُ ما يُعادُ ولا عددَ المحاولاتِ ولا القاطع.
+- **Evidence (محلّيّ، Node 26.15.0):** `client.test.ts` 28/31 بلا الإصلاح ⇒ 31/31 معه؛ الحزمُ المعتمدةُ ناجحةٌ وtypecheck ناجح. التفاصيل: `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
+- **غيرُ المقيس:** ربطُ `stats` بلوحةِ مقاييس؛ `core-e2e` على CI (بعدَ #79).
+- **Deployment:** none — لا نشرَ لـMARKET قائم؛ الأثرُ سطرُ stderr إضافيٌّ عندَ كلِّ 5xx/مهلةٍ من CORE.
+- **Next:** مراجعةُ @xuuux-voox؛ الدمجُ بعدَ رفعِ تجميدِ MARKET.
 # 2026-12-14 — CLM-0767 — `@playwright/test` 1.65.2 → 1.66.0 (Dependabot #62)
 
 - **Work Item(s):** M0-06 — والحالةُ لا تتغيّر.
