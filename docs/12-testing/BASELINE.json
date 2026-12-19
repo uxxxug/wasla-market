@@ -1,14 +1,14 @@
 {
   "schema": "wasla.baseline/v1",
-  "generated_at": "2026-12-16T10:58:03Z",
+  "generated_at": "2026-12-16T15:40:02Z",
   "generator": "scripts/baseline.sh",
   "repo": {
-    "commit": "cd52a75b830284558c7722a7e936420f75402608",
-    "branch": "upd-60",
+    "commit": "77a52513ca009463ac354640cde9a29bb6494904",
+    "branch": "fix/prod-refuses-memory-persistence",
     "dirty": false,
     "dirty_files": 0,
     "dirty_reason": "",
-    "tracked_files": 3950
+    "tracked_files": 3951
   },
   "env": {
     "node": "v26.15.0",
@@ -26,7 +26,7 @@
     "packages": 76,
     "packages_with_typecheck": 72,
     "packages_with_test": 76,
-    "test_files_tracked": 604,
+    "test_files_tracked": 605,
     "ci_jobs": 14,
     "ci_allow_failure": 0,
     "governance_checks": 30,
@@ -41,6 +41,6 @@
     "governance_suite_failed": 16,
     "verify_overall": "failed"
   },
-  "fingerprint": "sha256:22c267973d25f8bbf9a83e867204f926e1eed67af9b97ca40eb8daaa85f7da03",
+  "fingerprint": "sha256:cf080576f25d6ba123b8887e10e71d5434192aba342a07ee2f5ff251df065794",
   "reference": "docs/12-testing/BASELINE_FORMAT.md"
 }

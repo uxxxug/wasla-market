@@ -2,6 +2,15 @@ CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ ال
 
 # WASLA MARKET — Roadmap
 
+CLM-0797 (2026-12-19): M8-04 — **رفعُ تثبيتِ CORE إلى `27b6d0a0`** بعدَ CORE #148 و#147 و#157: سطحُ العقدِ تغيّرَ (الهجرة 0033 ومحدِّدُ المعدّلِ في `src/platform/http/`) فأسقطَ `pin-fresh.sh` `core-e2e` على `main`.
+
+CLM-0796 (2026-12-19): M0-07 — **مراجعةُ RISK-0073 وRISK-0074:** انقضت مهلتُهما 2026-12-18 فأسقطَ سجلُّ المخاطرِ `main`؛ أُعيدَ القياسُ (CORE `27b6d0a0` · MARKET `90174f8e`) والحالُ `open` بلا تغيير، والمراجعةُ التاليةُ 2027-01-02.
+
+CLM-0785 (2026-12-16): M8-02 — **إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx:** كلُّ نتيجةٍ قابلةٍ للإعادةِ تُبلَّغُ (`core.retryable_failure` على stderr أو `onRetryableFailure`) وتُعَدُّ في `CoreHttp.stats` حتى لو نجحت محاولةٌ لاحقة؛ السلوكُ الشبكيُّ بلا تغيير. `client.test.ts` 28/31 ⇒ 31/31. راجع `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
+CLM-0784 (2026-12-16): M2-04 — **الإنتاجُ يرفضُ التخزينَ في الذاكرة:** اثنتا عشرةَ خدمةً ووقتُ تشغيلِ البوتات تخرجُ بـ`DURABLE_PERSISTENCE_REQUIRED` تحتَ `NODE_ENV=production` بلا عنوانِ قاعدتِها بدلَ الإقلاعِ في الذاكرة (كانَ `customers-service` يُجيبُ 200 `persistence: memory`). اختبارُ إقلاعٍ 0/12 ⇒ 12/12، وRISK-0075 مُقفَل. راجع `docs/12-testing/2026-12-16-clm-0784-prod-refuses-memory.md`.
+CLM-0781 (2026-12-16): M8-05 — **Merge Queue، الخطوة 1 من 2:** `merge_group` في `ci.yml` و`roadmap.yml`، وهويّةُ الطلبِ المصطفِّ للحرّاس (`scripts/ci/merge-queue-identity.sh`)، ومرجعُ الطابورِ مملوكٌ بطلبِه المفتوحِ في الفحص 23، وبصماتُ الخطوة 2. الطابورُ غيرُ مُفعَّل.
+CLM-0777 (2026-12-16): M0-45 — **F-07: سحبُ CORE من `waslah-app/core`:** `core-e2e` و`core-pin-freshness` كانا يسحبانِ `uxxxug/wasla-core` عبرَ إعادةِ التوجيهِ وحدَها، وسجلُّ الملكيّةِ يسمّي `uxxxug/waslah-move` الممنوع. صُحِّحا، وأُضيفَ البابُ 8 لحارسِ سلسلةِ توريدِ سيرِ العملِ مع طفراتٍ تُثبِتُه؛ والبصمةُ `WASLA_CORE_SHA` لم تتغيّر. الأدلّةُ التاريخيّةُ لا تُعاد كتابتُها. راجع `docs/12-testing/2026-12-16-f07-workflow-core-slug.md`.
+
 CLM-0795 (2026-12-18): M0-45 — القيمةُ الاحتياطيّةُ لـ`GITHUB_REPOSITORY` في `scripts/ci-evidence.sh` و`scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ops/merge-on-approved-head.sh` صارت `waslah-app/market` بدلَ `uxxxug/wasla-market`، بطلبِ المراجع في الجولة 7 (F-07). تعليقا «Canonical policy» في `doc-gate.yml` و`doc-gate-integrity.yml` لم يُمَسّا، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين.
 
 CLM-0794 (2026-12-18): M8-04 — رفعُ `WASLA_CORE_SHA` إلى CORE `922108e3`، وهو التزامُ دمجِ CORE #171: الدفعةُ الأولى من RLS، أي الهجرة 0035 و`src/platform/http/pg-retry.ts`. ومعه تصحيحُ مستودعِ CORE في `core-e2e` (`ci.yml:1099` وتعليقُ السطر 1058) وفي `core-pin-freshness.yml:33`، من `uxxxug/wasla-core` إلى `waslah-app/core` (F-07، بطلبِ المراجع في الجولة 6). يبقى #74 (CLM-0777) لحارسِ منعِ العودةِ وروابطِ الوثائق.
@@ -21,6 +30,8 @@ CLM-0780 (2026-12-16): M8-04 — رفعُ `WASLA_CORE_SHA` إلى CORE `86833d2c
 CLM-0774 (2026-12-15): M2-01 — **تشغيلُ الصورةِ من `dist/` بتبعيّاتِ إنتاجٍ فقط:** شرطُ تصديرِ `wasla-runtime` و`start:runtime` مشتقٌّ لـ19 حزمةً، والصورةُ تُترجِمُ ثمَّ تُعيدُ التثبيتَ بـ`--prod`؛ فلا tsx ولا esbuild في طبقةِ التشغيلِ، وأُفرِغَت استثناءاتُ esbuild الـ26 وأُقفِلَ RISK-0047/0050. البابُ 11 من الفحصِ 19 يحرسُ العقدَ، و`verify-image-contract.sh` يُقلِعُ كلَّ حزمةٍ داخلَ الصورةِ. ورُفِعَ `WASLA_CORE_SHA` إلى CORE `1ae23896` ضمنَ الطلبِ نفسِه (إضافيّ؛ لا عقدَ يستهلكُه MARKET تغيّر).
 
 CLM-0769 (2026-12-14): M8-01 — **رفعُ تثبيتِ CORE إلى `1e817af5`:** حارسُ `pin-fresh.sh` (وظيفةُ `core-e2e` على #59 و#60 و#62) رصدَ أنّ CORE #130 غيّرَ سطحَ العقود: مسارٌ جديدٌ `POST /v1/tools/access/check` وصلاحيّتا `tools.execute`/`tools.approve` (ADR 0033) وأطرافٌ جديدةٌ في `contracts/registry.json` — إضافيٌّ؛ لا عقدَ يستهلكُه MARKET تغيّر. الحكمُ لوظيفةِ `core-e2e` في CI أمامَ CORE المبنيِّ عندَ البصمةِ الجديدة. راجع `docs/16-progress/TASK_LOG.md` (CLM-0769).
+
+CLM-0764 (2026-12-13): M5-16 · M6-18B — **تدقيقُ السوق (التوجيه §10):** ADR-078 التعديل 1 (لا شرطَ معاملةٍ مكتملة · لا حاملَ لنطاقاتِ التقييم · السحبُ ثمّ إعادةُ التقديمِ يُعيدُ المدّة · المُقيِّمُ مُعلَنٌ من المُنادي · تصادمُ رقمِ ADR مع فرعِ CLM-0759) · INC-0007 `Closed` بإفادةِ المالك والسجلُّ محفوظ (تصحيح 2026-12-15؛ كانَ `Mitigated`) · النسخُ الاحتياطيُّ المجدولُ نجح (49621812579) · مراجعةُ خطةِ الانتقالِ عن Render مُحضَّرة. راجع `docs/16-progress/TASK_LOG.md` (CLM-0764).
 
 CLM-0765 (2026-12-13): M5-16 — **تقييمُ المتجرِ بعدَ شراءٍ مكتملٍ مُتحقَّقٍ منه:** `order_public_id` إلزاميٌّ ويُتحقَّقُ منه لدى delivery (المالكُ · المتجرُ · `delivered` + `captured` · الاستردادُ مرفوض · طلبٌ واحدٌ لتقييمٍ نشطٍ واحد)؛ افتراضُ المدّةِ 72 ساعة؛ السحبُ وإعادةُ التقديمِ لا يفتحانِ المدّة (الهجرة 0006). منحةُ `marketplace → delivery:store-order:read` تنتظرُ المالك. راجع `docs/16-progress/TASK_LOG.md`.
 

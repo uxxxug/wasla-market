@@ -1546,7 +1546,7 @@
       "scopes": [
         "runtime"
       ],
-      "description_ar": "بيئةُ التشغيلِ. تُقرأُ لغرضٍ واحدٍ: رفضُ نمطِ الذاكرةِ لمخزنِ آثارِ الرموزِ في `production`.",
+      "description_ar": "بيئةُ التشغيلِ. تُقرأُ لغرضٍ واحدٍ: رفضُ نمطِ الذاكرةِ في `production` — لمخزنِ آثارِ الرموزِ (RISK-0015) ولمخازنِ الخدماتِ والبوتات (`DURABLE_PERSISTENCE_REQUIRED`، RISK-0075).",
       "owner_item": "M1-03",
       "readers": [
         {
@@ -1567,6 +1567,10 @@
         },
         {
           "file": "services/delivery/src/core-bridge/config.ts",
+          "mode": "bag"
+        },
+        {
+          "file": "packages/resilience/src/durable-persistence.ts",
           "mode": "bag"
         }
       ],

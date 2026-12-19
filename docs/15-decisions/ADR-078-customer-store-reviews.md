@@ -1,6 +1,6 @@
 # ADR-078: تقييماتُ العملاءِ للمتاجر — مدّةُ تعديلٍ قابلةٌ للضبط، ثمّ مسارٌ إداريّ، وسجلُّ تدقيقٍ كامل
 
-**Status:** Accepted (engineering). Three items await the owner (see Open decisions).
+**Status:** Accepted (engineering). Three items await the owner (see Open decisions). · **Amendment 1 (2026-12-13, CLM-0764):** open decision 1 is resolved by the owner (72 h); four gaps found in audit are recorded below — read the amendment before the open decisions.
 **Date:** 2026-12-12
 **Decider:** مالكُ البرنامج — «WASLA — MASTER COMPLETION EXECUTION DIRECTIVE» (2026-12-12)، بندُ التقييمات: «السماح بالتعديل أو السحب خلال مدة محددة. بعد انقضاء المدة، يلزم مسار مراجعة إدارية. ابنِ سجل تدقيق كاملًا. لا تخترع مدة زمنية؛ اجعلها إعدادًا قابلًا للضبط، وارفع القيمة الافتراضية المقترحة للمالك.»
 **Related:** [ADR-076](./ADR-076-integration-through-wasla-core-ownership-freeze.md) (CORE owns reputation; `services/reputation` is frozen) · [Runbook](../14-runbooks/MARKETPLACE_REVIEW_SIGNAL_RELAY.md) · CLM-0760 · M5-16
@@ -44,6 +44,37 @@
    Until set, only administrators can revise.
 2. **Reason-code list** and **who holds `marketplace:customer-review:moderate`.** Changing the list is a contract change (OpenAPI, CHECK constraint, migration).
 3. **Verified purchase.** Whether a review requires a delivered order from that store. Today any verified customer may review an approved store once.
+
+## Amendment 1 — 2026-12-13 (CLM-0764, market audit)
+
+Added after the fact; the text above is unchanged as the record of what was decided on 2026-12-12.
+
+**Source:** owner directive «WASLA — MASTER ENGINEERING DIRECTIVE» §4.2 (ratings): a rating only after a completed, verified transaction; edit or withdraw within **72 h**; 72 h is an approved value and must stay centrally configurable; after the window, changes go through a documented administrative review; Market and Move Pro ratings are not mixed.
+
+### A1 — Open decision 1 is resolved: 72 h
+
+- The value is **72**. *Superseded in part by Amendment CLM-0765 (PR #60), once merged; until #60 merges, the code default on `main` stays `null`:* the first draft of this amendment kept the code default `null` and carried `72` only as the `.env.example` value; CLM-0765 instead makes `72` the code default (`CUSTOMER_REVIEW_REVISION_WINDOW_HOURS_DEFAULT`), keeps it centrally configurable, and fails closed on a malformed value. That draft's `env-registry.json` / `.env.example` / `registry.test.ts` changes were withdrawn from this PR so the two do not contradict each other; CLM-0765 is authoritative on the default.
+- **Not done here, on purpose:** no production or Render value is set. Market's Render workspace is frozen (directive §4.6; `infra/render/deploy-target.json` `mode: frozen`); setting it there is an owner step. `infra/environments/*/environment.json` hold environment facts, not runtime variables, so there is no non-production manifest in this repository that carries runtime values.
+
+### A2 — Gap against §4.2: no verified-transaction requirement (was open decision 3)
+
+Found in audit: any customer with a verified beneficiary could review any `approved` store once (`services/marketplace/src/app/customer-reviews.ts`, submit path checked store status and self-review only). **Addressed by Amendment CLM-0765 (PR #60):** submission requires `order_public_id`, verified against `services/delivery` on behalf of the reviewer, and fails closed (`503`) while delivery cannot answer. Until PR #60 is merged the gap stands on `main`. Still open for the owner after CLM-0765: whether a refund after publication changes the review (today the review stays; the directive asks that ambiguous cases go to human review).
+
+### A3 — No role holds any `marketplace:customer-review:*` scope (open decision 2, part)
+
+`packages/authz-policy/src/grants.ts` `PRODUCTION_GRANTS` gives no role `marketplace:customer-review:read`, `:write` or `:moderate`; only delivery and search hold marketplace scopes. No app or bot calls these routes (C-07a not built). So in the production composition the routes are unreachable, and **no one** holds `moderate`. Who holds it (a support/ops admin role, not the store owner) remains the owner's decision; granting it is a policy change with its own tests.
+
+### A4 — Retract-then-resubmit restarted the window
+
+Found in audit: a new review after retraction had its own `submitted_at`, so a reviewer could keep changing a rating indefinitely by retracting and resubmitting every 72 h. **Addressed by Amendment CLM-0765 (PR #60)** — option (a): `revision_window_started_at` is inherited from the earliest review by the same reviewer for the same store, so withdrawal does not reopen the window. Until PR #60 is merged the gap stands on `main`.
+
+### A5 — The reviewer is caller-asserted
+
+The review routes use the `tenantScoped` binding (beneficiary `required`: the calling service names the `obo` beneficiary) rather than `asserted` (a user assertion signed for that beneficiary). With the service-auth key holders limited to Market's own services this is the existing trust model, but for a rating that feeds CORE reputation, binding the reviewer to a user assertion is stronger. Recorded as an engineering follow-up, not changed here.
+
+### A6 — Document conflict with the CLM-0759 branch
+
+Branch `reputation/rating-amend-retract` (head `f2b161e6`, PR #55 closed unmerged 2026-12-12) carries its own `docs/15-decisions/ADR-078-rating-amendment-and-retraction.md`. That file **is not** this ADR: the number collided before CLM-0760 took it. This file is the only ADR-078 on `main`; the branch's file is a historical artefact of the superseded attempt and must not be merged (see `docs/16-progress/BRANCH_EVIDENCE.md`).
 
 ## Amendment CLM-0765 (2026-12-13) — verified purchase, 72 h default, no window reopening
 

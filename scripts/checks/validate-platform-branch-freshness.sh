@@ -125,6 +125,13 @@ if [[ -n "${WASLA_BRANCHES_FILE:-}" ]]; then
   else
     OPEN_PR_HEADS=""
   fi
+  # (CLM-0781) أرقامُ PRs المفتوحةِ لمراجعِ الطابور؛ غيابُهُ مع الحقنِ = لا أرقامَ مفتوحة.
+  if [[ -n "${WASLA_PR_NUMBERS_FILE:-}" ]]; then
+    [[ -f "$WASLA_PR_NUMBERS_FILE" ]] || { bad "ملفُّ أرقامِ PRs المحقونُ مفقودٌ: $WASLA_PR_NUMBERS_FILE"; exit 1; }
+    OPEN_PR_NUMBERS="$(sort -u "$WASLA_PR_NUMBERS_FILE")"
+  else
+    OPEN_PR_NUMBERS=""
+  fi
 else
   command -v "$GH_BIN" &>/dev/null || _unreadable "\`gh\` غيرُ متاحٍ"
   # Try gh api first (uses GH_TOKEN), fall back to git ls-remote (uses git credentials)
@@ -141,6 +148,11 @@ else
     _unreadable "تعذّرَ قراءةُ طلباتِ الدمجِ المفتوحةِ من المنصّةِ"
   fi
   OPEN_PR_HEADS="$(sort -u <<< "$OPEN_PR_HEADS")"
+  # (CLM-0781 · Merge Queue) أرقامُ الطلباتِ المفتوحةِ نفسِها — يُقرأُ بها مرجعُ الطابور أدناه.
+  if ! OPEN_PR_NUMBERS=$("$GH_BIN" api "repos/$REPO_SLUG/pulls?state=open&per_page=100" --paginate --jq '.[].number' 2>/dev/null); then
+    _unreadable "تعذّرَ قراءةُ أرقامِ طلباتِ الدمجِ المفتوحةِ من المنصّةِ"
+  fi
+  OPEN_PR_NUMBERS="$(sort -u <<< "$OPEN_PR_NUMBERS")"
 fi
 
 # ── 6) التصنيفُ ────────────────────────────────────────────────────────────────
@@ -163,6 +175,15 @@ while IFS= read -r branch; do
 
   # هل له طلبُ دمجٍ مفتوحٌ؟
   if grep -qxF "$branch" <<< "$OPEN_PR_HEADS" 2>/dev/null; then
+    continue
+  fi
+
+  # (CLM-0781 · Merge Queue) مرجعُ طابورٍ يبنيه GitHub ويحذفُه وحدَه:
+  # ``gh-readonly-queue/<base>/pr-<n>-<sha>``. مملوكٌ ما دامَ الطلبُ ``#n`` مفتوحًا — وهو مفتوحٌ
+  # طوالَ بقائِه في الطابور. مرجعٌ بهذا الشكلِ لطلبٍ غيرِ مفتوحٍ بائتٌ كغيرِه، وأيُّ اسمٍ يبدأُ
+  # بالبادئةِ ولا يطابقُ الشكلَ كاملًا يُعامَلُ كأيِّ فرعٍ آخر.
+  if [[ "$branch" =~ ^gh-readonly-queue/.+/pr-([0-9]+)-[0-9a-f]{40}$ ]] \
+     && grep -qxF "${BASH_REMATCH[1]}" <<< "$OPEN_PR_NUMBERS" 2>/dev/null; then
     continue
   fi
 

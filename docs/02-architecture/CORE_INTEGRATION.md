@@ -24,7 +24,7 @@
 | `submitEvent` | `POST /v1/events` | اعتمادُ الخدمة (`events.submit`) | إعادةُ الإرسالِ بنفسِ `event_id` آمنةٌ (`first_delivery=false`) |
 | `getReputation` / `trustOverview` | `GET /v1/reputation/…` · `GET /v1/trust/overview` | رمزُ المستخدم | قراءةٌ فقط؛ Market لا يحسبُ سمعةً |
 
-**سلوكُ النقل:** `x-correlation-id` في كلِّ طلب (يُولَّدُ إن غاب) · مهلةٌ لكلِّ طلب (5 ث افتراضيًّا) · إعادةُ المحاولةِ للطلباتِ المتساويةِ القوّةِ فقط وعلى (لا استجابة، 408، 429، 5xx) فقط · قاطعُ دائرةٍ (5 إخفاقاتٍ متتاليةٍ ⇒ مفتوحٌ 10 ث ثمّ مسبارٌ واحد) · `https` إلزاميٌّ (و`http` محلّيٌّ للاختبارِ فقط، ومرفوضٌ مع `NODE_ENV=production`).
+**سلوكُ النقل:** `x-correlation-id` في كلِّ طلب (يُولَّدُ إن غاب) · مهلةٌ لكلِّ طلب (5 ث افتراضيًّا) · إعادةُ المحاولةِ للطلباتِ المتساويةِ القوّةِ فقط وعلى (لا استجابة، 408، 429، 5xx) فقط · قاطعُ دائرةٍ (5 إخفاقاتٍ متتاليةٍ ⇒ مفتوحٌ 10 ث ثمّ مسبارٌ واحد) · `https` إلزاميٌّ (و`http` محلّيٌّ للاختبارِ فقط، ومرفوضٌ مع `NODE_ENV=production`). **وإعادةُ المحاولةِ لا تُخفي 5xx (CLM-0785):** كلُّ نتيجةٍ قابلةٍ للإعادةِ تُبلَّغُ عبرَ `onRetryableFailure` (الافتراضيُّ سطرُ JSON واحدٌ على stderr بالحدثِ `core.retryable_failure`: الطريقةُ والمسارُ والحالةُ والمحاولةُ و`willRetry` ومعرّفُ الترابط، بلا رمزٍ ولا جسم) وتُعَدُّ في `CoreHttp.stats` (`retryableFailures` و`recoveredAfterRetry`) حتى لو نجحت محاولةٌ لاحقة؛ وفشلُ المُبلِّغِ لا يغيّرُ نتيجةَ الطلب. السببُ: سباقُ أوّلِ اتصالٍ في CORE (#151) ردَّ 500 على 138 من 240 نداءً متزامنًا والعميلُ يُعيدُ نجاحًا ولا يسجّلُ شيئًا.
 
 **الإعداد (من البيئةِ فقط، بلا قيمٍ افتراضيّةٍ للأسرار):** `WASLA_CORE_URL` · `WASLA_CORE_SERVICE_TOKEN` · `WASLA_CORE_WEBHOOK_SECRET` (≥ 32 حرفًا) · `WASLA_CORE_TIMEOUT_MS` (اختياريّ). اعتمادُ خدمةِ Market يُصدَرُ على مضيفِ Core بـ`node dist/platform/bootstrap/main.js --service-name wasla-market --organization <id> --roles service` ويُحفَظُ في مخزنِ الأسرار، لا في المستودع.
 
@@ -102,7 +102,7 @@ Market: CoreWebhookReceiver ─► inbox (dedupe بـevent_id في معاملة�
 
 ## 7. الأدلّة
 
-- `packages/core-client/src/__tests__/client.test.ts` — 23 اختبارًا (نقل، مهلة، إعادة، قاطع، مصادقة، تفويض، webhook، outbox).
+- `packages/core-client/src/__tests__/client.test.ts` — 31 اختبارًا (منها 3 لتبليغِ إعادةِ المحاولة، CLM-0785) (نقل، مهلة، إعادة، قاطع، مصادقة، تفويض، webhook، outbox).
 - `packages/core-client/src/__tests__/core.integration.test.ts` — 13 سيناريو ضدّ **Core حقيقيّ** على قاعدةِ بياناتٍ منفصلة (`core_it`)، تُشغَّلُ بـ`WASLA_CORE_IT_*` وتُتخطّى بدونِها. شُغِّلت محلّيًّا 2026-12-04 على Core `73f14672`: 13/13، و2026-12-06 على `be5c8e0`: 13/13.
 - `services/delivery/src/__tests__/core-bridge.integration.test.ts` — 8 (صادرٌ وواردٌ وسباقُ مُرحِّلَين وفشلُ المستهلِك؛ واحدٌ أمامَ Core حقيقيّ).
 - `services/delivery/src/__tests__/core-notification.integration.test.ts` — 7 على PostgreSQL حقيقيّ (رفضٌ قبلَ الصندوق، تساوي الأثرِ والمعاملة، الحقولُ السبعةُ بالضبط، تراجعٌ وإعادةٌ بالمعرّفِ نفسِه، رسائلُ ميّتةٌ وإعادة، سباقُ مُرحِّلَين، سجلٌّ بلا بياناتٍ شخصيّة) — CLM-0741.
