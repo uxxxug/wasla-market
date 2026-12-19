@@ -10,7 +10,10 @@
 # - كلُّ صورةٍ خارجيّةٍ مثبّتةٌ ببصمةٍ (يفرضُه `scripts/checks/validate-local-stack.sh`).
 # - صورةُ Market تأتي من `WASLA_MARKET_IMAGE` بلا افتراضٍ: يجبُ أن تكونَ ما بنَتْه
 #   وفحصَتْه `image-supply-chain`، لا وسماً متحرّكاً.
-# - الأسرارُ من `market.env` (غيرُ مُتتبَّعٍ؛ القالبُ `market.env.example`).
+# - الأسرارُ من `market.env` لخدماتِ التشغيل و`migrate.env` لخدمةِ migrate وحدَها (غيرُ مُتتبَّعَين؛
+#   القالبان `*.env.example`)، وكلماتُ مرورِ PostgreSQL ملفّاتُ Compose secrets.
+# - ثلاثةُ أدوار (CLM-0779): wasla_migrator يملكُ المخطَّطَ ويُهاجِر، wasla_runtime DML فقط،
+#   wasla_backup قراءةٌ فقط؛ والمشرفُ للتهيئةِ وحدَها.
 # - هذا الملفُّ لا يُثبِتُ جاهزيّةَ نشرٍ: لا READY FOR LOCAL DEPLOYMENT قبلَ مواصفاتِ
 #   الخادمِ وتشغيلٍ مُثبَتٍ عليه (توجيهُ المالكِ 2026-12-17).
 name: wasla-market
@@ -23,7 +26,7 @@ x-market: &market
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
   networks: [internal]
-  env_file: [market.env]
+  env_file: ["${WASLA_MARKET_ENV:-./market.env}"]
   environment: &market-env
     PORT: "8080"
     WASLA_PG_POOL_MAX: "2"
@@ -46,22 +49,27 @@ services:
       POSTGRES_DB: wasla_market
       POSTGRES_USER: wasla_admin
       POSTGRES_PASSWORD_FILE: /run/secrets/pg_admin_password
-      WASLA_APP_PASSWORD_FILE: /run/secrets/pg_app_password
+      WASLA_MIGRATOR_PASSWORD_FILE: /run/secrets/pg_migrator_password
+      WASLA_RUNTIME_PASSWORD_FILE: /run/secrets/pg_runtime_password
+      WASLA_BACKUP_PASSWORD_FILE: /run/secrets/pg_backup_password
       POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --data-checksums"
-    secrets: [pg_admin_password, pg_app_password]
+    secrets: [pg_admin_password, pg_migrator_password, pg_runtime_password, pg_backup_password]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./postgres/10-app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+      - ./postgres/10-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+      - ../db/roles/least-privilege.sql:/wasla/least-privilege.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U wasla_admin -d wasla_market"]
       interval: 5s
       timeout: 3s
       retries: 20
 
-  # هجرةٌ واحدةٌ قبلَ أيِّ خدمةٍ، بدورِ التطبيقِ نفسِه (لا بالمشرف): فشلُ أيِّ حزمةٍ يوقفُ الحزمةَ كلَّها.
+  # هجرةٌ واحدةٌ قبلَ أيِّ خدمةٍ بدورِ wasla_migrator (MIGRATION_DATABASE_URL من migrate.env وحدَه —
+  # لا تراهُ خدماتُ التشغيل، ولا ترى migrate أسرارَ market.env): فشلُ أيِّ حزمةٍ يوقفُ الحزمةَ كلَّها.
   migrate:
     <<: *market
     restart: "no"
+    env_file: ["${WASLA_MIGRATE_ENV:-./migrate.env}"]
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
@@ -118,23 +126,31 @@ services:
       search: { condition: service_healthy }
       delivery: { condition: service_healthy }
 
-  # نسخةٌ احتياطيّةٌ عند الطلب (`--profile backup run --rm backup`)؛ الجدولةُ مؤقّتُ systemd على المضيف.
-  # المكانُ خارجَ الموقعِ والمزوّدُ والاحتفاظُ قرارُ المالكِ — هذا الملفُّ لا يختارُها.
+  # نسخةٌ احتياطيّةٌ مشفَّرةٌ عند الطلب (`--profile backup run --rm backup`)؛ الجدولةُ مؤقّتُ systemd على المضيف.
+  # الدورُ wasla_backup (قراءةٌ فقط)، والتشفيرُ OpenPGP بمفتاحٍ عامٍّ وحدَه على المضيف. صورةُ Debian
+  # (PostgreSQL 17.12 نفسُه، بصمةُ ci.yml) لأنَّ فيها gnupg وصورةُ alpine بلا أداةِ تشفير.
+  # النقلُ خارجَ الموقعِ والمزوّدُ وWORM والاحتفاظُ قرارُ المالكِ — هذا الملفُّ لا يختارُها.
   backup:
-    image: postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
     profiles: [backup]
     restart: "no"
+    user: "${WASLA_BACKUP_USER:-70:70}"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     networks: [internal]
     environment:
+      HOME: /tmp
       PGHOST: postgres
-      PGUSER: wasla_admin
+      PGUSER: wasla_backup
       PGDATABASE: wasla_market
       PGPASSFILE: /tmp/pgpass
-    secrets: [pg_admin_password]
+    secrets: [pg_backup_password, backup_pubkey]
     volumes:
       - ${WASLA_BACKUP_DIR:-./backups}:/backups
       - ./postgres/backup.sh:/usr/local/bin/wasla-backup.sh:ro
-    entrypoint: ["/bin/sh", "/usr/local/bin/wasla-backup.sh"]
+    entrypoint: ["/bin/bash", "/usr/local/bin/wasla-backup.sh"]
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -151,5 +167,12 @@ volumes:
 secrets:
   pg_admin_password:
     file: ${WASLA_SECRETS_DIR:-./secrets}/pg_admin_password
-  pg_app_password:
-    file: ${WASLA_SECRETS_DIR:-./secrets}/pg_app_password
+  pg_migrator_password:
+    file: ${WASLA_SECRETS_DIR:-./secrets}/pg_migrator_password
+  pg_runtime_password:
+    file: ${WASLA_SECRETS_DIR:-./secrets}/pg_runtime_password
+  pg_backup_password:
+    file: ${WASLA_SECRETS_DIR:-./secrets}/pg_backup_password
+  # عامٌّ لا سرّ، ويُمرَّرُ بالآليّةِ نفسِها كي لا يُركَّبَ مجلّدُ الأسرارِ كلُّه. الخاصُّ ليسَ على المضيف.
+  backup_pubkey:
+    file: ${WASLA_SECRETS_DIR:-./secrets}/backup_pubkey.asc

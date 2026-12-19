@@ -9,7 +9,11 @@
   4. لا خدمةَ مُجمَّدةً (frozen في component-ownership.json) تُشغَّلُ هنا.
   5. كلُّ reverse_proxy في Caddyfile يطابقُ app-rewrites.json بادئةً وخدمةً، وكلُّ
      بادئةٍ لخدمةٍ نشطةٍ لها handle.
-  6. market.env وsecrets/ وbackups/ في .gitignore.
+  6. market.env وmigrate.env وsecrets/ وbackups/ في .gitignore.
+  7. فصلُ الأدوار (CLM-0779): migrate.env لخدمةِ migrate وحدَها، وmigrate لا تقرأُ market.env؛
+     و postgres يُركِّبُ infra/db/roles/least-privilege.sql.
+  8. backup: بدورِ wasla_backup لا المشرف، بلا سرِّ المشرف، بالمفتاحِ العامِّ (backup_pubkey)،
+     لا بمستخدمِ الجذر، read_only · cap_drop ALL · no-new-privileges.
 الاستعمال: validate-local-stack.py <compose-config.json>   ·   --self-test
 """
 import json, re, sys
@@ -19,6 +23,16 @@ ROOT = Path(__file__).resolve().parents[2]
 L = ROOT / "infra/local"
 MARKET_IMAGE_SENTINEL = "wasla-market-image-under-test"
 DIGEST = re.compile(r"@sha256:[0-9a-f]{64}$")
+
+
+MARK_MARKET, MARK_MIGRATE = "WASLA_LOCAL_ENV_MARKET", "WASLA_LOCAL_ENV_MIGRATE"
+
+
+def _env_files(svc):
+    """أيُّ ملفَّي البيئةِ تقرؤه الخدمة: validate-local-stack.sh يضعُ في كلٍّ علامةً (Compose
+    يُدمِجُ env_file في environment ولا يُبقي المسار)."""
+    env = svc.get("environment") or {}
+    return [n for n, k in (("market.env", MARK_MARKET), ("migrate.env", MARK_MIGRATE)) if k in env]
 
 
 def problems(cfg, caddy, rewrites, ownership, gitignore):
@@ -65,9 +79,44 @@ def problems(cfg, caddy, rewrites, ownership, gitignore):
     for prefix, svc in want.items():
         if svc in running and prefix not in seen:
             out.append(f"Caddyfile: البادئةُ {prefix} لخدمةٍ عاملةٍ ({svc}) بلا handle")
-    for entry in ("market.env", "secrets/", "backups/"):
+    for entry in ("market.env", "migrate.env", "secrets/", "backups/"):
         if entry not in gitignore.split():
             out.append(f".gitignore: {entry} غائب")
+    # 7. فصلُ الأدوار.
+    for name, s in sorted(svcs.items()):
+        files = _env_files(s)
+        if name == "migrate":
+            if files != ["migrate.env"]:
+                out.append(f"migrate: env_file يجبُ أن يكونَ migrate.env وحدَه (وجدتُ {files})")
+        elif "migrate.env" in files:
+            out.append(f"{name}: يقرأُ migrate.env — وصلةُ المهاجِرِ لخدمةِ migrate وحدَها")
+    if "migrate" not in svcs:
+        out.append("migrate: الخدمةُ غائبة")
+    mounts = [str(v.get("source", "")) if isinstance(v, dict) else str(v) for v in pg.get("volumes") or []]
+    if not any(m.endswith("infra/db/roles/least-privilege.sql") for m in mounts):
+        out.append("postgres: infra/db/roles/least-privilege.sql غيرُ مُركَّب — لا فصلَ أدوارٍ عندَ التهيئة")
+    # 8. النسخ.
+    b = svcs.get("backup")
+    if b is None:
+        out.append("backup: الخدمةُ غائبة")
+    else:
+        env = b.get("environment") or {}
+        if env.get("PGUSER") != "wasla_backup":
+            out.append(f"backup: PGUSER={env.get('PGUSER')} — النسخُ بدورِ wasla_backup (قراءةٌ فقط)")
+        secrets = [x.get("source") if isinstance(x, dict) else x for x in b.get("secrets") or []]
+        if "pg_admin_password" in secrets:
+            out.append("backup: يُركِّبُ سرَّ المشرف")
+        if "backup_pubkey" not in secrets:
+            out.append("backup: بلا المفتاحِ العامّ — النسخةُ لن تُشفَّر")
+        user = str(b.get("user") or "")
+        if user.split(":")[0] in ("", "0", "root"):
+            out.append(f"backup: يعملُ بالجذر (user={user or 'غائب'})")
+        if not b.get("read_only"):
+            out.append("backup: read_only غائب")
+        if "ALL" not in (b.get("cap_drop") or []):
+            out.append("backup: cap_drop ALL غائب")
+        if not any("no-new-privileges" in x for x in (b.get("security_opt") or [])):
+            out.append("backup: no-new-privileges غائب")
     return out
 
 
@@ -84,13 +133,21 @@ def self_test():
         "postgres": {"image": "postgres:17@sha256:" + "a" * 64, "networks": {"internal": {}}},
         "marketplace": {"image": MARKET_IMAGE_SENTINEL, "read_only": True, "cap_drop": ["ALL"],
                         "security_opt": ["no-new-privileges:true"], "command": ["@wasla/marketplace-service"]},
-        "edge": {"image": "caddy@sha256:" + "b" * 64, "ports": [{"published": "80"}]}},
+        "edge": {"image": "caddy@sha256:" + "b" * 64, "ports": [{"published": "80"}]},
+        "migrate": {"image": MARKET_IMAGE_SENTINEL, "read_only": True, "cap_drop": ["ALL"],
+                    "security_opt": ["no-new-privileges:true"], "environment": {MARK_MIGRATE: "1"}},
+        "backup": {"image": "postgres:17@sha256:" + "c" * 64, "user": "70:70", "read_only": True,
+                   "cap_drop": ["ALL"], "security_opt": ["no-new-privileges:true"],
+                   "environment": {"PGUSER": "wasla_backup"},
+                   "secrets": [{"source": "pg_backup_password"}, {"source": "backup_pubkey"}]}},
         "networks": {"internal": {"internal": True}}}
+    base_cfg["services"]["marketplace"]["environment"] = {MARK_MARKET: "1"}
+    base_cfg["services"]["postgres"]["volumes"] = [{"source": "/r/infra/db/roles/least-privilege.sql"}]
     caddy = "handle /stores* {\n\treverse_proxy marketplace:8080\n}\n"
     rew = {"prefixes": {"/stores": "marketplace"}}
     own = {"components": [{"package": "@wasla/marketplace-service", "status": "active"},
                           {"package": "@wasla/orders-service", "status": "frozen"}]}
-    gi = "market.env\nsecrets/\nbackups/\n"
+    gi = "market.env\nmigrate.env\nsecrets/\nbackups/\n"
     cases = []
     def case(label, mutate, expect_fail):
         c, cd, r, o, g = copy.deepcopy(base_cfg), caddy, copy.deepcopy(rew), own, gi
@@ -111,8 +168,26 @@ def self_test():
     case("بادئةٌ نشطةٌ بلا handle", missing, True)
     def netpub(c, cd, r, g): c["networks"]["internal"]["internal"] = False; return c, cd, r, g
     case("شبكةُ postgres غيرُ internal", netpub, True)
-    def gitig(c, cd, r, g): return c, cd, r, "secrets/\nbackups/\n"
+    def gitig(c, cd, r, g): return c, cd, r, "migrate.env\nsecrets/\nbackups/\n"
     case("market.env غيرُ مُتجاهَل", gitig, True)
+    def gitig2(c, cd, r, g): return c, cd, r, "market.env\nsecrets/\nbackups/\n"
+    case("migrate.env غيرُ مُتجاهَل", gitig2, True)
+    def leak(c, cd, r, g): c["services"]["marketplace"]["environment"][MARK_MIGRATE] = "1"; return c, cd, r, g
+    case("خدمةُ تشغيلٍ تقرأُ migrate.env", leak, True)
+    def migshared(c, cd, r, g): c["services"]["migrate"]["environment"][MARK_MARKET] = "1"; return c, cd, r, g
+    case("migrate تقرأُ market.env", migshared, True)
+    def nolp(c, cd, r, g): c["services"]["postgres"]["volumes"] = []; return c, cd, r, g
+    case("postgres بلا least-privilege.sql", nolp, True)
+    def bkadmin(c, cd, r, g): c["services"]["backup"]["environment"]["PGUSER"] = "wasla_admin"; return c, cd, r, g
+    case("backup بالمشرف", bkadmin, True)
+    def bkadminsec(c, cd, r, g): c["services"]["backup"]["secrets"].append({"source": "pg_admin_password"}); return c, cd, r, g
+    case("backup يُركِّبُ سرَّ المشرف", bkadminsec, True)
+    def bknokey(c, cd, r, g): c["services"]["backup"]["secrets"] = [{"source": "pg_backup_password"}]; return c, cd, r, g
+    case("backup بلا مفتاحٍ عامّ", bknokey, True)
+    def bkroot(c, cd, r, g): c["services"]["backup"]["user"] = "0:0"; return c, cd, r, g
+    case("backup بالجذر", bkroot, True)
+    def bkrw(c, cd, r, g): del c["services"]["backup"]["read_only"]; return c, cd, r, g
+    case("backup بلا read_only", bkrw, True)
     failed = [l for l, ok in cases if not ok]
     for l, ok in cases:
         print(("✓ " if ok else "✗ ") + l)

@@ -38,3 +38,20 @@
   (`COMPOSE_OVERRIDE`: عناوينُ ثابتةٌ و`extra_hosts`) و`EDGE_URL` على عنوانِ الحافّة؛ وبُنيَتِ الصورةُ بنسخةٍ من `Dockerfile` تضيفُ
   شهادةَ وسيطِ TLS للبيئة. **الحكمُ على الملفّاتِ كما هي لـ`local-stack.yml` في CI** (Docker كاملُ الشبكة، `build-image.sh` بلا تعديل).
 - لا خادمَ حقيقيّ ولا Core حيّ ولا TLS حقيقيّ ولا نقلَ خارجَ الموقع ⇒ لا READY FOR LOCAL DEPLOYMENT.
+
+## تحديث 2026-12-19 — مراجعةُ @xuuux-voox على `be8873aa`
+
+**القاعدة:** `feat/m2-02-runtime-migrations` @ `e100a858` (PR #75 بعدَ معالجةِ مراجعتِه، وفيه main `221d658f`).
+
+| ملاحظةُ المراجعة | التغيير | المقيسُ محلّياً (PostgreSQL 18 · gpg 2.4.8 · Compose v2.40.3 للإعدادِ وحدَه، بلا Docker) |
+|---|---|---|
+| HIGH 1 — دورُ التشغيلِ ينفّذُ DDL ويملكُ الجداول | `10-roles.sh` + `least-privilege.sql`: `wasla_migrator` يملكُ ويُهاجِرُ (`migrate.env`)، `wasla_runtime` DML فقط، `wasla_backup` قراءةٌ فقط؛ وstack-smoke يقيسُ الرفضَ والملكيّة | الأدوارُ الثلاثةُ تدخلُ بـSCRAM؛ هجرةُ marketplace وsearch بالمهاجِرِ في `NODE_ENV=production` ⇒ 20 جدولاً كلُّها لـ`wasla_migrator`؛ `wasla_runtime`: `CREATE TABLE` ⇒ permission denied · `TRUNCATE` ⇒ permission denied · `DISABLE TRIGGER`/`DROP`/`DISABLE RLS` ⇒ must be owner · `session_replication_role` ⇒ permission denied · `SELECT` ✓؛ `wasla_backup`: `INSERT` ⇒ permission denied · `SELECT` ✓ |
+| — كلمةُ المرورِ في وسائطِ psql (`-v app_pw=…`) | `\set … \`cat "$FILE"\`` داخلَ psql، و`log_statement`/`log_min_error_statement` مُطفأةٌ قبلَ `CREATE ROLE` | إعادةُ التشغيلِ على قاعدةٍ مهيّأة ⇒ السجلُّ `ERROR: role "wasla_migrator" already exists` **بلا سطرِ STATEMENT**؛ `grep` لكلٍّ من كلماتِ المرورِ الثلاثِ في سجلِّ الخادم = 0 |
+| HIGH 2 — النسخةُ واضحةٌ وعلى المضيفِ وبالمشرف | `backup.sh` بدورِ `wasla_backup` و`pg_dump \| gpg --encrypt --recipient-file`؛ `restore-drill.sh` يطلبُ المفتاحَ الخاصّ | `backup.sh` ⇒ `*.dump.gpg` 76,372 بايتاً · 20 `TABLE DATA` · أوّلُ البايتاتِ `84 5e` (OpenPGP) لا `PGDMP`؛ الفكُّ بالمفتاحِ الصحيح ثمَّ `pg_restore` في قاعدةٍ جديدة ⇒ بصمةُ المحتوى مطابقة؛ بمفتاحٍ آخر ⇒ `decryption failed: No secret key` (خروج 2) |
+| MEDIUM 3 — `local-stack` لم يعمل | حُذِفَ مُرشِّحُ `branches: [main]`؛ ومساراتُ `infra/db/roles/**` و`packages/resilience/**` | **NOT VERIFIED محلّياً** — الحكمُ لتشغيلِ `local-stack` على رأسِ الطلب |
+| LOW 4 — TLS | G7 في `LOCAL_HOSTING.md` وD3/«Not decided» في ADR-079 | — |
+
+`validate-local-stack.sh` (بـCompose v2.40.3 لـ`config` وحدَه): اختبارٌ ذاتيٌّ 18/18 (9 طفراتٍ جديدة: migrate.env غيرُ مُتجاهَل · خدمةُ تشغيلٍ تقرأُ migrate.env · migrate تقرأُ market.env · postgres بلا least-privilege.sql · backup بالمشرف · backup بسرِّ المشرف · backup بلا مفتاحٍ عامّ · backup بالجذر · backup بلا read_only) ثمَّ «سليم» على الحزمةِ الفعليّة، وطفرتانِ على `compose.yaml` نفسِه (migrate تقرأُ market.env · `PGUSER: wasla_admin`) تُسقِطانِه.
+
+**غيرُ مقيسٍ محلّياً:** الحزمةُ كاملةً في حاويات (لا Docker في بيئةِ هذا التحديث) — `stack-smoke.sh` بادّعاءاتِه الجديدةِ يُحكَمُ عليه في `local-stack`.
+**الفجوتانِ G8/G9** (حارسُ إعادةِ الرموزِ ينفّذُ DDL عندَ أوّلِ نداءٍ مُصادَق، و`TRUNCATE` في إعادةِ بناءِ البحث) مقيستانِ ومسجّلتانِ لا مُغلَقتان.

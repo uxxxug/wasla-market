@@ -1,14 +1,33 @@
-#!/bin/sh
-# نسخةٌ منطقيّةٌ كاملةٌ (pg_dump -Fc) + بصمةُ sha256، ثمَّ تحقّقٌ بقراءةِ الفهرس (pg_restore -l).
-# لا يُرفَعُ شيءٌ خارجَ المضيف هنا: النقلُ خارجَ الموقعِ خطوةٌ مستقلّةٌ بقرارِ المالك.
-set -eu
+#!/bin/bash
+# backup.sh — نسخةٌ منطقيّةٌ كاملةٌ مشفَّرةٌ بمفتاحٍ عامٍّ قبلَ أن تلمسَ القرص (CLM-0791).
+#
+# - الدورُ wasla_backup (pg_read_all_data · لا كتابة)، لا المشرف.
+# - pg_dump -Fc | gpg --encrypt --recipient-file: النصُّ الواضحُ لا يُكتَبُ على قرصٍ أبداً؛ على
+#   المضيفِ المفتاحُ العامُّ وحدَه (secrets/backup_pubkey.asc)، والخاصُّ خارجَه (restore-drill.sh يطلبُه).
+# - فهرسُ النسخةِ يُقرأُ من التدفّقِ نفسِه (pg_restore --list) قبلَ التشفير؛ فشلُه يُسقِطُ النسخة.
+# - pg_dump لا يحملُ كلماتِ مرورِ الأدوار (تلك في pg_dumpall --roles-only وحدَه).
+# - كلمةُ المرورِ في PGPASSFILE على tmpfs، لا في وسيطٍ ولا في متغيّرِ بيئة.
+# - لا يُرفَعُ شيءٌ خارجَ المضيف: النقلُ خارجَ الموقعِ وWORM والاحتفاظُ قرارُ المالكِ غيرُ مُتَّخذ.
+set -euo pipefail
 umask 077
-printf 'postgres:5432:*:%s:%s\n' "$PGUSER" "$(cat /run/secrets/pg_admin_password)" > "$PGPASSFILE"
-chmod 600 "$PGPASSFILE"
-TS="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="/backups/wasla_market-$TS.dump"
-pg_dump --format=custom --no-owner --file="$OUT.partial" "$PGDATABASE"
-pg_restore --list "$OUT.partial" > /dev/null
+export HOME="${HOME:-/tmp}"
+GNUPGHOME="$(mktemp -d)"; export GNUPGHOME
+TOC="$(mktemp -d)"
+trap 'rm -rf "$GNUPGHOME" "$TOC"' EXIT
+SECRETS="${WASLA_BACKUP_SECRETS_DIR:-/run/secrets}" DIR="${WASLA_BACKUP_OUT_DIR:-/backups}"
+PUB="$SECRETS/backup_pubkey"
+[[ -s "$PUB" ]] || { echo "backup: المفتاحُ العامُّ غائب (secrets/backup_pubkey.asc)" >&2; exit 1; }
+printf '%s:%s:%s:%s:%s\n' "$PGHOST" "${PGPORT:-5432}" "$PGDATABASE" "$PGUSER" "$(cat "$SECRETS/pg_backup_password")" > "$PGPASSFILE"
+NAME="wasla_market-$(date -u +%Y%m%dT%H%M%SZ).dump.gpg"
+OUT="$DIR/$NAME"
+pg_dump --format=custom --no-owner "$PGDATABASE" \
+  | tee >(pg_restore --list > "$TOC/list" 2>"$TOC/err"; echo $? > "$TOC/rc") \
+  | gpg --batch --quiet --no-tty --trust-model always --recipient-file "$PUB" \
+        --compress-algo none --cipher-algo AES256 --encrypt --output "$OUT.partial"
+wait 2>/dev/null || true
+for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -s "$TOC/rc" ]] && break; sleep 0.2; done
+[[ "$(cat "$TOC/rc" 2>/dev/null)" == 0 ]] || { echo "backup: فهرسُ pg_restore --list أخفق" >&2; rm -f "$OUT.partial"; exit 1; }
+[[ "$(head -c 5 "$OUT.partial")" != PGDMP ]] || { echo "backup: الناتجُ غيرُ مشفَّر" >&2; rm -f "$OUT.partial"; exit 1; }
 mv "$OUT.partial" "$OUT"
-( cd /backups && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256" )
-echo "backup: $(basename "$OUT") $(wc -c < "$OUT") bytes"
+( cd "$DIR" && sha256sum "$NAME" > "$NAME.sha256" )
+echo "backup: $NAME $(wc -c < "$OUT") bytes · $(grep -c ' TABLE DATA ' "$TOC/list") TABLE DATA entries · encrypted (OpenPGP, public key only on this host)"
