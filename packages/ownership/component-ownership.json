@@ -1,5 +1,5 @@
 {
-  "$comment": "Market component ownership register. Governing: uxxxug/waslah-move docs/adr/0339-integration-through-core-separate-repositories.md; docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md. Statuses: active | partially-frozen | frozen | empty-placeholder. Nothing listed here is deleted; frozen means the process refuses to start and its data is kept read-only for audit.",
+  "$comment": "Market component ownership register. Governing: waslah-app/move-pro docs/adr/0339-integration-through-core-separate-repositories.md; docs/15-decisions/ADR-076-integration-through-wasla-core-ownership-freeze.md. Statuses: active | partially-frozen | frozen | empty-placeholder. Nothing listed here is deleted; frozen means the process refuses to start and its data is kept read-only for audit.",
   "version": 1,
   "updated": "2026-12-12",
   "components": [
