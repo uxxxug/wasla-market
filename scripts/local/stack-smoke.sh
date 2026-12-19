@@ -121,7 +121,8 @@ ok "بصمةُ المصدر: $SRC_FP"
 "${COMPOSE[@]}" --profile backup run --rm backup
 DUMP="$(ls "$WASLA_BACKUP_DIR"/*.dump.gpg | head -1)"
 [[ "$(head -c 5 "$DUMP")" != PGDMP ]] && ok "النسخةُ على المضيفِ مشفَّرةٌ (لا تبدأُ بـPGDMP)" || bad "النسخةُ نصٌّ واضح"
-if ls "$WASLA_BACKUP_DIR" | grep -qv -e '\.dump\.gpg$' -e '\.dump\.gpg\.sha256$'; then bad "ملفٌّ غيرُ مشفَّرٍ في مجلّدِ النسخ"; else ok "مجلّدُ النسخِ: مشفَّرٌ وبصمتُه فقط"; fi
+stray="$(ls "$WASLA_BACKUP_DIR" | grep -v -e '\.dump\.gpg$' -e '\.dump\.gpg\.sha256$' || true)"
+if [[ -n "$stray" ]]; then bad "ملفٌّ غيرُ مشفَّرٍ في مجلّدِ النسخ"; else ok "مجلّدُ النسخِ: مشفَّرٌ وبصمتُه فقط"; fi
 WASLA_BACKUP_SECRET_KEY="$WORK/offhost/backup-secret.asc" EXPECT_FP="$SRC_FP" DOCKER="${DOCKER[*]}" \
   bash "$L/restore-drill.sh" "$DUMP" && ok "استعادةٌ معزولةٌ بالمفتاحِ الخاصِّ مطابقة" || bad "الاستعادةُ المعزولة"
 if WASLA_BACKUP_SECRET_KEY="$WORK/other/wrong-secret.asc" DOCKER="${DOCKER[*]}" bash "$L/restore-drill.sh" "$DUMP" >/dev/null 2>&1

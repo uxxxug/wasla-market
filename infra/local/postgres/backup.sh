@@ -5,6 +5,8 @@
 # - pg_dump -Fc | gpg --encrypt --recipient-file: النصُّ الواضحُ لا يُكتَبُ على قرصٍ أبداً؛ على
 #   المضيفِ المفتاحُ العامُّ وحدَه (secrets/backup_pubkey.asc)، والخاصُّ خارجَه (restore-drill.sh يطلبُه).
 # - فهرسُ النسخةِ يُقرأُ من التدفّقِ نفسِه (pg_restore --list) قبلَ التشفير؛ فشلُه يُسقِطُ النسخة.
+#   pg_restore --list يكتفي بالفهرسِ ويخرج، فيُصرَّفُ باقي التدفّقِ (cat > /dev/null) وإلّا ماتَ tee
+#   بـSIGPIPE (141) وأسقطَ pipefail النسخةَ كلَّها — قِيسَ في CI على ac27c917.
 # - pg_dump لا يحملُ كلماتِ مرورِ الأدوار (تلك في pg_dumpall --roles-only وحدَه).
 # - كلمةُ المرورِ في PGPASSFILE على tmpfs، لا في وسيطٍ ولا في متغيّرِ بيئة.
 # - لا يُرفَعُ شيءٌ خارجَ المضيف: النقلُ خارجَ الموقعِ وWORM والاحتفاظُ قرارُ المالكِ غيرُ مُتَّخذ.
@@ -21,7 +23,7 @@ printf '%s:%s:%s:%s:%s\n' "$PGHOST" "${PGPORT:-5432}" "$PGDATABASE" "$PGUSER" "$
 NAME="wasla_market-$(date -u +%Y%m%dT%H%M%SZ).dump.gpg"
 OUT="$DIR/$NAME"
 pg_dump --format=custom --no-owner "$PGDATABASE" \
-  | tee >(pg_restore --list > "$TOC/list" 2>"$TOC/err"; echo $? > "$TOC/rc") \
+  | tee >(pg_restore --list > "$TOC/list" 2>"$TOC/err"; echo $? > "$TOC/rc"; cat > /dev/null) \
   | gpg --batch --quiet --no-tty --trust-model always --recipient-file "$PUB" \
         --compress-algo none --cipher-algo AES256 --encrypt --output "$OUT.partial"
 wait 2>/dev/null || true
