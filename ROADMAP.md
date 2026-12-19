@@ -2,6 +2,7 @@ CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ ال
 
 # WASLA MARKET — Roadmap
 
+CLM-0785 (2026-12-16): M8-02 — **إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx:** كلُّ نتيجةٍ قابلةٍ للإعادةِ تُبلَّغُ (`core.retryable_failure` على stderr أو `onRetryableFailure`) وتُعَدُّ في `CoreHttp.stats` حتى لو نجحت محاولةٌ لاحقة؛ السلوكُ الشبكيُّ بلا تغيير. `client.test.ts` 28/31 ⇒ 31/31. راجع `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
 CLM-0777 (2026-12-16): M0-45 — **F-07: سحبُ CORE من `waslah-app/core`:** `core-e2e` و`core-pin-freshness` كانا يسحبانِ `uxxxug/wasla-core` عبرَ إعادةِ التوجيهِ وحدَها، وسجلُّ الملكيّةِ يسمّي `uxxxug/waslah-move` الممنوع. صُحِّحا، وأُضيفَ البابُ 8 لحارسِ سلسلةِ توريدِ سيرِ العملِ مع طفراتٍ تُثبِتُه؛ والبصمةُ `WASLA_CORE_SHA` لم تتغيّر. الأدلّةُ التاريخيّةُ لا تُعاد كتابتُها. راجع `docs/12-testing/2026-12-16-f07-workflow-core-slug.md`.
 
 CLM-0795 (2026-12-18): M0-45 — القيمةُ الاحتياطيّةُ لـ`GITHUB_REPOSITORY` في `scripts/ci-evidence.sh` و`scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ops/merge-on-approved-head.sh` صارت `waslah-app/market` بدلَ `uxxxug/wasla-market`، بطلبِ المراجع في الجولة 7 (F-07). تعليقا «Canonical policy» في `doc-gate.yml` و`doc-gate-integrity.yml` لم يُمَسّا، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين.
