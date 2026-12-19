@@ -11,6 +11,7 @@ CLM-0784 (2026-12-16): M2-04 — **الإنتاجُ يرفضُ التخزينَ 
 CLM-0782 (2026-12-16): M8-05 — **Merge Queue، الخطوة 2 من 2:** `doc-gate.yml` على `merge_group` (يقرأُ وصفَ الطلبِ المصطفِّ من المنصّة) والفاحصُ `doc-gate-integrity` 1.3.0 يحكمُ رؤوسَ الطابور — بايتاتُ Core #156 المعتمَدةُ بصماتُها في CLM-0781. الطابورُ غيرُ مُفعَّل.
 
 CLM-0781 (2026-12-16): M8-05 — **Merge Queue، الخطوة 1 من 2:** `merge_group` في `ci.yml` و`roadmap.yml`، وهويّةُ الطلبِ المصطفِّ للحرّاس (`scripts/ci/merge-queue-identity.sh`)، ومرجعُ الطابورِ مملوكٌ بطلبِه المفتوحِ في الفحص 23، وبصماتُ الخطوة 2. الطابورُ غيرُ مُفعَّل.
+CLM-0777 (2026-12-16): M0-45 — **F-07: سحبُ CORE من `waslah-app/core`:** `core-e2e` و`core-pin-freshness` كانا يسحبانِ `uxxxug/wasla-core` عبرَ إعادةِ التوجيهِ وحدَها، وسجلُّ الملكيّةِ يسمّي `uxxxug/waslah-move` الممنوع. صُحِّحا، وأُضيفَ البابُ 8 لحارسِ سلسلةِ توريدِ سيرِ العملِ مع طفراتٍ تُثبِتُه؛ والبصمةُ `WASLA_CORE_SHA` لم تتغيّر. الأدلّةُ التاريخيّةُ لا تُعاد كتابتُها. راجع `docs/12-testing/2026-12-16-f07-workflow-core-slug.md`.
 
 CLM-0795 (2026-12-18): M0-45 — القيمةُ الاحتياطيّةُ لـ`GITHUB_REPOSITORY` في `scripts/ci-evidence.sh` و`scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ops/merge-on-approved-head.sh` صارت `waslah-app/market` بدلَ `uxxxug/wasla-market`، بطلبِ المراجع في الجولة 7 (F-07). تعليقا «Canonical policy» في `doc-gate.yml` و`doc-gate-integrity.yml` لم يُمَسّا، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين.
 

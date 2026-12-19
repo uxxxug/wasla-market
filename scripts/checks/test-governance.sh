@@ -1666,6 +1666,20 @@ t "تحقُّقُ الإثباتِ بلا GH_TOKEN يُرفَض" fail \
   _wf_sed '/GH_TOKEN: ${{ github.token }}/d' ci.yml
 t "تحقُّقُ الإثباتِ بـcontinue-on-error يُرفَض" fail \
   _wf_sed 's|      - name: "تحقُّقٌ من الإثباتِ"|      - name: "تحقُّقٌ من الإثباتِ"\n        continue-on-error: true|' ci.yml
+# (20)–(24) F-07 · CLM-0777: مستودعٌ يُسحَبُ باسمٍ سابقٍ لنقلِ المنظّمةِ يعملُ عبرَ إعادةِ التوجيهِ وحدَها.
+# قِيسَ على main `0f332c4c`: `core-e2e` و`core-pin-freshness` يسحبانِ `uxxxug/wasla-core`. يُرفَضُ في
+# `repository:` و`git clone https://github.com/…` و`uses:`، والتعليقُ التاريخيُّ يمرُّ.
+t "سحبُ CORE باسمٍ سابقٍ في core-e2e يُرفَض" fail \
+  _wf_sed 's|          repository: waslah-app/core|          repository: uxxxug/wasla-core|' ci.yml
+t "سحبُ CORE باسمٍ سابقٍ في core-pin-freshness يُرفَض" fail \
+  _wf_sed 's|          repository: waslah-app/core|          repository: uxxxug/wasla-core|' core-pin-freshness.yml
+t "git clone من مستودعٍ سابقٍ في خطوةٍ يُرفَض" fail \
+  _wf_sed 's|        run: node scripts/check-roadmap.mjs|        run: git clone https://github.com/uxxxug/waslah-move \&\& node scripts/check-roadmap.mjs|' roadmap.yml
+t "فعلٌ قابلٌ لإعادةِ الاستخدامِ من مالكٍ سابقٍ يُرفَض" fail \
+  _wf_sed "s|$_WF_PIN|"'      - uses: skyosv10-art/wasla/.github/actions/x@ecc2434351ef76b0084b788a3d61ec7d3acf44f9 # v1|' roadmap.yml
+t "ذكرُ الاسمِ السابقِ في تعليقٍ تاريخيٍّ يمرُّ" pass _wf_append roadmap.yml '
+# تاريخيّ: كانَ هذا المستودعُ github.com/uxxxug/wasla-market قبلَ نقلِه إلى waslah-app.
+'
 _wf_silent_check
 
 printf '\n\033[1m[ي] تدقيقُ الاعتمادياتِ والثغرات (M0-06)\033[0m\n'
