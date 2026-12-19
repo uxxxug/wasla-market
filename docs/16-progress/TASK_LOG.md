@@ -11,6 +11,19 @@
 - **Risk(s):** none جديد — لا يمسُّ Render ولا بياناتِ الإنتاجِ ولا الأسرار.
 - **Deployment:** none — لا نشرَ ولا ترحيل.
 - **غيرُ المقيس:** حكمُ CI على الدفعة.
+# 2026-12-19 — CLM-0801 — ذاكرةُ `CoreSessionVerifier` لا تخدمُ قرارًا يحملُ عضويّة
+
+- **Work Item(s):** M8-02 (عميلُ CORE الرسميّ) — والحالةُ لا تتغيّر.
+- **Status:** Released — يُقرأُ الإفراجُ مع الدمج.
+- **Owner:** @uxxxug (agent:perplexity)
+- **Branch:** `fix/clm-0801-session-verifier-membership-cache`
+- **السبب:** CORE B-42 (waslah-app/core#178): إبطالُ العضويّةِ أو تغييرُها نافذٌ فورًا في CORE، والذاكرةُ الموجبةُ الاختياريّةُ (`maxCacheMs` ≤ 30 ث) كانت تُعيدُ ادّعاءاتِ العضويّةِ من الذاكرةِ و`requirePermission` يمرُّ بها.
+- **النطاق:** `packages/core-client/src/session-verifier.ts` · `packages/core-client/src/__tests__/client.test.ts` · `docs/02-architecture/CORE_INTEGRATION.md` · `docs/12-testing/2026-12-19-clm-0801-session-verifier-membership-cache.md` · `docs/16-progress/` · `ROADMAP.md`.
+- **Risk(s):** none — الافتراضيُّ `maxCacheMs = 0` بلا تغيير، ولا مستدعيَ إنتاجيًّا يضبطُه.
+- **Evidence (محلّيّ، Node 26.15.1، PostgreSQL 18):** `client.test.ts` 31/33 بلا الإصلاح ⇒ 33/33 معه؛ `core.integration.test.ts` 17/17 أمامَ CORE `27b6d0a0` و`350d0b2`.
+- **غيرُ المقيس:** `core-e2e` على مُشغِّلِ GitHub.
+- **Deployment:** none — لا نشرَ ولا ترحيل.
+- **Next:** مراجعةُ @xuuux-voox.
 # 2026-12-19 — CLM-0814 — رفعُ تثبيتِ CORE إلى `f9da69b2` (CORE #180)
 
 - **Work Item(s):** M8-04 (وظيفةُ `core-e2e`) — والحالةُ لا تتغيّر.
