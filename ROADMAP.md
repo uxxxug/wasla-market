@@ -3,6 +3,9 @@ CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ ال
 # WASLA MARKET — Roadmap
 
 CLM-0800 (2026-12-19): M8-02 — **عميلُ CORE بلا جسرِ الهويّةِ القديم:** `resolveIdentity` لا يُرسلُ `legacy_id` ولا `source_system` (قرارُ المالك §6.2، waslah-app/core#179)؛ `core.integration.test.ts` 17/17 أمامَ CORE `5832df4` والتثبيتِ الحاليّ `27b6d0a0`. تحديث: اختبارُ `client.test.ts` يتحقّقُ من مجموعةِ مفاتيحِ جسمِ الطلبِ بالضبط بدلَ تسميةِ الحقولِ المُتقاعِدة، وتعليقُ `client.ts` لا يُسمّيها (فحصُ R-7 في سجلِّ العقود لدى CORE)؛ `client.test.ts` 32/32.
+CLM-0813 (2026-12-19): M8-04 — **رفعُ تثبيتِ CORE إلى `a1cedb65`** بعدَ دمجِ CORE #178 (B-42): سطحُ `pin-fresh.sh` تغيّرَ (`contracts/openapi/core-v1.yaml`، `db/migrations/0036_membership_lifecycle`، `src/modules/identity-access/http.ts`، `src/app.ts`)، فيسقطُ `core-e2e` على كلِّ PR في MARKET بعدَ #93 حتى يُرفَعَ التثبيت.
+
+CLM-0802 (2026-12-19): M8-04 — **رفعُ تثبيتِ CORE إلى `0ba953a1`** بعدَ CORE #162 و#156: تعليقٌ في `src/modules/identity-access/http.ts` (سطحُ `pin-fresh.sh`) أسقطَ `core-e2e` على `main` `221d658f` (التشغيل 50463693545)، فحُجِبَ كلُّ PR في MARKET.
 
 CLM-0797 (2026-12-19): M8-04 — **رفعُ تثبيتِ CORE إلى `27b6d0a0`** بعدَ CORE #148 و#147 و#157: سطحُ العقدِ تغيّرَ (الهجرة 0033 ومحدِّدُ المعدّلِ في `src/platform/http/`) فأسقطَ `pin-fresh.sh` `core-e2e` على `main`.
 
