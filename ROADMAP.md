@@ -1,3 +1,5 @@
+CLM-0812 (2026-12-19): M1-01 — **الهويّة: `wasla_public_id_seq` ملكُ الترحيل:** الهجرةُ `0004_public_id_sequence` و`schema.sql` تُنشئانِه، والإقلاعُ يفحصُه للقراءةِ فقط (`assertPublicIdSequence`، يُغلِقُ عندَ الغيابِ أو غيابِ USAGE)؛ اختبارٌ بدورِ تشغيلٍ DML فقط. راجع `docs/16-progress/TASK_LOG.md`.
+
 CLM-0776 (2026-12-15): M0-45 — **CODEOWNERS:** @xuuux-voox المالكُ الوحيدُ لكلِّ مسارٍ بتوجيهِ المالك (§3/§11)؛ حُذِفَ @skyosv10-art وأُضيفت القاعدةُ الشاملة `*`؛ لم تُغيَّر قواعدُ الحماية. التفاصيلُ في `docs/16-progress/TASK_LOG.md`.
 
 # WASLA MARKET — Roadmap
