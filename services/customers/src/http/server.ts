@@ -83,7 +83,7 @@ import type { UseCaseDeps } from "../use-cases/deps.js";
 import { createCustomerApp, type CustomerHealthDescriptor } from "./app.js";
 import { permissiveOutsideProduction } from "../infrastructure/identity-fallback.js";
 import { registerMetrics, instrumentApp, addMetricsEndpoint, startTracing } from "@wasla/observability";
-import { attachDatabaseHealth } from "@wasla/resilience";
+import { attachDatabaseHealth, refuseMemoryPersistenceInProduction } from "@wasla/resilience";
 
 
 function buildIdentityLookup(): IdentityLookupPort {
@@ -235,6 +235,8 @@ function buildWiring(): Wiring {
     };
   }
 
+  // Fail closed: memory stores are refused under NODE_ENV=production (they lose every write on restart).
+  refuseMemoryPersistenceInProduction({ service: "customers-service", variable: "DATABASE_URL", env: process.env });
   return {
     deps: {
       repo: new InMemoryCustomerRepository(),

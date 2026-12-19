@@ -7,6 +7,7 @@ CLM-0797 (2026-12-19): M8-04 — **رفعُ تثبيتِ CORE إلى `27b6d0a0`*
 CLM-0796 (2026-12-19): M0-07 — **مراجعةُ RISK-0073 وRISK-0074:** انقضت مهلتُهما 2026-12-18 فأسقطَ سجلُّ المخاطرِ `main`؛ أُعيدَ القياسُ (CORE `27b6d0a0` · MARKET `90174f8e`) والحالُ `open` بلا تغيير، والمراجعةُ التاليةُ 2027-01-02.
 
 CLM-0785 (2026-12-16): M8-02 — **إعادةُ المحاولةِ في عميلِ CORE لا تُخفي 5xx:** كلُّ نتيجةٍ قابلةٍ للإعادةِ تُبلَّغُ (`core.retryable_failure` على stderr أو `onRetryableFailure`) وتُعَدُّ في `CoreHttp.stats` حتى لو نجحت محاولةٌ لاحقة؛ السلوكُ الشبكيُّ بلا تغيير. `client.test.ts` 28/31 ⇒ 31/31. راجع `docs/12-testing/2026-12-16-clm-0785-core-client-retry-visibility.md`.
+CLM-0784 (2026-12-16): M2-04 — **الإنتاجُ يرفضُ التخزينَ في الذاكرة:** اثنتا عشرةَ خدمةً ووقتُ تشغيلِ البوتات تخرجُ بـ`DURABLE_PERSISTENCE_REQUIRED` تحتَ `NODE_ENV=production` بلا عنوانِ قاعدتِها بدلَ الإقلاعِ في الذاكرة (كانَ `customers-service` يُجيبُ 200 `persistence: memory`). اختبارُ إقلاعٍ 0/12 ⇒ 12/12، وRISK-0075 مُقفَل. راجع `docs/12-testing/2026-12-16-clm-0784-prod-refuses-memory.md`.
 
 CLM-0795 (2026-12-18): M0-45 — القيمةُ الاحتياطيّةُ لـ`GITHUB_REPOSITORY` في `scripts/ci-evidence.sh` و`scripts/checks/validate-platform-branch-freshness.sh` و`scripts/ops/merge-on-approved-head.sh` صارت `waslah-app/market` بدلَ `uxxxug/wasla-market`، بطلبِ المراجع في الجولة 7 (F-07). تعليقا «Canonical policy» في `doc-gate.yml` و`doc-gate-integrity.yml` لم يُمَسّا، لأنهما مثبّتان بالبصمة ويحتاجان بروتوكولَ الخطوتين.
 

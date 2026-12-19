@@ -79,3 +79,10 @@ export {
   type HealthHookReply,
   type AttachDatabaseHealthOptions,
 } from "./pg-guard.js";
+
+export {
+  refuseMemoryPersistenceInProduction,
+  DurablePersistenceRequiredError,
+  DURABLE_PERSISTENCE_REQUIRED,
+  type DurablePersistenceRequirement,
+} from "./durable-persistence.js";
